@@ -81,6 +81,51 @@ A screenshot usually takes four tools: one to grab it, one to annotate it, one t
 </p>
 <p align="center"><em>OCR extraction window showing captured preview, editable recognized text, search box and inline translation controls.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/video-record-en.png" alt="CyberSnap active MP4 screen recording region frame with floating live timer, pause/stop buttons, FPS selector, and Trimmer shortcut" />
+</p>
+<p align="center"><em>MP4 and GIF screen recording overlay showing the dashed capture frame, resolution pill, and live floating control bar with elapsed timer and storage meter.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/editor-en.png" alt="CyberSnap Annotations Editor showing left tool palette, color swatches, rulers, and vector annotations with numbered steps, highlight, arrow, and text" />
+</p>
+<p align="center"><em>Full Annotations Editor with vector shapes, arrows, highlights, numbered steps, text callouts, rulers, and export tools.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/history-en.png" alt="CyberSnap Capture Gallery window displaying images, MP4 recordings, OCR extracts, picked colors, and scanned QR codes" />
+</p>
+<p align="center"><em>Local Capture Gallery organizing screenshots, videos, OCR text snippets, picked colors, and QR/barcode scans with instant full-text search.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/video-trimmer-en.png" alt="CyberSnap Video and GIF Trimmer showing video preview, thumbnail filmstrip, audio waveform, in/out range markers, and Trim controls" />
+</p>
+<p align="center"><em>Built-in Video and GIF Trimmer with frame-accurate thumbnail filmstrip, audio waveform preview, loop playback, and one-click export.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/qr-en.png" alt="CyberSnap QR and Barcode Scanner result window with preview graphic, detected format pill, decoded URL content, and auto-copy toggle" />
+</p>
+<p align="center"><em>QR and barcode scanner result window showing visual code preview, detected format badge, decoded payload, and quick copy controls.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/settings-en.png" alt="CyberSnap Configuration window showing General tab, language picker, app theme cards, interface scale, and capture preferences" />
+</p>
+<p align="center"><em>Tabbed Configuration window for tuning themes, global hotkeys, capture defaults, recording presets, uploads, and backups.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/capture-widget-en.png" alt="CyberSnap Floating Quick Panel edge widget with Area, Fullscreen, Window, Repeat, recording, tools, Gallery, and Editor buttons" />
+</p>
+<p align="center"><em>Always-accessible floating edge widget keeping every capture mode, screen recording, tools, Gallery, and Editor one click away.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/tray-menu-en.png" alt="CyberSnap System Tray Quick Panel displaying capture modes, MP4/GIF recording, OCR, QR, Color, Ruler, Zoom, Pin, Gallery, and Editor" />
+</p>
+<p align="center"><em>System tray quick panel offering instant capture triggers, recording controls, utilities, gallery access, and app actions.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/achievements-en.png" alt="CyberSnap Achievements window showing capture milestone rail, current streak, total captures, and breakdown by capture type" />
+</p>
+<p align="center"><em>Local-only Achievements dashboard tracking milestone tiers, active streaks, and capture counts across screenshots, recordings, OCR, and scans.</em></p>
+
 ---
 
 ## 📸 Why CyberSnap?

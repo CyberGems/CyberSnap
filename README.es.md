@@ -80,6 +80,51 @@ Una captura suele necesitar cuatro herramientas: una para tomarla, otra para ano
 </p>
 <p align="center"><em>Ventana de extracción OCR con vista previa de la captura, texto reconocido editable, buscador y controles integrados de traducción.</em></p>
 
+<p align="center">
+  <img src="./docs/screenshots/video-record-es.png" alt="Marco activo de grabación MP4 de CyberSnap con barra flotante en vivo, temporizador, pausa, detención, selector de FPS y acceso al cortador" />
+</p>
+<p align="center"><em>Superposición de grabación MP4 y GIF con marco de región, indicador de resolución y barra flotante en vivo con temporizador y espacio libre.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/editor-es.png" alt="Editor de anotaciones de CyberSnap mostrando herramientas laterales, paleta de colores, reglas y anotaciones vectoriales con pasos, resaltado, flecha y texto" />
+</p>
+<p align="center"><em>Editor de anotaciones completo con formas vectoriales, flechas, resaltado, pasos numerados, etiquetas de texto, reglas y opciones de exportación.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/history-es.png" alt="Galería de capturas de CyberSnap mostrando imágenes, grabaciones MP4, texto OCR, colores capturados y códigos QR" />
+</p>
+<p align="center"><em>Galería local de capturas que organiza imágenes, vídeos, fragmentos OCR, colores y códigos QR escaneados con búsqueda instantánea.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/video-trimmer-es.png" alt="Cortador MP4 y GIF de CyberSnap con vista previa del vídeo, tira de fotogramas, forma de onda, marcadores de recorte y controles de exportación" />
+</p>
+<p align="center"><em>Cortador integrado para MP4 y GIF con tira de miniaturas cuadro a cuadro, forma de onda de audio, bucle y exportación en un clic.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/qr-es.png" alt="Ventana de Escáner de Códigos de CyberSnap con vista previa del QR, tipo detectado, contenido decodificado e interruptor de autocopiado" />
+</p>
+<p align="center"><em>Ventana de resultados del escáner QR y códigos de barras con vista previa visual, formato detectado, contenido e interruptor de copiado rápido.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/settings-es.png" alt="Ventana de Configuración de CyberSnap mostrando pestaña General, selector de idioma, tarjetas de tema, escala e idioma" />
+</p>
+<p align="center"><em>Ventana de Configuración por pestañas para ajustar temas, atajos globales, captura, grabación, destinos de subida y copias de seguridad.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/capture-widget-es.png" alt="Panel rápido flotante de CyberSnap anclado al borde con Área, Pantalla, Ventana, Repetir, grabación, herramientas, Galería y Editor" />
+</p>
+<p align="center"><em>Widget flotante en el borde de la pantalla con acceso en un clic a modos de captura, grabación de vídeo, herramientas, Galería y Editor.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/tray-menu-es.png" alt="Panel rápido en la bandeja de CyberSnap con modos de captura, grabar vídeo o GIF, OCR, QR, Color, Regla, Zoom, Fijar, Galería y Editor" />
+</p>
+<p align="center"><em>Panel rápido en la bandeja del sistema con disparadores de captura, grabación, utilidades, acceso a galería y ajustes.</em></p>
+
+<p align="center">
+  <img src="./docs/screenshots/achievements-es.png" alt="Ventana de Logros de CyberSnap mostrando línea de hitos, racha actual, capturas totales y desglose por tipo" />
+</p>
+<p align="center"><em>Panel de Logros 100% local con hitos de captura, rachas activas y estadísticas acumuladas por tipo de herramienta.</em></p>
+
 ---
 
 ## 📸 ¿Por qué CyberSnap?
