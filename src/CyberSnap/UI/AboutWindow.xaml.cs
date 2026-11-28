@@ -234,10 +234,18 @@ public partial class AboutWindow : Window
 
     private void RefreshUpdateSection()
     {
-        AboutUpdateTitle.Text = LocalizationService.Translate("Check for updates");
+        var upToDate = !_checkingForUpdates &&
+            _lastUpdateResult is { ErrorKey: null } result && !result.IsUpdateAvailable;
+        AboutUpdateTitle.Text = upToDate
+            ? LocalizationService.Translate("CyberSnap is up to date")
+            : LocalizationService.Translate("Check for updates");
+        AboutUpdateTitle.FontWeight = upToDate ? FontWeights.SemiBold : FontWeights.Normal;
         AboutUpdateDesc.Text = _checkingForUpdates
             ? LocalizationService.Translate("Checking for updates...")
-            : _lastUpdateResult?.GetStatusMessage() ?? LocalizationService.Translate("Check for the latest version");
+            : upToDate
+                ? string.Format(LocalizationService.Translate("You're up to date on {0}"),
+                    UpdateService.GetCurrentVersionLabel())
+                : _lastUpdateResult?.GetStatusMessage() ?? LocalizationService.Translate("Check for the latest version");
         UpdateBtn.Content = LocalizationService.Translate(_checkingForUpdates ? "Checking..." : "Check Now");
         UpdateBtn.IsEnabled = !_checkingForUpdates;
         System.Windows.Automation.AutomationProperties.SetName(UpdateBtn, UpdateBtn.Content.ToString());

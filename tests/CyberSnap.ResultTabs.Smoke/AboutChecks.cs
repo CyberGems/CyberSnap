@@ -83,8 +83,12 @@ internal static partial class Program
 
                         checking.SetValue(window, false);
                         Call(window, "RefreshUpdateSection");
-                        Assert(checkNow.IsEnabled && status.Text == LocalizationService.Translate("CyberSnap is up to date"),
-                            "the current-version result restores the check action: " + context);
+                        Assert(checkNow.IsEnabled &&
+                            Element<TextBlock>(window, "AboutUpdateTitle").Text ==
+                                LocalizationService.Translate("CyberSnap is up to date") &&
+                            status.Text == string.Format(LocalizationService.Translate("You're up to date on {0}"),
+                                UpdateService.GetCurrentVersionLabel()),
+                            "the current-version result restores the check action and shows the two-line up-to-date status: " + context);
                         if (render) RenderAboutState(window, renderDirectory, "about-current-" + suffix + ".png");
 
                         var failed = current with

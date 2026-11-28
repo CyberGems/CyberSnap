@@ -1314,7 +1314,7 @@
   "Update available": "Actualización disponible",
   "CyberSnap {0} is out!\nYou're on {1}": "¡CyberSnap {0} está disponible!\nTienes la versión {1}",
   "Update {0} available": "Actualización {0} disponible",
-  "You're up to date on {0}": "Estás al día en {0}",
+  "You're up to date on {0}": "Estás al día con la versión {0}",
   "Could not check for updates. Check your internet connection.": "No se pudieron buscar actualizaciones. Revisa tu conexión a internet.",
   "Update check timed out. Try again later.": "La búsqueda de actualizaciones tardó demasiado. Inténtalo de nuevo más tarde.",
   "Unexpected response from update server.": "Respuesta inesperada del servidor de actualizaciones.",
