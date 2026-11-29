@@ -103,8 +103,17 @@ public partial class UpdateNoticeWindow : Window
             UpdateNoticePhase.Installing => "Starting the installer...",
             _ => "Update available"
         });
-        VersionText.Text = release.LatestVersionLabel + (release.PublishedAt is { } date
-            ? $" · {date.ToLocalTime().ToString("d", CultureInfo.CurrentUICulture)}" : "");
+        var installed = UpdateService.GetCurrentVersionLabel();
+        InstalledVersionText.Text = installed;
+        var installedLabel = string.Format(CultureInfo.CurrentUICulture, T("Installed version {0}"), installed);
+        AutomationProperties.SetName(InstalledVersionText, installedLabel);
+        InstalledBadge.ToolTip = installedLabel;
+        LatestVersionText.Text = release.LatestVersionLabel;
+        var availableLabel = string.Format(CultureInfo.CurrentUICulture, T("Available version {0}"), release.LatestVersionLabel);
+        AutomationProperties.SetName(LatestVersionText, availableLabel);
+        LatestBadge.ToolTip = availableLabel;
+        VersionDateText.Text = release.PublishedAt is { } date
+            ? $"· {date.ToLocalTime().ToString("d", CultureInfo.CurrentUICulture)}" : "";
 
         NotesTitle.Text = T("What's New");
         var highlights = UpdateService.PeekReleaseNotes(release.ReleaseNotes, LocalizationService.CurrentLanguageCode)

@@ -1093,6 +1093,8 @@
   "(default)": "(default)",
   "SFTP host key mismatch. Reset the trusted host key in Settings → Uploads.": "SFTP host key mismatch. Reset the trusted host key in Settings → Uploads.",
   "Update available": "Update available",
+  "Installed version {0}": "Installed version {0}",
+  "Available version {0}": "Available version {0}",
   "CyberSnap {0} is out!\nYou're on {1}": "CyberSnap {0} is out!\nYou're on {1}",
   "Update {0} available": "Update {0} available",
   "You're up to date on {0}": "You're up to date on {0}",

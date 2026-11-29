@@ -1312,6 +1312,8 @@
   "(default)": "(predeterminado)",
   "SFTP host key mismatch. Reset the trusted host key in Settings → Uploads.": "La clave de host SFTP no coincide. Restablécela en Configuración → Subidas.",
   "Update available": "Actualización disponible",
+  "Installed version {0}": "Versión instalada {0}",
+  "Available version {0}": "Versión disponible {0}",
   "CyberSnap {0} is out!\nYou're on {1}": "¡CyberSnap {0} está disponible!\nTienes la versión {1}",
   "Update {0} available": "Actualización {0} disponible",
   "You're up to date on {0}": "Estás al día con la versión {0}",

@@ -24,8 +24,27 @@
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
-                        <TextBlock x:Name="VersionText" FontSize="12" Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                                   TextWrapping="Wrap"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
+                            <Border x:Name="InstalledBadge" Padding="6,2" CornerRadius="4" BorderThickness="1"
+                                    Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}">
+                                <TextBlock x:Name="InstalledVersionText" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                            <TextBlock Text="→" FontSize="11" Margin="6,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ThemeMutedBrush}" AutomationProperties.Name=""/>
+                            <Border x:Name="LatestBadge" Padding="6,2" CornerRadius="4" BorderThickness="1"
+                                    Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                    BorderBrush="{DynamicResource ThemeAccentBrush}">
+                                <TextBlock x:Name="LatestVersionText" FontSize="11" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ThemeAccentBrush}"
+                                           TextTrimming="CharacterEllipsis"/>
+                            </Border>
+                            <TextBlock x:Name="VersionDateText" FontSize="11" Margin="6,0,0,0" VerticalAlignment="Center"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                       TextTrimming="CharacterEllipsis"/>
+                        </StackPanel>
                     </StackPanel>
                     <Button x:Name="DismissButton" Grid.Column="2" Width="28" Height="28" VerticalAlignment="Top"
                             Click="Dismiss_Click" Padding="0">
