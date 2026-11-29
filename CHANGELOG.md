@@ -2,6 +2,42 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [1.26.0] - 2026-11-28
+
+### 🇺🇸 English
+
+- Move update checks and notices into a standalone floating window, with Settings controls for automatic notices and an accurate result from manual checks.
+- Show a bold up-to-date status in About after a successful check, and add a hybrid GitHub Star action to About and the Help menus that uses the GitHub CLI when available and opens the repository otherwise.
+- Open About with F1 from every shared title bar, with Ctrl+F1 in the editor so its Pick tool keeps F1, and open the More menu with Alt+M.
+- Make editor rotate and flip shortcuts configurable with single-modifier defaults, share from the editor with Ctrl+U, and reject conflicting chords in Settings.
+- Draw shortcut hints as themed keycaps in tooltips, wrap long labels cleanly, and keep hints correct when a translation drops the shortcut text.
+- Use DPI-aware open and closed hand cursors when panning or dragging in the editor, preview, trimmer, pin window, widget, recording bar and overlays.
+- Show working gestures on title bar window buttons (Alt+Up, Alt+Down, Win+Down and Alt+F4) and hide the minimize chip while the window is maximized.
+- Exit CyberSnap on Alt+F4 only when Windows sends a real system close, so closing a preview or widget with Alt held does not quit the app.
+- Add the suite-standard saved pulse and close button to Settings and rebalance the sidebar footer spacing.
+- Use app-first titles across CyberSnap windows and rebalance the Share page logo and brand text proportions.
+- Truncate long tray tooltips with an ellipsis at 63 characters.
+- Brighten hover ink in default dark theme title bars and floating chrome while keeping danger hovers unchanged.
+- Publish bilingual AI-use and privacy disclosures linked from both READMEs, and add bilingual screenshots for recording mode, OCR and the main windows.
+- Publish SHA256SUMS.txt with every release and document occasional antivirus flags in the release notes.
+
+### 🇪🇸 Español
+
+- Traslada las comprobaciones y avisos de actualización a una ventana flotante independiente, con controles en Configuración para los avisos automáticos y un resultado preciso en las comprobaciones manuales.
+- Muestra en Acerca de un estado «al día» en negrita tras una comprobación correcta y añade una acción híbrida para dar estrella en GitHub en Acerca de y los menús Ayuda, que usa la CLI de GitHub si está disponible y abre el repositorio en caso contrario.
+- Abre Acerca de con F1 desde todas las barras de título compartidas, con Ctrl+F1 en el editor para que su herramienta Pick conserve F1, y abre el menú Más con Alt+M.
+- Permite configurar los atajos de rotar y voltear en el editor con valores predeterminados de un solo modificador, comparte desde el editor con Ctrl+U y rechaza combinaciones conflictivas en Configuración.
+- Dibuja las pistas de atajos como teclas gráficas con el tema de la app, ajusta las etiquetas largas a varias líneas y mantiene las pistas correctas cuando una traducción omite el texto del atajo.
+- Usa cursores de mano abierta y cerrada adaptados al DPI al desplazar o arrastrar en el editor, la vista previa, el recortador, la ventana fijada, el widget, la barra de grabación y las superposiciones.
+- Muestra gestos que funcionan en los botones de la barra de título (Alt+Arriba, Alt+Abajo, Win+Abajo y Alt+F4) y oculta la pista de minimizar cuando la ventana está maximizada.
+- Sale de CyberSnap con Alt+F4 solo cuando Windows envía un cierre real del sistema, para que cerrar una vista previa o el widget con Alt pulsado no cierre la app.
+- Añade a Configuración el pulso de guardado y el botón de cierre estándar de la suite y reequilibra el espaciado del pie de la barra lateral.
+- Usa títulos que empiezan por el nombre de la app en las ventanas de CyberSnap y equilibra las proporciones del logotipo y el texto de marca en la página Compartir.
+- Trunca los tooltips largos de la bandeja con puntos suspensivos a 63 caracteres.
+- Aclara el color de hover en las barras de título del tema oscuro predeterminado y los elementos flotantes, sin cambiar los hovers de peligro.
+- Publica declaraciones bilingües sobre el uso de IA y la privacidad enlazadas desde ambos README, y añade capturas bilingües del modo de grabación, OCR y las ventanas principales.
+- Publica SHA256SUMS.txt en cada release y documenta los avisos ocasionales de antivirus en las notas de la versión.
+
 ## [1.25.1] - 2026-11-15
 
 ### 🇺🇸 English
