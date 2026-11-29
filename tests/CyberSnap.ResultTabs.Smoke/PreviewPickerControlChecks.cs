@@ -1,3 +1,4 @@
+using System.Diagnostics;
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
@@ -6,6 +7,7 @@ using System.Windows.Input;
 using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
+using CyberSnap.Native;
 using CyberSnap.UI;
 
 internal static partial class Program
@@ -90,6 +92,44 @@ internal static partial class Program
             && swatch.ActualWidth >= 16 && swatch.ActualHeight >= 16)
             && ((Border)swatches[^1]).Background is SolidColorBrush brush && brush.Color == Colors.Black,
             "all twelve standard colors, including black, fit one unclipped row");
+    }
+
+    // The picker stays open while its own popup or the preview owns the foreground, but a real
+    // switch to another application must still dismiss it.
+    private static void CheckPreviewPickerClosesOnForegroundSwitch(CapturePreviewDialog preview, Button button)
+    {
+        OpenPreviewColorPicker(preview, button);
+        var popup = (Popup)Field(preview, "_previewBackgroundColorPopup");
+        Assert(popup.IsOpen, "the outline picker is open before another window takes the foreground");
+        Process? other = null;
+        try
+        {
+            other = Process.Start(new ProcessStartInfo("notepad.exe") { UseShellExecute = true });
+            Assert(other is not null, "the foreground probe app started");
+            AwaitCondition(() => { other!.Refresh(); return other.MainWindowHandle != IntPtr.Zero; },
+                "the probe app did not expose a window", 5000);
+            IntPtr otherHandle = other!.MainWindowHandle;
+            User32.SetForegroundWindow(otherHandle);
+            AwaitCondition(() => GetForegroundWindow() == otherHandle, "the probe app did not take the foreground", 5000);
+            AwaitCondition(() => !popup.IsOpen && Field(preview, "_previewBackgroundColorPicker") is null,
+                "the color picker did not close after switching apps", 3000);
+            Assert(!popup.IsOpen && Field(preview, "_previewBackgroundColorPicker") is null,
+                "switching to another app closes the preview color picker");
+        }
+        finally
+        {
+            if (other is not null && !other.HasExited)
+            {
+                other.CloseMainWindow();
+                if (!other.WaitForExit(2000)) other.Kill();
+            }
+            Pump();
+        }
+        preview.Activate(); Pump();
+        OpenPreviewColorPicker(preview, button);
+        Assert(((Popup)Field(preview, "_previewBackgroundColorPopup")).IsOpen,
+            "returning to the preview lets the color picker open again");
+        Call(preview, "ClosePreviewBackgroundColorPicker", false);
     }
 
     private static FrameworkElement CheckPickerColorInputs(CapturePreviewDialog preview, Button button)

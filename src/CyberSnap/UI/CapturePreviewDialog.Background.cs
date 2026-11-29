@@ -38,7 +38,15 @@ public partial class CapturePreviewDialog
             ClosePreviewBackgroundColorPicker(restoreFocus: false);
         };
         LocationChanged += (_, _) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
-        Closed += (_, _) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
+        // The popup can own the foreground while the preview is already inactive, so the window
+        // event alone misses a real switch to another application.
+        void OnAppDeactivated(object? sender, EventArgs e) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
+        if (Application.Current is not null) Application.Current.Deactivated += OnAppDeactivated;
+        Closed += (_, _) =>
+        {
+            if (Application.Current is not null) Application.Current.Deactivated -= OnAppDeactivated;
+            ClosePreviewBackgroundColorPicker(restoreFocus: false);
+        };
     }
 
     private bool IsPreviewPickerInteractive()

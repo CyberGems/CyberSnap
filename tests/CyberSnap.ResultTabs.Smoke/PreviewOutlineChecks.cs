@@ -192,6 +192,7 @@ internal static partial class Program
                     Assert(reload.Settings.PreviewOutlineEnabled && reload.Settings.PreviewOutlineThickness == 6
                         && reload.Settings.PreviewOutlineColorArgb == borderColor.ToArgb(), "outline preferences survive a disk reload");
                     CheckPreviewPickerLayout(preview, language, renders, "PreviewOutlineBtn");
+                    CheckPreviewPickerClosesOnForegroundSwitch(preview, button);
                 }
                 finally { preview.CloseFromReplace(); Pump(); }
             }
