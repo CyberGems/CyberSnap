@@ -112,7 +112,11 @@ internal static partial class Program
                     var ownerEvents = new List<string>();
                     EventHandler moved = (_, _) => ownerEvents.Add("moved");
                     SizeChangedEventHandler resized = (_, _) => ownerEvents.Add("resized");
-                    EventHandler deactivated = (_, _) => ownerEvents.Add("deactivated");
+                    EventHandler deactivated = (_, _) =>
+                    {
+                        GetWindowThreadProcessId(GetForegroundWindow(), out uint foregroundProcess);
+                        ownerEvents.Add($"deactivated (foreground process={foregroundProcess}, test process={Environment.ProcessId})");
+                    };
                     preview.LocationChanged += moved; preview.SizeChanged += resized; preview.Deactivated += deactivated;
                     try { button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent)); Pump(); }
                     finally { preview.LocationChanged -= moved; preview.SizeChanged -= resized; preview.Deactivated -= deactivated; }

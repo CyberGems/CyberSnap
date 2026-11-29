@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
+using System.Windows.Interop;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using CyberSnap.UI;
@@ -96,30 +97,68 @@ internal static partial class Program
         var picker = OpenPreviewColorPicker(preview, button);
         foreach (string name in new[] { "_boxHex", "_boxR", "_boxG", "_boxB", "_boxH", "_boxS", "_boxV" })
         {
-            // The preview closes the picker whenever it deactivates or moves, so a check that reads
-            // seven fields in a row can be holding a popup that is already gone: reopen it and
-            // re-read the field from the picker the preview hosts now.
-            if (PresentationSource.FromVisual(picker) is null)
+            // The preview closes its picker on Deactivated and LocationChanged, and changing DPI
+            // moves the window while these seven fields are being read. Re-open the picker and
+            // re-read the field when its popup closes instead of focusing a detached TextBox.
+            for (int attempt = 0; ; attempt++)
+            {
+                var input = (TextBox)Field(picker, name);
+                bool attached = PresentationSource.FromVisual(input) is not null;
+                if (attached)
+                {
+                    // A picker that closes and reopens under a focus change can still be applying
+                    // its themed template, so wait for the parts this check reads. A popup that
+                    // closes during that wait is retried instead of reported as a template error.
+                    try
+                    {
+                        AwaitCondition(() => input.Background is SolidColorBrush
+                                && input.Template?.FindName("InputBorder", input) is Border,
+                            $"{name} finishes applying its themed input template", 3000);
+                    }
+                    catch (TimeoutException) when (PresentationSource.FromVisual(input) is null)
+                    {
+                    }
+                    attached = PresentationSource.FromVisual(input) is not null;
+                }
+                if (attached)
+                {
+                    var normal = ((SolidColorBrush)input.Background).Color;
+                    input.BringIntoView(); Pump();
+                    if (PresentationSource.FromVisual(input) is not null)
+                    {
+                        if (attempt < 4 && !TryFocusWithOwnerActive(input))
+                        {
+                            picker = OpenPreviewColorPicker(preview, button);
+                            continue;
+                        }
+                        var sourceHwnd = PresentationSource.FromVisual(input) is HwndSource inputSource ? inputSource.Handle : IntPtr.Zero;
+                        string focusDescription = $"{name} remains editable by keyboard (visible={input.IsVisible}, enabled={input.IsEnabled}, source={PresentationSource.FromVisual(input) is not null}, foreground={GetForegroundWindow()}, sourceHwnd={sourceHwnd}, focused={Keyboard.FocusedElement?.GetType().Name})";
+                        FocusWithOwnerActive(preview, input, focusDescription);
+                        Pump();
+                        if (PresentationSource.FromVisual(input) is null)
+                        {
+                            if (attempt < 4)
+                            {
+                                picker = OpenPreviewColorPicker(preview, button);
+                                continue;
+                            }
+                            FocusWithOwnerActive(preview, input, focusDescription);
+                        }
+                        MovePickerPointer(input, new Point(input.ActualWidth / 2, input.ActualHeight / 2)); input.UpdateLayout();
+                        var border = (Border)input.Template.FindName("InputBorder", input);
+                        Assert(input.IsMouseOver && input.IsKeyboardFocusWithin
+                            && ((SolidColorBrush)border.Background).Color == normal
+                            && ((SolidColorBrush)border.BorderBrush).Color == CyberSnap.UI.Theme.Accent
+                            && !VisualDescendants(input).OfType<Button>().Any(button => button.IsVisible),
+                            $"{name} keeps its input background under hover and focus, with an accent border and no clear overlay");
+                        break;
+                    }
+                }
+                if (attempt >= 4)
+                    FocusWithOwnerActive(preview, input,
+                        $"{name} remains editable by keyboard (visible={input.IsVisible}, enabled={input.IsEnabled}, source={PresentationSource.FromVisual(input) is not null})");
                 picker = OpenPreviewColorPicker(preview, button);
-            var input = (TextBox)Field(picker, name);
-            // A picker that closes and reopens under a focus change can still be applying its
-            // themed template, so wait for the parts this check reads instead of assuming they
-            // are ready the instant the popup reports itself open.
-            AwaitCondition(() => input.Background is SolidColorBrush
-                    && input.Template?.FindName("InputBorder", input) is Border,
-                $"{name} finishes applying its themed input template", 3000);
-            var normal = ((SolidColorBrush)input.Background).Color;
-            input.BringIntoView(); Pump();
-            FocusWithOwnerActive(preview, input,
-                $"{name} remains editable by keyboard (visible={input.IsVisible}, enabled={input.IsEnabled}, source={PresentationSource.FromVisual(input) is not null})");
-            Pump();
-            MovePickerPointer(input, new Point(input.ActualWidth / 2, input.ActualHeight / 2)); input.UpdateLayout();
-            var border = (Border)input.Template.FindName("InputBorder", input);
-            Assert(input.IsMouseOver && input.IsKeyboardFocusWithin
-                && ((SolidColorBrush)border.Background).Color == normal
-                && ((SolidColorBrush)border.BorderBrush).Color == CyberSnap.UI.Theme.Accent
-                && !VisualDescendants(input).OfType<Button>().Any(button => button.IsVisible),
-                $"{name} keeps its input background under hover and focus, with an accent border and no clear overlay");
+            }
         }
         return picker;
     }

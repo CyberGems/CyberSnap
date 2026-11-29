@@ -29,9 +29,27 @@ public partial class CapturePreviewDialog
                 || target.IsAncestorOf(source))) return;
             ClosePreviewBackgroundColorPicker(restoreFocus: false);
         };
-        Deactivated += (_, _) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
+        Deactivated += (_, _) =>
+        {
+            // ShowPreviewColorPicker moves keyboard focus into the popup, which deactivates this
+            // window even though the user is still using the picker. Keep it open while its own
+            // native window holds the foreground; a real switch to another app still closes it.
+            if (IsPreviewPickerInteractive()) return;
+            ClosePreviewBackgroundColorPicker(restoreFocus: false);
+        };
         LocationChanged += (_, _) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
         Closed += (_, _) => ClosePreviewBackgroundColorPicker(restoreFocus: false);
+    }
+
+    private bool IsPreviewPickerInteractive()
+    {
+        if (_previewBackgroundColorPopup?.IsOpen != true) return false;
+        IntPtr foreground = User32.GetForegroundWindow();
+        if (foreground == IntPtr.Zero) return false;
+        if (PresentationSource.FromVisual(_previewBackgroundColorPicker) is HwndSource popupSource
+            && foreground == popupSource.Handle) return true;
+        return PresentationSource.FromVisual(this) is HwndSource ownerSource
+            && foreground == ownerSource.Handle;
     }
 
     private void PreviewBackgroundBtn_Changed(object sender, RoutedEventArgs e)

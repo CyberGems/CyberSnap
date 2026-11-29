@@ -1,6 +1,8 @@
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
+using System.Windows.Interop;
+using CyberSnap.Native;
 using CyberSnap.UI;
 
 internal static partial class Program
@@ -11,20 +13,29 @@ internal static partial class Program
     private static void FocusWithOwnerActive(FrameworkElement picker, UIElement field, string description)
         => FocusWithOwnerActive(Window.GetWindow(picker), field, description);
 
-    // Popup content does not resolve through Window.GetWindow when its tree is not rooted in a
-    // window, so callers that hold the owner pass it explicitly.
-    private static void FocusWithOwnerActive(Window owner, UIElement field, string description)
+    // A field whose popup closed is detached from the presentation source and can never take
+    // focus. Report that separately so callers can reopen the picker and re-read the field
+    // instead of asserting against a stale TextBox.
+    private static bool TryFocusWithOwnerActive(UIElement field)
     {
         bool focused = field.Focus();
         for (int attempt = 0; attempt < 5 && !focused; attempt++)
         {
-            if (owner is not null) owner.Activate();
+            // Popup fields live in their own top-level window. Activating the preview owner here
+            // would steal the foreground from that popup and keep WPF from focusing its fields.
+            if (PresentationSource.FromVisual(field) is not HwndSource source) return false;
+            User32.SetForegroundWindow(source.Handle);
             Pump();
             Thread.Sleep(20);
             focused = field.Focus();
         }
-        Assert(focused, description + $" (ownerActive={owner?.IsActive})");
+        return focused;
     }
+
+    // Popup content does not resolve through Window.GetWindow, so the owner is kept only for the
+    // diagnostic state in the assertion; activation uses the field's own top-level window.
+    private static void FocusWithOwnerActive(Window owner, UIElement field, string description)
+        => Assert(TryFocusWithOwnerActive(field), description + $" (ownerActive={owner?.IsActive})");
 
     // Clicking a preview color button creates the picker, but the preview closes it again as soon
     // as it loses focus (CapturePreviewDialog.Background closes on Deactivated and LocationChanged
