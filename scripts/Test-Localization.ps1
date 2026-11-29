@@ -219,10 +219,11 @@ if ($locales.Contains($defaultLocale)) {
     foreach ($key in $locales[$defaultLocale].Keys) { [void]$requiredBilingualCatalog.Add($key) }
 }
 
-$translationReferenceCatalog = New-StringSet
-if ($locales.Contains($translationReferenceLocale)) {
-    foreach ($key in $locales[$translationReferenceLocale].Keys) { [void]$translationReferenceCatalog.Add($key) }
-}
+# Every shipped locale must cover the English catalog. Spanish is the source
+# text for translating (see $referenceText below), but its retained/legacy keys
+# are not part of the requirement: forcing secondary locales to translate them
+# would resurrect strings that no longer exist in the interface.
+$translationReferenceCatalog = $requiredBilingualCatalog
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -233,14 +234,15 @@ $unverifiedKeys = [ordered]@{}
 foreach ($localeName in $locales.Keys) {
     $values = $locales[$localeName]
     $isCoreLocale = $localeName -in $defaultLocale, $translationReferenceLocale
-    $coverageCatalog = if ($isCoreLocale) { $requiredBilingualCatalog } else { $translationReferenceCatalog }
+    $coverageCatalog = $requiredBilingualCatalog
     $missing = @($coverageCatalog | Where-Object { -not $values.ContainsKey($_) } | Sort-Object)
     $unverified = @($values.Keys | Where-Object { -not $coverageCatalog.Contains($_) } | Sort-Object)
     $unverifiedKeys[$localeName] = $unverified
-    if ($isCoreLocale) {
-        foreach ($missingKey in $missing) {
-            $requiredMissingKeys.Add([pscustomobject]@{ Locale = $localeName; Key = $missingKey })
-        }
+    # A shipped locale at partial coverage is not "in progress": it renders
+    # English strings inside an otherwise translated interface, which is the
+    # state this guard exists to prevent. Treat every gap as a structural error.
+    foreach ($missingKey in $missing) {
+        $requiredMissingKeys.Add([pscustomobject]@{ Locale = $localeName; Key = $missingKey })
     }
 
     foreach ($entry in $values.GetEnumerator()) {
@@ -349,7 +351,7 @@ foreach ($localeName in @('en', 'es')) {
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
 $hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
-    Write-Error "Localization audit found $hardFailureCount structural error(s). Missing EN/ES keys are errors; incomplete secondary locales and retained/unverified keys are warnings."
+    Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full; retained/unverified keys are reported but never required."
     exit 1
 }
 

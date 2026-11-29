@@ -15,34 +15,18 @@ public static class LocalizationService
     public const string AutoLanguageCode = "auto";
     public const string DefaultLanguageCode = "en";
 
+    // Shipped interface languages. Every entry here must have a locale file at
+    // full key coverage; Test-Localization.ps1 fails otherwise. Adding a
+    // language requires a reviewer who can verify the translated text, not just
+    // a complete file.
     private static readonly LocalizationLanguage[] BuiltInLanguages =
     [
         new(DefaultLanguageCode, "English", "English", false),
-        new("ar", "Arabic", "العربية", true),
-        new("ca", "Catalan", "Català", false),
-        new("cs", "Czech", "Čeština", false),
-        new("da", "Danish", "Dansk", false),
         new("de", "German", "Deutsch", false),
-        new("el", "Greek", "Ελληνικά", false),
         new("es", "Spanish", "Español", false),
-        new("fi", "Finnish", "Suomi", false),
         new("fr", "French", "Français", false),
-        new("hi", "Hindi", "हिन्दी", false),
-        new("id", "Indonesian", "Indonesia", false),
         new("it", "Italian", "Italiano", false),
-        new("ja", "Japanese", "日本語", false),
-        new("ko", "Korean", "한국어", false),
-        new("nb", "Norwegian Bokmål", "Norsk bokmål", false),
-        new("nl", "Dutch", "Nederlands", false),
-        new("pl", "Polish", "Polski", false),
         new("pt-BR", "Portuguese (Brazil)", "Português (Brasil)", false),
-        new("sv", "Swedish", "Svenska", false),
-        new("th", "Thai", "ไทย", false),
-        new("tr", "Turkish", "Türkçe", false),
-        new("uk", "Ukrainian", "Українська", false),
-        new("vi", "Vietnamese", "Tiếng Việt", false),
-        new("zh-Hans", "Chinese (Simplified)", "简体中文", false),
-        new("zh-Hant", "Chinese (Traditional)", "繁體中文", false),
     ];
 
     private static readonly DependencyProperty SourceTextProperty =
@@ -110,21 +94,12 @@ public static class LocalizationService
 
     private static string NormalizeLanguageAlias(string languageCode)
     {
-        if (languageCode.StartsWith("zh", StringComparison.OrdinalIgnoreCase))
-        {
-            return languageCode.Equals("zh-TW", StringComparison.OrdinalIgnoreCase) ||
-                   languageCode.Equals("zh-HK", StringComparison.OrdinalIgnoreCase) ||
-                   languageCode.Equals("zh-MO", StringComparison.OrdinalIgnoreCase) ||
-                   languageCode.Equals("zh-Hant", StringComparison.OrdinalIgnoreCase)
-                ? "zh-Hant"
-                : "zh-Hans";
-        }
-
+        // Portuguese is the only shipped language whose neutral culture code
+        // differs from its file name. Removed languages (Chinese, Norwegian,
+        // Arabic and the rest) have no alias: an unknown culture falls through
+        // to the auto-detect path instead of pointing at a missing file.
         if (languageCode.Equals("pt", StringComparison.OrdinalIgnoreCase))
             return "pt-BR";
-
-        if (languageCode.Equals("no", StringComparison.OrdinalIgnoreCase))
-            return "nb";
 
         return languageCode;
     }
