@@ -255,6 +255,7 @@ namespace CyberSnap.UI
             // stops (or leaves), the countdown resumes from the preserved remaining time.
             PreviewMouseMove += (_, _) => OnWindowCursorMoved();
             MouseLeave += (_, _) => OnWindowCursorLeft();
+            DpiChanged += (_, _) => UpdateZoomCursor();
             // Hovering Done: hide the timer, nudge the chevron right, and (if still
             // "Processing") fast-forward the pill simulation so the CTA is ready to click.
             CancelBtn.MouseEnter += (_, _) => OnPrimaryButtonMouseEnter();
@@ -2043,7 +2044,7 @@ namespace CyberSnap.UI
             bool canPan = !_zoomToFit
                 && (ZoomViewport.ScrollableWidth > 1 || ZoomViewport.ScrollableHeight > 1);
             if (!_isPanning)
-                ZoomViewport.Cursor = canPan ? System.Windows.Input.Cursors.SizeAll : System.Windows.Input.Cursors.Arrow;
+                ZoomViewport.Cursor = canPan ? CursorFactory.GetWpfGrabCursor(this) : System.Windows.Input.Cursors.Arrow;
         }
 
         private void PreviewControls_SizeChanged(object sender, SizeChangedEventArgs e)
@@ -2240,7 +2241,7 @@ namespace CyberSnap.UI
                 _panStartHorizontalOffset = ZoomViewport.HorizontalOffset;
                 _panStartVerticalOffset = ZoomViewport.VerticalOffset;
                 ZoomViewport.CaptureMouse();
-                ZoomViewport.Cursor = System.Windows.Input.Cursors.SizeAll;
+                ZoomViewport.Cursor = CursorFactory.GetWpfGrabbingCursor(this);
                 e.Handled = true;
             }
         }

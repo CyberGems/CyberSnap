@@ -2022,6 +2022,15 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         base.Dispose(disposing);
     }
 
+    protected override void OnDpiChangedAfterParent(EventArgs e)
+    {
+        base.OnDpiChangedAfterParent(e);
+        if (_isPanning)
+            Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
+        else if (_activeTool == CanvasTool.Pan)
+            UpdateCursor();
+    }
+
     private const int WM_LBUTTONDBLCLK = 0x0203;
 
     protected override void WndProc(ref Message m)

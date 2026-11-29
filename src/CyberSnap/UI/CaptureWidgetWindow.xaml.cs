@@ -87,7 +87,11 @@ public partial class CaptureWidgetWindow : Window
         // Re-rasterize icons when the render DPI changes (monitor moves), but AFTER the
         // move settles: re-rasterizing synchronously inside the DPI transition deformed
         // the peek mid-flight when following the cursor across monitors.
-        DpiChanged += (_, _) => Dispatcher.BeginInvoke(LoadIcons, DispatcherPriority.ApplicationIdle);
+        DpiChanged += (_, _) => Dispatcher.BeginInvoke(() =>
+        {
+            LoadIcons();
+            ApplyDragStripCursors();
+        }, DispatcherPriority.ApplicationIdle);
 
         // Inset the content so the transparent halo around it (window grown by ShadowMargin)
         // is free for the drop shadow to render into. The docked side gets no halo (see ShadowHalo).
@@ -138,6 +142,7 @@ public partial class CaptureWidgetWindow : Window
 
         Loaded += OnLoaded;
         SourceInitialized += OnSourceInitialized;
+        ApplyDragStripCursors();
         Closed += OnClosed;
         SettingsService.AutoCopyPreferencesChanged += OnDeliveryPreferencesChanged;
         SettingsService.SettingsChanged += OnDeliveryPreferencesChanged;
@@ -1174,6 +1179,13 @@ public partial class CaptureWidgetWindow : Window
         }
     }
 
+    private void ApplyDragStripCursors()
+    {
+        var grab = CursorFactory.GetWpfGrabCursor(this);
+        TopDragStrip.Cursor = grab;
+        BottomDragStrip.Cursor = grab;
+    }
+
     private void ArmWidgetDrag(MouseButtonEventArgs e)
     {
         _hoverDelayTimer.Stop();
@@ -1183,8 +1195,9 @@ public partial class CaptureWidgetWindow : Window
         _dragStartOffset = _settings.WidgetDockPositionOffset;
         RememberDragMonitor(ResolveTargetScreen(PopupWindowHelper.GetSortedScreens(), _settings.WidgetMonitorIndex, cursor));
         CaptureMouse();
-        Cursor = System.Windows.Input.Cursors.SizeAll;
-        Mouse.OverrideCursor = System.Windows.Input.Cursors.SizeAll;
+        var grabbing = CursorFactory.GetWpfGrabbingCursor(this);
+        Cursor = grabbing;
+        Mouse.OverrideCursor = grabbing;
         ForceCursor = true;
         e.Handled = true;
     }

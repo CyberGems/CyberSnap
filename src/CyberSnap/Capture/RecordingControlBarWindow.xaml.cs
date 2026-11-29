@@ -159,6 +159,12 @@ public sealed partial class RecordingControlBarWindow : Window
 
         // ── Rounded corners + no-activate + owner-window for z-order ──
         CyberSnapWindowChrome.ApplyRoundedCorners(this, UiChrome.ToolbarCornerRadius);
+        DpiChanged += (_, _) =>
+        {
+            GripBtn.Cursor = CyberSnap.Helpers.CursorFactory.GetWpfGrabCursor(this);
+            if (_isMini && !_isEncoding)
+                OuterShell.Cursor = CyberSnap.Helpers.CursorFactory.GetWpfGrabCursor(this);
+        };
         SourceInitialized += (_, _) =>
         {
             PopupWindowHelper.ApplyNoActivateChrome(this);
@@ -630,6 +636,8 @@ public sealed partial class RecordingControlBarWindow : Window
 
         _isBarDragging = true;
         CaptureMouse();
+        Cursor = CyberSnap.Helpers.CursorFactory.GetWpfGrabbingCursor(this);
+        ForceCursor = true;
         e.Handled = true;
     }
 
@@ -685,6 +693,8 @@ public sealed partial class RecordingControlBarWindow : Window
     private void EndBarDrag()
     {
         _isBarDragging = false;
+        ForceCursor = false;
+        ClearValue(CursorProperty);
         if (IsMouseCaptured)
             ReleaseMouseCapture();
         AssertBarTopmost();
@@ -803,6 +813,7 @@ public sealed partial class RecordingControlBarWindow : Window
         UpdateFormatBadge();
         UpdateDividers();
         EnsureStorageSlotWidth();
+        GripBtn.Cursor = CyberSnap.Helpers.CursorFactory.GetWpfGrabCursor(this);
     }
 
     private void UpdateDividers()

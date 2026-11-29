@@ -110,6 +110,7 @@ namespace CyberSnap.UI
             
             ApplyTheme();
             SetupPreviewZoom();
+            DpiChanged += (_, _) => UpdateZoomCursor();
             
             LocalizationService.ApplyCurrentCulture(settingsService.Settings.InterfaceLanguage);
             LocalizationService.ApplyTo(this, settingsService.Settings.InterfaceLanguage);

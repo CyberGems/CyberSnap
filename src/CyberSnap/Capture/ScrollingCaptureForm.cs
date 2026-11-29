@@ -336,7 +336,7 @@ public sealed partial class ScrollingCaptureForm : Form
         if (_isHandleDragging && _controlBar is not null)
         {
             if (_handleDragIndex == 8)
-                Cursor = CursorFactory.GrabbingCursor;
+                Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
             ApplyHandleDrag(e.Location);
             return;
         }
@@ -356,7 +356,7 @@ public sealed partial class ScrollingCaptureForm : Form
                 };
             }
             else if (_selection.Contains(e.Location))
-                Cursor = CursorFactory.GrabCursor;
+                Cursor = CursorFactory.GetGrabCursor(DeviceDpi);
             else
                 Cursor = Cursors.Default;
             UpdateMoveBadgeHover(e.Location);
@@ -1993,7 +1993,7 @@ public sealed partial class ScrollingCaptureForm : Form
                 _barDragMoved = false;
                 _barDragOffset = e.Location;
                 try { Capture = true; } catch { }
-                Cursor = CursorFactory.GrabbingCursor;
+                Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
                 HideChromeToolTip();
             }
         }
@@ -2022,7 +2022,7 @@ public sealed partial class ScrollingCaptureForm : Form
                 // Commit continuously: MouseUp can be lost without mouse capture
                 // (TransparencyKey form), which used to snap the bar back on Start.
                 _customLocation = Location;
-                Cursor = CursorFactory.GrabbingCursor;
+                Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
                 return;
             }
 
@@ -2033,7 +2033,7 @@ public sealed partial class ScrollingCaptureForm : Form
             _modeComboHovered = !_isCapturing && _modeComboRect.Contains(e.Location);
 
             bool gripHovered = _hoveredRect != null && _hoveredRect.Value == _gripRect;
-            Cursor = gripHovered ? Cursors.SizeAll
+            Cursor = gripHovered ? CursorFactory.GetGrabCursor(DeviceDpi)
                 : _hoveredRect != null || _modeComboHovered ? Cursors.Hand : Cursors.Default;
 
             if (_hoveredRect != prev)

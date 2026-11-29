@@ -1910,7 +1910,7 @@ public sealed partial class RegionOverlayForm : Form
         _confirmDragStart = location;
         _confirmDragOffset = new Point(location.X - _confirmRect.X, location.Y - _confirmRect.Y);
         _confirmDragStartRect = _confirmRect;
-        Cursor = CursorFactory.GrabbingCursor;
+        Cursor = FormGrabbingCursor;
         HideToolbarTooltip();
         HideConfirmDocksForFrameManip();
     }

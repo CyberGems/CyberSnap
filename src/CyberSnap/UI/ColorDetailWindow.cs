@@ -379,7 +379,7 @@ internal sealed class ColorDetailWindow : Window
         _headerDragging = true;
         _headerDragOffset = e.GetPosition(this);
         try { Mouse.Capture(this, System.Windows.Input.CaptureMode.Element); } catch { }
-        Cursor = System.Windows.Input.Cursors.SizeAll;
+        Cursor = CyberSnap.Helpers.CursorFactory.GetWpfGrabbingCursor(this);
         e.Handled = true;
     }
 

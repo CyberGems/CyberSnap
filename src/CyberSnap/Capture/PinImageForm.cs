@@ -84,6 +84,7 @@ public sealed class PinImageForm : Form
         Size = ScaledSize(_scale);
         Location = new Point(anchor.X - Width / 2, anchor.Y - Height / 2);
         KeepReachable();
+        UpdatePinCursor(PointToClient(System.Windows.Forms.Cursor.Position));
         _hoverTimer.Tick += (_, _) =>
         {
             if (_disposed) return;
@@ -228,6 +229,7 @@ public sealed class PinImageForm : Form
         e.Cancel = true;
         base.OnDpiChanged(e);
         UpdateShadow(positionChanged: true);
+        UpdatePinCursor(PointToClient(System.Windows.Forms.Cursor.Position));
         Invalidate();
     }
 
@@ -292,6 +294,21 @@ public sealed class PinImageForm : Form
         base.OnPaint(e);
     }
 
+    private void UpdatePinCursor(Point location)
+    {
+        if (_dragStart.HasValue)
+        {
+            Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
+            return;
+        }
+        if (Array.Exists(_buttons, rect => rect.Contains(location)))
+        {
+            Cursor = Cursors.Hand;
+            return;
+        }
+        Cursor = CursorFactory.GetGrabCursor(DeviceDpi);
+    }
+
     protected override void OnMouseDown(MouseEventArgs e)
     {
         if (e.Button == MouseButtons.Right) { OpenMenu(e.Location); return; }
@@ -305,6 +322,7 @@ public sealed class PinImageForm : Form
             _dragStart = System.Windows.Forms.Cursor.Position;
             _dragOrigin = Location;
             Capture = true;
+            UpdatePinCursor(e.Location);
         }
         base.OnMouseDown(e);
     }
@@ -316,19 +334,26 @@ public sealed class PinImageForm : Form
             var pointer = System.Windows.Forms.Cursor.Position;
             Location = new Point(_dragOrigin.X + pointer.X - start.X, _dragOrigin.Y + pointer.Y - start.Y);
         }
-        _hover = true; Invalidate();
+        _hover = true;
+        UpdatePinCursor(e.Location);
+        Invalidate();
         base.OnMouseMove(e);
     }
 
     protected override void OnMouseUp(MouseEventArgs e)
     {
         _dragStart = null; Capture = false;
+        UpdatePinCursor(e.Location);
         base.OnMouseUp(e);
     }
 
     protected override void OnMouseCaptureChanged(EventArgs e)
     {
-        if (!Capture) _dragStart = null;
+        if (!Capture)
+        {
+            _dragStart = null;
+            UpdatePinCursor(PointToClient(System.Windows.Forms.Cursor.Position));
+        }
         base.OnMouseCaptureChanged(e);
     }
 

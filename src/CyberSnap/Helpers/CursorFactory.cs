@@ -1,12 +1,105 @@
+using System.Collections.Concurrent;
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using Microsoft.Win32.SafeHandles;
 
 namespace CyberSnap.Helpers;
 
 internal static class CursorFactory
 {
+    private const int SmCxCursor = 13;
+
+    private static readonly ConcurrentDictionary<(bool Closed, int DpiBucket), Cursor> GrabCache = new();
+    private static readonly ConcurrentDictionary<(bool Closed, int DpiBucket), System.Windows.Input.Cursor> WpfGrabCache = new();
+
+    private static readonly Color GrabCreaseDark = Color.FromArgb(0xFF, 0x38, 0x38, 0x38);
+    private static readonly Color GrabCreaseMid = Color.FromArgb(0xFF, 0x78, 0x78, 0x78);
+    private static readonly Color GrabCreaseLight = Color.FromArgb(0xFF, 0xC8, 0xC8, 0xC8);
+
+    // 120 DPI (125%): pixel-matched 18x18 open hand and 14x14 closed fist inside a 32x32 cursor.
+    // Both anchor their 7px wrist base at x=13..19, y=24 with a shared palm hotspot at (16, 17).
+    private static readonly string[] GrabOpen120 =
+    [
+        ".........KK.......",
+        ".....KK.KWWKKK....",
+        "....KWLKKWWKWWK...",
+        "....KWWMDWWKWWK...",
+        "....KMWLMWWKWWKKK.",
+        ".....KWLMWWKWWDMwK".Replace('w', 'W'),
+        ".....KWWMWWKWWKWWK",
+        ".....KWWDWWDWWDWLK",
+        ".KKK.KWWWWWLWLMWMK",
+        "KWWMDMWWWWWWWWWWK.",
+        "KWWWWMWWWWWWWWWWK.",
+        ".KWWWWKWWWWWWWWLK.",
+        "..KLWWWWWWWWWWWK..",
+        "...KLWWWWWWWWWWK..",
+        "....KWWWWWWWWWK...",
+        ".....KWWWWWWWWK...",
+        ".....KLWWWWWLK....",
+        "......KKKKKKK.....",
+    ];
+
+    private static readonly string[] GrabClosed120 =
+    [
+        "......KK......",
+        "...KKDWWKKK...",
+        "..KWWMWWDWWK..",
+        "..KWWDWWDWWDK.",
+        "..KWWWWWLWLMWK",
+        ".KMWWWWWWWWWWK",
+        "KWMWWWWWWWWWWK",
+        "KWWKWWWWWWWWLK",
+        "KWWWWWWWWWWWK.",
+        "KLWWWWWWWWWWK.",
+        ".KWWWWWWWWWK..",
+        "..KWWWWWWWWK..",
+        "..KLWWWWWLK...",
+        "...KKKKKKK....",
+    ];
+
+    // 96 DPI (100%): pixel-crafted 16x16 open hand and 13x13 closed fist inside a 32x32 cursor.
+    // Both anchor their 6px wrist base at x=13..18, y=23 with a shared palm hotspot at (16, 16).
+    private static readonly string[] GrabOpen96 =
+    [
+        "........KK......",
+        "....KK.KWWKK....",
+        "...KWWKKWWKWWK..",
+        "...KWWDKWWKWWKK.",
+        "...KWWKMWWKWWKWK",
+        "....KWWDWWDWWDWK",
+        "....KWWMWWDWWDWK",
+        ".KK.KWWWWWLWLMWK",
+        "KWWDMWWWWWWWWWK.",
+        "KWWWMKWWWWWWWWK.",
+        ".KWWWKWWWWWWWLK.",
+        "..KLWWWWWWWWWWK.",
+        "...KWWWWWWWWWK..",
+        "....KWWWWWWWWK..",
+        "....KLWWWWWLK...",
+        ".....KKKKKKK....",
+    ];
+
+    private static readonly string[] GrabClosed96 =
+    [
+        ".....KK......",
+        "..KKDWWKKK...",
+        ".KWWMWWDWWK..",
+        ".KWWDWWDWWDK.",
+        ".KWWWWWLWLMWK",
+        "KMWWWWWWWWWWK",
+        "KWWKWWWWWWWLK",
+        "KWWWWWWWWWWK.",
+        "KLWWWWWWWWWK.",
+        ".KWWWWWWWWK..",
+        ".KWWWWWWWWK..",
+        ".KLWWWWWLK...",
+        "..KKKKKKK....",
+    ];
+
     private static Cursor? _eraserCursor;
     private static Cursor? _eyedropperCursor;
     private static Cursor? _precisionCursor;
@@ -57,11 +150,350 @@ internal static class CursorFactory
 
     public static Cursor PanCursor => GrabCursor;
 
-    // Drag ("grab") and dragging ("grabbing") now use the traditional 4-way move cross
-    // (SizeAll) instead of the hand icon, per user request.
-    public static Cursor GrabCursor => Cursors.SizeAll;
+    public static Cursor GrabCursor => GetGrabCursor(GetSystemDpi());
 
-    public static Cursor GrabbingCursor => Cursors.SizeAll;
+    public static Cursor GrabbingCursor => GetGrabbingCursor(GetSystemDpi());
+
+    public static Cursor GetPanCursor(int dpi) => GetGrabCursor(dpi);
+
+    public static Cursor GetGrabCursor(int dpi) => GetOrCreateGrabCursor(closed: false, dpi);
+
+    public static Cursor GetGrabbingCursor(int dpi) => GetOrCreateGrabCursor(closed: true, dpi);
+
+    public static System.Windows.Input.Cursor GetWpfGrabCursor(int dpi) => GetOrCreateWpfGrabCursor(closed: false, dpi);
+
+    public static System.Windows.Input.Cursor GetWpfGrabbingCursor(int dpi) => GetOrCreateWpfGrabCursor(closed: true, dpi);
+
+    public static System.Windows.Input.Cursor GetWpfGrabCursor(System.Windows.Media.Visual? visual = null)
+        => GetWpfGrabCursor(GetVisualDpi(visual));
+
+    public static System.Windows.Input.Cursor GetWpfGrabbingCursor(System.Windows.Media.Visual? visual = null)
+        => GetWpfGrabbingCursor(GetVisualDpi(visual));
+
+    private static int GetVisualDpi(System.Windows.Media.Visual? visual)
+    {
+        if (visual is null)
+            return GetSystemDpi();
+
+        try
+        {
+            var dpiScale = System.Windows.Media.VisualTreeHelper.GetDpi(visual);
+            int px = (int)Math.Round(dpiScale.PixelsPerInchX);
+            if (px > 0)
+                return px;
+        }
+        catch
+        {
+            // Fall back to system DPI when the visual has no presentation source.
+        }
+        return GetSystemDpi();
+    }
+
+    private static int GetSystemDpi()
+    {
+        try
+        {
+            int dpi = (int)GetDpiForSystem();
+            if (dpi > 0)
+                return dpi;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // Fallback for older Windows builds without GetDpiForSystem.
+        }
+        return 96;
+    }
+
+    private static int NormalizeGrabDpi(int dpi)
+    {
+        if (dpi <= 0)
+            return 96;
+
+        return dpi switch
+        {
+            <= 108 => 96,
+            <= 132 => 120,
+            _ => dpi,
+        };
+    }
+
+    private static int GetGrabCursorSize(int dpi)
+    {
+        try
+        {
+            int metric = GetSystemMetricsForDpi(SmCxCursor, (uint)dpi);
+            if (metric is >= 32 and <= 128)
+                return metric;
+        }
+        catch (EntryPointNotFoundException)
+        {
+            // Fallback for older Windows builds without GetSystemMetricsForDpi.
+        }
+
+        return dpi switch
+        {
+            <= 120 => 32,
+            <= 144 => 48,
+            _ => 64,
+        };
+    }
+
+    private static Cursor GetOrCreateGrabCursor(bool closed, int dpi)
+    {
+        int bucket = NormalizeGrabDpi(dpi);
+        return GrabCache.GetOrAdd((closed, bucket), static key => CreateWinFormsGrabCursor(key.Closed, key.DpiBucket));
+    }
+
+    private static System.Windows.Input.Cursor GetOrCreateWpfGrabCursor(bool closed, int dpi)
+    {
+        int bucket = NormalizeGrabDpi(dpi);
+        return WpfGrabCache.GetOrAdd((closed, bucket), static key => CreateWpfGrabCursor(key.Closed, key.DpiBucket));
+    }
+
+    private static IntPtr CreateGrabCursorHandle(bool closed, int dpi, out Cursor fallback)
+    {
+        fallback = Cursors.Hand;
+        using var bmp = RenderGrabBitmap(closed, dpi, out var hotspot);
+        IntPtr hIcon = bmp.GetHicon();
+        try
+        {
+            var iconInfo = new IconInfo();
+            if (GetIconInfo(hIcon, ref iconInfo))
+            {
+                try
+                {
+                    iconInfo.fIcon = false;
+                    iconInfo.xHotspot = hotspot.X;
+                    iconInfo.yHotspot = hotspot.Y;
+                    return CreateIconIndirect(ref iconInfo);
+                }
+                finally
+                {
+                    if (iconInfo.hbmMask != IntPtr.Zero)
+                        DeleteObject(iconInfo.hbmMask);
+                    if (iconInfo.hbmColor != IntPtr.Zero)
+                        DeleteObject(iconInfo.hbmColor);
+                }
+            }
+        }
+        finally
+        {
+            DestroyIcon(hIcon);
+        }
+        return IntPtr.Zero;
+    }
+
+    private static Cursor CreateWinFormsGrabCursor(bool closed, int dpi)
+    {
+        IntPtr handle = CreateGrabCursorHandle(closed, dpi, out var fallback);
+        return handle != IntPtr.Zero ? new Cursor(handle) : fallback;
+    }
+
+    private static System.Windows.Input.Cursor CreateWpfGrabCursor(bool closed, int dpi)
+    {
+        IntPtr handle = CreateGrabCursorHandle(closed, dpi, out _);
+        if (handle == IntPtr.Zero)
+            return System.Windows.Input.Cursors.Hand;
+
+        var safeHandle = new SafeCursorHandle(handle);
+        return System.Windows.Interop.CursorInteropHelper.Create(safeHandle);
+    }
+
+    internal static Bitmap RenderGrabBitmap(bool closed, int dpi, out Point hotspot)
+    {
+        int effectiveDpi = NormalizeGrabDpi(dpi);
+        int size = GetGrabCursorSize(effectiveDpi);
+        var bmp = new Bitmap(size, size, PixelFormat.Format32bppArgb);
+
+        if (effectiveDpi <= 108)
+        {
+            int offset = (size - 32) / 2;
+            hotspot = new Point(16 + offset, 16 + offset);
+            DrawGrabSprite(bmp, closed ? GrabClosed96 : GrabOpen96, (closed ? 11 : 8) + offset, (closed ? 11 : 8) + offset);
+            return bmp;
+        }
+
+        if (effectiveDpi <= 132)
+        {
+            int offset = (size - 32) / 2;
+            hotspot = new Point(16 + offset, 17 + offset);
+            DrawGrabSprite(bmp, closed ? GrabClosed120 : GrabOpen120, (closed ? 10 : 7) + offset, (closed ? 11 : 7) + offset);
+            return bmp;
+        }
+
+        hotspot = new Point(size / 2, size / 2);
+        DrawGrabVector(bmp, closed, size, effectiveDpi);
+        return bmp;
+    }
+
+    private static void DrawGrabSprite(Bitmap bmp, string[] rows, int originX, int originY)
+    {
+        for (int y = 0; y < rows.Length; y++)
+        {
+            string row = rows[y];
+            for (int x = 0; x < row.Length; x++)
+            {
+                Color color = row[x] switch
+                {
+                    'K' => Color.Black,
+                    'D' => GrabCreaseDark,
+                    'M' => GrabCreaseMid,
+                    'L' => GrabCreaseLight,
+                    'W' => Color.White,
+                    _ => Color.Transparent,
+                };
+                if (color.A != 0)
+                    bmp.SetPixel(originX + x, originY + y, color);
+            }
+        }
+    }
+
+    private static void DrawGrabVector(Bitmap bmp, bool closed, int canvasSize, int dpi)
+    {
+        using var g = Graphics.FromImage(bmp);
+        g.SmoothingMode = SmoothingMode.AntiAlias;
+        g.PixelOffsetMode = PixelOffsetMode.HighQuality;
+
+        float scale = dpi / 96f;
+        float center = canvasSize / 2f;
+        g.TranslateTransform(center, center);
+        g.ScaleTransform(scale, scale);
+
+        using var outlinePen = new Pen(Color.Black, 0.9f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+            LineJoin = LineJoin.Round,
+        };
+        using var creasePen = new Pen(Color.FromArgb(215, 0, 0, 0), 0.78f)
+        {
+            StartCap = LineCap.Round,
+            EndCap = LineCap.Round,
+            LineJoin = LineJoin.Round,
+        };
+
+        using var silhouette = BuildGrabVectorSilhouette(closed);
+        g.FillPath(Brushes.White, silhouette);
+        g.DrawPath(outlinePen, silhouette);
+
+        foreach (var crease in BuildGrabVectorCreases(closed))
+        {
+            using (crease)
+                g.DrawPath(creasePen, crease);
+        }
+    }
+
+    private static GraphicsPath BuildGrabVectorSilhouette(bool closed)
+    {
+        var path = new GraphicsPath();
+        if (!closed)
+        {
+            path.AddLines(new PointF[]
+            {
+                new(-2.8f, 6.6f),
+                new(-3.6f, 4.4f),
+                new(-6.6f, 1.8f),
+                new(-7.4f, 0.8f),
+                new(-7.3f, -0.1f),
+                new(-6.3f, -0.4f),
+                new(-5.1f, 0.2f),
+                new(-3.8f, 1.4f),
+                new(-3.8f, -4.4f),
+                new(-3.4f, -5.6f),
+                new(-2.1f, -5.6f),
+                new(-1.6f, -4.4f),
+                new(-1.5f, -2.5f),
+                new(-1.4f, -5.8f),
+                new(-0.9f, -6.8f),
+                new(0.4f, -6.8f),
+                new(0.9f, -5.8f),
+                new(1.0f, -2.6f),
+                new(1.1f, -5.2f),
+                new(1.6f, -6.2f),
+                new(2.9f, -6.2f),
+                new(3.4f, -5.1f),
+                new(3.4f, -2.1f),
+                new(3.6f, -3.5f),
+                new(4.1f, -4.4f),
+                new(5.3f, -4.3f),
+                new(5.7f, -3.2f),
+                new(5.4f, 1.6f),
+                new(4.4f, 4.4f),
+                new(3.2f, 6.6f),
+            });
+            path.CloseFigure();
+        }
+        else
+        {
+            path.AddLines(new PointF[]
+            {
+                new(-2.8f, 6.6f),
+                new(-3.9f, 4.5f),
+                new(-5.1f, 2.5f),
+                new(-5.2f, 0.7f),
+                new(-4.5f, -0.1f),
+                new(-3.7f, 0.1f),
+                new(-3.7f, -1.7f),
+                new(-3.1f, -2.5f),
+                new(-1.9f, -2.5f),
+                new(-1.4f, -1.9f),
+                new(-1.1f, -2.8f),
+                new(-0.5f, -3.4f),
+                new(0.7f, -3.4f),
+                new(1.2f, -2.6f),
+                new(1.5f, -2.5f),
+                new(2.5f, -2.7f),
+                new(3.3f, -2.2f),
+                new(3.5f, -1.5f),
+                new(3.9f, -1.6f),
+                new(4.8f, -1.4f),
+                new(5.3f, -0.5f),
+                new(5.0f, 2.2f),
+                new(4.2f, 4.5f),
+                new(3.2f, 6.6f),
+            });
+            path.CloseFigure();
+        }
+        return path;
+    }
+
+    private static IEnumerable<GraphicsPath> BuildGrabVectorCreases(bool closed)
+    {
+        if (!closed)
+        {
+            yield return GrabCreaseLine(-1.55f, -2.5f, -1.45f, -0.4f);
+            yield return GrabCreaseLine(1.05f, -2.6f, 1.0f, -0.4f);
+            yield return GrabCreaseLine(3.5f, -2.1f, 3.4f, -0.2f);
+            yield return GrabCreaseLine(-3.8f, 1.4f, -2.6f, 2.7f);
+        }
+        else
+        {
+            yield return GrabCreaseLine(-1.35f, -1.9f, -1.35f, -0.2f);
+            yield return GrabCreaseLine(1.3f, -2.5f, 1.3f, -0.3f);
+            yield return GrabCreaseLine(3.6f, -1.5f, 3.6f, -0.1f);
+            yield return GrabCreaseLine(-3.7f, 0.1f, -2.8f, 2.3f);
+        }
+    }
+
+    private static GraphicsPath GrabCreaseLine(float x1, float y1, float x2, float y2)
+    {
+        var path = new GraphicsPath();
+        path.AddLine(x1, y1, x2, y2);
+        return path;
+    }
+
+    private sealed class SafeCursorHandle : SafeHandleZeroOrMinusOneIsInvalid
+    {
+        public SafeCursorHandle(IntPtr handle) : base(ownsHandle: true) => SetHandle(handle);
+
+        protected override bool ReleaseHandle() => DestroyIcon(handle);
+    }
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern uint GetDpiForSystem();
+
+    [DllImport("user32.dll", SetLastError = true)]
+    private static extern int GetSystemMetricsForDpi(int nIndex, uint dpi);
 
     public static Cursor EraserCursor
     {

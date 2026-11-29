@@ -338,7 +338,7 @@ public sealed partial class RecordingControlBarWindow
         MiniShineRing.RadiusX = radius;
         MiniShineRing.RadiusY = radius;
         MiniShineRing.Visibility = mini && _isRecording && !UI.Motion.Disabled ? Visibility.Visible : Visibility.Collapsed;
-        OuterShell.Cursor = mini ? System.Windows.Input.Cursors.SizeAll : System.Windows.Input.Cursors.Arrow;
+        OuterShell.Cursor = mini ? CursorFactory.GetWpfGrabCursor(this) : System.Windows.Input.Cursors.Arrow;
         LeadingCluster.Margin = mini
             ? (slide ? new Thickness(6, 0, 0, 0) : new Thickness(0))
             : new Thickness(6, 0, 0, 0);

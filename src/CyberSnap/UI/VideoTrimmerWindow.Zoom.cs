@@ -231,7 +231,7 @@ namespace CyberSnap.UI
             bool canPan = !_zoomToFit
                 && (ZoomViewport.ScrollableWidth > 1 || ZoomViewport.ScrollableHeight > 1);
             if (!_isPanning)
-                ZoomViewport.Cursor = canPan ? System.Windows.Input.Cursors.SizeAll : System.Windows.Input.Cursors.Arrow;
+                ZoomViewport.Cursor = canPan ? CursorFactory.GetWpfGrabCursor(this) : System.Windows.Input.Cursors.Arrow;
         }
 
         private void UpdateZoomControlsVisibility()
@@ -386,7 +386,7 @@ namespace CyberSnap.UI
                 _panStartHorizontalOffset = ZoomViewport.HorizontalOffset;
                 _panStartVerticalOffset = ZoomViewport.VerticalOffset;
                 ZoomViewport.CaptureMouse();
-                ZoomViewport.Cursor = System.Windows.Input.Cursors.SizeAll;
+                ZoomViewport.Cursor = CursorFactory.GetWpfGrabbingCursor(this);
                 e.Handled = true;
             }
         }

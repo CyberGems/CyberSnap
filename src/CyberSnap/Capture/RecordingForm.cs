@@ -635,7 +635,7 @@ public sealed partial class RecordingForm : Form
                 };
             }
             else if (_recordRegion.Contains(e.Location))
-                Cursor = CursorFactory.GrabCursor;
+                Cursor = CursorFactory.GetGrabCursor(DeviceDpi);
             else
                 Cursor = Cursors.Default;
         }
@@ -1111,6 +1111,8 @@ public sealed partial class RecordingForm : Form
         // Keep receiving MouseUp even if released over the control bar
         // (separate HWND); otherwise the bar stays hidden until the next drag.
         Capture = true;
+        if (handleIdx == 8)
+            Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
     }
 
     private void FinishHandleDrag()
@@ -1122,6 +1124,9 @@ public sealed partial class RecordingForm : Form
         _handleDragIdx = -1;
         _handleDragBarHidden = false;
         if (Capture) Capture = false;
+        Cursor = _recordRegion.Contains(PointToClient(Cursor.Position))
+            ? CursorFactory.GetGrabCursor(DeviceDpi)
+            : Cursors.Default;
         RebuildRecordingSurface();
         _controlBarWpf?.SetDragInProgress(false);
         ScheduleRecordingChromeRelayout();

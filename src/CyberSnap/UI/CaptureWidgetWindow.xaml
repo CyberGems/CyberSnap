@@ -76,9 +76,9 @@
 
                 <Grid>
                     <!-- Top outer drag strip -->
-                    <Border x:Name="TopDragStrip" Height="8" VerticalAlignment="Top" Background="Transparent" Cursor="SizeAll" Panel.ZIndex="3"/>
+                    <Border x:Name="TopDragStrip" Height="8" VerticalAlignment="Top" Background="Transparent" Panel.ZIndex="3"/>
                     <!-- Bottom outer drag strip -->
-                    <Border x:Name="BottomDragStrip" Height="10" VerticalAlignment="Bottom" Background="Transparent" Cursor="SizeAll" Panel.ZIndex="3"/>
+                    <Border x:Name="BottomDragStrip" Height="10" VerticalAlignment="Bottom" Background="Transparent" Panel.ZIndex="3"/>
 
                     <Border x:Name="PeekGrip" Background="{DynamicResource WidgetPeekGripBg}" BorderBrush="{DynamicResource WidgetAccent}"
                             BorderThickness="0" Panel.ZIndex="2" IsHitTestVisible="False">

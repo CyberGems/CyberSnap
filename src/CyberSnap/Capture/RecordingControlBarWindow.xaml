@@ -63,7 +63,6 @@
 
                             <Border x:Name="GripBtn"
                                     Width="18" Height="40"
-                                    Cursor="SizeAll"
                                     Background="Transparent">
                                 <Canvas x:Name="GripDots"
                                         Width="6" Height="10"

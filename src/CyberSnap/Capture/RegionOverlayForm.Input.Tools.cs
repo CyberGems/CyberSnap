@@ -103,8 +103,8 @@ public sealed partial class RegionOverlayForm
             if (_tooltipVisible)
                 HideToolbarTooltip();
 
-            if (!Cursor.Equals(CursorFactory.GrabbingCursor))
-                Cursor = CursorFactory.GrabbingCursor;
+            if (!Cursor.Equals(FormGrabbingCursor))
+                Cursor = FormGrabbingCursor;
 
             int dx = e.Location.X - _toolbarDragStartMouse.X;
             int dy = e.Location.Y - _toolbarDragStartMouse.Y;
@@ -127,8 +127,8 @@ public sealed partial class RegionOverlayForm
             if (_tooltipVisible)
                 HideToolbarTooltip();
 
-            if (!Cursor.Equals(CursorFactory.GrabbingCursor))
-                Cursor = CursorFactory.GrabbingCursor;
+            if (!Cursor.Equals(FormGrabbingCursor))
+                Cursor = FormGrabbingCursor;
 
             int dx = e.Location.X - _confirmDragStartMouse.X;
             int dy = e.Location.Y - _confirmDragStartMouse.Y;
@@ -330,7 +330,7 @@ public sealed partial class RegionOverlayForm
                 UpdateConfirmModesHover(e.Location);
                 UpdateAnnotationToolsHover(e.Location);
 
-                // Modes-dock chrome: grip → SizeAll; dead padding → Default (still draggable).
+                // Modes-dock chrome: grip -> grab hand; dead padding -> Default (still draggable).
                 // Action pills keep Hand via the btnHit branch below.
                 var modesDockCursor = TryGetConfirmChromeHoverCursor(e.Location);
                 // Never abort mid-stroke for chrome hover — Line/Draw must keep receiving
@@ -342,7 +342,7 @@ public sealed partial class RegionOverlayForm
                     && !sizePillHover
                     && !centerGripHover
                     && (modesDockCursor == Cursors.Default
-                        || (modesDockCursor == CursorFactory.GrabCursor && gripHover)))
+                        || (modesDockCursor == FormGrabCursor && gripHover)))
                 {
                     if (!Cursor.Equals(modesDockCursor))
                         Cursor = modesDockCursor;
@@ -398,7 +398,7 @@ public sealed partial class RegionOverlayForm
                 else if (sizePillHover && !IsDraggingAnyAnnotation())
                 {
                     confirmTarget = _confirmSizeReadoutGripRect.Contains(e.Location)
-                        ? CursorFactory.GrabCursor : Cursors.Default;
+                        ? FormGrabCursor : Cursors.Default;
                     if (!Cursor.Equals(confirmTarget))
                         Cursor = confirmTarget;
                     ClearCursorToolChip();
@@ -406,11 +406,11 @@ public sealed partial class RegionOverlayForm
                 }
                 else if (gripHover)
                 {
-                    confirmTarget = CursorFactory.GrabCursor;
+                    confirmTarget = FormGrabCursor;
                 }
                 else if (centerGripHover)
                 {
-                    confirmTarget = CursorFactory.GrabCursor;
+                    confirmTarget = FormGrabCursor;
                 }
                 else if (IsOutsideLockedCaptureFrame(e.Location) && !IsDraggingAnyAnnotation())
                 {
@@ -423,7 +423,7 @@ public sealed partial class RegionOverlayForm
                 else if (insideFrame && CanDragConfirmInterior)
                 {
                     // Hidden annotations or a clean Move canvas: the whole interior moves the crop.
-                    confirmTarget = CursorFactory.GrabCursor;
+                    confirmTarget = FormGrabCursor;
                     if (!Cursor.Equals(confirmTarget)) Cursor = confirmTarget;
                     ClearCursorToolChip();
                     return;
@@ -458,7 +458,7 @@ public sealed partial class RegionOverlayForm
                                  && HitTestAnnotation(e.Location) < 0
                                  && HitTestAnnotationSurface(e.Location) < 0)))
                 {
-                    confirmTarget = CursorFactory.GrabCursor;
+                    confirmTarget = FormGrabCursor;
                     if (!Cursor.Equals(confirmTarget)) Cursor = confirmTarget;
 
                     if (_hoveredConfirmButton != prevHoveredConfirm)
@@ -1311,7 +1311,7 @@ public sealed partial class RegionOverlayForm
         if (_isDraggingConfirm)
         {
             _isDraggingConfirm = false;
-            Cursor = CursorFactory.GrabCursor;
+            Cursor = FormGrabCursor;
             UpdateConfirmModesHover(e.Location);
             return;
         }
@@ -1319,7 +1319,7 @@ public sealed partial class RegionOverlayForm
         if (_isDraggingToolbar)
         {
             _isDraggingToolbar = false;
-            Cursor = CursorFactory.GrabCursor;
+            Cursor = FormGrabCursor;
             return;
         }
 

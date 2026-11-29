@@ -301,8 +301,11 @@ public sealed partial class RegionOverlayForm
         return false;
     }
 
+    private Cursor FormGrabCursor => CursorFactory.GetGrabCursor(DeviceDpi);
+    private Cursor FormGrabbingCursor => CursorFactory.GetGrabbingCursor(DeviceDpi);
+
     /// <summary>
-    /// Cursor over the capture/confirm dock: <see cref="CursorFactory.GrabCursor"/> on designated drag surfaces
+    /// Cursor over the capture/confirm dock: <see cref="FormGrabCursor"/> on designated drag surfaces
     /// (grip, empty branding area); <see cref="Cursors.Hand"/> on clickable controls including brand;
     /// <see cref="Cursors.Default"/> on all dead/background surfaces.
     /// </summary>
@@ -315,7 +318,7 @@ public sealed partial class RegionOverlayForm
         if ((ShowAnnotationChrome && HitTestAnnotationDockGrip(location))
             || (!ShowAnnotationChrome && HitTestCaptureDockGrip(location)))
         {
-            return CursorFactory.GrabCursor;
+            return FormGrabCursor;
         }
 
         if (_menuActivatorRect.Contains(location))
@@ -327,7 +330,7 @@ public sealed partial class RegionOverlayForm
 
         // Dedicated drag zone (around branding or Move button) -> Grab cursor.
         if (IsPointInToolbarDragArea(location))
-            return CursorFactory.GrabCursor;
+            return FormGrabCursor;
 
         int btn = GetToolbarButtonAt(location);
         if (btn >= 0)
@@ -2081,7 +2084,7 @@ public sealed partial class RegionOverlayForm
 
     /// <summary>
     /// Cursor over the confirm modes dock face:
-    /// Hand on pills, SizeAll on the grip, Default on dead chrome / padding
+    /// Hand on pills, grab hand on the grip, Default on dead chrome / padding
     /// (dead chrome remains draggable on mouse-down).
     /// </summary>
     private Cursor? TryGetConfirmChromeHoverCursor(Point location)
@@ -2093,7 +2096,7 @@ public sealed partial class RegionOverlayForm
             return Cursors.Hand;
 
         if (HitTestConfirmDockGrip(location))
-            return CursorFactory.GrabCursor;
+            return FormGrabCursor;
 
         // Padding / separators: normal arrow; drag still starts on mouse-down.
         return Cursors.Default;

@@ -171,7 +171,7 @@ public sealed partial class RegionOverlayForm
                     _confirmDragStartMouse = e.Location;
                     _confirmDragStartOffset = _confirmCustomOffset;
                     HideToolbarTooltip();
-                    Cursor = CursorFactory.GrabbingCursor;
+                    Cursor = FormGrabbingCursor;
                     CancelConfirmModesCollapse();
                     return;
                 }
@@ -183,7 +183,7 @@ public sealed partial class RegionOverlayForm
                     _confirmDragStartMouse = e.Location;
                     _confirmDragStartOffset = _confirmCustomOffset;
                     HideToolbarTooltip();
-                    Cursor = CursorFactory.GrabbingCursor;
+                    Cursor = FormGrabbingCursor;
                     CancelConfirmModesCollapse();
                     return;
                 }
@@ -386,7 +386,7 @@ public sealed partial class RegionOverlayForm
             _toolbarDragStartOffset = _toolbarCustomOffset;
             _hasMovedToolbarByDrag = false;
             HideToolbarTooltip();
-            Cursor = CursorFactory.GrabbingCursor;
+            Cursor = FormGrabbingCursor;
             return;
         }
 
@@ -540,7 +540,7 @@ public sealed partial class RegionOverlayForm
                 _lastTextDragFrameUtc = default;
                 _textDragOffset = new Point(e.Location.X - _textPos.X, e.Location.Y - _textPos.Y);
                 ClearCrosshairGuides();
-                Cursor = CursorFactory.GrabbingCursor;
+                Cursor = FormGrabbingCursor;
                 Invalidate();
                 return;
             }

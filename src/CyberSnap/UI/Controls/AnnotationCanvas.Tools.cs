@@ -207,7 +207,7 @@ public sealed partial class AnnotationCanvas
         // method just yields the active tool's default cursor.
         Cursor = _activeTool switch
         {
-            CanvasTool.Pan => CursorFactory.PanCursor,
+            CanvasTool.Pan => CursorFactory.GetGrabCursor(DeviceDpi),
             CanvasTool.Move => Cursors.Default,
             CanvasTool.Crop => CursorFactory.PrecisionCursor,
             CanvasTool.CutOut => CursorFactory.PrecisionCursor,
@@ -492,6 +492,7 @@ public sealed partial class AnnotationCanvas
             _viewFitsWindow = false;
             _panStart = e.Location;
             _panStartOffset = _pan;
+            Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
             return;
         }
 
@@ -949,7 +950,7 @@ public sealed partial class AnnotationCanvas
         // Dragging the inline text box by its toolbar grip
         if (_textGripDragging && _inlineTextBox is not null)
         {
-            Cursor = CursorFactory.GrabbingCursor;
+            Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
             int nx = e.X - _textGripDragOffset.X;
             int ny = e.Y - _textGripDragOffset.Y;
             _inlineTextOrigin = ScreenToImage(new Point(nx, ny));
@@ -1425,6 +1426,7 @@ public sealed partial class AnnotationCanvas
             (e.Button == MouseButtons.Left && _activeTool == CanvasTool.Pan)))
         {
             _isPanning = false;
+            UpdateCursor();
             return;
         }
 
@@ -1817,6 +1819,7 @@ public sealed partial class AnnotationCanvas
                 _viewFitsWindow = false;
                 _panStart = PointToClient(Cursor.Position);
                 _panStartOffset = _pan;
+                Cursor = CursorFactory.GetGrabbingCursor(DeviceDpi);
             }
         }
     }
