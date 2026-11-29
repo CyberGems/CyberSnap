@@ -63,6 +63,12 @@ const IDENTICAL_TERMS = new Set([
   'Manual',
   'Endpoint',
   'JSON base64',
+  // Italian words that match their English spelling.
+  'File',
+  'Password',
+  'Volume',
+  'Area',
+  'Menu',
   // Barcode and product identifiers with standardized names.
   'EAN-13',
   'EAN-8',
