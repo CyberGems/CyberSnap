@@ -34,6 +34,7 @@ on:
       - 'src/CyberSnap/Localization/en.json'
       - 'src/CyberSnap/Localization/es.json'
       - 'src/CyberSnap/Helpers/HotkeyToolTipContent.cs'
+      - 'src/CyberSnap/Helpers/CursorFactory.cs'
       - 'src/CyberSnap/UI/Controls/CyberSnapTitleBar*'
       - 'src/CyberSnap/UI/Editor/EditorForm.Toolbar.cs'
       - 'src/CyberSnap/UI/Editor/EditorForm.Tooltips.cs'

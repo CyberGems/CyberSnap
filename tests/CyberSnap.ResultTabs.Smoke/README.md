@@ -47,6 +47,9 @@ This targeted suite covers:
   direct copy/save, zoom controls, and exit. The responsive card is checked at
   multiple viewport sizes (including 320×240), DPI scales, UI scales, and themes.
   Desktop checks also compare CPU/GPU pixels on every available monitor.
+- **Grab cursors:** live instances of `AnnotationCanvas`, `CapturePreviewDialog`,
+  `VideoTrimmerWindow`, `PinImageForm`, and `CaptureWidgetWindow` verify DPI-aware
+  open/closed grab hand cursors, Win32 palm hotspots, and state transitions.
 
 The `Verify capture tool regressions` workflow runs these checks and the strict
 localization audit on relevant pushes and pull requests. It does not publish a
@@ -67,6 +70,7 @@ dotnet run --project tests/CyberSnap.ResultTabs.Smoke -c Release -- --pin-captur
 dotnet run --project tests/CyberSnap.ResultTabs.Smoke -c Release -- --pin-only
 dotnet run --project tests/CyberSnap.ResultTabs.Smoke -c Release -- --zoom-help-only
 dotnet run --project tests/CyberSnap.ResultTabs.Smoke -c Release -- --zoom-only
+dotnet run --project tests/CyberSnap.ResultTabs.Smoke -c Release -- --grab-cursors-only
 ```
 
 Append a local output directory to `--confirmation-options-only` to save menu renders.

@@ -138,6 +138,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} span PDF export checks.");
                 return 0;
             }
+            if (args.Contains("--grab-cursors-only"))
+            {
+                CheckGrabCursors(settings, temp);
+                Console.WriteLine($"PASS: {_checks} grab cursor checks.");
+                return 0;
+            }
             if (args.Contains("--capture-tool-regressions-only"))
             {
                 CheckPdfSpanPageSizing();
@@ -151,6 +157,7 @@ internal static partial class Program
                 CheckEditorHotkeyTooltipChips();
                 CheckPinImageFormats(temp);
                 CheckZoomHelpBar(args.FirstOrDefault(a => !a.StartsWith("--")));
+                CheckGrabCursors(settings, temp);
                 Console.WriteLine($"PASS: {_checks} capture tool regression checks.");
                 return 0;
             }
