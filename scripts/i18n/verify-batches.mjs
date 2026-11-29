@@ -59,14 +59,19 @@ const IDENTICAL_TERMS = new Set([
   'Minimal',
   'Orange',
   'Video (MP4)',
+  // Portuguese words that match their English spelling.
+  'Manual',
+  'Endpoint',
+  'JSON base64',
   // Barcode and product identifiers with standardized names.
   'EAN-13',
   'EAN-8',
   'UPC-A',
   'UPC-E',
-  // Language names written the same way in German.
+  // Language names written the same way in German and Portuguese.
   'Esperanto',
   'Hindi',
+  'Bengali',
   'Tagalog',
   'Urdu',
   // Barcode symbologies and image formats with standardized names.
