@@ -604,7 +604,7 @@ public sealed partial class EditorForm
         // CyberSnap-styled hover hints for the bottom bar, matching the capture toolbar.
         // The bar sits at the bottom of the window, so the bubbles open upward (above: true).
         // RegisterHoverTooltip(_toggleFrameSwitch, "Show a frame around the capture");
-        RegisterHoverTooltip(_toggleFitSwitch, "Fit the image to the window when the editor opens");
+        RegisterHoverTooltip(_toggleFitSwitch, "Fit the image to the window when the editor opens.");
         RegisterHoverTooltip(_togglePanLockSwitch, "Lock object editing in Pan mode");
         RegisterHoverTooltip(_coordsPanel, "Cursor position over the image (X, Y)");
 
@@ -920,7 +920,7 @@ public sealed partial class EditorForm
         _shareButton.RoundLeftOnly = true;
         _shareButton.Margin = new Padding(2, 0, 0, 0);
         _shareButton.Click += (_, _) => DoShare();
-        RegisterHoverTooltip(_shareButton, () => WithShortcut(LocalizationService.Translate("Upload and copy a shareable link"), "Ctrl+U"), above: false);
+        RegisterHoverTooltip(_shareButton, () => WithShortcut(LocalizationService.Translate("Upload and copy a shareable link."), "Ctrl+U"), above: false);
         commandActions.Controls.Add(_shareButton);
 
         _shareMenuButton = new EditorCommandButton

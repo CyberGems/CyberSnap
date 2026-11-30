@@ -1674,7 +1674,7 @@
                                     <TextBlock Text="Zoom the cursor area during selection." Style="{StaticResource SettingDescription}"/>
                                 </StackPanel>
                                 <CheckBox x:Name="ShowCaptureMagnifierCheck" Grid.Column="2" Content="" FontSize="13" VerticalAlignment="Center"
-                                          ToolTip="Zoom the cursor area during selection"
+                                          ToolTip="Zoom the cursor area during selection."
                                           AutomationProperties.Name="Show pixel magnifier while selecting"
                                           Checked="ShowCaptureMagnifierCheck_Changed" Unchecked="ShowCaptureMagnifierCheck_Changed"/>
                             </Grid>
@@ -1693,7 +1693,7 @@
                                     <TextBlock Text="Display width and height while selecting." Style="{StaticResource SettingDescription}"/>
                                 </StackPanel>
                                 <CheckBox x:Name="ShowSelectionSizeCheck" Grid.Column="2" Content="" FontSize="13" VerticalAlignment="Center"
-                                          ToolTip="Display width and height while selecting"
+                                          ToolTip="Display width and height while selecting."
                                           AutomationProperties.Name="Show selection size"
                                           Checked="ShowSelectionSizeCheck_Changed" Unchecked="ShowSelectionSizeCheck_Changed"/>
                             </Grid>
@@ -1751,7 +1751,7 @@
                                     <TextBlock Text="Adds a soft drop shadow to annotations for depth." Style="{StaticResource SettingDescription}"/>
                                 </StackPanel>
                                 <CheckBox x:Name="AnnotationStrokeShadowCheck" Grid.Column="2" Content="" FontSize="13" VerticalAlignment="Center"
-                                          ToolTip="Adds a soft drop shadow to annotations for depth"
+                                          ToolTip="Adds a soft drop shadow to annotations for depth."
                                           AutomationProperties.Name="Annotation shadow"
                                           Checked="AnnotationStrokeShadowCheck_Changed" Unchecked="AnnotationStrokeShadowCheck_Changed"/>
                             </Grid>
@@ -3262,8 +3262,8 @@
                                                    Services:LocalizationService.SourceText="Organize captures into year-month folders."/>
                                     </StackPanel>
                                     <CheckBox x:Name="MonthlyFoldersCheck" Grid.Column="2" Content="" FontSize="13" VerticalAlignment="Center"
-                                              ToolTip="Organize captures into year-month folders"
-                                              Services:LocalizationService.SourceToolTip="Organize captures into year-month folders"
+                                              ToolTip="Organize captures into year-month folders."
+                                              Services:LocalizationService.SourceToolTip="Organize captures into year-month folders."
                                               AutomationProperties.Name="Create monthly subfolders"
                                               Checked="MonthlyFoldersCheck_Changed" Unchecked="MonthlyFoldersCheck_Changed"/>
                                 </Grid>
