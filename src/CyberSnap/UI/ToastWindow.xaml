@@ -153,9 +153,9 @@
                     </Border>
                     <Border x:Name="HistoryBtn" Width="32" Height="32" CornerRadius="8"
                             Background="Transparent" BorderBrush="Transparent" BorderThickness="0"
-                            ToolTip="Open the Gallery Window"
-                            AutomationProperties.Name="Open the Gallery Window"
-                            AutomationProperties.HelpText="Open the Gallery Window."
+                            ToolTip="Open capture in Gallery"
+                            AutomationProperties.Name="Open capture in Gallery"
+                            AutomationProperties.HelpText="Open capture in Gallery."
                             Cursor="Hand"
                             Focusable="True"
                             KeyDown="HistoryBtn_KeyDown"
