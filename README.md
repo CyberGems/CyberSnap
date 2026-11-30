@@ -206,7 +206,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **Backup Management**: Automatic backups lists each filename, date, size, and restore/delete actions. Files use local timestamps such as `CyberSnap-backup-2026-10-20_07-39-11.json`, with short suffixes only for collisions. Manual JSON export and import are grouped under Manual backup.
 
 ### 🎨 Customization
-- **28 Languages**: Full UI localization (including English and Spanish)
+- **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. Auto follows the Windows display language.
 - **4 Themes**: CyberSnap, Gray, Light, and System. Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
 - **Adjustable UI Scale**: Adapt to any display
 - **Mixed-DPI Monitors**: Settings and Gallery open centered on the selected monitor, and notifications use the configured position from their first appearance
@@ -300,7 +300,7 @@ CyberSnap/
 │   │   │   ├── Settings/       Settings window
 │   │   │   ├── History/        Gallery/history window
 │   │   │   └── Share/          Share dialogs
-│   │   ├── Localization/       28 language JSON files
+│   │   ├── Localization/       6 language JSON files
 │   │   ├── Models/             Data models
 │   │   ├── Helpers/            Utility helpers
 │   │   └── Native/             Native interop
