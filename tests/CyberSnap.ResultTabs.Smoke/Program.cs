@@ -100,6 +100,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} widget cursor following and capture tile checks.");
                 return 0;
             }
+            if (args.Contains("--preview-layout-only"))
+            {
+                CheckPreviewLayout(temp, args.FirstOrDefault(a => !a.StartsWith("--")), args.Contains("--quick"));
+                Console.WriteLine($"PASS: {_checks} preview layout checks.");
+                return 0;
+            }
             if (args.Contains("--preview-actions-only"))
             {
                 CheckPreviewActions(temp, args.FirstOrDefault(a => !a.StartsWith("--")), args.Contains("--open-paint"));

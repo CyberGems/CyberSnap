@@ -502,16 +502,12 @@
             <ui:PreviewTabStrip x:Name="PreviewTabStripHost" Grid.Row="1"
                                 Visibility="Collapsed"/>
 
-            <!-- Preview (left) + actions (right); stacks when narrow -->
+            <!-- Keep actions on the right; the capture viewport absorbs window resizing. -->
             <Grid x:Name="MainLayout" Grid.Row="2" Margin="14,2,14,12">
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition x:Name="PreviewCol" Width="*"/>
                     <ColumnDefinition x:Name="ActionsCol" Width="285"/>
                 </Grid.ColumnDefinitions>
-                <Grid.RowDefinitions>
-                    <RowDefinition x:Name="PreviewRow" Height="*"/>
-                    <RowDefinition x:Name="ActionsRow" Height="0"/>
-                </Grid.RowDefinitions>
 
                 <!-- Image preview -->
                 <Border x:Name="PreviewFrame" Grid.Row="0" Grid.Column="0"
@@ -556,7 +552,7 @@
                                 IsHitTestVisible="False">
                             <WrapPanel HorizontalAlignment="Center">
                                 <Border x:Name="ZoomControlsOverlay" Margin="4,3" Background="Transparent">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                                         <Button x:Name="ZoomOutBtn" Style="{StaticResource PreviewIconButton}"
                                                 Click="ZoomOutBtn_Click"
                                                 Width="24" Height="24"
@@ -634,11 +630,11 @@
                                                 AutomationProperties.Name="Outline options">
                                             <Image x:Name="PreviewOutlineIcon" Width="16" Height="16"/>
                                         </Button>
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </Border>
 
                                 <Border x:Name="ScaleControlsOverlay" Margin="4,3" Background="Transparent">
-                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <WrapPanel Orientation="Horizontal" VerticalAlignment="Center" HorizontalAlignment="Center">
                                         <TextBlock x:Name="ScaleLabel"
                                                    Text="Scale"
                                                    Foreground="{DynamicResource ThemeTextSecondaryBrush}"
@@ -670,7 +666,7 @@
                                                        FontWeight="SemiBold"
                                                        VerticalAlignment="Center"/>
                                         </StackPanel>
-                                    </StackPanel>
+                                    </WrapPanel>
                                 </Border>
                             </WrapPanel>
                         </Border>

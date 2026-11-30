@@ -23,7 +23,6 @@ namespace CyberSnap.UI
 {
     public partial class CapturePreviewDialog : Window
     {
-        private const double SideBySideBreakpoint = 700;
         /// <summary>Quick opacity fade for timer auto-close only (manual close stays instant).</summary>
         private const int AutoCloseFadeMs = 280;
         /// <summary>Resume auto-close after the pointer stops moving over the window.</summary>
@@ -53,7 +52,6 @@ namespace CyberSnap.UI
         private long _suppressWindowMotionUntilTicks;
         private bool _didCenterOnOpen;
         internal event Action? ShownOnScreen;
-        private bool _isSideBySide = true;
         private bool _isClosing;
         private bool _lastPreviewMaximized;
         private int _pillSimToken;
@@ -297,9 +295,7 @@ namespace CyberSnap.UI
             };
             Loaded += (_, _) =>
             {
-                // The first SizeChanged can occur before the preview is fully arranged (and
-                // before ApplyLayoutMode has moved the actions panel). Run one final fit pass
-                // after WPF completes the initial layout.
+                // Run one final fit pass after WPF completes the initial viewport layout.
                 Dispatcher.BeginInvoke(new Action(() =>
                 {
                     ApplyZoom();
@@ -313,7 +309,6 @@ namespace CyberSnap.UI
             _lastTimeoutSeconds = _settingsService.Settings.CapturePreviewTimeoutSeconds;
             // Auto-close countdown starts when the dialog becomes visible (see CenterOnOpenMonitor).
             // Starting here animates on a zero-width bar while Opacity=0 — first capture looked frozen.
-            ApplyLayoutMode(force: true);
             SoundService.PlayPreviewSound();
         }
 
@@ -519,55 +514,6 @@ namespace CyberSnap.UI
         private void Window_SizeChanged(object sender, SizeChangedEventArgs e)
         {
             ClosePreviewBackgroundColorPicker(restoreFocus: false);
-            ApplyLayoutMode(force: false);
-        }
-
-        private void ApplyLayoutMode(bool force)
-        {
-            if (MainLayout == null) return;
-
-            bool sideBySide = MainLayout.ActualWidth <= 0
-                ? ActualWidth >= SideBySideBreakpoint
-                : MainLayout.ActualWidth >= SideBySideBreakpoint;
-
-            if (!force && sideBySide == _isSideBySide)
-                return;
-
-            _isSideBySide = sideBySide;
-            // The stacked actions card spans the window. Reuse that width so
-            // its rows leave room for the capture and the preview toolbar.
-            OptionalActionsPanel.Columns = sideBySide ? 2 : 4;
-
-            if (sideBySide)
-            {
-                PreviewCol.Width = new GridLength(1, GridUnitType.Star);
-                ActionsCol.Width = new GridLength(285);
-                PreviewRow.Height = new GridLength(1, GridUnitType.Star);
-                ActionsRow.Height = new GridLength(0);
-
-                Grid.SetRow(PreviewFrame, 0);
-                Grid.SetColumn(PreviewFrame, 0);
-                Grid.SetRow(ActionsPanel, 0);
-                Grid.SetColumn(ActionsPanel, 1);
-
-                PreviewFrame.Margin = new Thickness(0, 0, 12, 0);
-                ActionsPanel.Margin = new Thickness(0);
-            }
-            else
-            {
-                PreviewCol.Width = new GridLength(1, GridUnitType.Star);
-                ActionsCol.Width = new GridLength(0);
-                PreviewRow.Height = new GridLength(1, GridUnitType.Star);
-                ActionsRow.Height = GridLength.Auto;
-
-                Grid.SetRow(PreviewFrame, 0);
-                Grid.SetColumn(PreviewFrame, 0);
-                Grid.SetRow(ActionsPanel, 1);
-                Grid.SetColumn(ActionsPanel, 0);
-
-                PreviewFrame.Margin = new Thickness(0, 0, 0, 10);
-                ActionsPanel.Margin = new Thickness(0);
-            }
         }
 
         private void UpdateIcons()
@@ -2000,7 +1946,8 @@ namespace CyberSnap.UI
         {
             if (baseW <= 0 || baseH <= 0) return 1.0;
             double fit = Math.Min(availW / baseW, availH / baseH) * 0.95;
-            return Math.Clamp(fit, ZoomMin, ZoomMax);
+            // Fit must contain even very wide/tall captures; ZoomMin only limits manual zoom.
+            return Math.Clamp(fit, double.Epsilon, ZoomMax);
         }
 
         private bool IsZoomFitted()
