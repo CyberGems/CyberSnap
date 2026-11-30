@@ -182,6 +182,23 @@ public partial class HistoryWindow : Window
         ScheduleHistoryTabLoad();
     }
 
+    /// <summary>Reapply the interface language when Settings changes it while this window is open.</summary>
+    public void RefreshLocalization()
+    {
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(RefreshLocalization);
+            return;
+        }
+
+        LocalizationService.ApplyCurrentCulture(_settingsService.Settings.InterfaceLanguage);
+        LocalizationService.ApplyTo(this, _settingsService.Settings.InterfaceLanguage);
+        WindowTitles.ApplyTaskbar(this, WindowTitles.Gallery, _settingsService.Settings.InterfaceLanguage);
+        SettingsTitleBar.Title = LocalizationService.Translate(_settingsService.Settings.InterfaceLanguage, WindowTitles.Gallery);
+        SettingsTitleBar.RefreshTooltips();
+        ScheduleHistoryTabLoad(preserveTransientState: true);
+    }
+
     public void RequestRefresh()
     {
         if (!Dispatcher.CheckAccess())

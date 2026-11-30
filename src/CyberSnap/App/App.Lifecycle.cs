@@ -365,6 +365,7 @@ public partial class App
             _aboutWindow?.RefreshLocalization();
             _updateNotice?.RefreshLocalization();
             _achievementsWindow?.RefreshLocalization();
+            _historyWindow?.RefreshLocalization();
             UI.Editor.EditorForm.ActiveInstance?.RefreshLocalization();
 
             foreach (Window w in Application.Current.Windows)

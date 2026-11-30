@@ -50,6 +50,23 @@ public static class LocalizationService
     public static string GetSourceToolTip(DependencyObject obj) => (string)obj.GetValue(SourceToolTipProperty);
     public static void SetSourceToolTip(DependencyObject obj, string value) => obj.SetValue(SourceToolTipProperty, value);
 
+    // Original text for the accessible name and help text. UI Automation reads
+    // AutomationProperties.Name/HelpText, which ApplyTo never translated, so a
+    // screen reader in a Spanish, German, French, Italian or Portuguese build
+    // announced English. Cached like the other Source* properties so a second
+    // ApplyTo pass re-translates the original rather than the translation.
+    private static readonly DependencyProperty SourceAutomationNameProperty =
+        DependencyProperty.RegisterAttached("SourceAutomationName", typeof(string), typeof(LocalizationService));
+
+    public static string GetSourceAutomationName(DependencyObject obj) => (string)obj.GetValue(SourceAutomationNameProperty);
+    public static void SetSourceAutomationName(DependencyObject obj, string value) => obj.SetValue(SourceAutomationNameProperty, value);
+
+    private static readonly DependencyProperty SourceAutomationHelpTextProperty =
+        DependencyProperty.RegisterAttached("SourceAutomationHelpText", typeof(string), typeof(LocalizationService));
+
+    public static string GetSourceAutomationHelpText(DependencyObject obj) => (string)obj.GetValue(SourceAutomationHelpTextProperty);
+    public static void SetSourceAutomationHelpText(DependencyObject obj, string value) => obj.SetValue(SourceAutomationHelpTextProperty, value);
+
     private static readonly object Gate = new();
     private static readonly Dictionary<string, IReadOnlyDictionary<string, string>> TranslationCache =
         new(StringComparer.OrdinalIgnoreCase);
@@ -305,6 +322,57 @@ public static class LocalizationService
                 toolTipElement.ToolTip = Translate(languageCode, source);
             }
         }
+
+        if (element is FrameworkElement automationElement)
+            TranslateAutomation(automationElement, languageCode);
+    }
+
+    /// <summary>
+    /// UI Automation reads AutomationProperties.Name/HelpText, which no other
+    /// branch of this pass touches. A screen reader in a translated build
+    /// therefore announced English. Only a value that is itself an English
+    /// catalog key is treated as source text: a value some code path already
+    /// localized is not an English key, so it is left alone and the pass stays
+    /// idempotent. The cached SourceAutomation* value is what carries the
+    /// original across a later language switch, when the property holds the
+    /// previous language's text.
+    /// </summary>
+    private static void TranslateAutomation(FrameworkElement element, string languageCode)
+    {
+        TranslateAutomationValue(element, SourceAutomationNameProperty,
+            System.Windows.Automation.AutomationProperties.NameProperty, languageCode);
+        TranslateAutomationValue(element, SourceAutomationHelpTextProperty,
+            System.Windows.Automation.AutomationProperties.HelpTextProperty, languageCode);
+    }
+
+    private static void TranslateAutomationValue(
+        FrameworkElement element,
+        DependencyProperty sourceProperty,
+        DependencyProperty targetProperty,
+        string languageCode)
+    {
+        var current = element.GetValue(targetProperty) as string;
+
+        if (element.GetValue(sourceProperty) is string cached)
+        {
+            // Translate from the cached original, never from the value produced
+            // by the previous pass: that keeps a language switch stable and
+            // avoids translating a translation.
+            element.SetValue(targetProperty, Translate(languageCode, cached));
+            return;
+        }
+
+        if (string.IsNullOrWhiteSpace(current))
+            return;
+
+        // Only a value that is itself an English catalog key is treated as source
+        // text. A name some code path already localized is not an English key,
+        // so it is left alone and the pass stays idempotent.
+        if (!GetTranslations(DefaultLanguageCode).ContainsKey(current))
+            return;
+
+        element.SetValue(sourceProperty, current);
+        element.SetValue(targetProperty, Translate(languageCode, current));
     }
 
     private static string GetOrSetSource(DependencyObject element, DependencyProperty property, string currentValue)

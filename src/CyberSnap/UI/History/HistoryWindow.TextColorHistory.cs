@@ -502,7 +502,9 @@ public partial class HistoryWindow
             Focusable = true,
             DataContext = entry
         };
-        AutomationProperties.SetName(card, $"Color history item {displayHex}");
+        // Composed at runtime, so it never passes through ApplyTo's element walk.
+        AutomationProperties.SetName(card, string.Format(
+            LocalizationService.Translate("Color history item {0}"), displayHex));
 
         var root = new Grid();
         var imageRow = new RowDefinition { Height = new GridLength(GetHistoryCardImageHeight(HistoryCardPreferredWidth)) };

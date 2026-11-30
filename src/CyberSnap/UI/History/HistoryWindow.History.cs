@@ -710,7 +710,7 @@ public partial class HistoryWindow
         {
             vm.FileNameTextBlock.Text = vm.Entry.FileName;
             vm.FileNameTextBlock.ToolTip = vm.Entry.FileName;
-            AutomationProperties.SetName(vm.FileNameTextBlock, "History file name");
+            AutomationProperties.SetName(vm.FileNameTextBlock, LocalizationService.Translate("History file name"));
             AutomationProperties.SetHelpText(vm.FileNameTextBlock, vm.Entry.FileName);
         }
 

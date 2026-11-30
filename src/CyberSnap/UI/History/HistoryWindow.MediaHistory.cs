@@ -261,8 +261,8 @@ public partial class HistoryWindow
                 VerticalAlignment = VerticalAlignment.Center,
             }
         };
-        AutomationProperties.SetName(playIcon, "GIF play overlay");
-        AutomationProperties.SetHelpText(playIcon, "This history item is a GIF. Press Enter or Space to open it.");
+        AutomationProperties.SetName(playIcon, LocalizationService.Translate("GIF play overlay"));
+        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This history item is a GIF. Press Enter or Space to open it."));
         shell.ImageContainer.Children.Add(playIcon);
 
         AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath, "GIF", System.Windows.Media.Color.FromRgb(255, 180, 60));
@@ -318,8 +318,8 @@ public partial class HistoryWindow
                 VerticalAlignment = VerticalAlignment.Center,
             }
         };
-        AutomationProperties.SetName(playIcon, "Video play overlay");
-        AutomationProperties.SetHelpText(playIcon, "This history item is a video. Press Enter or Space to open it.");
+        AutomationProperties.SetName(playIcon, LocalizationService.Translate("Video play overlay"));
+        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This history item is a video. Press Enter or Space to open it."));
         shell.ImageContainer.Children.Add(playIcon);
 
         AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath);
@@ -399,7 +399,7 @@ public partial class HistoryWindow
         });
         if (panel.Children[^1] is TextBlock fileNameBlock)
         {
-            AutomationProperties.SetName(fileNameBlock, "Media file name");
+            AutomationProperties.SetName(fileNameBlock, LocalizationService.Translate("Media file name"));
             AutomationProperties.SetHelpText(fileNameBlock, fileName);
         }
 
@@ -415,7 +415,7 @@ public partial class HistoryWindow
             });
             if (panel.Children[^1] is TextBlock sizeBlock)
             {
-                AutomationProperties.SetName(sizeBlock, "Media file size");
+                AutomationProperties.SetName(sizeBlock, LocalizationService.Translate("Media file size"));
                 AutomationProperties.SetHelpText(sizeBlock, sizeStr);
             }
         }
@@ -433,7 +433,7 @@ public partial class HistoryWindow
             });
         if (panel.Children[^1] is TextBlock capturedBlock)
         {
-            AutomationProperties.SetName(capturedBlock, "Media capture time");
+            AutomationProperties.SetName(capturedBlock, LocalizationService.Translate("Media capture time"));
             AutomationProperties.SetHelpText(capturedBlock, timeAgo);
         }
     }

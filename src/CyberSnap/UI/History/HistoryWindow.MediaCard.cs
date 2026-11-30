@@ -46,7 +46,9 @@ public partial class HistoryWindow
     private MediaCardShell BuildMediaCardShell(HistoryItemVM vm, Action copyAction)
     {
         bool suppressOpenAction = false;
-        var kindLabel = GetHistoryKindLabel(vm.Entry.Kind);
+        // Translated here because the accessible name is composed at runtime and
+        // never passes through ApplyTo's element walk.
+        var kindLabel = LocalizationService.Translate(GetHistoryKindLabel(vm.Entry.Kind));
         var badgeColor = vm.Entry.Kind == HistoryKind.Video ? System.Windows.Media.Color.FromRgb(240, 80, 180)
             : vm.Entry.Kind == HistoryKind.Gif ? System.Windows.Media.Color.FromRgb(255, 180, 60) : System.Windows.Media.Color.FromRgb(100, 180, 255);
         var normalBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, badgeColor.R, badgeColor.G, badgeColor.B));
@@ -125,8 +127,13 @@ public partial class HistoryWindow
                 return;
             e.Handled = false;
         };
-        AutomationProperties.SetName(card, $"{kindLabel} history item");
-        AutomationProperties.SetHelpText(card, "Press Enter or Space to open this history item. Press Ctrl+C to copy it. In select mode, press Enter or Space to select it.");
+        // The accessible name composes a translated kind label with a suffix, so
+        // each language can order the phrase its own way instead of appending to
+        // a fixed English template.
+        AutomationProperties.SetName(card, string.Format(
+            LocalizationService.Translate("{0} history item"), kindLabel));
+        AutomationProperties.SetHelpText(card, LocalizationService.Translate(
+            "Press Enter or Space to open this history item. Press Ctrl+C to copy it. In select mode, press Enter or Space to select it."));
 
         imgContainer.Cursor = Cursors.Hand;
 
@@ -569,18 +576,21 @@ public partial class HistoryWindow
 
     private static string GetHistoryCopyMenuLabel(HistoryEntry entry)
     {
-        return entry.Kind switch
+        string key = entry.Kind switch
         {
             HistoryKind.Gif => "Copy GIF",
             HistoryKind.Video => "Copy video",
             HistoryKind.Image or HistoryKind.Sticker => "Copy image",
             _ => "Copy"
         };
+        // The context menu is built after the localization pass runs, so these
+        // labels are translated at creation time rather than by ApplyTo.
+        return LocalizationService.Translate(key);
     }
 
     private static string GetHistoryCopyMenuHelpText(HistoryEntry entry, string kindLabel)
     {
-        return $"Copy this {kindLabel} history item.";
+        return string.Format(LocalizationService.Translate("Copy this {0} history item."), kindLabel);
     }
 
     private async Task ShareHistoryImageAsync(HistoryEntry entry, UploadProviderKind? provider = null)
