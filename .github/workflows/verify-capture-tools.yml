@@ -64,6 +64,9 @@ jobs:
       - name: Validate that translated values are not left in English
         shell: pwsh
         run: ./scripts/Test-UntranslatedValues.ps1
+      - name: Validate that visible XAML text has a catalog key
+        shell: pwsh
+        run: ./scripts/Test-MissingXamlText.ps1
       - name: Run CyberSnap unit tests
         run: dotnet test tests/CyberSnap.Tests --configuration Release
       - name: Build smoke checks
