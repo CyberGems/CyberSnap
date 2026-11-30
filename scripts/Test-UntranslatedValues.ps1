@@ -60,6 +60,8 @@ $allowed = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
     'Region', 'Scanner', 'Server', 'Host', 'Port', 'Webhook', 'Widget',
     'Bitrate', 'Bucket', 'Frame', 'Auto', 'Tags', 'Minimal', 'Manual',
     'Video (MP4)', 'Scrolling', 'Interface',
+    # Numeric/format labels that are identical across languages.
+    '16:9', '3:2', '4:3', '9:16', 'video/GIF',
     # Captcha-style count labels whose only change is the number.
     '50 captures', '100 captures', '250 captures', '500 captures', '1000 captures',
     '{0} captures', 'Capture {0}',
