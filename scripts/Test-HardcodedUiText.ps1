@@ -33,6 +33,11 @@ $callPatterns = @(
     # English in every language.
     @{ Name = 'AutomationProperties.SetName';     Pattern = 'AutomationProperties\.SetName\([^,()]+,\s*(?:\$)?"(?<text>[^"]+)"' }
     @{ Name = 'AutomationProperties.SetHelpText'; Pattern = 'AutomationProperties\.SetHelpText\([^,()]+,\s*(?:\$)?"(?<text>[^"]+)"' }
+    # Literal tooltips assigned in code. ApplyTo walks the visual tree but it
+    # only covers XAML ToolTip attributes (and only when their value is an
+    # English catalog key). A literal set from C# bypasses that path entirely.
+    @{ Name = 'ToolTip property';                 Pattern = '\.ToolTip\s*=\s*(?:\$)?"(?<text>[^"]+)"' }
+    @{ Name = 'ToolTipService.SetToolTip';        Pattern = 'ToolTipService\.SetToolTip\([^,()]+,\s*(?:\$)?"(?<text>[^"]+)"' }
 )
 
 # A short allow-list of values that are legitimately not translated because they
