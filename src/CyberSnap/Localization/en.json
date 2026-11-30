@@ -3110,5 +3110,13 @@
   "video/GIF": "video/GIF",
   "videos & GIFs": "videos & GIFs",
   "QR & Barcode scan": "QR & Barcode scan",
-  "QR & Barcode scans": "QR & Barcode scans"
+  "QR & Barcode scans": "QR & Barcode scans",
+  "History": "History",
+  "Sound & Motion": "Sound & Motion",
+  "Image index cache": "Image index cache",
+  "Default capture tool": "Default capture tool",
+  "Uninstall CyberSnap": "Uninstall CyberSnap",
+  "Open the History tab.": "Open the History tab.",
+  "Active drawing color": "Active drawing color",
+  "Paste an image (Ctrl+V) or double-click to open a file": "Paste an image (Ctrl+V) or double-click to open a file"
 }

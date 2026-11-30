@@ -3265,5 +3265,12 @@
   "Keep screenshot previews visible for 60 seconds.": "Mantiene las vistas previas de capturas visibles durante 60 segundos.",
   "Keep system notifications visible for 60 seconds.": "Mantiene los avisos del sistema visibles durante 60 segundos.",
   "Delete {0}?": "¿Eliminar {0}?",
-  "This will permanently delete the file and its gallery entry.\n\n{0}": "Esto eliminará permanentemente el archivo y su entrada en la galería.\n\n{0}"
+  "This will permanently delete the file and its gallery entry.\n\n{0}": "Esto eliminará permanentemente el archivo y su entrada en la galería.\n\n{0}",
+  "History": "Galería",
+  "Sound & Motion": "Sonido y movimiento",
+  "Image index cache": "Caché del índice de imágenes",
+  "Uninstall CyberSnap": "Desinstalar CyberSnap",
+  "Open the History tab.": "Abrir la pestaña Galería.",
+  "Active drawing color": "Color de dibujo activo",
+  "Paste an image (Ctrl+V) or double-click to open a file": "Pega una imagen (Ctrl+V) o haz doble clic para abrir un archivo"
 }
