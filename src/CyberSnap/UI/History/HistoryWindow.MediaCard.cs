@@ -362,7 +362,6 @@ public partial class HistoryWindow
         actionMenu.Items.Add(new Separator());
 
         bool hasFile = HasHistoryFilePath(vm.Entry.FilePath);
-        var isSpanish = string.Equals(_settingsService.Settings.InterfaceLanguage, "es", StringComparison.OrdinalIgnoreCase);
 
         // 1. Delete from Gallery only (keep file on disk) — not destructive
         var delGalleryItem = CreateCardActionMenuItem("Delete from Gallery", () =>
@@ -376,12 +375,10 @@ public partial class HistoryWindow
         var delBothItem = CreateCardActionMenuItem("Delete from Gallery + file", () =>
         {
             suppressOpenAction = true;
-            var title = isSpanish
-                ? $"¿Eliminar {vm.Entry.FileName}?"
-                : $"Delete {vm.Entry.FileName}?";
-            var body = isSpanish
-                ? $"Esto eliminará permanentemente el archivo y su entrada en la galería.\n\n{vm.Entry.FilePath}"
-                : $"This will permanently delete the file and its gallery entry.\n\n{vm.Entry.FilePath}";
+            var title = string.Format(LocalizationService.Translate("Delete {0}?"), vm.Entry.FileName);
+            var body = string.Format(
+                LocalizationService.Translate("This will permanently delete the file and its gallery entry.\n\n{0}"),
+                vm.Entry.FilePath);
             if (!ThemedConfirmDialog.Confirm(this, title, body,
                     LocalizationService.Translate("Delete"), LocalizationService.Translate("Cancel")))
                 return;

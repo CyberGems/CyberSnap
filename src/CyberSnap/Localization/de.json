@@ -3091,5 +3091,9 @@
   "60 second notification duration": "Benachrichtigungsdauer: 60 Sekunden",
   "60 second system duration": "Dauer des Systemhinweises: 60 Sekunden",
   "Keep screenshot previews visible for 60 seconds.": "Hält Screenshot-Vorschauen 60 Sekunden lang sichtbar.",
-  "Keep system notifications visible for 60 seconds.": "Hält Systemhinweise 60 Sekunden lang sichtbar."
+  "Keep system notifications visible for 60 seconds.": "Hält Systemhinweise 60 Sekunden lang sichtbar.",
+  "Delete {0}?": "{0} löschen?",
+  "This will permanently delete the file and its gallery entry.\n\n{0}": "Dadurch werden die Datei und ihr Galerieeintrag dauerhaft gelöscht.\n\n{0}",
+  "Remove this item from the gallery, but keep the file on disk.": "Entfernt dieses Element aus der Galerie, behält die Datei aber auf dem Datenträger.",
+  "Permanently delete the file from disk and remove from gallery.": "Löscht die Datei dauerhaft vom Datenträger und entfernt sie aus der Galerie."
 }
