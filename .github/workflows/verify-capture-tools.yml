@@ -61,6 +61,9 @@ jobs:
       - name: Validate that user-facing text goes through the catalog
         shell: pwsh
         run: ./scripts/Test-HardcodedUiText.ps1
+      - name: Validate that translated values are not left in English
+        shell: pwsh
+        run: ./scripts/Test-UntranslatedValues.ps1
       - name: Run CyberSnap unit tests
         run: dotnet test tests/CyberSnap.Tests --configuration Release
       - name: Build smoke checks
