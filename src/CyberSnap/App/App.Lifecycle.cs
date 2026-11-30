@@ -638,7 +638,7 @@ public partial class App
         {
             AppDiagnostics.LogWarning(
                 "lifecycle.editor-save-history",
-                $"Failed to refresh Capture History after saving {Path.GetFileName(filePath)}: {ex.Message}",
+                $"Failed to refresh Gallery after saving {Path.GetFileName(filePath)}: {ex.Message}",
                 ex);
         }
     }
