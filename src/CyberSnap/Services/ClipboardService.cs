@@ -6,6 +6,9 @@ namespace CyberSnap.Services;
 
 public static class ClipboardService
 {
+    // Version 1 image intent, shared with CyberPaste. FileDrop is only a shell alternative.
+    internal const string CaptureImageFormat = "CyberSnap.CaptureImage";
+
     public static bool CopyToClipboard(Bitmap bitmap, string? filePath = null)
     {
         using var pngStream = new MemoryStream();
@@ -14,8 +17,13 @@ public static class ClipboardService
     }
 
     private static bool CopyBitmapToClipboard(Bitmap bitmap, MemoryStream pngStream, string? filePath, bool includeDib)
+        => SetClipboardWithRetry(CreateImageDataObject(bitmap, pngStream, filePath, includeDib));
+
+    internal static System.Windows.Forms.DataObject CreateImageDataObject(
+        Bitmap bitmap, MemoryStream pngStream, string? filePath, bool includeDib)
     {
         var dataObject = new System.Windows.Forms.DataObject();
+        dataObject.SetData(CaptureImageFormat, false, new MemoryStream(new byte[] { 1 }));
 
         dataObject.SetData(System.Windows.Forms.DataFormats.Bitmap, bitmap);
         if (includeDib)
@@ -35,7 +43,7 @@ public static class ClipboardService
             dataObject.SetData("Preferred DropEffect", ms);
         }
 
-        return SetClipboardWithRetry(dataObject);
+        return dataObject;
     }
 
     public static void CopyFileToClipboard(string filePath)
@@ -43,6 +51,11 @@ public static class ClipboardService
         if (string.IsNullOrEmpty(filePath) || !File.Exists(filePath))
             return;
 
+        SetClipboardWithRetry(CreateFileDataObject(filePath));
+    }
+
+    internal static System.Windows.Forms.DataObject CreateFileDataObject(string filePath)
+    {
         var dataObject = new System.Windows.Forms.DataObject();
         dataObject.SetData(System.Windows.Forms.DataFormats.FileDrop, new string[] { filePath });
         dataObject.SetData("FileNameW", filePath);
@@ -50,7 +63,7 @@ public static class ClipboardService
         var ms = new MemoryStream(new byte[] { 1, 0, 0, 0 }); // DragDropEffects.Copy
         dataObject.SetData("Preferred DropEffect", ms);
 
-        SetClipboardWithRetry(dataObject);
+        return dataObject;
     }
 
     /// <summary>

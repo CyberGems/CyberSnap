@@ -203,3 +203,6 @@ if (problems.length) {
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
+
+// Exercises the actual producer without changing the system clipboard.
+execFileSync('dotnet', ['test', 'tests/CyberSnap.Tests/CyberSnap.Tests.csproj', '--no-restore', '--filter', 'FullyQualifiedName~ClipboardImageIntentTests', '--verbosity', 'quiet'], { stdio: 'inherit' });
