@@ -44,11 +44,9 @@ $attributes = @('Text', 'Content', 'Header', 'Watermark', 'ToolTip', 'Title')
 $exempt = @{
     # Code-behind assigns the real, translated text before the value is shown:
     # the trimmer banner starts Collapsed with Opacity 0 and ShowBanner always
-    # writes the text first; the toast Save tooltip is rewritten by
-    # RefreshOverlayButtonAccessibility. The literals below are design-time
-    # placeholders that never reach the screen.
+    # writes the text first. The literal below is a design-time placeholder that
+    # never reaches the screen.
     'Action'      = 'VideoTrimmerWindow banner placeholder, replaced by ShowBanner before display.'
-    'Save preview' = 'ToastWindow tooltip placeholder, replaced by RefreshOverlayButtonAccessibility.'
     # Fixed branding and version-independent product text.
     '© 2026 CyberGems'        = 'Copyright line, identical in every language.'
     '© CyberGems • 2026'      = 'Copyright line, identical in every language.'

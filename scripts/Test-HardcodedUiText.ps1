@@ -28,6 +28,11 @@ $callPatterns = @(
     # Interpolated labels passed to helpers that render them into messages.
     @{ Name = 'UpdateToastPreference label'; Pattern = 'UpdateToastPreference\(\s*"[^"]*",\s*"(?<text>[^"]+)"' }
     @{ Name = 'UpdateTranslationPreference label'; Pattern = 'UpdateTranslationPreference\(\s*"[^"]*",\s*"(?<text>[^"]+)"' }
+    # Accessible names and help text. UI Automation reads these, and code that
+    # assigns them runs after ApplyTo, so a bare literal is final and stays
+    # English in every language.
+    @{ Name = 'AutomationProperties.SetName';     Pattern = 'AutomationProperties\.SetName\([^,()]+,\s*(?:\$)?"(?<text>[^"]+)"' }
+    @{ Name = 'AutomationProperties.SetHelpText'; Pattern = 'AutomationProperties\.SetHelpText\([^,()]+,\s*(?:\$)?"(?<text>[^"]+)"' }
 )
 
 # A short allow-list of values that are legitimately not translated because they
@@ -75,6 +80,12 @@ foreach ($file in $files) {
             # same line: already localized, nothing to report.
             if ($line -match 'LocalizationService\.Translate') { continue }
             if ($allowed -contains $text) { continue }
+
+            # An interpolated string whose only literal text is separators
+            # ("{0}: {1}", "{a}. {b}") carries no words, so there is nothing to
+            # translate. The values inside it are checked where they are set.
+            $withoutPlaceholders = [regex]::Replace($text, '\{[^{}]*\}', '')
+            if ($withoutPlaceholders -notmatch '[A-Za-zÀ-ÿ]') { continue }
 
             # A literal that exists as a catalog key is a translation waiting to
             # be wired up; one that does not exist is an untranslatable string.
