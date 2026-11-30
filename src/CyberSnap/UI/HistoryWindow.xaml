@@ -547,7 +547,7 @@
                                           SelectionChanged="HistoryCategoryCombo_Changed"
                                           PreviewMouseLeftButtonDown="HistoryCategoryCombo_PreviewMouseLeftButtonDown">
                                     <ComboBoxItem Content="All" IsSelected="True"
-                                                  ToolTip="Show all capture history"
+                                                  ToolTip="Show all captures in Gallery"
                                                   AutomationProperties.Name="All history"
                                                   AutomationProperties.HelpText="Show all saved captures."/>
                                     <ComboBoxItem Content="Images"
