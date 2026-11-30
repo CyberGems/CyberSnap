@@ -370,7 +370,7 @@ public partial class App
         {
             true => LocalizationService.Translate("File copied to clipboard"),
             false => ephemeral
-                ? LocalizationService.Translate("Clipboard copy failed")
+                ? LocalizationService.Translate("Clipboard copy failed.")
                 : LocalizationService.Translate("Saved; clipboard copy failed"),
             null => ephemeral
                 ? LocalizationService.Translate("Ready")

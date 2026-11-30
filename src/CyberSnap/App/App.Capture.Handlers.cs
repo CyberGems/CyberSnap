@@ -601,7 +601,7 @@ public partial class App
                 IconId = copied ? "check" : "warning",
                 Label = copied
                     ? LocalizationService.Translate("Copied to clipboard")
-                    : LocalizationService.Translate("Clipboard copy failed"),
+                    : LocalizationService.Translate("Clipboard copy failed."),
                 IsError = !copied
             });
         }

@@ -2645,7 +2645,7 @@ namespace CyberSnap.UI
             string lang = _settingsService.Settings.InterfaceLanguage;
             if (string.IsNullOrEmpty(_mediaFilePath) || !File.Exists(_mediaFilePath))
             {
-                ShowBanner(LocalizationService.Translate(lang, "Clipboard copy failed"));
+                ShowBanner(LocalizationService.Translate(lang, "Clipboard copy failed."));
                 return;
             }
             if (_isExporting)
@@ -2683,7 +2683,7 @@ namespace CyberSnap.UI
             catch (Exception ex)
             {
                 AppDiagnostics.LogError("trimmer.copy-file", ex);
-                ShowBanner(LocalizationService.Translate(lang, "Clipboard copy failed"));
+                ShowBanner(LocalizationService.Translate(lang, "Clipboard copy failed."));
             }
             finally { EndExport(); }
         }
