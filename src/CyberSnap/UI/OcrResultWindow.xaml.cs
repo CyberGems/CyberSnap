@@ -31,6 +31,9 @@ public partial class OcrResultWindow : Window
     private readonly List<ComboBoxItem> _fromLanguageItems = new();
     private readonly List<ComboBoxItem> _toLanguageItems = new();
     private bool _suppressTranslationPreferenceChange;
+    // True while the language filter reports that nothing matched. Tracked as state
+    // because the status text is localized and cannot be compared literally.
+    private bool _translationFilterShowsNoMatch;
     private readonly List<int> _searchMatchStarts = new();
     private int _currentMatchIndex = -1;
     private bool _restoreOcrSelectionOnContextMenuClose;
@@ -417,8 +420,7 @@ public partial class OcrResultWindow : Window
         {
             _copiedText = null;
             ApplyCopyActionState();
-            ToastWindow.ShowError(
-                "Copy failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                 "CyberSnap could not copy the OCR text. Keep the result window open and try again.");
             return;
         }
@@ -472,8 +474,7 @@ public partial class OcrResultWindow : Window
         {
             if (ReferenceEquals(_tabs.Active, session))
                 CopyTranslationBtn.IsHitTestVisible = true;
-            ToastWindow.ShowError(
-                "Copy failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                 $"CyberSnap could not copy the translated text. Keep the result window open and try again.\n{ex.Message}");
         }
     }
@@ -630,7 +631,7 @@ public partial class OcrResultWindow : Window
 
         if (UpdateTranslationPreference(
             "ocr-result.translation-source-language",
-            "Source language",
+            "Default source language",
             previous,
             selected,
             value => _settingsService.Settings.OcrDefaultTranslateFrom = value,
@@ -656,7 +657,7 @@ public partial class OcrResultWindow : Window
 
         if (UpdateTranslationPreference(
             "ocr-result.translation-target-language",
-            "Target language",
+            "Default target language",
             previous,
             selected,
             value => _settingsService.Settings.OcrDefaultTranslateTo = value,
@@ -729,10 +730,12 @@ public partial class OcrResultWindow : Window
                 _suppressTranslationPreferenceChange = false;
             }
 
-            SetTranslationPreferenceStatus($"{label} failed. Previous option restored.");
+            SetTranslationPreferenceStatus(string.Format(
+                LocalizationService.Translate("{0} failed"),
+                LocalizationService.Translate(label)));
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous translation preference was restored. Keep the result window open and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous setting was restored. Check Config and try again.") + "\n" + ex.Message);
             return false;
         }
     }
@@ -833,9 +836,17 @@ public partial class OcrResultWindow : Window
         }
 
         if (matchCount == 0)
-            SetTranslationPreferenceStatus("No languages match that filter.");
-        else if (TranslationPreferenceStatusText.Text == "No languages match that filter.")
+        {
+            _translationFilterShowsNoMatch = true;
+            SetTranslationPreferenceStatus(LocalizationService.Translate("No languages match that filter."));
+        }
+        else if (_translationFilterShowsNoMatch)
+        {
+            // Tracked as state instead of comparing the label text: the message is
+            // translated, so a text comparison would stop matching in every locale.
+            _translationFilterShowsNoMatch = false;
             SetTranslationPreferenceStatus(string.Empty);
+        }
 
         combo.IsDropDownOpen = true;
     }

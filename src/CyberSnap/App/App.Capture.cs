@@ -565,7 +565,7 @@ public partial class App
             {
                 bmp.Dispose();
                 ResetCapturing();
-                ToastWindow.ShowError("Capture error", "Active window is out of bounds. Use region capture or move the window onscreen.");
+                ToastWindow.ShowError(LocalizationService.Translate("Capture error"), "Active window is out of bounds. Use region capture or move the window onscreen.");
                 return;
             }
 
@@ -828,7 +828,7 @@ public partial class App
                             {
                                 ResetCapturing();
                                 AppDiagnostics.LogError("pin.capture", ex);
-                                ToastWindow.ShowError("Pin failed", ex.Message);
+                                ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message);
                             }
                         });
                         return;
@@ -1201,8 +1201,7 @@ public partial class App
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(
-                "Copy failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                 $"CyberSnap could not copy this capture result. The result will still be shown and saved when history is enabled.\n{ex.Message}");
             return false;
         }

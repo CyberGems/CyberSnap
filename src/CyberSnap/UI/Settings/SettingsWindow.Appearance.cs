@@ -1009,7 +1009,7 @@ public partial class SettingsWindow
         catch (Exception ex)
         {
             AppDiagnostics.LogError("settings.reset-hotkeys", ex);
-            ToastWindow.ShowError("Reset failed", $"Failed to reset hotkeys:\n{ex.Message}");
+            ToastWindow.ShowError(LocalizationService.Translate("Reset failed"), string.Format(LocalizationService.Translate("Failed to reset hotkeys:\n{0}"), ex.Message));
         }
     }
 

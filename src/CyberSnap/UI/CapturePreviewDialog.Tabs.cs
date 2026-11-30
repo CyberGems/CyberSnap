@@ -441,8 +441,7 @@ namespace CyberSnap.UI
             }
             catch (Exception ex)
             {
-                ToastWindow.ShowError(
-                    "Open failed",
+                ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
                     "CyberSnap could not open the saved file location. The file is still saved; open it from History or try again.\n"
                     + ex.Message,
                     path);

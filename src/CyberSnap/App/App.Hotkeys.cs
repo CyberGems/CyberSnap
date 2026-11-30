@@ -53,7 +53,7 @@ public partial class App
         var (pinModifiers, pinKey) = s.GetToolHotkey("_standalonePin");
         TryRegister(_hotkeyService.RegisterStandalonePin(pinModifiers, pinKey), "Pin to screen", pinModifiers, pinKey);
         if (failed.Count > 0 && notifyConflicts)
-            ToastWindow.ShowError("Hotkey conflict", string.Format(LocalizationService.Translate("{0} — already in use by another app"), string.Join(", ", failed)));
+            ToastWindow.ShowError(LocalizationService.Translate("Hotkey conflict"), string.Format(LocalizationService.Translate("{0} — already in use by another app"), string.Join(", ", failed)));
         else if (showReadyNotification)
         {
             var name = HotkeyFormatter.Format(s.HotkeyModifiers, s.HotkeyKey);

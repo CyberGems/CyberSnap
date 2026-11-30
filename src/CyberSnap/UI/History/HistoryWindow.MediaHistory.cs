@@ -235,8 +235,7 @@ public partial class HistoryWindow
             }
             catch (Exception ex)
             {
-                ToastWindow.ShowError(
-                    "Copy failed",
+                ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     $"CyberSnap could not copy this GIF history item. Try again from Config -> History, or open the saved GIF manually.\n{ex.Message}",
                     filePath);
             }
@@ -291,8 +290,7 @@ public partial class HistoryWindow
             }
             catch (Exception ex)
             {
-                ToastWindow.ShowError(
-                    "Copy failed",
+                ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     $"CyberSnap could not copy this video history item. Try again from Config -> History, or open the saved video manually.\n{ex.Message}",
                     filePath);
             }

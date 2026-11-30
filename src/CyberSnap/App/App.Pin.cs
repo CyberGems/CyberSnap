@@ -57,7 +57,7 @@ public partial class App
                     chooser.Close(); PinImage(owned);
                 }
             }
-            catch (Exception ex) { AppDiagnostics.LogError("pin.source", ex); ToastWindow.ShowError("Pin failed", ex.Message); }
+            catch (Exception ex) { AppDiagnostics.LogError("pin.source", ex); ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message); }
         };
         chooser.Show(); chooser.Activate();
     }
@@ -75,7 +75,7 @@ public partial class App
         {
             ResetCapturing();
             AppDiagnostics.LogError("pin.capture-start", ex);
-            ToastWindow.ShowError("Pin failed", ex.Message);
+            ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message);
         }
     }
 
@@ -136,7 +136,7 @@ public partial class App
                     catch (Exception ex)
                     {
                         AppDiagnostics.LogError("pin.copy", ex);
-                        ToastWindow.ShowError("Pin to screen", "The image could not be copied. Try again.");
+                        ToastWindow.ShowError(LocalizationService.Translate("Pin to screen"), "The image could not be copied. Try again.");
                     }
                 }
             };
@@ -149,13 +149,13 @@ public partial class App
                         using var dialog = new System.Windows.Forms.SaveFileDialog { Title = LocalizationService.Translate("Save as..."), Filter = "PNG|*.png", DefaultExt = ".png", FileName = $"CyberSnap-pin-{DateTime.Now:yyyy-MM-dd_HH-mm-ss}.png" };
                         if (dialog.ShowDialog(form) == System.Windows.Forms.DialogResult.OK) image.Save(dialog.FileName, ImageFormat.Png);
                     }
-                    catch (Exception ex) { ToastWindow.ShowError("Pin failed", ex.Message); }
+                    catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message); }
                 }
             };
             form.EditRequested += image =>
             {
                 try { UI.Editor.EditorForm.ShowEditor(image); }
-                catch (Exception ex) { image.Dispose(); ToastWindow.ShowError("Editor failed", ex.Message); }
+                catch (Exception ex) { image.Dispose(); ToastWindow.ShowError(LocalizationService.Translate("Editor failed"), ex.Message); }
             };
             form.OptionsRequested += () => ShowSettings("pin");
             if (!_pinKeyboardInteropEnabled)
@@ -179,7 +179,7 @@ public partial class App
         {
             PinImage(ReadPinImageFile(path));
         }
-        catch (Exception ex) { AppDiagnostics.LogError("pin.file", ex); ToastWindow.ShowError("Pin failed", ex.Message); }
+        catch (Exception ex) { AppDiagnostics.LogError("pin.file", ex); ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message); }
     }
 
     public void RefreshPinnedImagePreferences()

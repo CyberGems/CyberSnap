@@ -652,8 +652,7 @@ public partial class HistoryWindow
             catch (Exception ex)
             {
                 const string recovery = "Try again from Config -> History, or open the saved screenshot manually.";
-                ToastWindow.ShowError(
-                    "Copy failed",
+                ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     $"CyberSnap could not copy this history item. {recovery}\n{ex.Message}",
                     vm.Entry.FilePath);
             }

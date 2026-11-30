@@ -194,8 +194,7 @@ public partial class QrResultWindow : Window
         {
             _copiedText = null;
             ApplyCopyActionState();
-            ToastWindow.ShowError(
-                "Copy failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                 "CyberSnap could not copy the code. Keep this window open and try again.");
             return;
         }

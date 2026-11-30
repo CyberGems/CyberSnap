@@ -304,7 +304,7 @@ public partial class HistoryWindow
                     ToastWindow.Show("Copied", "Image copied");
                 }
             }
-            catch (Exception ex) { ToastWindow.ShowError("Copy failed", ex.Message); }
+            catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
         });
 
         var badgeLabel = entry.Kind == HistoryKind.Video ? "VID"
@@ -811,13 +811,13 @@ public partial class HistoryWindow
     private static void CopyTextToClipboard(string text)
     {
         try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show("Copied", "Text copied"); }
-        catch (Exception ex) { ToastWindow.ShowError("Copy failed", ex.Message); }
+        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
     }
 
     private static void CopyColorToClipboard(string hex)
     {
         try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show("Copied", $"{hex} copied"); }
-        catch (Exception ex) { ToastWindow.ShowError("Copy failed", ex.Message); }
+        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
     }
 
     // ── Hover action menu (matches existing card menu style) ──

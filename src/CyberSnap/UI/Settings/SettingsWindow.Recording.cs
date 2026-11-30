@@ -887,14 +887,14 @@ public partial class SettingsWindow
     {
         if (string.IsNullOrWhiteSpace(url))
         {
-            ToastWindow.ShowError("Open failed", "No support link is available.");
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "No support link is available.");
             return false;
         }
 
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            ToastWindow.ShowError("Open failed", "The support link is not a valid web link.");
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "The support link is not a valid web link.");
             return false;
         }
 
@@ -907,7 +907,7 @@ public partial class SettingsWindow
             });
             if (process is null)
             {
-                ToastWindow.ShowError("Open failed", "Windows did not open the support link. Copy the link from Config -> About and open it manually.");
+                ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "Windows did not open the support link. Copy the link from Config -> About and open it manually.");
                 return false;
             }
 
@@ -915,8 +915,7 @@ public partial class SettingsWindow
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(
-                "Open failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
                 $"CyberSnap could not open the support link. Copy the link from Config -> About and open it manually.\n{ex.Message}");
             return false;
         }

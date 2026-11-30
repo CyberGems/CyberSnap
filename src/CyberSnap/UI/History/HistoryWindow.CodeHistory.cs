@@ -443,14 +443,14 @@ public partial class HistoryWindow
     {
         if (string.IsNullOrWhiteSpace(url))
         {
-            ToastWindow.ShowError("Open failed", "No code URL is available.");
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "No code URL is available.");
             return false;
         }
 
         if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
             (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
         {
-            ToastWindow.ShowError("Open failed", "The code URL is not a valid web link.");
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "The code URL is not a valid web link.");
             return false;
         }
 
@@ -463,7 +463,7 @@ public partial class HistoryWindow
             });
             if (process is null)
             {
-                ToastWindow.ShowError("Open failed", "Windows did not open the code URL. Copy it from Config -> History and open it manually.");
+                ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "Windows did not open the code URL. Copy it from Config -> History and open it manually.");
                 return false;
             }
 
@@ -471,8 +471,7 @@ public partial class HistoryWindow
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(
-                "Open failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
                 $"CyberSnap could not open the code URL. Copy it from Config -> History and open it manually.\n{ex.Message}");
             return false;
         }

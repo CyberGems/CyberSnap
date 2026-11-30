@@ -180,7 +180,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Editor failed", $"Could not open editor: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("Editor failed"), string.Format(LocalizationService.Translate("Could not open editor: {0}"), ex.Message));
                 }
             }, "Open this image in the Editor.", "compose"));
 
@@ -206,7 +206,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Send to failed", $"Could not send to Word: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("Send to failed"), string.Format(LocalizationService.Translate("Could not send to Word: {0}"), ex.Message));
                 }
             }, "Insert into Word.", "arrow");
             wordItem.IsEnabled = wordInstalled;
@@ -222,7 +222,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Send to failed", $"Could not send to PowerPoint: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("Send to failed"), string.Format(LocalizationService.Translate("Could not send to PowerPoint: {0}"), ex.Message));
                 }
             }, "Insert into PowerPoint.", "arrow");
             pptItem.IsEnabled = pptInstalled;
@@ -238,7 +238,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Send to failed", $"Could not send to Excel: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("Send to failed"), string.Format(LocalizationService.Translate("Could not send to Excel: {0}"), ex.Message));
                 }
             }, "Insert into Excel.", "arrow");
             excelItem.IsEnabled = excelInstalled;
@@ -256,7 +256,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Open with failed", ex.Message);
+                    ToastWindow.ShowError(LocalizationService.Translate("Open with failed"), ex.Message);
                 }
             }, "Open the screenshot with another app.", "arrow");
             openWithSub.Items.Add(openWithPickerItem);
@@ -274,7 +274,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("Trimmer failed", $"Could not open video trimmer: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("Trimmer failed"), string.Format(LocalizationService.Translate("Could not open video trimmer: {0}"), ex.Message));
                 }
             }, "Open this video/GIF in the Trimmer.", "compose"));
         }
@@ -338,7 +338,7 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    ToastWindow.ShowError("OCR failed", $"Failed to extract text: {ex.Message}");
+                    ToastWindow.ShowError(LocalizationService.Translate("OCR failed"), string.Format(LocalizationService.Translate("Failed to extract text: {0}"), ex.Message));
                 }
             }, "Extract text from this image using OCR.", "ocr"));
         }
@@ -460,7 +460,7 @@ public partial class HistoryWindow
                             }
                             catch (Exception ex)
                             {
-                                ToastWindow.ShowError("Trimmer failed", $"Could not open video trimmer: {ex.Message}");
+                                ToastWindow.ShowError(LocalizationService.Translate("Trimmer failed"), string.Format(LocalizationService.Translate("Could not open video trimmer: {0}"), ex.Message));
                             }
                         }
                         else
@@ -475,7 +475,7 @@ public partial class HistoryWindow
                             }
                             catch (Exception ex)
                             {
-                                ToastWindow.ShowError("Editor failed", $"Could not open editor: {ex.Message}");
+                                ToastWindow.ShowError(LocalizationService.Translate("Editor failed"), string.Format(LocalizationService.Translate("Could not open editor: {0}"), ex.Message));
                             }
                         }
                         break;
@@ -908,8 +908,7 @@ public partial class HistoryWindow
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(
-                "Open failed",
+            ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
                 $"CyberSnap could not open the file location. Try again from Config -> History, or open the folder manually.\n{ex.Message}",
                 filePath);
             return false;

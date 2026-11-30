@@ -85,7 +85,7 @@ namespace CyberSnap.UI
         {
             if (Application.Current is not CyberSnap.App app) return;
             try { app.PinImage(PinImageForm.CopyPixels(EffectiveBitmap), _targetMonitorPoint); }
-            catch (Exception ex) { ToastWindow.ShowError("Pin failed", ex.Message); }
+            catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Pin failed"), ex.Message); }
         }
         public int ScaleFactor => _active.ScaleFactor;
         public bool IsScaled => _active.IsScaled;

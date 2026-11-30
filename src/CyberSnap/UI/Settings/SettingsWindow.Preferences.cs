@@ -66,7 +66,7 @@ public partial class SettingsWindow
             if (!SettingsService.TryDeserialize(json, out var imported))
             {
                 SetSettingsImportExportStatus("Import failed: invalid settings file.");
-                ToastWindow.ShowError("Import failed", "Invalid settings file.");
+                ToastWindow.ShowError(LocalizationService.Translate("Import failed"), "Invalid settings file.");
                 return;
             }
 
@@ -108,7 +108,7 @@ public partial class SettingsWindow
         var message = restoredPrevious
             ? $"The imported settings were not saved. Previous settings were restored. Check the file and try again.\n{ex.Message}"
             : $"CyberSnap could not import settings. Check the file and try again.\n{ex.Message}";
-        ToastWindow.ShowError("Import failed", message);
+        ToastWindow.ShowError(LocalizationService.Translate("Import failed"), message);
     }
 
     private void SetSettingsImportExportStatus(string message)
@@ -323,7 +323,7 @@ public partial class SettingsWindow
         var previous = _settingsService.Settings.ToastPosition;
         UpdateToastPreference(
             "settings.toast-position",
-            "Toast position",
+            "Notification position",
             previous,
             selected,
             value => _settingsService.Settings.ToastPosition = value,
@@ -489,7 +489,7 @@ public partial class SettingsWindow
         var previous = _settingsService.Settings.ToastDurationSeconds;
         UpdateToastPreference(
             "settings.toast-duration",
-            "Toast duration",
+            "Capture notification duration",
             previous,
             seconds,
             value => _settingsService.Settings.ToastDurationSeconds = value,
@@ -509,7 +509,7 @@ public partial class SettingsWindow
         var previous = _settingsService.Settings.SystemToastDurationSeconds;
         UpdateToastPreference(
             "settings.system-toast-duration",
-            "System toast duration",
+            "System notification duration",
             previous,
             seconds,
             value => _settingsService.Settings.SystemToastDurationSeconds = value,
@@ -563,7 +563,7 @@ public partial class SettingsWindow
         var previous = _settingsService.Settings.ToastFadeOutSeconds;
         UpdateToastPreference(
             "settings.toast-fade-duration",
-            "Toast fade duration",
+            "Fade-out duration",
             previous,
             seconds,
             value => _settingsService.Settings.ToastFadeOutSeconds = value,
@@ -579,7 +579,7 @@ public partial class SettingsWindow
         var enabled = AutoPinPreviewsCheck.IsChecked == true;
         UpdateToastPreference(
             "settings.auto-pin-previews",
-            "Auto-pin previews",
+            "Auto-pin screenshot previews",
             previous,
             enabled,
             value => _settingsService.Settings.AutoPinPreviews = value,
@@ -627,7 +627,7 @@ public partial class SettingsWindow
         var enabled = SystemNotificationsCheck.IsChecked == true;
         UpdateToastPreference(
             "settings.system-notifications-enabled",
-            "System messages",
+            "System alerts",
             previous,
             enabled,
             value => _settingsService.Settings.SystemNotificationsEnabled = value,
@@ -854,10 +854,12 @@ public partial class SettingsWindow
             }
 
             applyRuntime?.Invoke(previous);
-            SetToastPreferenceStatus($"{label} change was not saved. Previous setting restored.");
+            SetToastPreferenceStatus(string.Format(
+                LocalizationService.Translate("{0} change was not saved. Previous setting restored."),
+                LocalizationService.Translate(label)));
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous notification setting was restored. Check Config -> Notifications and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous setting was restored. Check Config and try again.") + "\n" + ex.Message);
         }
     }
 

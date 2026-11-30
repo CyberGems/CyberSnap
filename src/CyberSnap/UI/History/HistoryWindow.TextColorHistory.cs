@@ -632,8 +632,7 @@ public partial class HistoryWindow
             }
             catch (Exception ex)
             {
-                ToastWindow.ShowError(
-                    "Copy failed",
+                ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     $"CyberSnap could not copy this color history item. Try again from Config -> History, or copy the visible color value manually.\n{ex.Message}");
             }
         }
