@@ -255,7 +255,7 @@ public partial class App
                     else if (clipboardAlreadyCopied)
                         // Eager copy already ran for this capture — report it as done so the
                         // notification toast shows "Copied to clipboard" instead of stale
-                        // "Clipboard copy failed".
+                        // "Clipboard copy failed.".
                         copied = true;
                     else
                         copied = false;
