@@ -94,6 +94,16 @@ foreach ($file in $sourceFiles) {
 
     if ($file.Extension -eq '.cs') {
         Add-MatchesToSet $explicitKeys $text 'LocalizationService\.Translate\(\s*"(?<value>(?:[^"\\]|\\.)*)"'
+        # Two-argument overload: Translate(language, "text"). Without this the key is
+        # invisible to the guard, which is how the video trimmer confirmations went
+        # missing from every locale.
+        Add-MatchesToSet $explicitKeys $text 'LocalizationService\.Translate\(\s*[^,()"]+,\s*"(?<value>(?:[^"\\]|\\.)*)"'
+        # Files that define T("text") => LocalizationService.Translate(text) route the
+        # same keys through a helper, so the calls above never see them. The tray menu
+        # items were missing from four locales for exactly this reason.
+        if ($text -match '(?m)^\s*(?:private|internal|public|protected)?\s*static\s+string\s+T\s*\(\s*string\s+\w+\s*\)\s*=>\s*LocalizationService\.Translate\(') {
+            Add-MatchesToSet $explicitKeys $text '(?<![\w.])T\(\s*"(?<value>(?:[^"\\]|\\.)*)"\s*\)'
+        }
         Add-MatchesToSet $explicitKeys $text 'WindowTitles\.(?:Taskbar|ApplyTaskbar)\([^,\r\n]*,?\s*"(?<value>(?:[^"\\]|\\.)*)"'
     }
     else {
