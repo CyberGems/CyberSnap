@@ -885,18 +885,18 @@ public partial class ToastWindow : Window
     private void RefreshToastContentAccessibility(ToastSpec spec)
     {
         var title = TitleText.Text ?? "";
-        AutomationProperties.SetName(TitleText, "Toast title");
+        AutomationProperties.SetName(TitleText, LocalizationService.Translate("Toast title"));
         AutomationProperties.SetHelpText(TitleText, title);
 
         var body = BodyText.Text ?? "";
-        AutomationProperties.SetName(BodyText, "Toast message");
+        AutomationProperties.SetName(BodyText, LocalizationService.Translate("Toast message"));
         AutomationProperties.SetHelpText(BodyText, body);
 
         if (spec.SwatchColor.HasValue)
-            SetToastElementAccessibility(ColorSwatch, "Toast color swatch", string.IsNullOrWhiteSpace(body) ? "Color preview." : body);
+            SetToastElementAccessibility(ColorSwatch, LocalizationService.Translate("Toast color swatch"), string.IsNullOrWhiteSpace(body) ? LocalizationService.Translate("Color preview.") : body);
 
         if (spec.InlinePreviewBitmap is not null)
-            SetToastElementAccessibility(InlinePreviewHost, "Inline toast preview", "Preview image shown inside this notification.");
+            SetToastElementAccessibility(InlinePreviewHost, LocalizationService.Translate("Inline toast preview"), LocalizationService.Translate("Preview image shown inside this notification."));
     }
 
     private void RefreshOverlayButtonAccessibility(System.Windows.Controls.Border button, Helpers.ToastButtonKind kind)
