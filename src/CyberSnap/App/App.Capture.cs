@@ -565,7 +565,7 @@ public partial class App
             {
                 bmp.Dispose();
                 ResetCapturing();
-                ToastWindow.ShowError(LocalizationService.Translate("Capture error"), "Active window is out of bounds. Use region capture or move the window onscreen.");
+                ToastWindow.ShowError(LocalizationService.Translate("Capture error"), LocalizationService.Translate("Active window is out of bounds. Use region capture or move the window onscreen."));
                 return;
             }
 
@@ -1073,7 +1073,7 @@ public partial class App
                         byte r = Convert.ToByte(bare[..2], 16);
                         byte g = Convert.ToByte(bare[2..4], 16);
                         byte b = Convert.ToByte(bare[4..6], 16);
-                        ToastWindow.ShowWithColor(copySucceeded ? "Color copied" : "Color picked", formatted,
+                        ToastWindow.ShowWithColor(copySucceeded ? LocalizationService.Translate("Color copied") : LocalizationService.Translate("Color picked"), formatted,
                             System.Windows.Media.Color.FromRgb(r, g, b), suppressSound: true);
 
                         if (_settingsService!.Settings.SaveHistory)
@@ -1202,7 +1202,7 @@ public partial class App
         catch (Exception ex)
         {
             ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                $"CyberSnap could not copy this capture result. The result will still be shown and saved when history is enabled.\n{ex.Message}");
+                LocalizationService.Translate("CyberSnap could not copy this capture result. The result will still be shown and saved when history is enabled.") + $"\n{ex.Message}");
             return false;
         }
     }

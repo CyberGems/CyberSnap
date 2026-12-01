@@ -3245,5 +3245,13 @@
   "CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF.": "CyberSnap non è riuscito a completare la registrazione. Riprova o controlla Configurazione -> Video e GIF.",
   "CyberSnap could not start recording. Try again, or check Config -> Video & GIF.": "CyberSnap non è riuscito ad avviare la registrazione. Riprova o controlla Configurazione -> Video e GIF.",
   "CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings.": "CyberSnap non è riuscito a completare il risultato della cattura. Riprova o scegli un'altra cartella di salvataggio nelle impostazioni.",
-  "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR.": "CyberSnap non è riuscito a leggere testo da questa cattura. Prova un'area più nitida o controlla Configurazione -> OCR."
+  "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR.": "CyberSnap non è riuscito a leggere testo da questa cattura. Prova un'area più nitida o controlla Configurazione -> OCR.",
+  "First scan": "Prima scansione",
+  "First OCR": "Primo OCR",
+  "First editor": "Primo editor",
+  "First color pick": "Primo colore",
+  "First ruler": "Primo righello",
+  "First recording": "Prima registrazione",
+  "CyberSnap could not copy this capture result. The result will still be shown and saved when history is enabled.": "CyberSnap non è riuscito a copiare questo risultato. Viene comunque mostrato e salvato nella Galleria.",
+  "Color picked": "Colore selezionato"
 }
