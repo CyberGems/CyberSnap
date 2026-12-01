@@ -119,6 +119,8 @@ $a11yLiteralProblems = [Collections.Generic.List[object]]::new()
 $a11yLiteralCandidates = [ordered]@{}
 $propLiteralProblems = [Collections.Generic.List[object]]::new()
 $propLiteralCandidates = [ordered]@{}
+$toolTipLiteralProblems = [Collections.Generic.List[object]]::new()
+$toolTipLiteralCandidates = [ordered]@{}
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -368,6 +370,19 @@ foreach ($file in $sourceFiles) {
         # than deletion evidence: styles, bindings, markup extensions, and generated UI
         # can make static XAML analysis incomplete.
         Add-MatchesToSet $implicitXamlKeys $text '(?:Text|Content|Header|ToolTip|Title)\s*=\s*"(?<value>(?!\{)[^"]+)"' -DecodeXml
+
+        # ToolTip without a SourceToolTip companion still renders translated when
+        # ApplyTo reaches the element, because the catalog lookup is by English
+        # text and XML entities are decoded on read. Flag only values that are
+        # absent from the catalog once decoded.
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            'ToolTip\s*=\s*"(?<value>(?!\{)[^"]+)"')) {
+            $decoded = [Net.WebUtility]::HtmlDecode($match.Groups['value'].Value)
+            if ($decoded -match '[A-Za-zÀ-ÿ]') {
+                $toolTipLiteralCandidates[$decoded] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+            }
+        }
     }
 }
 
@@ -534,6 +549,14 @@ foreach ($literal in $propLiteralCandidates.Keys) {
         })
     }
 }
+foreach ($literal in $toolTipLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $toolTipLiteralProblems.Add([pscustomobject]@{
+            File = $toolTipLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -670,6 +693,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($toolTipLiteralProblems.Count -gt 0) {
+    Write-Host "`nToolTip text without a catalog key:" -ForegroundColor Red
+    $toolTipLiteralProblems | Format-Table -Wrap
+    Write-Host 'ApplyTo translates a ToolTip only when the decoded value is an English catalog key. Add the missing key or a Services:LocalizationService.SourceToolTip companion.'
+}
+
 if ($propLiteralProblems.Count -gt 0) {
     Write-Host "`nUI property text without a catalog key:" -ForegroundColor Red
     $propLiteralProblems | Format-Table -Wrap
@@ -748,7 +777,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $propLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $propLiteralProblems.Count + $toolTipLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1
