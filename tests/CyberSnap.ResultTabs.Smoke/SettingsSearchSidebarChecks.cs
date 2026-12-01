@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
@@ -35,6 +36,7 @@ internal static partial class Program
                     Assert(LocalizationService.CurrentLanguageCode == language && Theme.IsGray == (theme == AppThemeMode.Grayscale)
                         && Theme.IsDark == (theme != AppThemeMode.Light), "fixture applies the requested language and theme");
                     var box = Element<TextBox>(window, "SettingsSearchBox");
+                    Assert(box.IsKeyboardFocused, "opening settings focuses sidebar search after centering");
                     var sidebar = Element<Border>(window, "SettingsSidebar");
                     var bar = Element<Border>(window, "SettingsSearchBar");
                     Assert(sidebar.IsAncestorOf(box), "search belongs to sidebar");
@@ -58,11 +60,15 @@ internal static partial class Program
                     box.Text = "search";
                     box.Focus();
                     box.SelectAll();
-                    var menu = TextFieldContextMenu.Create(box);
-                    box.ContextMenu = menu;
-                    menu.IsOpen = true;
+                    // Exercise the routed event raised by right-click, including the app-wide handler.
+                    var opening = (ContextMenuEventArgs)Activator.CreateInstance(typeof(ContextMenuEventArgs),
+                        BindingFlags.Instance | BindingFlags.NonPublic, null, new object[] { box, true }, null)!;
+                    box.RaiseEvent(opening);
                     Pump();
+                    var menu = box.ContextMenu ?? throw new InvalidOperationException("Right-click did not create a context menu.");
+                    Assert(opening.Handled && menu is { IsOpen: true }, "right-click opening event shows the shared editing menu");
                     Assert(menu.Items.Count == 7 && menu.Style is not null, "search uses seven themed editing commands");
+                    Render(menu, renderDirectory, $"settings-search-menu-{theme}-{language}.png");
                     Assert(menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).SequenceEqual(
                         new[] { "Undo", "Redo", "Cut", "Copy", "Paste", "Select all", "Delete" }.Select(LocalizationService.Translate)),
                         "editing menu labels follow the selected language");

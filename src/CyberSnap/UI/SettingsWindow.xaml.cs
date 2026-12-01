@@ -215,6 +215,7 @@ public partial class SettingsWindow : Window
                 WindowState = WindowState.Maximized;
 
             Opacity = 1;
+            FocusSearchBox();
         }), System.Windows.Threading.DispatcherPriority.ContextIdle);
     }
 
