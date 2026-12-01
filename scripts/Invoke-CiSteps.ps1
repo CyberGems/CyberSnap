@@ -58,11 +58,26 @@ $allSteps = @(
     @{ Name = 'widget-active';            Flag = '--widget-active-only' }
 )
 
+# The localization guards run in CI before the smoke project and catch missing
+# translations, hardcoded UI text and mojibake. They were absent from this local
+# runner, so a contributor could see a green local run while CI failed on a
+# translation. Each entry names a PowerShell script and its arguments instead of
+# a dotnet smoke flag.
+$guardSteps = @(
+    @{ Name = 'localization';      Script = 'Test-Localization.ps1';        Arguments = @('-Strict') },
+    @{ Name = 'untranslated-text'; Script = 'Test-UntranslatedValues.ps1';  Arguments = @() },
+    @{ Name = 'missing-xaml-text'; Script = 'Test-MissingXamlText.ps1';     Arguments = @() },
+    @{ Name = 'hardcoded-ui-text'; Script = 'Test-HardcodedUiText.ps1';     Arguments = @() }
+)
+
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })
-# @() keeps a single match a one-element list instead of the hashtable itself.
-$steps = @(if ($Only) { $allSteps | Where-Object { $Only -contains $_.Name } } else { $allSteps })
+# The guards run first, as they do in CI, and are selectable by name too.
+$selectedGuards = @(if ($Only) { $guardSteps | Where-Object { $Only -contains $_.Name } } else { $guardSteps })
+$selectedSmoke = @(if ($Only) { $allSteps | Where-Object { $Only -contains $_.Name } } else { $allSteps })
+$steps = @($selectedGuards) + @($selectedSmoke)
 if (-not $steps) {
-    throw "No step matches -Only '$($Only -join ', ')'. Known steps: $(($allSteps | ForEach-Object { $_.Name }) -join ', ')."
+    $known = @($guardSteps | ForEach-Object { $_.Name }) + @($allSteps | ForEach-Object { $_.Name })
+    throw "No step matches -Only '$($Only -join ', ')'. Known steps: $($known -join ', ')."
 }
 
 if (-not $LogDirectory) {
@@ -116,25 +131,41 @@ try {
     Add-Content $summaryPath ''
 
     $failures = @()
+    $guardShell = if (Get-Command pwsh -ErrorAction SilentlyContinue) { (Get-Command pwsh).Source }
+        else { (Get-Command powershell).Source }
     foreach ($step in $steps) {
         $logPath = Join-Path $LogDirectory ($step.Name + '.log')
         Write-Host "Running $($step.Name)..."
         $watch = [Diagnostics.Stopwatch]::StartNew()
-        & dotnet run --project $project --configuration $Configuration --no-build -- $step.Flag *> $logPath
+        if ($step.ContainsKey('Script')) {
+            $scriptPath = Join-Path $PSScriptRoot $step.Script
+            & $guardShell -NoProfile -ExecutionPolicy Bypass -File $scriptPath @($step.Arguments) *> $logPath
+        }
+        else {
+            & dotnet run --project $project --configuration $Configuration --no-build -- $step.Flag *> $logPath
+        }
         $exitCode = $LASTEXITCODE
         $watch.Stop()
 
         $text = Get-Content $logPath -Raw -ErrorAction SilentlyContinue
         $checks = if ($text -match 'PASS: (\d+) [^\r\n]*check') { [int]$Matches[1] } else { 0 }
         $seconds = Format-Seconds $watch.Elapsed
+        # Guard scripts report a verdict, not a pass count, so their column says n/a
+        # instead of a misleading zero.
+        $checksColumn = if ($step.ContainsKey('Script')) { 'checks=n/a' } else { "checks=$checks" }
         if ($exitCode -eq 0) {
-            Add-Content $summaryPath ("PASS  {0,-24} {1}  checks={2}" -f $step.Name, $seconds, $checks)
+            Add-Content $summaryPath ("PASS  {0,-24} {1}  {2}" -f $step.Name, $seconds, $checksColumn)
         }
         else {
             $failures += $step.Name
             Add-Content $summaryPath ("FAIL  {0,-24} {1}  exit={2}  log={3}.log" -f $step.Name, $seconds, $exitCode, $step.Name)
             # Keep the first failure line in the summary so the reason is visible without opening the log.
-            $reason = ($text -split "`r?`n" | Where-Object { $_ -match 'Exception|FAIL:' } | Select-Object -First 1)
+            if ($step.ContainsKey('Script')) {
+                $reason = ($text -split "`r?`n" | Where-Object { $_ -match 'problem\(s\) found|structural error' } | Select-Object -First 1)
+            }
+            else {
+                $reason = ($text -split "`r?`n" | Where-Object { $_ -match 'Exception|FAIL:' } | Select-Object -First 1)
+            }
             if ($reason) { Add-Content $summaryPath ('      ' + $reason.Trim()) }
         }
     }

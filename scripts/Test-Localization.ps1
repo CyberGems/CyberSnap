@@ -888,12 +888,15 @@ $hardFailureCount = ($failureCategories.Values | Where-Object { $_ -gt 0 } | Mea
 if ($null -eq $hardFailureCount) { $hardFailureCount = 0 }
 
 if ($hardFailureCount -gt 0) {
-    Write-Host "`nSummary of failures:" -ForegroundColor Red
-    foreach ($category in $failureCategories.Keys) {
-        $count = $failureCategories[$category]
-        if ($count -gt 0) {
-            Write-Host ("  {0,-32} {1}" -f $category, $count) -ForegroundColor Red
-        }
+    # Same shape as the Node guard in the rest of the suite: a total line, then
+    # the categories that fired, most frequent first, aligned in one column. A
+    # reviewer switching between repos reads the same block in both.
+    Write-Host "`nLocalization: $hardFailureCount problem(s) found:" -ForegroundColor Red
+    $ordered = $failureCategories.GetEnumerator() |
+        Where-Object { $_.Value -gt 0 } |
+        Sort-Object -Property Value -Descending
+    foreach ($category in $ordered) {
+        Write-Host ("  {0,-32} {1}" -f $category.Key, $category.Value) -ForegroundColor Red
     }
 }
 
