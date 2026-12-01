@@ -4,6 +4,14 @@
 
 Internos de release y CI para quienes mantienen CyberSnap. Los pasos de compilación siguen en el [README](../README.es.md).
 
+## Verificación local
+
+`pwsh -NoProfile -File scripts/Invoke-CiSteps.ps1` reproduce en local las comprobaciones del workflow `verify-capture-tools`. Ejecuta primero los cuatro guards de localización, después compila una vez el proyecto de smoke y ejecuta cada paso del workflow, guardando un registro por paso y un `summary.txt` con el resultado y la duración.
+
+Para un cambio de traducción o de texto de interfaz bastan los guards, que terminan en torno a un minuto: `pwsh -NoProfile -File scripts/Invoke-CiSteps.ps1 -Only localization,untranslated-text,missing-xaml-text,hardcoded-ui-text`.
+
+Usa `-Background` para la ejecución completa; devuelve el control de inmediato y el archivo de resumen muestra el avance. Los guards se seleccionan por los nombres listados en `scripts/Invoke-CiSteps.ps1` y su fila muestra `checks=n/a`, porque emiten un veredicto y no un recuento de pruebas.
+
 ## Verificación del instalador
 
 Ejecuta manualmente [Verify Windows installer](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-installer.yml) para comprobar la instalación, el inicio automático al abrir una sesión real de Windows y la desinstalación en una VM desechable. Las comprobaciones usan cuentas estándar con las solicitudes de credenciales de UAC activadas y conservan el instalador y los registros durante siete días como artefactos de Actions, sin crear una release. El parámetro opcional `installer_run_id` reutiliza un instalador de prueba anterior únicamente si no han cambiado las fuentes del empaquetado. `scripts/Test-Installer.ps1` está pensado exclusivamente para esas VM alojadas y rechaza su ejecución local normal.

@@ -888,9 +888,11 @@ $hardFailureCount = ($failureCategories.Values | Where-Object { $_ -gt 0 } | Mea
 if ($null -eq $hardFailureCount) { $hardFailureCount = 0 }
 
 if ($hardFailureCount -gt 0) {
-    # Same shape as the Node guard in the rest of the suite: a total line, then
-    # the categories that fired, most frequent first, aligned in one column. A
-    # reviewer switching between repos reads the same block in both.
+    # Shared contract with the suite's other localization guards: the Node version
+    # lives in CyberPaste's scripts/check-i18n.cjs (printFailureSummary). Both print
+    # "Localization: N problem(s) found:" followed by "  <category padded to 32> N",
+    # most frequent first. Keep the shape identical when editing either one, so a
+    # reviewer reads the same block in every repository.
     Write-Host "`nLocalization: $hardFailureCount problem(s) found:" -ForegroundColor Red
     $ordered = $failureCategories.GetEnumerator() |
         Where-Object { $_.Value -gt 0 } |

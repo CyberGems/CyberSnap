@@ -1,11 +1,13 @@
 <#
 .SYNOPSIS
-Runs the verify-capture-tools check steps locally, writing one log per step.
+Runs the verify-capture-tools checks locally, writing one log per step.
 
 .DESCRIPTION
-Mirrors the eight dotnet-run steps of .github/workflows/verify-capture-tools.yml,
-building the smoke project once and then running each step into its own log file. A
-summary.txt records the outcome, duration and check count of every step.
+Mirrors .github/workflows/verify-capture-tools.yml: the four localization guards
+run first, then the smoke project is built once and each workflow step runs into
+its own log file. A summary.txt records the outcome, duration and check count of
+every step. The full run is the cheapest way to reproduce CI before pushing; for
+a translation-only change, -Only localization is enough.
 
 .PARAMETER Configuration
 Build configuration for the smoke project. Defaults to Release, which keeps the run
@@ -13,6 +15,8 @@ independent of a Debug build the desktop app may have locked.
 
 .PARAMETER Only
 Restricts the run to the named steps, for example -Only preview-margin,preview-outline.
+Guard steps are selectable too: localization, untranslated-text, missing-xaml-text
+and hardcoded-ui-text.
 
 .PARAMETER LogDirectory
 Where the per-step logs and summary.txt go. Defaults to a timestamped folder in the
@@ -24,6 +28,9 @@ not block the terminal. Follow the summary file to watch progress.
 
 .EXAMPLE
 ./scripts/Invoke-CiSteps.ps1 -Background
+
+.EXAMPLE
+./scripts/Invoke-CiSteps.ps1 -Only localization
 
 .EXAMPLE
 ./scripts/Invoke-CiSteps.ps1 -Only preview-margin,preview-outline
