@@ -302,8 +302,33 @@ $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
 $blankValues = [Collections.Generic.List[object]]::new()
 $encodingProblems = [Collections.Generic.List[object]]::new()
+$registerProblems = [Collections.Generic.List[object]]::new()
 $requiredMissingKeys = [Collections.Generic.List[object]]::new()
 $unverifiedKeys = [ordered]@{}
+
+# The German catalog addresses the reader informally ("Wähle", "Klicke"). Formal
+# address drifts back in easily because it is correct German, and a single value
+# then reads in a different voice from the rest of the interface.
+#
+# The patterns are deliberately narrow. A bare "Sie" is often the pronoun for a
+# feminine noun ("die Kontur ... Sie wird nicht eingeschlossen"), which is not
+# formal address. Requiring an -en verb directly before it, or the dative
+# "Ihnen", or a capitalized possessive "Ihr...", leaves those sentences alone:
+# in "Sie wird" and "Sie lassen" the pronoun is followed by a third-person verb.
+$formalAddressPatterns = @(
+    '\b[A-Za-zÄÖÜäöüß]+en\s+Sie\b'
+    '\bIhnen\b'
+    '\bIhr(?:e|em|en|er|es)?\b'
+)
+
+function Get-FormalAddressHits {
+    param([string]$Text)
+    foreach ($pattern in $formalAddressPatterns) {
+        $match = [Text.RegularExpressions.Regex]::Match($Text, $pattern)
+        if ($match.Success) { return $match.Value }
+    }
+    return $null
+}
 
 foreach ($localeName in $locales.Keys) {
     $values = $locales[$localeName]
@@ -326,6 +351,17 @@ foreach ($localeName in $locales.Keys) {
 
         if ((Test-DoubleEncoded $entry.Key) -or (Test-DoubleEncoded $entry.Value)) {
             $encodingProblems.Add([pscustomobject]@{ Locale = $localeName; Key = $entry.Key; Value = $entry.Value })
+        }
+
+        if ($localeName -eq 'de') {
+            $formal = Get-FormalAddressHits $entry.Value
+            if ($null -ne $formal) {
+                $registerProblems.Add([pscustomobject]@{
+                    Key = $entry.Key
+                    Match = $formal
+                    Value = $entry.Value
+                })
+            }
         }
 
         $referenceText = if (-not $isCoreLocale -and $locales.Contains($translationReferenceLocale) -and $locales[$translationReferenceLocale].ContainsKey($entry.Key)) {
@@ -397,6 +433,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($registerProblems.Count -gt 0) {
+    Write-Host "`nFormal address in the German catalog:" -ForegroundColor Red
+    $registerProblems | Format-Table -Wrap
+    Write-Host 'The German interface addresses the reader informally. Rewrite these values with du/du-form wording.'
+}
+
 if ($sourceEncodingProblems.Count -gt 0) {
     Write-Host "`nDouble-encoded (mojibake) text in source files:" -ForegroundColor Red
     $sourceEncodingProblems | Format-Table -Wrap
@@ -439,7 +481,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1
