@@ -835,7 +835,7 @@ if ($placeholderProblems.Count -gt 0) {
 }
 
 if ($requiredMissingKeys.Count -gt 0) {
-    Write-Host "`nMissing required English/Spanish keys:" -ForegroundColor Red
+    Write-Host "`nMissing keys:" -ForegroundColor Red
     $requiredMissingKeys | Format-Table -Wrap
 }
 
@@ -869,7 +869,7 @@ $failureCategories = [ordered]@{
     'Duplicate keys'                     = $duplicateKeys.Count
     'Blank translations'                 = $blankValues.Count
     'Placeholder mismatches'             = $placeholderProblems.Count
-    'Missing EN/ES keys'                 = $requiredMissingKeys.Count
+    'Missing keys'                       = $requiredMissingKeys.Count
     'Removed protected keys'             = $removedProtectedKeys.Count
     'Protected-key baseline error'       = $baselineFailureCount
     'Double-encoded locale values'       = $encodingProblems.Count
@@ -908,4 +908,4 @@ if ($Strict -and $hardFailureCount -gt 0) {
 }
 
 Write-Host "`nStructural errors: $hardFailureCount"
-Write-Host 'Missing EN/ES keys are errors. Incomplete secondary locales and retained/unverified keys are warnings; no category authorizes deletion.'
+Write-Host 'Missing keys are errors. Incomplete secondary locales and retained/unverified keys are warnings; no category authorizes deletion.'
