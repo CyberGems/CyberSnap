@@ -89,6 +89,23 @@ $implicitXamlKeys = New-StringSet
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
+# SettingsSchemaCatalog lives in the AppModel project, outside $SourceDirectory,
+# but Settings search translates its titles and descriptions at runtime with
+# LocalizationService.Translate(page.Title) and friends. The literals never sit
+# inside a Translate(...) call, so without this scan they silently ship in
+# English in every locale.
+$schemaCatalogPath = Join-Path $SourceDirectory '..\CyberSnap.AppModel\Settings\SettingsSchemaCatalog.cs'
+if (Test-Path -LiteralPath $schemaCatalogPath -PathType Leaf) {
+    $schemaText = [IO.File]::ReadAllText($schemaCatalogPath)
+    Add-MatchesToSet $explicitKeys $schemaText 'new\(\s*\r?\n\s*"[a-z_]+",\s*\r?\n\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'new\(\s*\r?\n\s*"[a-z_]+",\s*\r?\n\s*"[^"]+",\s*\r?\n\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'SettingsSectionDefinition\(\s*"[a-z_]+",\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'SettingsSectionDefinition\(\s*"[a-z_]+",\s*"[^"]+",\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'SettingDefinition\(\s*"[a-z_]+",\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'SettingDefinition\(\s*"[a-z_]+",\s*"[^"]+",\s*SettingsValueKind\.\w+,\s*"(?<value>[^"]+)"'
+    Add-MatchesToSet $explicitKeys $schemaText 'new\(\s*"[a-z_]+",\s*"(?<value>[^"]+)"\s*\)'
+}
+
 foreach ($file in $sourceFiles) {
     $text = [IO.File]::ReadAllText($file.FullName)
 
