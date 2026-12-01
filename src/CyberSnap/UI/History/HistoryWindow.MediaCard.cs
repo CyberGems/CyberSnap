@@ -131,9 +131,9 @@ public partial class HistoryWindow
         // each language can order the phrase its own way instead of appending to
         // a fixed English template.
         AutomationProperties.SetName(card, string.Format(
-            LocalizationService.Translate("{0} history item"), kindLabel));
+            LocalizationService.Translate("{0} gallery item"), kindLabel));
         AutomationProperties.SetHelpText(card, LocalizationService.Translate(
-            "Press Enter or Space to open this history item. Press Ctrl+C to copy it. In select mode, press Enter or Space to select it."));
+            "Press Enter or Space to open this gallery item. Press Ctrl+C to copy it. In select mode, press Enter or Space to select it."));
 
         imgContainer.Cursor = Cursors.Hand;
 
@@ -587,7 +587,7 @@ public partial class HistoryWindow
 
     private static string GetHistoryCopyMenuHelpText(HistoryEntry entry, string kindLabel)
     {
-        return string.Format(LocalizationService.Translate("Copy this {0} history item."), kindLabel);
+        return string.Format(LocalizationService.Translate("Copy this {0} gallery item."), kindLabel);
     }
 
     private async Task ShareHistoryImageAsync(HistoryEntry entry, UploadProviderKind? provider = null)
@@ -916,7 +916,7 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
-                $"CyberSnap could not open the file location. Try again from Config -> History, or open the folder manually.\n{ex.Message}",
+                LocalizationService.Translate("CyberSnap could not open the file location. Try again from Config -> Gallery, or open the folder manually.") + $"\n{ex.Message}",
                 filePath);
             return false;
         }
@@ -947,7 +947,7 @@ public partial class HistoryWindow
         {
             ToastWindow.ShowError(
                 LocalizationService.Translate("Open failed"),
-                LocalizationService.Translate("CyberSnap could not open the saved file. Try again from Config -> History, or open it from disk manually.") + $"\n{ex.Message}",
+                LocalizationService.Translate("CyberSnap could not open the saved file. Try again from Config -> Gallery, or open it from disk manually.") + $"\n{ex.Message}",
                 filePath);
             return false;
         }

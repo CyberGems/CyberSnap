@@ -303,7 +303,7 @@ public partial class HistoryWindow
                 SetImageSearchLoading(false, forceIndexed: true);
 
             if (version == _searchFilterVersion && searchFailed)
-                HistorySearchStatusText.Text = "Search failed";
+                HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
         }
     }
 
@@ -409,7 +409,7 @@ public partial class HistoryWindow
         var sources = _settingsService.Settings.ImageSearchSources;
         if (sources == ImageSearchSourceOptions.None)
         {
-            HistorySearchStatusText.Text = "Search off";
+            HistorySearchStatusText.Text = LocalizationService.Translate("Search off");
             return;
         }
 

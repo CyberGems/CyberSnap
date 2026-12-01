@@ -50,7 +50,7 @@ public partial class HistoryWindow
             ReindexAllBtn.IsEnabled = total > 0;
             UpdateReindexAllButtonLabel(
                 LocalizationService.Translate("Refresh image search index"),
-                LocalizationService.Translate("Refresh the image search index for all screenshot history items."));
+                LocalizationService.Translate("Refresh the image search index for all screenshot gallery items."));
         }
         else
         {
@@ -66,7 +66,7 @@ public partial class HistoryWindow
                 UpdateReindexAllButtonLabel(
                     LocalizationService.Translate("Index remaining screenshots"),
                     string.Format(
-                        LocalizationService.Translate("Index {0} screenshots for History search."),
+                        LocalizationService.Translate("Index {0} screenshots for gallery search."),
                         total - indexed));
             }
             else
@@ -79,7 +79,7 @@ public partial class HistoryWindow
                 ReindexAllBtn.IsEnabled = false;
                 UpdateReindexAllButtonLabel(
                     LocalizationService.Translate("Image search index complete"),
-                    LocalizationService.Translate("All visible screenshot history items are indexed."));
+                    LocalizationService.Translate("All visible screenshot gallery items are indexed."));
             }
         }
     }
@@ -238,7 +238,7 @@ public partial class HistoryWindow
         var selected = ImageSearchExactMatchCheck.IsChecked == true;
         UpdateImageSearchPreference(
             "settings.image-search-exact-match",
-            "Search exact match",
+            "Exact match",
             previous,
             selected,
             value => _settingsService.Settings.ImageSearchExactMatch = value,
@@ -254,7 +254,7 @@ public partial class HistoryWindow
         var selected = GetImageSearchSourcesFromUi();
         UpdateImageSearchPreference(
             "settings.image-search-sources",
-            "Search sources",
+            "Search filters",
             previous,
             selected,
             value => _settingsService.Settings.ImageSearchSources = value,
@@ -303,10 +303,12 @@ public partial class HistoryWindow
             }
 
             UpdateImageSearchSourceSummary();
-            HistorySearchStatusText.Text = $"{label} change was not saved. Previous setting restored.";
+            HistorySearchStatusText.Text = string.Format(
+                LocalizationService.Translate("{0} change was not saved. Previous setting restored."),
+                LocalizationService.Translate(label));
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous search setting was restored. Check Config -> History and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous search setting was restored. Check Config -> Gallery and try again.") + $"\n{ex.Message}");
         }
     }
 
@@ -389,10 +391,10 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             SetImageSearchLoading(false, forceIndexed: true);
-            HistorySearchStatusText.Text = "Search failed. Edit the query or retry from History.";
+            HistorySearchStatusText.Text = LocalizationService.Translate("Search failed. Edit the query or retry from the Gallery.");
             ToastWindow.ShowError(
-                "Search failed",
-                $"CyberSnap could not update history search. Edit the query or retry from History.\n{ex.Message}");
+                LocalizationService.Translate("Search failed"),
+                $"{LocalizationService.Translate("CyberSnap could not update the gallery search. Edit the query or retry from the Gallery.")}\n{ex.Message}");
         }
     }
 
@@ -438,10 +440,10 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             SetImageSearchLoading(false, forceIndexed: true);
-            HistorySearchStatusText.Text = "Search failed. Edit the query or retry from History.";
+            HistorySearchStatusText.Text = LocalizationService.Translate("Search failed. Edit the query or retry from the Gallery.");
             ToastWindow.ShowError(
-                "Search failed",
-                $"CyberSnap could not update history search. Edit the query or retry from History.\n{ex.Message}");
+                LocalizationService.Translate("Search failed"),
+                $"{LocalizationService.Translate("CyberSnap could not update the gallery search. Edit the query or retry from the Gallery.")}\n{ex.Message}");
         }
     }
 
@@ -451,10 +453,10 @@ public partial class HistoryWindow
             return;
 
         ReindexAllBtn.IsEnabled = false;
-        ReindexAllBtn.Content = "Starting index...";
+        ReindexAllBtn.Content = LocalizationService.Translate("Starting index...");
         ReindexAllProgressPanel.Visibility = Visibility.Visible;
         ReindexAllProgressBar.Visibility = Visibility.Visible;
-        HistorySearchStatusText.Text = "Starting image index refresh...";
+        HistorySearchStatusText.Text = LocalizationService.Translate("Starting image index refresh...");
 
         try
         {
@@ -468,11 +470,11 @@ public partial class HistoryWindow
         {
             AppDiagnostics.LogError("settings.history-reindex-refresh", ex);
             SetImageSearchLoading(false, forceIndexed: true);
-            HistorySearchStatusText.Text = "Index refresh failed. Existing search data is still available.";
+            HistorySearchStatusText.Text = LocalizationService.Translate("Index refresh failed. Existing search data is still available.");
             UpdateImageSearchActionButtons();
             ToastWindow.ShowError(
-                "Index refresh failed",
-                $"CyberSnap could not refresh the image search index. Existing search data is still available; try again from History.\n{ex.Message}");
+                LocalizationService.Translate("Index refresh failed"),
+                $"{LocalizationService.Translate("CyberSnap could not refresh the image search index. Existing search data is still available; try again from the Gallery.")}\n{ex.Message}");
         }
     }
 

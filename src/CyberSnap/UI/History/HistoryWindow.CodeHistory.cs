@@ -463,7 +463,8 @@ public partial class HistoryWindow
             });
             if (process is null)
             {
-                ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "Windows did not open the code URL. Copy it from Config -> History and open it manually.");
+                ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
+                    LocalizationService.Translate("Windows did not open the code URL. Copy it from Config -> Gallery and open it manually."));
                 return false;
             }
 
@@ -472,7 +473,7 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
-                $"CyberSnap could not open the code URL. Copy it from Config -> History and open it manually.\n{ex.Message}");
+                LocalizationService.Translate("CyberSnap could not open the code URL. Copy it from Config -> Gallery and open it manually.") + $"\n{ex.Message}");
             return false;
         }
     }

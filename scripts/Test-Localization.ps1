@@ -105,6 +105,14 @@ foreach ($file in $sourceFiles) {
             Add-MatchesToSet $explicitKeys $text '(?<![\w.])T\(\s*"(?<value>(?:[^"\\]|\\.)*)"\s*\)'
         }
         Add-MatchesToSet $explicitKeys $text 'WindowTitles\.(?:Taskbar|ApplyTaskbar)\([^,\r\n]*,?\s*"(?<value>(?:[^"\\]|\\.)*)"'
+
+        # Helpers that translate a literal argument at runtime. The call site looks
+        # like plain English, so none of the patterns above see the key: this is how
+        # the Gallery empty states and preference labels shipped untranslated.
+        Add-MatchesToSet $explicitKeys $text 'ShowHistoryEmptyState\(\s*"(?<value>(?:[^"\\]|\\.)*)"'
+        Add-MatchesToSet $explicitKeys $text 'ShowHistoryEmptyState\(\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?<value>(?:[^"\\]|\\.)*)"'
+        Add-MatchesToSet $explicitKeys $text 'Update(?:History|ImageSearch|Recording)Preference\(\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?<value>(?:[^"\\]|\\.)*)"'
+        Add-MatchesToSet $explicitKeys $text 'UpdateToolsPreference\(\s*"(?<value>(?:[^"\\]|\\.)*)"'
     }
     else {
         Add-MatchesToSet $explicitKeys $text 'Services:LocalizationService\.Source(?:Text|Content|Header|ToolTip)\s*=\s*"(?<value>[^"]*)"' -DecodeXml

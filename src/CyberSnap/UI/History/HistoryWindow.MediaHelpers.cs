@@ -311,12 +311,10 @@ public partial class HistoryWindow
     private static string FormatTimeAgo(DateTime dt)
     {
         var span = DateTime.Now - dt;
-        var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        bool es = lang == "es";
-        if (span.TotalMinutes < 1) return es ? "Ahora" : "Just now";
-        if (span.TotalMinutes < 60) return es ? $"hace {(int)span.TotalMinutes} min" : $"{(int)span.TotalMinutes}m ago";
-        if (span.TotalHours < 24) return es ? $"hace {(int)span.TotalHours} h" : $"{(int)span.TotalHours}h ago";
-        if (span.TotalDays < 7) return es ? $"hace {(int)span.TotalDays} d" : $"{(int)span.TotalDays}d ago";
+        if (span.TotalMinutes < 1) return LocalizationService.Translate("Just now");
+        if (span.TotalMinutes < 60) return string.Format(LocalizationService.Translate("{0}m ago"), (int)span.TotalMinutes);
+        if (span.TotalHours < 24) return string.Format(LocalizationService.Translate("{0}h ago"), (int)span.TotalHours);
+        if (span.TotalDays < 7) return string.Format(LocalizationService.Translate("{0}d ago"), (int)span.TotalDays);
         return dt.ToString("MMM d");
     }
 }

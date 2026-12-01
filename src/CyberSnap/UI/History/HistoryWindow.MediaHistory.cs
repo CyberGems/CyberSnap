@@ -231,12 +231,12 @@ public partial class HistoryWindow
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
-                ToastWindow.Show("Copied", "GIF copied to clipboard");
+                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("GIF copied to clipboard"));
             }
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                    $"CyberSnap could not copy this GIF history item. Try again from Config -> History, or open the saved GIF manually.\n{ex.Message}",
+                    LocalizationService.Translate("CyberSnap could not copy this GIF item. Try again from Config -> Gallery, or open the saved GIF manually.") + $"\n{ex.Message}",
                     filePath);
             }
         });
@@ -262,7 +262,7 @@ public partial class HistoryWindow
             }
         };
         AutomationProperties.SetName(playIcon, LocalizationService.Translate("GIF play overlay"));
-        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This history item is a GIF. Press Enter or Space to open it."));
+        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This gallery item is a GIF. Press Enter or Space to open it."));
         shell.ImageContainer.Children.Add(playIcon);
 
         AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath, "GIF", System.Windows.Media.Color.FromRgb(255, 180, 60));
@@ -286,12 +286,12 @@ public partial class HistoryWindow
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
-                ToastWindow.Show("Copied", "Video copied to clipboard");
+                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Video copied to clipboard"));
             }
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                    $"CyberSnap could not copy this video history item. Try again from Config -> History, or open the saved video manually.\n{ex.Message}",
+                    LocalizationService.Translate("CyberSnap could not copy this video item. Try again from Config -> Gallery, or open the saved video manually.") + $"\n{ex.Message}",
                     filePath);
             }
         });
@@ -319,7 +319,7 @@ public partial class HistoryWindow
             }
         };
         AutomationProperties.SetName(playIcon, LocalizationService.Translate("Video play overlay"));
-        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This history item is a video. Press Enter or Space to open it."));
+        AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This gallery item is a video. Press Enter or Space to open it."));
         shell.ImageContainer.Children.Add(playIcon);
 
         AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath);

@@ -26,7 +26,7 @@ public partial class SettingsWindow
         var selected = SaveHistoryCheck.IsChecked == true;
         UpdateHistoryPreference(
             "settings.save-history",
-            "Save capture gallery",
+            "Save captures to Gallery",
             previous,
             selected,
             value => _settingsService.Settings.SaveHistory = value,
@@ -50,7 +50,7 @@ public partial class SettingsWindow
         var selected = (HistoryRetentionPeriod)Math.Clamp(HistoryRetentionCombo.SelectedIndex, 0, 4);
         UpdateHistoryPreference(
             "settings.history-retention",
-            "History retention",
+            "Auto-delete old captures",
             previous,
             selected,
             value => _settingsService.Settings.HistoryRetention = value,
@@ -78,7 +78,7 @@ public partial class SettingsWindow
         };
         UpdateHistoryPreference(
             "settings.history-count-limit",
-            "History count limit",
+            "Limit captures",
             previous,
             selected,
             value => _settingsService.Settings.HistoryCountLimit = value,
@@ -106,7 +106,7 @@ public partial class SettingsWindow
         var selected = HistoryDeleteOriginalOnPruneCheck.IsChecked == true;
         UpdateHistoryPreference(
             "settings.history-delete-original-on-prune",
-            "Delete original files on prune",
+            "Delete original files",
             previous,
             selected,
             value => _settingsService.Settings.HistoryDeleteOriginalOnPrune = value,
@@ -130,7 +130,7 @@ public partial class SettingsWindow
         var selected = (HistoryClickAction)Math.Clamp(HistoryClickActionCombo.SelectedIndex, 0, 2);
         UpdateHistoryPreference(
             "settings.history-click-action",
-            "Click action",
+            "Thumbnail click action",
             previous,
             selected,
             value => _settingsService.Settings.HistoryClickAction = value,
@@ -176,10 +176,12 @@ public partial class SettingsWindow
                 _suppressHistoryPreferenceChange = false;
             }
 
-            SetHistoryPreferenceStatus($"{label} change was not saved. Previous setting restored.");
+            SetHistoryPreferenceStatus(string.Format(
+                LocalizationService.Translate("{0} change was not saved. Previous setting restored."),
+                LocalizationService.Translate(label)));
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous history setting was restored. Check Config -> Recording and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous gallery setting was restored. Check Config -> Gallery and try again.") + $"\n{ex.Message}");
         }
     }
 
@@ -700,7 +702,7 @@ public partial class SettingsWindow
         var selected = RecordMicCheck.IsChecked == true;
         UpdateRecordingPreference(
             "settings.record-microphone",
-            "Microphone recording",
+            "Record microphone",
             previous,
             selected,
             value => _settingsService.Settings.RecordMicrophone = value,
@@ -715,7 +717,7 @@ public partial class SettingsWindow
         var selected = RecordDesktopAudioCheck.IsChecked == true;
         UpdateRecordingPreference(
             "settings.record-desktop-audio",
-            "Desktop audio recording",
+            "Record desktop audio",
             previous,
             selected,
             value => _settingsService.Settings.RecordDesktopAudio = value,
@@ -732,7 +734,7 @@ public partial class SettingsWindow
         var selected = item.Tag as string;
         UpdateRecordingPreference(
             "settings.microphone-device",
-            "Microphone device",
+            "Microphone input device",
             previous,
             selected,
             value => _settingsService.Settings.MicrophoneDeviceId = value,
@@ -749,7 +751,7 @@ public partial class SettingsWindow
         var selected = item.Tag as string;
         UpdateRecordingPreference(
             "settings.desktop-audio-device",
-            "Desktop audio device",
+            "Desktop audio output device",
             previous,
             selected,
             value => _settingsService.Settings.DesktopAudioDeviceId = value,
@@ -806,10 +808,12 @@ public partial class SettingsWindow
                 _suppressRecordingPreferenceChange = false;
             }
 
-            SetRecordingPreferenceStatus($"{label} change was not saved. Previous setting restored.");
+            SetRecordingPreferenceStatus(string.Format(
+                LocalizationService.Translate("{0} change was not saved. Previous setting restored."),
+                LocalizationService.Translate(label)));
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous recording setting was restored. Check Config -> Recording and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous recording setting was restored. Check Config -> Video & GIF and try again.") + $"\n{ex.Message}");
         }
     }
 

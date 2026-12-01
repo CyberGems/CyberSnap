@@ -165,7 +165,7 @@ public partial class HistoryWindow
         if (_filteredUnifiedEntries.Count == 0)
         {
             if (usingSearch)
-                ShowHistoryEmptyState("No items match your search", "Search matched 0 history items.");
+                ShowHistoryEmptyState("No items match your search", "Search matched 0 gallery items.");
             else
                 ShowHistoryEmptyState("No captures yet", "Screenshots, OCR text, colors, and codes will appear here.");
         }
@@ -294,7 +294,7 @@ public partial class HistoryWindow
                 {
                     var files = new System.Collections.Specialized.StringCollection { entry.FilePath };
                     System.Windows.Clipboard.SetFileDropList(files);
-                    ToastWindow.Show("Copied", entry.Kind == HistoryKind.Video ? "Video copied to clipboard" : "GIF copied to clipboard");
+                    ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate(entry.Kind == HistoryKind.Video ? "Video copied to clipboard" : "GIF copied to clipboard"));
                 }
                 else
                 {

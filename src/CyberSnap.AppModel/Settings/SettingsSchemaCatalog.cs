@@ -176,10 +176,10 @@ public static class SettingsSchemaCatalog
                     "Gallery storage",
                     "Persistence and retention behavior for saved captures.",
                     [
-                        new SettingDefinition("save_history", "Save history", SettingsValueKind.Toggle, "Track captures in local history.", "SaveHistory"),
-                        new SettingDefinition("history_retention", "Retention period", SettingsValueKind.Choice, "How long captures stay in history.", "HistoryRetention"),
-                        new SettingDefinition("compress_history", "Compress history", SettingsValueKind.Toggle, "Prefer compressed history image formats where applicable.", "CompressHistory"),
-                        new SettingDefinition("history_click_action", "Click action", SettingsValueKind.Choice, "Action when clicking a capture thumbnail in the Gallery.", "HistoryClickAction",
+                        new SettingDefinition("save_history", "Save captures to Gallery", SettingsValueKind.Toggle, "When enabled, captures saved to your save folder are listed in the Gallery.", "SaveHistory"),
+                        new SettingDefinition("history_retention", "Auto-delete old captures", SettingsValueKind.Choice, "Automatically removes old items from the Gallery.", "HistoryRetention"),
+                        new SettingDefinition("compress_history", "Compress gallery images", SettingsValueKind.Toggle, "Prefer compressed gallery image formats where applicable.", "CompressHistory"),
+                        new SettingDefinition("history_click_action", "Thumbnail click action", SettingsValueKind.Choice, "Action performed when clicking a capture thumbnail in the Gallery.", "HistoryClickAction",
                         [
                             new("open_in_editor", "Open in editor"),
                             new("copy_to_clipboard", "Copy to clipboard"),
@@ -191,9 +191,9 @@ public static class SettingsSchemaCatalog
                     "Search",
                     "Image indexing and search-surface behavior.",
                     [
-                        new SettingDefinition("auto_index_images", "Auto-index images", SettingsValueKind.Toggle, "Continuously index images for history search.", "AutoIndexImages"),
-                        new SettingDefinition("show_image_search", "Show image search bar", SettingsValueKind.Toggle, "Display the image-search UI inside history.", "ShowImageSearchBar"),
-                        new SettingDefinition("search_sources", "Search sources", SettingsValueKind.Choice, "Sources used by history search.", "ImageSearchSources"),
+                        new SettingDefinition("auto_index_images", "Auto-index images", SettingsValueKind.Toggle, "Continuously index images for Gallery search.", "AutoIndexImages"),
+                        new SettingDefinition("show_image_search", "Show image search bar", SettingsValueKind.Toggle, "Display the image-search UI inside the Gallery.", "ShowImageSearchBar"),
+                        new SettingDefinition("search_sources", "Search sources", SettingsValueKind.Choice, "Sources used by Gallery search.", "ImageSearchSources"),
                     ]),
             ]),
         new(

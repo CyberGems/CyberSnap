@@ -331,7 +331,7 @@ public partial class HistoryWindow
         var loadStartOffset = preserveScroll ? savedOffset : ImagesPanel.VerticalOffset;
         HistoryStack.Children.Clear();
         HideHistoryEmptyState();
-        HistoryCountText.Text = "Loading captures...";
+        HistoryCountText.Text = LocalizationService.Translate("Loading captures...");
         _imageSearchRowAutoHidden = false;
         _lastImmediateSearchQuery = "";
         _lastImmediateSearchSources = ImageSearchSourceOptions.None;
@@ -388,8 +388,8 @@ public partial class HistoryWindow
             _allHistoryItemsByPath.Clear();
             _filteredHistoryItems.Clear();
             _historyItems.Clear();
-            ShowHistoryEmptyState("Couldn't load captures", "Retry loading history. If it still fails, check the app log.", showRetry: true);
-            HistoryCountText.Text = "History unavailable";
+            ShowHistoryEmptyState("Couldn't load captures", "Retry loading the Gallery. If it still fails, check the app log.", showRetry: true);
+            HistoryCountText.Text = LocalizationService.Translate("Gallery unavailable");
             UpdateHistoryActionButtons();
         }
         finally
@@ -647,13 +647,12 @@ public partial class HistoryWindow
                 using var bmp = BitmapPerf.LoadDetached(vm.Entry.FilePath);
                 if (!ClipboardService.CopyToClipboard(bmp, vm.Entry.FilePath))
                     throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
-                ToastWindow.Show("Copied", $"{vm.Dimensions} screenshot copied");
+                ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} screenshot copied"), vm.Dimensions));
             }
             catch (Exception ex)
             {
-                const string recovery = "Try again from Config -> History, or open the saved screenshot manually.";
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                    $"CyberSnap could not copy this history item. {recovery}\n{ex.Message}",
+                    LocalizationService.Translate("CyberSnap could not copy this capture. Try again from Config -> Gallery, or open the saved screenshot manually.") + $"\n{ex.Message}",
                     vm.Entry.FilePath);
             }
         });
@@ -710,7 +709,7 @@ public partial class HistoryWindow
         {
             vm.FileNameTextBlock.Text = vm.Entry.FileName;
             vm.FileNameTextBlock.ToolTip = vm.Entry.FileName;
-            AutomationProperties.SetName(vm.FileNameTextBlock, LocalizationService.Translate("History file name"));
+            AutomationProperties.SetName(vm.FileNameTextBlock, LocalizationService.Translate("Gallery file name"));
             AutomationProperties.SetHelpText(vm.FileNameTextBlock, vm.Entry.FileName);
         }
 
@@ -722,9 +721,10 @@ public partial class HistoryWindow
                 : $"{vm.TimeAgo} · {visibleStatus}";
             vm.TimeStatusTextBlock.Text = timeAndStatus;
             vm.TimeStatusTextBlock.ToolTip = timeAndStatus;
-            AutomationProperties.SetName(vm.TimeStatusTextBlock, string.IsNullOrWhiteSpace(visibleStatus)
-                ? "History capture time"
-                : "History capture time and search status");
+            AutomationProperties.SetName(vm.TimeStatusTextBlock, LocalizationService.Translate(
+                string.IsNullOrWhiteSpace(visibleStatus)
+                    ? "Gallery capture time"
+                    : "Gallery capture time and search status"));
             AutomationProperties.SetHelpText(vm.TimeStatusTextBlock, timeAndStatus);
         }
 
@@ -893,13 +893,13 @@ public partial class HistoryWindow
             : string.Format(LocalizationService.Translate("Select {0}"), categoryLabel);
         var selectName = selectHelp;
         var deleteAllHelp = totalCount > 0
-            ? string.Format(LocalizationService.Translate("Delete all {0} {1} from history. Source files on disk will also be deleted."), totalCount, totalCategoryLabel)
+            ? string.Format(LocalizationService.Translate("Delete all {0} {1} from the Gallery. Source files on disk will also be deleted."), totalCount, totalCategoryLabel)
             : string.Format(LocalizationService.Translate("No {0} to clear in the current category"), categoryLabel);
         var deleteAllName = totalCount > 0
-            ? string.Format(LocalizationService.Translate("Delete all {0} {1} in the current history category"), totalCount, totalCategoryLabel)
+            ? string.Format(LocalizationService.Translate("Delete all {0} {1} in the current gallery category"), totalCount, totalCategoryLabel)
             : string.Format(LocalizationService.Translate("Clear {0}"), categoryLabel);
         var deleteSelectedHelp = selectedCount > 0
-            ? string.Format(LocalizationService.Translate("Delete {0} selected {1} from history. Source files on disk will also be deleted."), selectedCount, selectedCategoryLabel)
+            ? string.Format(LocalizationService.Translate("Delete {0} selected {1} from the Gallery. Source files on disk will also be deleted."), selectedCount, selectedCategoryLabel)
             : string.Format(LocalizationService.Translate("Select {0} before removing selected items"), categoryLabel);
         var deleteSelectedName = selectedCount > 0
             ? string.Format(LocalizationService.Translate("Delete {0} selected {1}"), selectedCount, selectedCategoryLabel)
@@ -919,13 +919,13 @@ public partial class HistoryWindow
     private string GetCurrentHistoryCategoryLabel(int count)
         => LocalizationService.Translate(HistoryCategoryCombo.SelectedIndex switch
         {
-            0 => count == 1 ? "history item" : "history items",
+            0 => count == 1 ? "gallery item" : "gallery items",
             1 => count == 1 ? "screenshot" : "screenshots",
             2 => count == 1 ? "video/GIF" : "videos & GIFs",
             3 => count == 1 ? "text capture" : "text captures",
             4 => count == 1 ? "color" : "colors",
             5 => count == 1 ? "QR & Barcode scan" : "QR & Barcode scans",
-            _ => count == 1 ? "history item" : "history items"
+            _ => count == 1 ? "gallery item" : "gallery items"
         });
 
     private int GetCurrentVisibleHistoryItemCount()
@@ -1780,9 +1780,8 @@ public partial class HistoryWindow
 
     private static string FormatHistoryGroupLabel(DateTime date)
     {
-        var lang = System.Globalization.CultureInfo.CurrentUICulture.TwoLetterISOLanguageName;
-        if (date == DateTime.Today) return lang == "es" ? "Hoy" : "Today";
-        if (date == DateTime.Today.AddDays(-1)) return lang == "es" ? "Ayer" : "Yesterday";
+        if (date == DateTime.Today) return LocalizationService.Translate("Today");
+        if (date == DateTime.Today.AddDays(-1)) return LocalizationService.Translate("Yesterday");
         return date.ToString("MMMM d, yyyy");
     }
 

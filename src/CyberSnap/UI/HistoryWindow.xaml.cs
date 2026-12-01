@@ -535,7 +535,7 @@ public partial class HistoryWindow : Window
                 _pendingHistoryDiskRefresh = false;
                 _historyRefreshTimer.Stop();
                 if (IsLoaded && HistoryTab.IsChecked == true)
-                    ShowHistoryEmptyState("Couldn't refresh history", "Retry loading history. If it still fails, check the app log.", showRetry: true);
+                    ShowHistoryEmptyState("Couldn't refresh Gallery", "Retry loading the Gallery. If it still fails, check the app log.", showRetry: true);
             }
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -555,7 +555,7 @@ public partial class HistoryWindow : Window
             {
                 AppDiagnostics.LogError("history.image-search-index-changed", ex);
                 SetImageSearchLoading(false, forceIndexed: true);
-                HistorySearchStatusText.Text = "Search failed";
+                HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
             }
         });
     }
@@ -577,7 +577,7 @@ public partial class HistoryWindow : Window
             {
                 AppDiagnostics.LogError("history.image-search-status", ex);
                 SetImageSearchLoading(false, forceIndexed: true);
-                HistorySearchStatusText.Text = "Search failed";
+                HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
             }
         });
     }

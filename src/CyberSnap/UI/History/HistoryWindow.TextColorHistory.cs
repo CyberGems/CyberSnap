@@ -504,7 +504,7 @@ public partial class HistoryWindow
         };
         // Composed at runtime, so it never passes through ApplyTo's element walk.
         AutomationProperties.SetName(card, string.Format(
-            LocalizationService.Translate("Color history item {0}"), displayHex));
+            LocalizationService.Translate("Color gallery item {0}"), displayHex));
 
         var root = new Grid();
         var imageRow = new RowDefinition { Height = new GridLength(GetHistoryCardImageHeight(HistoryCardPreferredWidth)) };
@@ -635,7 +635,7 @@ public partial class HistoryWindow
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                    $"CyberSnap could not copy this color history item. Try again from Config -> History, or copy the visible color value manually.\n{ex.Message}");
+                    LocalizationService.Translate("CyberSnap could not copy this color item. Try again from Config -> Gallery, or copy the visible color value manually.") + $"\n{ex.Message}");
             }
         }
 

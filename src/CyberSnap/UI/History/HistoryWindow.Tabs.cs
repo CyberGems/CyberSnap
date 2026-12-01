@@ -21,7 +21,7 @@ public partial class HistoryWindow
 {
     private static readonly (string IconId, string LabelKey, string PluralKey)[] GalleryTabs =
     [
-        ("history", "All", "history items"),
+        ("history", "All", "gallery items"),
         ("camera", "Images", "screenshots"),
         ("filmstrip", "Videos/GIFs", "videos & GIFs"),
         ("ocr", "Text", "text captures"),
