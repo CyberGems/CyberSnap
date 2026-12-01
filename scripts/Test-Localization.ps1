@@ -263,7 +263,29 @@ $translationReferenceCatalog = $requiredBilingualCatalog
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
 $blankValues = [Collections.Generic.List[object]]::new()
+$encodingProblems = [Collections.Generic.List[object]]::new()
 $requiredMissingKeys = [Collections.Generic.List[object]]::new()
+
+# UTF-8 text decoded as Windows-1252 and saved as UTF-8 again leaves the original
+# bytes as Latin-1 letters ("Ãœber" for "Über", "â€“" for an en dash). Reversing the
+# round trip detects it exactly: only the mojibake re-encodes to bytes that are
+# valid UTF-8. Legitimate accented text does not, because a lone Latin-1 character
+# is never a complete UTF-8 sequence. The fallbacks throw instead of substituting,
+# so emoji and other unmappable characters are never mistaken for mojibake.
+$cp1252 = [Text.Encoding]::GetEncoding(1252, [Text.EncoderFallback]::ExceptionFallback, [Text.DecoderFallback]::ExceptionFallback)
+$strictUtf8 = [Text.UTF8Encoding]::new($false, $true)
+
+function Test-DoubleEncoded {
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return $false }
+    try {
+        $decoded = $strictUtf8.GetString($cp1252.GetBytes($Text))
+    }
+    catch {
+        return $false
+    }
+    return -not [string]::Equals($decoded, $Text, [StringComparison]::Ordinal)
+}
 $unverifiedKeys = [ordered]@{}
 
 foreach ($localeName in $locales.Keys) {
@@ -283,6 +305,10 @@ foreach ($localeName in $locales.Keys) {
     foreach ($entry in $values.GetEnumerator()) {
         if ([string]::IsNullOrWhiteSpace($entry.Value)) {
             $blankValues.Add([pscustomobject]@{ Locale = $localeName; Key = $entry.Key })
+        }
+
+        if ((Test-DoubleEncoded $entry.Key) -or (Test-DoubleEncoded $entry.Value)) {
+            $encodingProblems.Add([pscustomobject]@{ Locale = $localeName; Key = $entry.Key; Value = $entry.Value })
         }
 
         $referenceText = if (-not $isCoreLocale -and $locales.Contains($translationReferenceLocale) -and $locales[$translationReferenceLocale].ContainsKey($entry.Key)) {
@@ -354,6 +380,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($encodingProblems.Count -gt 0) {
+    Write-Host "`nDouble-encoded (mojibake) text:" -ForegroundColor Red
+    $encodingProblems | Format-Table -Wrap
+    Write-Host 'These values were UTF-8 decoded as Windows-1252. Re-encode the value with CP1252 and decode it as UTF-8 to restore the intended characters.'
+}
+
 if ($placeholderProblems.Count -gt 0) {
     Write-Host "`nPlaceholder mismatches:" -ForegroundColor Red
     $placeholderProblems | Format-Table -Wrap
@@ -384,9 +416,9 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
-    Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full; retained/unverified keys are reported but never required."
+    Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1
 }
 
