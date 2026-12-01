@@ -1087,7 +1087,7 @@ public partial class SettingsWindow
 
         ImageIndexResetInProgress = true;
         ResetImageIndexesBtn.IsEnabled = false;
-        ResetImageIndexesBtn.Content = "Resetting...";
+        ResetImageIndexesBtn.Content = LocalizationService.Translate("Resetting...");
 
         try
         {

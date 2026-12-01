@@ -113,6 +113,10 @@ $toastLiteralProblems = [Collections.Generic.List[object]]::new()
 $toastLiteralCandidates = [ordered]@{}
 $statusLiteralProblems = [Collections.Generic.List[object]]::new()
 $statusLiteralCandidates = [ordered]@{}
+$confirmLiteralProblems = [Collections.Generic.List[object]]::new()
+$confirmLiteralCandidates = [ordered]@{}
+$a11yLiteralProblems = [Collections.Generic.List[object]]::new()
+$a11yLiteralCandidates = [ordered]@{}
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -286,6 +290,61 @@ foreach ($file in $sourceFiles) {
                 }
             }
         }
+
+        # ThemedConfirmDialog.Confirm/Alert/SavePrompt translate title, message and
+        # button text inside Show(...), but only for strings that already exist as
+        # catalog keys. A literal without a key falls back to the input, so the
+        # dialog renders English in every locale. Owner is argument 1; title and
+        # message are arguments 2 and 3.
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            'ThemedConfirmDialog\.(?:Confirm|Alert|SavePrompt)\s*\((?<args>[^;]*?)\)\s*;',
+            [Text.RegularExpressions.RegexOptions]::Singleline)) {
+            $split = [Text.RegularExpressions.Regex]::Split($match.Groups['args'].Value, ',(?=(?:[^"]*"[^"]*")*[^"]*$)')
+            for ($i = 1; $i -lt [Math]::Min(3, $split.Count); $i++) {
+                $arg = $split[$i].Trim()
+                if ($arg -match '^(?<value>"(?:[^"\\]|\\.)*")$') {
+                    $literal = [Text.RegularExpressions.Regex]::Unescape($Matches['value'].Trim('"'))
+                    if (-not [string]::IsNullOrWhiteSpace($literal)) {
+                        $confirmLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                    }
+                }
+            }
+        }
+
+        # Accessibility text set from code. ApplyTo only translates an
+        # AutomationProperties value when the value is itself an English catalog
+        # key, so a literal without one stays English for screen readers even
+        # though the XAML coverage is complete. One hop through a local variable
+        # assignment is followed, because that is how these names are usually built.
+        $assignedLiterals = @{}
+        foreach ($assignment in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            '^\s*(?:var|string)\s+(?<var>\w+)\s*=\s*"(?<literal>(?:[^"\\]|\\.)*)"\s*;',
+            [Text.RegularExpressions.RegexOptions]::Multiline)) {
+            $name = $assignment.Groups['var'].Value
+            if (-not $assignedLiterals.ContainsKey($name)) {
+                $assignedLiterals[$name] = $assignment.Groups['literal'].Value
+            }
+        }
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            'AutomationProperties\.(?:SetName|SetHelpText)\s*\((?<args>[^;]*?)\)\s*;',
+            [Text.RegularExpressions.RegexOptions]::Singleline)) {
+            $split = [Text.RegularExpressions.Regex]::Split($match.Groups['args'].Value, ',(?=(?:[^"]*"[^"]*")*[^"]*$)')
+            if ($split.Count -lt 2) { continue }
+            $arg = $split[1].Trim()
+            $literal = $null
+            if ($arg -match '^(?<value>"(?:[^"\\]|\\.)*")$') {
+                $literal = [Text.RegularExpressions.Regex]::Unescape($Matches['value'].Trim('"'))
+            }
+            elseif ($arg -match '^\w+$' -and $assignedLiterals.ContainsKey($arg)) {
+                $literal = $assignedLiterals[$arg]
+            }
+            if (-not [string]::IsNullOrWhiteSpace($literal)) {
+                $a11yLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+            }
+        }
     }
     else {
         Add-MatchesToSet $explicitKeys $text 'Services:LocalizationService\.Source(?:Text|Content|Header|ToolTip)\s*=\s*"(?<value>[^"]*)"' -DecodeXml
@@ -436,6 +495,22 @@ foreach ($literal in $statusLiteralCandidates.Keys) {
         })
     }
 }
+foreach ($literal in $confirmLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $confirmLiteralProblems.Add([pscustomobject]@{
+            File = $confirmLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
+foreach ($literal in $a11yLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $a11yLiteralProblems.Add([pscustomobject]@{
+            File = $a11yLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -572,6 +647,18 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($a11yLiteralProblems.Count -gt 0) {
+    Write-Host "`nAccessibility text without a catalog key:" -ForegroundColor Red
+    $a11yLiteralProblems | Format-Table -Wrap
+    Write-Host 'ApplyTo translates AutomationProperties.Name/HelpText only when the value is an English catalog key. Add the missing keys so screen readers hear the selected language.'
+}
+
+if ($confirmLiteralProblems.Count -gt 0) {
+    Write-Host "`nConfirmation dialog text without a catalog key:" -ForegroundColor Red
+    $confirmLiteralProblems | Format-Table -Wrap
+    Write-Host 'ThemedConfirmDialog translates its arguments only when the English catalog carries them as keys. Add the missing keys.'
+}
+
 if ($statusLiteralProblems.Count -gt 0) {
     Write-Host "`nStatus label text that bypasses translation:" -ForegroundColor Red
     $statusLiteralProblems | Format-Table -Wrap
@@ -632,7 +719,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1

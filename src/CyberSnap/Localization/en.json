@@ -3321,5 +3321,18 @@
   "Delete failed for {0}. Refresh the Gallery and try again.": "Delete failed for {0}. Refresh the Gallery and try again.",
   "Delete failed for selected {0}. Refresh the Gallery and try again.": "Delete failed for selected {0}. Refresh the Gallery and try again.",
   "Select {0} to delete.": "Select {0} to delete.",
-  "Settings exported to {0}.": "Settings exported to {0}."
+  "Settings exported to {0}.": "Settings exported to {0}.",
+  "Reset all settings to defaults?\n\nThis cannot be undone.": "Reset all settings to defaults?\n\nThis cannot be undone.",
+  "Confirm Reset": "Confirm Reset",
+  "Are you sure? All hotkeys, upload configs, and preferences will be lost.": "Are you sure? All hotkeys, upload configs, and preferences will be lost.",
+  "Final Confirmation": "Final Confirmation",
+  "Last chance - reset everything?": "Last chance - reset everything?",
+  "Reset Image Indexes": "Reset Image Indexes",
+  "Reset the image OCR/search index?\n\nThis rebuilds screenshot search data in the background.": "Reset the image OCR/search index?\n\nThis rebuilds screenshot search data in the background.",
+  "PDF Export failed": "PDF Export failed",
+  "Error loading image": "Error loading image",
+  "Paste failed": "Paste failed",
+  "Could not open the file properties dialog.": "Could not open the file properties dialog.",
+  "Resetting...": "Resetting...",
+  "Auto interface language": "Auto interface language"
 }

@@ -3321,5 +3321,18 @@
   "Delete failed for {0}. Refresh the Gallery and try again.": "Eliminazione di {0} non riuscita. Aggiorna la Galleria e riprova.",
   "Delete failed for selected {0}. Refresh the Gallery and try again.": "Eliminazione dei {0} selezionati non riuscita. Aggiorna la Galleria e riprova.",
   "Select {0} to delete.": "Seleziona {0} da eliminare.",
-  "Settings exported to {0}.": "Impostazioni esportate in {0}."
+  "Settings exported to {0}.": "Impostazioni esportate in {0}.",
+  "Reset all settings to defaults?\n\nThis cannot be undone.": "Reimpostare tutte le impostazioni sui valori predefiniti?\n\nQuesta azione non può essere annullata.",
+  "Confirm Reset": "Conferma reimpostazione",
+  "Are you sure? All hotkeys, upload configs, and preferences will be lost.": "Sei sicuro? Tutte le scorciatoie, le configurazioni di caricamento e le preferenze andranno perse.",
+  "Final Confirmation": "Conferma finale",
+  "Last chance - reset everything?": "Ultima possibilità: reimpostare tutto?",
+  "Reset Image Indexes": "Reimposta gli indici delle immagini",
+  "Reset the image OCR/search index?\n\nThis rebuilds screenshot search data in the background.": "Reimpostare l'indice OCR/ricerca immagini?\n\nQuesto ricostruisce i dati di ricerca delle catture in background.",
+  "PDF Export failed": "Esportazione PDF non riuscita",
+  "Error loading image": "Errore durante il caricamento dell'immagine",
+  "Paste failed": "Incolla non riuscito",
+  "Could not open the file properties dialog.": "Impossibile aprire la finestra delle proprietà del file.",
+  "Resetting...": "Reimpostazione...",
+  "Auto interface language": "Lingua dell'interfaccia automatica"
 }
