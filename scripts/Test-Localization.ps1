@@ -121,6 +121,7 @@ $propLiteralProblems = [Collections.Generic.List[object]]::new()
 $propLiteralCandidates = [ordered]@{}
 $toolTipLiteralProblems = [Collections.Generic.List[object]]::new()
 $toolTipLiteralCandidates = [ordered]@{}
+$noticeLiteralProblems = [Collections.Generic.List[object]]::new()
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -361,6 +362,67 @@ foreach ($file in $sourceFiles) {
             if ($literal -notmatch '[A-Za-zÀ-ÿ]') { continue }
             if ($literal -match '^\\u[0-9A-Fa-f]{4}$') { continue }
             $propLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+        }
+        # Banner and notice helpers take text that lands in a visible label. An
+        # interpolated argument is correct when the fixed part goes through
+        # Translate(...) and only values vary, as in
+        # $"{Translate("Emoji size")}: {px}px". English words left outside a
+        # Translate(...) call are the defect. The argument is located by hand
+        # because C# interpolated strings legally contain nested quotes, which no
+        # quote-based regex can follow. Position after the opening quote is already
+        # inside the string, so scanning starts with $inString = $true.
+        $noticePattern = '(?:ShowBanner|ShowToolBanner|ShowProgressOverlay)\s*\(\s*\$\x22'
+        foreach ($noticeMatch in [Text.RegularExpressions.Regex]::Matches($text, $noticePattern)) {
+            $start = $noticeMatch.Index + $noticeMatch.Length
+            $end = -1
+            $pos = $start
+            # Three states: literal text of the interpolated string, a {...} hole
+            # holding code, and a nested string literal inside that hole. Only a
+            # quote seen in the text state terminates the argument.
+            $state = 'text'
+            $braceDepth = 0
+            $escaped = $false
+            while ($pos -lt $text.Length) {
+                $ch = $text[$pos]
+                if ($state -eq 'text') {
+                    if ($escaped) { $escaped = $false }
+                    elseif ($ch -eq [char]0x5C) { $escaped = $true }
+                    elseif ($ch -eq [char]0x22) { $end = $pos; break }
+                    elseif ($ch -eq [char]0x7B) {
+                        if ($pos + 1 -lt $text.Length -and $text[$pos + 1] -eq [char]0x7B) { $pos++ }
+                        else { $state = 'hole'; $braceDepth = 1 }
+                    }
+                }
+                elseif ($state -eq 'hole') {
+                    if ($ch -eq [char]0x7B) { $braceDepth++ }
+                    elseif ($ch -eq [char]0x7D) {
+                        $braceDepth--
+                        if ($braceDepth -eq 0) { $state = 'text' }
+                    }
+                    elseif ($ch -eq [char]0x22) { $state = 'nested'; $escaped = $false }
+                }
+                else {
+                    if ($escaped) { $escaped = $false }
+                    elseif ($ch -eq [char]0x5C) { $escaped = $true }
+                    elseif ($ch -eq [char]0x22) { $state = 'hole' }
+                }
+                $pos++
+            }
+            if ($end -lt 0) { continue }
+            $inner = $text.Substring($start, $end - $start)
+            $remaining = [Text.RegularExpressions.Regex]::Replace(
+                $inner,
+                '(?:CyberSnap\.Services\.)?LocalizationService\.Translate\(\s*"[^"]*"\s*\)',
+                ' ')
+            $remaining = [Text.RegularExpressions.Regex]::Replace($remaining, '\{[^{}]*\}', ' ')
+            $remaining = $remaining -replace '\\[nrt]', ' '
+            if ($remaining -match '(?i)\b[A-Za-z]{3,}\b') {
+                $noticeLiteralProblems.Add([pscustomobject]@{
+                    File = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                    Argument = '$"' + $inner + '"'
+                    Untranslated = $remaining.Trim()
+                })
+            }
         }
     }
     else {
@@ -729,6 +791,12 @@ if ($toastLiteralProblems.Count -gt 0) {
     Write-Host 'Wrap the text in LocalizationService.Translate(...) and add the catalog key, or move the variable part into a {0} placeholder.'
 }
 
+if ($noticeLiteralProblems.Count -gt 0) {
+    Write-Host "`nBanner or notice text outside Translate:" -ForegroundColor Red
+    $noticeLiteralProblems | Format-Table -Wrap
+    Write-Host 'Keep the fixed wording inside LocalizationService.Translate(...) and let only the values vary inside the interpolation.'
+}
+
 if ($registerProblems.Count -gt 0) {
     Write-Host "`nFormal address in the German catalog:" -ForegroundColor Red
     $registerProblems | Format-Table -Wrap
@@ -777,7 +845,44 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $propLiteralProblems.Count + $toolTipLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+
+# Consolidated summary. The per-category tables above are detailed on purpose,
+# but scanning several of them to learn what failed is slow during review. This
+# lists only the categories that fired, with the same counts used for the exit
+# code, so the total here always equals $hardFailureCount.
+$failureCategories = [ordered]@{
+    'Invalid locale file'                = $invalidFiles.Count
+    'Duplicate keys'                     = $duplicateKeys.Count
+    'Blank translations'                 = $blankValues.Count
+    'Placeholder mismatches'             = $placeholderProblems.Count
+    'Missing EN/ES keys'                 = $requiredMissingKeys.Count
+    'Removed protected keys'             = $removedProtectedKeys.Count
+    'Protected-key baseline error'       = $baselineFailureCount
+    'Double-encoded locale values'       = $encodingProblems.Count
+    'Double-encoded source text'         = $sourceEncodingProblems.Count
+    'Formal German address'              = $registerProblems.Count
+    'Toast text not translated'          = $toastLiteralProblems.Count
+    'Status label not translated'        = $statusLiteralProblems.Count
+    'Confirmation dialog text'           = $confirmLiteralProblems.Count
+    'Accessibility text'                 = $a11yLiteralProblems.Count
+    'UI property text'                   = $propLiteralProblems.Count
+    'ToolTip text'                       = $toolTipLiteralProblems.Count
+    'Banner text outside Translate'      = $noticeLiteralProblems.Count
+}
+
+$hardFailureCount = ($failureCategories.Values | Where-Object { $_ -gt 0 } | Measure-Object -Sum).Sum
+if ($null -eq $hardFailureCount) { $hardFailureCount = 0 }
+
+if ($hardFailureCount -gt 0) {
+    Write-Host "`nSummary of failures:" -ForegroundColor Red
+    foreach ($category in $failureCategories.Keys) {
+        $count = $failureCategories[$category]
+        if ($count -gt 0) {
+            Write-Host ("  {0,-32} {1}" -f $category, $count) -ForegroundColor Red
+        }
+    }
+}
+
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1
