@@ -230,9 +230,9 @@ public partial class App
                     {
                         ResetCapturing();
                         ShowCaptureProcessingFailed(
-                            "Capture error",
-                            "CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings.",
-                            task.Exception?.GetBaseException().Message ?? "Capture failed");
+                            LocalizationService.Translate("Capture error"),
+                            LocalizationService.Translate("CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings."),
+                            task.Exception?.GetBaseException().Message ?? LocalizationService.Translate("Capture failed"));
                         ScheduleIdleMemoryTrim();
                     });
                     return;
@@ -1180,8 +1180,8 @@ public partial class App
             catch (Exception ex)
             {
                 ShowCaptureProcessingFailed(
-                    "OCR error",
-                    "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR.",
+                    LocalizationService.Translate("OCR error"),
+                    LocalizationService.Translate("CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR."),
                     ex.Message);
             }
             finally { result.Dispose(); }

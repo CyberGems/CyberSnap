@@ -3235,5 +3235,15 @@
   "FTP, SFTP, S3, or Webhook.": "FTP, SFTP, S3 o webhook.",
   "Server host name.": "Nome host del server.",
   "Optional public base URL for shared links.": "URL di base pubblico opzionale per i link condivisi.",
-  "HTTPS endpoint for webhook uploads.": "Endpoint HTTPS per i caricamenti tramite webhook."
+  "HTTPS endpoint for webhook uploads.": "Endpoint HTTPS per i caricamenti tramite webhook.",
+  "Capture failed": "Acquisizione non riuscita",
+  "CyberSnap could not capture the screen. Try again, or choose another capture mode.": "CyberSnap non è riuscito a catturare lo schermo. Riprova o scegli un'altra modalità di cattura.",
+  "CyberSnap could not capture the active window. Try again, or use region capture.": "CyberSnap non è riuscito a catturare la finestra attiva. Riprova o usa la cattura dell'area.",
+  "CyberSnap could not repeat the last capture area. Try a normal region capture.": "CyberSnap non è riuscito a ripetere l'ultima area di cattura. Prova una normale cattura dell'area.",
+  "CyberSnap could not scan this region. Try a clearer QR & Barcode region.": "CyberSnap non è riuscito a scansionare quest'area. Prova un'area QR e codice a barre più nitida.",
+  "CyberSnap could not start the capture overlay. Try again, or check capture settings.": "CyberSnap non è riuscito ad avviare la sovrapposizione di cattura. Riprova o controlla le impostazioni di cattura.",
+  "CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF.": "CyberSnap non è riuscito a completare la registrazione. Riprova o controlla Configurazione -> Video e GIF.",
+  "CyberSnap could not start recording. Try again, or check Config -> Video & GIF.": "CyberSnap non è riuscito ad avviare la registrazione. Riprova o controlla Configurazione -> Video e GIF.",
+  "CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings.": "CyberSnap non è riuscito a completare il risultato della cattura. Riprova o scegli un'altra cartella di salvataggio nelle impostazioni.",
+  "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR.": "CyberSnap non è riuscito a leggere testo da questa cattura. Prova un'area più nitida o controlla Configurazione -> OCR."
 }

@@ -316,8 +316,8 @@ public partial class App
                         _trayIcon?.UpdateRecordingState(false);
                         ResetCapturing();
                         ShowCaptureProcessingFailed(
-                            "Recording error",
-                            "CyberSnap could not finish the recording. Try again, or check Config -> Recording.",
+                            LocalizationService.Translate("Recording error"),
+                            LocalizationService.Translate("CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF."),
                             ex.Message);
                         ScheduleIdleMemoryTrim();
                     });
@@ -349,8 +349,8 @@ public partial class App
                 {
                     ResetCapturing();
                     ShowCaptureProcessingFailed(
-                        "Recording error",
-                        "CyberSnap could not start recording. Try again, or check Config -> Recording.",
+                        LocalizationService.Translate("Recording error"),
+                        LocalizationService.Translate("CyberSnap could not start recording. Try again, or check Config -> Video & GIF."),
                         ex.Message);
                 });
             }
@@ -491,8 +491,8 @@ public partial class App
             bmp?.Dispose();
             ResetCapturing();
             ShowCaptureProcessingFailed(
-                "Capture error",
-                "CyberSnap could not capture the screen. Try again, or choose another capture mode.",
+                LocalizationService.Translate("Capture error"),
+                LocalizationService.Translate("CyberSnap could not capture the screen. Try again, or choose another capture mode."),
                 ex.Message);
         }
     }
@@ -513,8 +513,8 @@ public partial class App
             bmp?.Dispose();
             ResetCapturing();
             ShowCaptureProcessingFailed(
-                "Capture error",
-                "CyberSnap could not capture the screen. Try again, or choose another capture mode.",
+                LocalizationService.Translate("Capture error"),
+                LocalizationService.Translate("CyberSnap could not capture the screen. Try again, or choose another capture mode."),
                 ex.Message);
         }
     }
@@ -534,8 +534,8 @@ public partial class App
             bmp?.Dispose();
             ResetCapturing();
             ShowCaptureProcessingFailed(
-                "Capture error",
-                "CyberSnap could not capture the screen. Try again, or choose another capture mode.",
+                LocalizationService.Translate("Capture error"),
+                LocalizationService.Translate("CyberSnap could not capture the screen. Try again, or choose another capture mode."),
                 ex.Message);
         }
     }
@@ -578,8 +578,8 @@ public partial class App
             bmp?.Dispose();
             ResetCapturing();
             ShowCaptureProcessingFailed(
-                "Capture error",
-                "CyberSnap could not capture the active window. Try again, or use region capture.",
+                LocalizationService.Translate("Capture error"),
+                LocalizationService.Translate("CyberSnap could not capture the active window. Try again, or use region capture."),
                 ex.Message);
         }
     }
@@ -610,8 +610,8 @@ public partial class App
             bmp?.Dispose();
             ResetCapturing();
             ShowCaptureProcessingFailed(
-                "Capture error",
-                "CyberSnap could not repeat the last capture area. Try a normal region capture.",
+                LocalizationService.Translate("Capture error"),
+                LocalizationService.Translate("CyberSnap could not repeat the last capture area. Try a normal region capture."),
                 ex.Message);
         }
     }
@@ -983,8 +983,8 @@ public partial class App
                         catch (Exception ex)
                         {
                             ShowCaptureProcessingFailed(
-                                "Scan failed",
-                                "CyberSnap could not scan this region. Try a clearer QR & Barcode region.",
+                                LocalizationService.Translate("Scan failed"),
+                                LocalizationService.Translate("CyberSnap could not scan this region. Try a clearer QR & Barcode region."),
                                 ex.Message);
                         }
                         finally
@@ -1150,8 +1150,8 @@ public partial class App
                 {
                     if (zoomCapture is null || zoomCapture.IsCommitted) ResetCapturing();
                     ShowCaptureProcessingFailed(
-                        "Capture error",
-                        "CyberSnap could not start the capture overlay. Try again, or check capture settings.",
+                        LocalizationService.Translate("Capture error"),
+                        LocalizationService.Translate("CyberSnap could not start the capture overlay. Try again, or check capture settings."),
                         ex.Message);
                 });
             }

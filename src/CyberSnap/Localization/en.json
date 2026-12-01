@@ -3235,5 +3235,15 @@
   "FTP, SFTP, S3, or Webhook.": "FTP, SFTP, S3, or Webhook.",
   "Server host name.": "Server host name.",
   "Optional public base URL for shared links.": "Optional public base URL for shared links.",
-  "HTTPS endpoint for webhook uploads.": "HTTPS endpoint for webhook uploads."
+  "HTTPS endpoint for webhook uploads.": "HTTPS endpoint for webhook uploads.",
+  "Capture failed": "Capture failed",
+  "CyberSnap could not capture the screen. Try again, or choose another capture mode.": "CyberSnap could not capture the screen. Try again, or choose another capture mode.",
+  "CyberSnap could not capture the active window. Try again, or use region capture.": "CyberSnap could not capture the active window. Try again, or use region capture.",
+  "CyberSnap could not repeat the last capture area. Try a normal region capture.": "CyberSnap could not repeat the last capture area. Try a normal region capture.",
+  "CyberSnap could not scan this region. Try a clearer QR & Barcode region.": "CyberSnap could not scan this region. Try a clearer QR & Barcode region.",
+  "CyberSnap could not start the capture overlay. Try again, or check capture settings.": "CyberSnap could not start the capture overlay. Try again, or check capture settings.",
+  "CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF.": "CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF.",
+  "CyberSnap could not start recording. Try again, or check Config -> Video & GIF.": "CyberSnap could not start recording. Try again, or check Config -> Video & GIF.",
+  "CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings.": "CyberSnap could not finish the capture result. Try again, or choose another save folder in Settings.",
+  "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR.": "CyberSnap could not read text from this capture. Try a clearer region, or check Config -> OCR."
 }
