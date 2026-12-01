@@ -147,7 +147,7 @@ public static class UiChrome
     public static System.Drawing.Color SurfaceDimOverlay => System.Drawing.Color.FromArgb(IsDark ? 35 : 18, 0, 0, 0);
     public static System.Drawing.Color SurfaceSelectionOverlay => System.Drawing.Color.FromArgb(IsDark ? 100 : 72, 0, 0, 0);
 
-    // â”€â”€â”€ Monitor refresh rate â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Monitor refresh rate ────────────────────────────────────────
 
     /// <summary>Milliseconds per frame for the primary monitor's refresh rate.</summary>
     public static int FrameIntervalMs { get; private set; } = 16;

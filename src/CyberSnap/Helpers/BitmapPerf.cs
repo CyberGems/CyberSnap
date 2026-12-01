@@ -107,8 +107,8 @@ internal static class BitmapPerf
             int width = bitmap.Width;
             int height = bitmap.Height;
 
-            // BT.601 luma weights as Q16 fixed-point: 0.299, 0.587, 0.114 â†’ 19595, 38470, 7471 (sum = 65536).
-            // Contrast boost: lum' = clamp((lum - 128) * 2 + 128, 0, 255) â†’ lum'/255 = (lum*2 - 128) / 255.
+            // BT.601 luma weights as Q16 fixed-point: 0.299, 0.587, 0.114 → 19595, 38470, 7471 (sum = 65536).
+            // Contrast boost: lum' = clamp((lum - 128) * 2 + 128, 0, 255) → lum'/255 = (lum*2 - 128) / 255.
             const int RWeight = 19595;
             const int GWeight = 38470;
             const int BWeight = 7471;
@@ -183,7 +183,7 @@ internal static class BitmapPerf
             int width = normalized.Width;
             int height = normalized.Height;
 
-            // Walk inward from each edge â€” stops at the first row/column with any non-transparent pixel.
+            // Walk inward from each edge — stops at the first row/column with any non-transparent pixel.
             int top = -1;
             for (int y = 0; y < height && top < 0; y++)
             {

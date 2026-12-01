@@ -32,7 +32,7 @@ public static class OcrService
         public double Height => Math.Max(0, Bottom - Top);
     }
 
-    /// <summary>Windows OCR is always ready â€” no downloads needed.</summary>
+    /// <summary>Windows OCR is always ready — no downloads needed.</summary>
     public static bool IsReady() => true;
 
     /// <summary>Dispose is a no-op for Windows OCR.</summary>

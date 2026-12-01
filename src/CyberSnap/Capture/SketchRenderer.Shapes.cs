@@ -92,7 +92,7 @@ public static partial class SketchRenderer
         g.SmoothingMode = SmoothingMode.Default;
     }
 
-    // â”€â”€â”€ Variable-width stroke outline (perfect-freehand style) â”€â”€â”€â”€
+    // ─── Variable-width stroke outline (perfect-freehand style) ────
 
     public static PointF[] GetStrokeOutline(List<PointF> input, float size,
         float thinning, float smoothing, float streamline)

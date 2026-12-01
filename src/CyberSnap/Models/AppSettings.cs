@@ -1091,7 +1091,7 @@ public sealed record ToolDef(string Id, string Label, char Icon, CaptureMode? Mo
     public static List<string> DefaultEnabledIds() =>
         AllTools.Select(t => t.Id).ToList();
 
-    /// <summary>All Group 1 (annotation) tool IDs â€” these go in the flyout panel.</summary>
+    /// <summary>All Group 1 (annotation) tool IDs — these go in the flyout panel.</summary>
     public static HashSet<string> FlyoutToolIds() =>
         new(AllTools.Where(t => t.Group == 1).Select(t => t.Id), StringComparer.OrdinalIgnoreCase);
 }

@@ -487,7 +487,7 @@ public sealed partial class RegionOverlayForm : Form
     private System.Windows.Forms.Timer? _rotateToggleTimer;
     // Index in _undoStack to skip when rebuilding the committed bitmap.
     // While a select drag/resize is active, the live preview is the only
-    // rendering of that annotation â€” without skipping, you see a ghost at
+    // rendering of that annotation — without skipping, you see a ghost at
     // the original position.
     private int _renderSkipIndex = -1;
 

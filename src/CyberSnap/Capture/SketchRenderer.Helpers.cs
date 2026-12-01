@@ -26,7 +26,7 @@ public static partial class SketchRenderer
     };
 
     // Shadow pens are black with one of 4 fixed alphas; thickness varies by caller's annotation width.
-    // Cache keyed on (alpha, width-quantized) â€” bounded since thicknesses come from a small set.
+    // Cache keyed on (alpha, width-quantized) — bounded since thicknesses come from a small set.
     private static readonly Dictionary<long, Pen> _shadowPens = new();
     private static readonly Dictionary<long, Pen> _shadowPensFlatEnd = new();
 
@@ -233,7 +233,7 @@ public static partial class SketchRenderer
         }
     }
 
-    // â”€â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Helpers ───────────────────────────────────────────────────
 
     private static (PointF start, PointF ctrl1, PointF ctrl2, PointF end) WobbleBezier(
         Random rng, PointF p1, PointF p2, float offset, float bow, float nx, float ny)

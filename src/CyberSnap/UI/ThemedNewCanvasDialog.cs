@@ -31,7 +31,7 @@ internal sealed class NewCanvasResult
 }
 
 /// <summary>
-/// Simplified "New canvas" dialog â€” resolution presets and width/height inputs.
+/// Simplified "New canvas" dialog — resolution presets and width/height inputs.
 /// Much leaner than ThemedResizeDialog (no aspect lock, scale, or anchor grid).
 /// </summary>
 internal sealed class ThemedNewCanvasDialog : Window
@@ -147,7 +147,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         return null;
     }
 
-    // â”€â”€ Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Content ────────────────────────────────────────────────────────────
 
     private FrameworkElement BuildContent()
     {
@@ -288,7 +288,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         Close();
     }
 
-    // â”€â”€ Input handling â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Input handling ─────────────────────────────────────────────────────
 
     private void OnWidthChanged(int v)
     {
@@ -382,7 +382,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         }
     }
 
-    // â”€â”€ Canvas background â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Canvas background ──────────────────────────────────────────────────
 
     private FrameworkElement BuildCanvasBackgroundDropdown()
     {
@@ -551,7 +551,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         dc.Pop();
     }
 
-    // â”€â”€ UI builders â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── UI builders ────────────────────────────────────────────────────────
 
     private void PersistBackgroundColorChoice() =>
         PersistBackgroundColorChoice(_backgroundColor);
@@ -746,7 +746,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         return button;
     }
 
-    // â”€â”€ Helpers â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Helpers ────────────────────────────────────────────────────────────
 
     private static void SetBoxText(WpfTextBox box, int value)
     {

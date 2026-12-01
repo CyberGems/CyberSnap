@@ -191,7 +191,7 @@ public sealed partial class ScrollingCaptureForm : Form
         }
     }
 
-    // â”€â”€â”€ Input â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Input ───────────────────────────────────────────────────────
 
     protected override void OnFormClosing(FormClosingEventArgs e)
     {
@@ -434,7 +434,7 @@ public sealed partial class ScrollingCaptureForm : Form
         }
     }
 
-    // â”€â”€â”€ Control bar â€” starts capturing instantly (same as recording) â”€â”€
+    // ─── Control bar — starts capturing instantly (same as recording) ──
 
     private static readonly Color TransKey = Color.FromArgb(1, 2, 3);
 
@@ -1036,7 +1036,7 @@ public sealed partial class ScrollingCaptureForm : Form
         try { Close(); } catch { }
     }
 
-    // â”€â”€â”€ Paint â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Paint ───────────────────────────────────────────────────────
 
     protected override void OnPaint(PaintEventArgs e)
     {
@@ -1420,9 +1420,9 @@ public sealed partial class ScrollingCaptureForm : Form
         base.Dispose(disposing);
     }
 
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
     // Floating control bar that appears near the selected region
-    // â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•â•
+    // ═══════════════════════════════════════════════════════════════════
 
     /// <summary>
     /// Floating control bar (reference design for MP4/GIF recording bars)

@@ -133,7 +133,7 @@ public static partial class SketchRenderer
 
         float thickness = strokeWidth;
 
-        // Calculate arrowhead size first â€” we need it to find the right direction distance
+        // Calculate arrowhead size first — we need it to find the right direction distance
         float headSize = Math.Clamp(12f + len / 15f, 12f, 28f);
         headSize = Math.Min(headSize, len * 0.4f);
 
@@ -344,7 +344,7 @@ public static partial class SketchRenderer
             DrawSketchyLine(g, pen, corners[i], corners[(i + 1) % 4], seed + i * 1000, roughness);
     }
 
-    // â”€â”€â”€ Point simplification (Ramer-Douglas-Peucker) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Point simplification (Ramer-Douglas-Peucker) ─────────────
 
     /// <summary>Reduce jagged input points into a smoother polyline.</summary>
     private static List<Point> SimplifyPoints(List<Point> points, float epsilon)

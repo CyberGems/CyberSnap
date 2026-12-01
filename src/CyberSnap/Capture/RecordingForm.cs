@@ -255,7 +255,7 @@ public sealed partial class RecordingForm : Form
         }
     }
 
-    // â”€â”€â”€ Selection phase â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Selection phase ──────────────────────────────────────────────
 
     protected override bool ProcessCmdKey(ref Message msg, Keys keyData)
     {
@@ -685,7 +685,7 @@ public sealed partial class RecordingForm : Form
         }
     }
 
-    // â”€â”€â”€ Paint â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Paint ────────────────────────────────────────────────────────
 
     protected override void OnPaint(PaintEventArgs e)
     {

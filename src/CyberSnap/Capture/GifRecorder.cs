@@ -11,7 +11,7 @@ namespace CyberSnap.Capture;
 
 /// <summary>
 /// Captures screen frames at a target FPS and encodes them to GIF.
-/// Pure engine â€” no UI. Create, Start, Pause/Resume, Stop/Discard.
+/// Pure engine — no UI. Create, Start, Pause/Resume, Stop/Discard.
 /// </summary>
 public sealed class GifRecorder : IDisposable
 {
@@ -387,7 +387,7 @@ public sealed class GifRecorder : IDisposable
             }
 
             if (!IsValidOutputFile(outputPath))
-                throw new InvalidOperationException("GIF encoding failed â€” no output file produced.");
+                throw new InvalidOperationException("GIF encoding failed — no output file produced.");
 
             return outputPath;
         }

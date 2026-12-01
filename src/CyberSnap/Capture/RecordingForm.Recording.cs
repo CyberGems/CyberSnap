@@ -16,7 +16,7 @@ public sealed partial class RecordingForm
     private const string VideoPreviewSeekOffset = "0.40";
     private IDisposable? _desktopAudioSoundSuppression;
 
-    // â”€â”€â”€ Recording lifecycle â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Recording lifecycle ──────────────────────────────────────────
 
 
 

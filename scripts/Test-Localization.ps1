@@ -84,8 +84,31 @@ function Compare-StringArrays {
     return [string]::Join('|', $Left) -ceq [string]::Join('|', $Right)
 }
 
+# UTF-8 text decoded as Windows-1252 and saved as UTF-8 again leaves the original
+# bytes as Latin-1 letters ("Ãœber" for "Über", "â€“" for an en dash, "â”€" for a box
+# drawing rule). Reversing the round trip detects it exactly: only the mojibake
+# re-encodes to bytes that are valid UTF-8. Legitimate accented text does not,
+# because a lone Latin-1 character is never a complete UTF-8 sequence. The
+# fallbacks throw instead of substituting, so emoji and other unmappable
+# characters are never mistaken for mojibake.
+$cp1252 = [Text.Encoding]::GetEncoding(1252, [Text.EncoderFallback]::ExceptionFallback, [Text.DecoderFallback]::ExceptionFallback)
+$strictUtf8 = [Text.UTF8Encoding]::new($false, $true)
+
+function Test-DoubleEncoded {
+    param([string]$Text)
+    if ([string]::IsNullOrEmpty($Text)) { return $false }
+    try {
+        $decoded = $strictUtf8.GetString($cp1252.GetBytes($Text))
+    }
+    catch {
+        return $false
+    }
+    return -not [string]::Equals($decoded, $Text, [StringComparison]::Ordinal)
+}
+
 $explicitKeys = New-StringSet
 $implicitXamlKeys = New-StringSet
+$sourceEncodingProblems = [Collections.Generic.List[object]]::new()
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -108,6 +131,21 @@ if (Test-Path -LiteralPath $schemaCatalogPath -PathType Leaf) {
 
 foreach ($file in $sourceFiles) {
     $text = [IO.File]::ReadAllText($file.FullName)
+
+    # The same mis-decode damages comments and exception messages in code, where
+    # it is invisible to every string-extraction pattern below. Exception text
+    # reaches error toasts, so mojibake there is a user-visible defect.
+    $lineNumber = 0
+    foreach ($line in $text -split "\r?\n") {
+        $lineNumber++
+        if (Test-DoubleEncoded $line) {
+            $sourceEncodingProblems.Add([pscustomobject]@{
+                File = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                Line = $lineNumber
+                Text = $line.Trim()
+            })
+        }
+    }
 
     if ($file.Extension -eq '.cs') {
         Add-MatchesToSet $explicitKeys $text 'LocalizationService\.Translate\(\s*"(?<value>(?:[^"\\]|\\.)*)"'
@@ -265,27 +303,6 @@ $placeholderProblems = [Collections.Generic.List[object]]::new()
 $blankValues = [Collections.Generic.List[object]]::new()
 $encodingProblems = [Collections.Generic.List[object]]::new()
 $requiredMissingKeys = [Collections.Generic.List[object]]::new()
-
-# UTF-8 text decoded as Windows-1252 and saved as UTF-8 again leaves the original
-# bytes as Latin-1 letters ("Ãœber" for "Über", "â€“" for an en dash). Reversing the
-# round trip detects it exactly: only the mojibake re-encodes to bytes that are
-# valid UTF-8. Legitimate accented text does not, because a lone Latin-1 character
-# is never a complete UTF-8 sequence. The fallbacks throw instead of substituting,
-# so emoji and other unmappable characters are never mistaken for mojibake.
-$cp1252 = [Text.Encoding]::GetEncoding(1252, [Text.EncoderFallback]::ExceptionFallback, [Text.DecoderFallback]::ExceptionFallback)
-$strictUtf8 = [Text.UTF8Encoding]::new($false, $true)
-
-function Test-DoubleEncoded {
-    param([string]$Text)
-    if ([string]::IsNullOrEmpty($Text)) { return $false }
-    try {
-        $decoded = $strictUtf8.GetString($cp1252.GetBytes($Text))
-    }
-    catch {
-        return $false
-    }
-    return -not [string]::Equals($decoded, $Text, [StringComparison]::Ordinal)
-}
 $unverifiedKeys = [ordered]@{}
 
 foreach ($localeName in $locales.Keys) {
@@ -380,6 +397,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($sourceEncodingProblems.Count -gt 0) {
+    Write-Host "`nDouble-encoded (mojibake) text in source files:" -ForegroundColor Red
+    $sourceEncodingProblems | Format-Table -Wrap
+    Write-Host 'Comments and exception messages were UTF-8 decoded as Windows-1252. Re-encode the line with CP1252 and decode it as UTF-8 to restore the intended characters.'
+}
+
 if ($encodingProblems.Count -gt 0) {
     Write-Host "`nDouble-encoded (mojibake) text:" -ForegroundColor Red
     $encodingProblems | Format-Table -Wrap
@@ -416,7 +439,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1

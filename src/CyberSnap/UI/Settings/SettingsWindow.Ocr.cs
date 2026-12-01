@@ -49,7 +49,7 @@ public partial class SettingsWindow
         _ocrLanguageItems.Clear();
         OcrLanguageCombo.Items.Clear();
 
-        // Auto at top â€” uses Windows system language
+        // Auto at top — uses Windows system language
         var autoHelp = LocalizationService.Translate(
             "Automatically detect the text language from the image. Uses the Windows display language when available, falls back to English if not supported.");
         var autoItem = CreateOcrLanguageItem(

@@ -414,7 +414,7 @@ public sealed class TrayIcon : IDisposable
 
     private static string T(string text) => LocalizationService.Translate(text);
 
-    // â”€â”€ Tray icon â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ── Tray icon ────────────────────────────────────────────────
 
     private static Icon CreateDefaultIcon()
     {

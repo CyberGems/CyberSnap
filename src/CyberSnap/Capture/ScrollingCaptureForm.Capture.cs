@@ -10,7 +10,7 @@ namespace CyberSnap.Capture;
 
 public sealed partial class ScrollingCaptureForm
 {
-    // â”€â”€â”€ Frame stitching â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+    // ─── Frame stitching ────────────────────────────────────────────
 
     private readonly record struct ScrollAppendMatch(
         bool Success,

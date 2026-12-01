@@ -498,7 +498,7 @@ public sealed class VideoRecorder : IDisposable
             throw new InvalidOperationException($"Video encoding failed (exit code {_ffmpeg.ExitCode}). {_ffmpegStderr}");
 
         if (!File.Exists(outputPath) || new FileInfo(outputPath).Length == 0)
-            throw new InvalidOperationException($"Video encoding failed â€” no output file produced. {_ffmpegStderr}");
+            throw new InvalidOperationException($"Video encoding failed — no output file produced. {_ffmpegStderr}");
 
         // Mux audio if we captured any
         bool hasAudioTrack = MuxAudio(outputPath);
@@ -611,13 +611,13 @@ public sealed class VideoRecorder : IDisposable
             }
             else
             {
-                // Mux failed â€” keep the original video without audio
+                // Mux failed — keep the original video without audio
                 TryDeleteRecordingTempFile(tempOut, "failed mux output");
             }
         }
         catch
         {
-            // Mux failed â€” keep the original video without audio
+            // Mux failed — keep the original video without audio
             TryDeleteRecordingTempFile(tempOut, "mux exception output");
         }
         finally
