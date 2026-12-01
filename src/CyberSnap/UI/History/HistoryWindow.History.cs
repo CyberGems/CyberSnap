@@ -1144,7 +1144,7 @@ public partial class HistoryWindow
             var tab = GetCurrentHistoryCategoryLabel(deletableCount);
             if (deletableCount <= 0)
             {
-                SetHistoryDeleteStatus($"No {tab} to delete.");
+                SetHistoryDeleteStatus(string.Format(LocalizationService.Translate("No {0} to delete."), tab));
                 UpdateHistoryActionButtons();
                 return;
             }
@@ -1205,7 +1205,9 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             AppDiagnostics.LogError("settings.history-delete-all", ex);
-            SetHistoryDeleteStatus($"Delete failed for {GetCurrentHistoryCategoryLabel(2)}. Refresh History and try again.");
+            SetHistoryDeleteStatus(string.Format(
+                LocalizationService.Translate("Delete failed for {0}. Refresh the Gallery and try again."),
+                GetCurrentHistoryCategoryLabel(2)));
             ToastWindow.ShowError(
                 LocalizationService.Translate("Delete failed"),
                 string.Format(LocalizationService.Translate("CyberSnap could not finish deleting {0}. Refresh the Gallery and try again."), GetCurrentHistoryCategoryLabel(2)) + $"\n{ex.Message}");
@@ -1299,7 +1301,9 @@ public partial class HistoryWindow
             var selectedLabel = GetCurrentHistoryCategoryLabel(selectedCount);
             if (selectedCount <= 0)
             {
-                SetHistoryDeleteStatus($"Select {GetCurrentHistoryCategoryLabel(2)} to delete.");
+                SetHistoryDeleteStatus(string.Format(
+                    LocalizationService.Translate("Select {0} to delete."),
+                    GetCurrentHistoryCategoryLabel(2)));
                 UpdateHistoryActionButtons();
                 return;
             }
@@ -1351,7 +1355,9 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             AppDiagnostics.LogError("settings.history-delete-selected", ex);
-            SetHistoryDeleteStatus($"Delete failed for selected {GetCurrentHistoryCategoryLabel(2)}. Refresh History and try again.");
+            SetHistoryDeleteStatus(string.Format(
+                LocalizationService.Translate("Delete failed for selected {0}. Refresh the Gallery and try again."),
+                GetCurrentHistoryCategoryLabel(2)));
             ToastWindow.ShowError(
                 LocalizationService.Translate("Delete failed"),
                 string.Format(LocalizationService.Translate("CyberSnap could not finish deleting the selected {0}. Refresh the Gallery and try again."), GetCurrentHistoryCategoryLabel(2)) + $"\n{ex.Message}");

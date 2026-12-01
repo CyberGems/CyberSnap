@@ -321,7 +321,9 @@ public partial class SettingsWindow
             finally { _suppressUploadPreferenceChange = false; }
 
             applyRuntime?.Invoke(previous);
-            SetUploadPreferenceStatus($"{label} change was not saved. Previous setting restored.");
+            SetUploadPreferenceStatus(string.Format(
+                LocalizationService.Translate("{0} change was not saved. Previous setting restored."),
+                LocalizationService.Translate(label)));
         }
     }
 

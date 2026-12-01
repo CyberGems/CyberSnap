@@ -111,8 +111,30 @@ $implicitXamlKeys = New-StringSet
 $sourceEncodingProblems = [Collections.Generic.List[object]]::new()
 $toastLiteralProblems = [Collections.Generic.List[object]]::new()
 $toastLiteralCandidates = [ordered]@{}
+$statusLiteralProblems = [Collections.Generic.List[object]]::new()
+$statusLiteralCandidates = [ordered]@{}
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
+
+# Helpers such as SetGeneralPreferenceStatus(string message) push their argument
+# straight into a TextBlock, so a literal call site renders English in every
+# locale and never passes through a Translate(...) call the guard can see.
+# Discover them by body: a private void method taking one string and assigning
+# it to a .Text property is status-label plumbing, not business logic.
+function Get-StatusHelperNames {
+    param([string[]]$Texts)
+    $names = New-StringSet
+    foreach ($text in $Texts) {
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            'private\s+(?:static\s+)?void\s+(?<name>Set\w*Status)\s*\(\s*string\s+\w+\s*\)\s*\r?\n\s*\{\s*\r?\n(?<body>(?:[^\r\n]*\r?\n){0,8}?)\s*\}')) {
+            if ($match.Groups['body'].Value -match '\.Text\s*=') {
+                [void]$names.Add($match.Groups['name'].Value)
+            }
+        }
+    }
+    return ,$names
+}
 
 # SettingsSchemaCatalog lives in the AppModel project, outside $SourceDirectory,
 # but Settings search translates its titles and descriptions at runtime with
@@ -131,11 +153,21 @@ if (Test-Path -LiteralPath $schemaCatalogPath -PathType Leaf) {
     Add-MatchesToSet $explicitKeys $schemaText 'new\(\s*"[a-z_]+",\s*"(?<value>[^"]+)"\s*\)'
 }
 
+# Status helpers need a first pass: the literal call sites live in the same files,
+# but the method bodies that identify them can appear anywhere in the file, and a
+# single-file scan would miss a call above its definition.
+$sourceTexts = @{}
+foreach ($file in $sourceFiles) {
+    if ($file.Extension -eq '.cs') {
+        $sourceTexts[$file.FullName] = [IO.File]::ReadAllText($file.FullName)
+    }
+}
+$statusHelpers = Get-StatusHelperNames @($sourceTexts.Values)
+
 foreach ($file in $sourceFiles) {
     $text = [IO.File]::ReadAllText($file.FullName)
 
-    # The same mis-decode damages comments and exception messages in code, where
-    # it is invisible to every string-extraction pattern below. Exception text
+    # The same mis-decode damages comments and exception messages in code, where    # it is invisible to every string-extraction pattern below. Exception text
     # reaches error toasts, so mojibake there is a user-visible defect.
     $lineNumber = 0
     foreach ($line in $text -split "\r?\n") {
@@ -174,17 +206,31 @@ foreach ($file in $sourceFiles) {
         # Toast text reaches the user directly. A literal or interpolated argument
         # bypasses Translate and ships in English in every locale, which is how the
         # capture failure toasts, the color toasts and the runtime warning were lost.
-        # Every literal argument is still added as a key so it is at least present;
-        # the literal ones are also recorded as defects below.
+        # The text positions depend on the overload:
+        #   Show(title, body, filePath)                  -> 1, 2
+        #   ShowError(title, body, filePath)             -> 1, 2
+        #   ShowEncodingWait(title, body)                -> 1, 2
+        #   ShowWithColor(title, body, color, flag)      -> 1, 2
+        #   ShowInlinePreview(preview, title, body, ...) -> 2, 3
+        # Everything else (file paths, colors, bitmaps, flags, exception text) is
+        # data, not display copy, so it is never required to be a catalog key.
+        $textArgumentIndexes = @{
+            Show              = @(1, 2)
+            ShowError         = @(1, 2)
+            ShowEncodingWait  = @(1, 2)
+            ShowWithColor     = @(1, 2)
+            ShowInlinePreview = @(2, 3)
+        }
         foreach ($match in [Text.RegularExpressions.Regex]::Matches(
             $text,
-            'ToastWindow\.(?:Show|ShowError|ShowWithColor|ShowInlinePreview|ShowEncodingWait)\s*\((?<args>[^;]*?)\)\s*;',
+            'ToastWindow\.(?<method>Show|ShowError|ShowWithColor|ShowInlinePreview|ShowEncodingWait)\s*\((?<args>[^;]*?)\)\s*;',
             [Text.RegularExpressions.RegexOptions]::Singleline)) {
             $args = $match.Groups['args'].Value
-            # Only the first two arguments are display text; the rest are paths,
-            # colors, bitmaps, flags or exception text.
+            $positions = $textArgumentIndexes[$match.Groups['method'].Value]
             $split = [Text.RegularExpressions.Regex]::Split($args, ',(?=(?:[^"]*"[^"]*")*[^"]*$)')
-            for ($i = 0; $i -lt [Math]::Min(2, $split.Count); $i++) {
+            for ($i = 0; $i -lt $split.Count; $i++) {
+                # $positions is one-based and stored as strings by PowerShell.
+                if ($i + 1 -notin @($positions | ForEach-Object { [int]$_ })) { continue }
                 $arg = $split[$i].Trim()
                 if ($arg -match '^(?<value>"(?:[^"\\]|\\.)*")$') {
                     $literal = [Text.RegularExpressions.Regex]::Unescape($Matches['value'].Trim('"'))
@@ -206,6 +252,33 @@ foreach ($file in $sourceFiles) {
                     $skeleton = $skeleton -replace '\\[nrt]', ' '
                     if ($skeleton -match '(?i)\b[A-Za-z]{3,}\b') {
                         $toastLiteralProblems.Add([pscustomobject]@{
+                            File = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                            Literal = $arg
+                        })
+                    }
+                }
+            }
+        }
+
+        # Status labels: the helper writes straight to a TextBlock, so only a
+        # literal with a catalog key or an explicit Translate(...) renders
+        # translated. Interpolated text is judged the same way as toast text.
+        if ($statusHelpers.Count -gt 0) {
+            $helperNames = ($statusHelpers | ForEach-Object { [Text.RegularExpressions.Regex]::Escape($_) }) -join '|'
+            $helperPattern = '(?<![\w.])(?:' + $helperNames + ')\s*\(\s*(?<arg>[^;]*?)\)\s*;'
+            foreach ($match in [Text.RegularExpressions.Regex]::Matches($text, $helperPattern, [Text.RegularExpressions.RegexOptions]::Singleline)) {
+                $arg = $match.Groups['arg'].Value.Trim()
+                if ($arg -match '^(?<value>"(?:[^"\\]|\\.)*")$') {
+                    $literal = [Text.RegularExpressions.Regex]::Unescape($Matches['value'].Trim('"'))
+                    if (-not [string]::IsNullOrWhiteSpace($literal)) {
+                        $statusLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                    }
+                }
+                elseif ($arg -match '^\$"') {
+                    $inner = $arg.Substring(2, $arg.Length - 3)
+                    $skeleton = [Text.RegularExpressions.Regex]::Replace($inner, '\{[^{}]*\}', ' ')
+                    if ($skeleton -match '(?i)\b[A-Za-z]{3,}\b') {
+                        $statusLiteralProblems.Add([pscustomobject]@{
                             File = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
                             Literal = $arg
                         })
@@ -355,6 +428,14 @@ foreach ($literal in $toastLiteralCandidates.Keys) {
         })
     }
 }
+foreach ($literal in $statusLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $statusLiteralProblems.Add([pscustomobject]@{
+            File = $statusLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -491,6 +572,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($statusLiteralProblems.Count -gt 0) {
+    Write-Host "`nStatus label text that bypasses translation:" -ForegroundColor Red
+    $statusLiteralProblems | Format-Table -Wrap
+    Write-Host 'These helpers assign straight to a TextBlock. Wrap the text in LocalizationService.Translate(...) and add the catalog key, or move the variable part into a {0} placeholder.'
+}
+
 if ($toastLiteralProblems.Count -gt 0) {
     Write-Host "`nToast text that bypasses translation:" -ForegroundColor Red
     $toastLiteralProblems | Format-Table -Wrap
@@ -545,7 +632,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1

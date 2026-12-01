@@ -987,7 +987,7 @@ public partial class OcrResultWindow : Window
         var text = OcrTextBox.Text;
         if (string.IsNullOrWhiteSpace(text))
         {
-            SetTranslationIdleStatus("No text to translate.");
+            SetTranslationIdleStatus(LocalizationService.Translate("No text to translate."));
             return;
         }
 
@@ -995,7 +995,7 @@ public partial class OcrResultWindow : Window
         var toItem = ToLanguageCombo.SelectedItem as ComboBoxItem;
         if (fromItem == null || toItem == null)
         {
-            SetTranslationIdleStatus("Choose translation languages first.");
+            SetTranslationIdleStatus(LocalizationService.Translate("Choose translation languages first."));
             return;
         }
 
