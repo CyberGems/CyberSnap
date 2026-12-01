@@ -167,13 +167,13 @@ public static class SettingsSchemaCatalog
                     ]),
             ]),
         new(
-            "history",
-            "History",
+            "gallery",
+            "Gallery",
             "Retention, indexing, and search behavior for saved captures.",
             [
                 new SettingsSectionDefinition(
-                    "history_storage",
-                    "History storage",
+                    "gallery_storage",
+                    "Gallery storage",
                     "Persistence and retention behavior for saved captures.",
                     [
                         new SettingDefinition("save_history", "Save history", SettingsValueKind.Toggle, "Track captures in local history.", "SaveHistory"),

@@ -188,7 +188,7 @@ public partial class SettingsWindow
             (RecordingPanel,  "recording",     "Video & GIF"),
             (ToolsPanel,      "tools",         "Tools"),
             (HotkeysPanel,    "hotkeys",       "Hotkeys"),
-            (HistoryPanel,    "history",       "Gallery"),
+            (HistoryPanel,    "gallery",       "Gallery"),
             (UploadsPanel,    "uploads",       "Uploads"),
             (BackupDataPanel, "backup",        "Backup & Data"),
         };
@@ -736,7 +736,7 @@ public partial class SettingsWindow
     {
         try
         {
-            SelectSettingsTab("history");
+            SelectSettingsTab("gallery");
         }
         catch (Exception ex)
         {
@@ -805,7 +805,8 @@ public partial class SettingsWindow
             ["zoom"]          = ToolsTab,
             ["pin"]           = ToolsTab,
             ["hotkeys"]       = HotkeysTab,
-            ["history"]       = HistoryTab,
+            ["gallery"]       = HistoryTab,
+            ["history"]       = HistoryTab, // legacy alias
             ["uploads"]       = UploadsTab,
             ["upload"]        = UploadsTab,
             ["editor"]        = EditorTab,
