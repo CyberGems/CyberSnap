@@ -7,6 +7,8 @@ namespace CyberSnap;
 
 public partial class App : Application
 {
+    public App() => TextFieldContextMenu.Initialize();
+
     [STAThread]
     public static void Main()
     {

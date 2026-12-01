@@ -1,0 +1,102 @@
+using System.IO;
+using System.Windows;
+using System.Windows.Controls;
+using System.Windows.Input;
+using CyberSnap.Models;
+using CyberSnap.Services;
+using CyberSnap.UI;
+
+internal static partial class Program
+{
+    private static void CheckSettingsSearchSidebar(string temp, string? renderDirectory)
+    {
+        string originalLanguage = LocalizationService.CurrentLanguageSetting;
+        double originalScale = UiScale.Current;
+        TextFieldContextMenu.Initialize();
+        try
+        {
+            foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
+            foreach (string language in new[] { "en", "es" })
+            {
+                using var settings = new SettingsService(Path.Combine(temp, $"search-{theme}-{language}.json"));
+                settings.Settings.InterfaceLanguage = language;
+                settings.Settings.DisableAnimations = true;
+                settings.Settings.ThemeMode = theme;
+                settings.Save(); settings.FlushPendingWrites();
+                UiScale.Set(1);
+                Theme.SetMode(theme);
+                LocalizationService.ApplyCurrentCulture(language);
+                using var history = new HistoryService();
+                using var search = new ImageSearchIndexService();
+                var window = new SettingsWindow(settings, history, search);
+                try
+                {
+                    window.Show(); Pump();
+                    Assert(LocalizationService.CurrentLanguageCode == language && Theme.IsGray == (theme == AppThemeMode.Grayscale)
+                        && Theme.IsDark == (theme != AppThemeMode.Light), "fixture applies the requested language and theme");
+                    var box = Element<TextBox>(window, "SettingsSearchBox");
+                    var sidebar = Element<Border>(window, "SettingsSidebar");
+                    var bar = Element<Border>(window, "SettingsSearchBar");
+                    Assert(sidebar.IsAncestorOf(box), "search belongs to sidebar");
+                    foreach (double scale in new[] { 1.0, 1.4 })
+                    {
+                        UiScale.Set(scale);
+                        window.Width = window.MinWidth;
+                        Pump();
+                        window.FocusSearchBox(); Pump();
+                        Assert(box.IsKeyboardFocused, "Ctrl+F entry point focuses sidebar search");
+                        box.Text = LocalizationService.Translate("Keyboard shortcut");
+                        Call(window, "ApplySettingsSearch"); Pump();
+                        var count = Element<TextBlock>(window, "SettingsSearchCount");
+                        Assert(count.Text.Length > 0 && count.TranslatePoint(new Point(), bar).Y >= box.TranslatePoint(new Point(0, box.ActualHeight), bar).Y,
+                            "result count stays below the editable search field");
+                        Assert(box.ActualWidth >= 90 && bar.TranslatePoint(new Point(bar.ActualWidth, 0), sidebar).X <= sidebar.ActualWidth,
+                            "search remains usable at minimum width and enlarged UI scale");
+                        Render(window, renderDirectory, $"settings-search-{theme}-{language}-{scale}.png");
+                        Call(window, "ClearSearch"); Pump();
+                    }
+                    box.Text = "search";
+                    box.Focus();
+                    box.SelectAll();
+                    var menu = TextFieldContextMenu.Create(box);
+                    box.ContextMenu = menu;
+                    menu.IsOpen = true;
+                    Pump();
+                    Assert(menu.Items.Count == 7 && menu.Style is not null, "search uses seven themed editing commands");
+                    Assert(menu.Items.OfType<MenuItem>().Select(item => item.Header?.ToString()).SequenceEqual(
+                        new[] { "Undo", "Redo", "Cut", "Copy", "Paste", "Select all", "Delete" }.Select(LocalizationService.Translate)),
+                        "editing menu labels follow the selected language");
+                    foreach (var item in menu.Items.OfType<MenuItem>())
+                        Assert(ReferenceEquals(item.CommandTarget, box) && item.Icon is not null, "editing commands target their originating field");
+                    var delete = (MenuItem)menu.Items[6];
+                    Assert(delete.IsEnabled, $"selected search text can be deleted (selection={box.SelectionLength}, readOnly={box.IsReadOnly}, command={System.Windows.Documents.EditingCommands.Delete.CanExecute(null, box)})");
+                    menu.IsOpen = false;
+                    ((RoutedUICommand)delete.Command).Execute(null, box);
+                    Assert(box.Text.Length == 0, "delete acts on selected search text");
+                    Assert(ApplicationCommands.Undo.CanExecute(null, box), "search retains undo history");
+                    ApplicationCommands.Undo.Execute(null, box);
+                    Assert(box.Text == "search", "undo restores search text");
+                    Assert(ApplicationCommands.Redo.CanExecute(null, box), "search retains redo history");
+                    ApplicationCommands.Redo.Execute(null, box);
+                    Assert(box.Text.Length == 0, "redo reapplies deletion");
+                    box.IsUndoEnabled = false;
+                    box.IsUndoEnabled = true;
+                    menu = TextFieldContextMenu.Create(box);
+                    box.ContextMenu = menu;
+                    menu.IsOpen = true; Pump();
+                    Assert(new[] { 0, 1, 2, 3, 5, 6 }.All(index => !((MenuItem)menu.Items[index]).IsEnabled),
+                        "empty fields without history disable unavailable editing actions");
+                    menu.IsOpen = false;
+                    Render(window, renderDirectory, $"settings-search-idle-{theme}-{language}.png");
+                }
+                finally { window.Close(); Pump(); }
+            }
+        }
+        finally
+        {
+            UiScale.Set(originalScale);
+            Theme.SetMode(AppThemeMode.Dark);
+            LocalizationService.ApplyCurrentCulture(originalLanguage);
+        }
+    }
+}

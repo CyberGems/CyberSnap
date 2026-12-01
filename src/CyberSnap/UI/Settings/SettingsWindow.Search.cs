@@ -1086,7 +1086,7 @@ public partial class SettingsWindow
     /// <summary>Legacy entry point for the burger menu; focuses the search box.</summary>
     public void ToggleSearchBar() => FocusSearchBox();
 
-    /// <summary>Whether the settings search bar is shown in the content header.</summary>
+    /// <summary>Whether the settings search bar is shown in the sidebar.</summary>
     public bool IsSearchBarVisible() => SettingsSearchBar.Visibility == Visibility.Visible;
 
     /// <summary>Re-applies translated tooltips for all search bar elements.</summary>

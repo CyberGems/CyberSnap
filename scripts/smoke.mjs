@@ -209,3 +209,6 @@ execFileSync('dotnet', ['test', 'tests/CyberSnap.Tests/CyberSnap.Tests.csproj', 
 
 // Keep the capture visible at the minimum window width in every theme and language.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--preview-layout-only', '--quick'], { stdio: 'inherit' });
+
+// Keep settings search reachable in the sidebar across themes, languages and UI scales.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--settings-search-only'], { stdio: 'inherit' });

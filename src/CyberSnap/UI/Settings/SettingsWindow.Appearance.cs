@@ -987,12 +987,6 @@ public partial class SettingsWindow
     private void UpdateSettingsSearchChrome()
     {
         SettingsSearchBar.Visibility = Visibility.Visible;
-        if (SettingsSearchHeaderColumn is not null)
-        {
-            SettingsSearchHeaderColumn.Width = new GridLength(0.28, GridUnitType.Star);
-            SettingsSearchHeaderColumn.MinWidth = 148;
-            SettingsSearchHeaderColumn.MaxWidth = 240;
-        }
     }
 
     private void ResetHotkeysBtn_Click(object sender, RoutedEventArgs e)
