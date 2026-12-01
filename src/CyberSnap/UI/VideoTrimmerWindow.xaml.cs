@@ -2391,24 +2391,20 @@ namespace CyberSnap.UI
             string? ffmpeg = VideoRecorder.FindFfmpeg();
             if (ffmpeg == null)
             {
-                MessageBox.Show(
-                    LocalizationService.Translate(lang, "FFmpeg binary not found."),
+                ThemedConfirmDialog.Alert(this,
                     LocalizationService.Translate(lang, "Error"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    LocalizationService.Translate(lang, "FFmpeg binary not found."),
+                    error: true);
                 return false;
             }
 
             double expectedSeconds = Math.Max(end - start, 0.05);
             if (!File.Exists(input))
             {
-                MessageBox.Show(
-                    LocalizationService.Translate(lang, "The source file no longer exists."),
+                ThemedConfirmDialog.Alert(this,
                     LocalizationService.Translate(lang, "Error"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    LocalizationService.Translate(lang, "The source file no longer exists."),
+                    error: true);
                 return false;
             }
 
@@ -2429,12 +2425,10 @@ namespace CyberSnap.UI
             catch (Exception ex)
             {
                 AppDiagnostics.LogError("ffmpeg.trim-exception", ex);
-                MessageBox.Show(
-                    $"{LocalizationService.Translate(lang, "Error running FFmpeg: ")}{ex.Message}",
+                ThemedConfirmDialog.Alert(this,
                     LocalizationService.Translate(lang, "Error"),
-                    MessageBoxButton.OK,
-                    MessageBoxImage.Error
-                );
+                    $"{LocalizationService.Translate(lang, "Error running FFmpeg: ")}{ex.Message}",
+                    error: true);
                 return false;
             }
         }
@@ -2538,12 +2532,10 @@ namespace CyberSnap.UI
                 if (process.ExitCode != 0)
                 {
                     AppDiagnostics.LogError("ffmpeg.trim-fail", new Exception(err));
-                    MessageBox.Show(
-                        $"{LocalizationService.Translate(lang, "Trim failed")} ({process.ExitCode}): {err}",
+                    ThemedConfirmDialog.Alert(this,
                         LocalizationService.Translate(lang, "Trim failed"),
-                        MessageBoxButton.OK,
-                        MessageBoxImage.Error
-                    );
+                        $"{LocalizationService.Translate(lang, "Trim failed")} ({process.ExitCode}): {err}",
+                        error: true);
                     return false;
                 }
             }

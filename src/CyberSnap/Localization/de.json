@@ -3334,5 +3334,6 @@
   "Paste failed": "Einfügen fehlgeschlagen",
   "Could not open the file properties dialog.": "Der Dialog für Dateieigenschaften konnte nicht geöffnet werden.",
   "Resetting...": "Wird zurückgesetzt...",
-  "Auto interface language": "Automatische Oberflächensprache"
+  "Auto interface language": "Automatische Oberflächensprache",
+  "Checking translation setup...": "Übersetzungseinrichtung wird geprüft..."
 }

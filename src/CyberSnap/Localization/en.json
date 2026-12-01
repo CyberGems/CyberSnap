@@ -3334,5 +3334,6 @@
   "Paste failed": "Paste failed",
   "Could not open the file properties dialog.": "Could not open the file properties dialog.",
   "Resetting...": "Resetting...",
-  "Auto interface language": "Auto interface language"
+  "Auto interface language": "Auto interface language",
+  "Checking translation setup...": "Checking translation setup..."
 }

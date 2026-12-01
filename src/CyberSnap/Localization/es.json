@@ -3462,5 +3462,6 @@
   "Paste failed": "La acción de pegar falló",
   "Could not open the file properties dialog.": "No se pudo abrir el diálogo de propiedades del archivo.",
   "Resetting...": "Restableciendo...",
-  "Auto interface language": "Idioma de interfaz automático"
+  "Auto interface language": "Idioma de interfaz automático",
+  "Checking translation setup...": "Comprobando la configuración de traducción..."
 }

@@ -3334,5 +3334,6 @@
   "Paste failed": "Échec du collage",
   "Could not open the file properties dialog.": "Impossible d'ouvrir la boîte de dialogue des propriétés du fichier.",
   "Resetting...": "Réinitialisation...",
-  "Auto interface language": "Langue d'interface automatique"
+  "Auto interface language": "Langue d'interface automatique",
+  "Checking translation setup...": "Vérification de la configuration de traduction..."
 }

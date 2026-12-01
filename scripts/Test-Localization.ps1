@@ -117,6 +117,8 @@ $confirmLiteralProblems = [Collections.Generic.List[object]]::new()
 $confirmLiteralCandidates = [ordered]@{}
 $a11yLiteralProblems = [Collections.Generic.List[object]]::new()
 $a11yLiteralCandidates = [ordered]@{}
+$propLiteralProblems = [Collections.Generic.List[object]]::new()
+$propLiteralCandidates = [ordered]@{}
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -345,6 +347,19 @@ foreach ($file in $sourceFiles) {
                 $a11yLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
             }
         }
+
+        # Text written straight into a UI property from code. ApplyTo translates
+        # .Text/Content/.ToolTip/.Header only for catalog keys, so a literal without
+        # one stays English. Glyphs and single symbols are icons, not copy: skip
+        # values with no letters, so "›" and "\\uE74F" do not become requirements.
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            '\.(?:Content|ToolTip|Text|Header)\s*=\s*"(?<value>(?:[^"\\]|\\.)*)"\s*;')) {
+            $literal = [Text.RegularExpressions.Regex]::Unescape($match.Groups['value'].Value)
+            if ($literal -notmatch '[A-Za-zÀ-ÿ]') { continue }
+            if ($literal -match '^\\u[0-9A-Fa-f]{4}$') { continue }
+            $propLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+        }
     }
     else {
         Add-MatchesToSet $explicitKeys $text 'Services:LocalizationService\.Source(?:Text|Content|Header|ToolTip)\s*=\s*"(?<value>[^"]*)"' -DecodeXml
@@ -511,6 +526,14 @@ foreach ($literal in $a11yLiteralCandidates.Keys) {
         })
     }
 }
+foreach ($literal in $propLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $propLiteralProblems.Add([pscustomobject]@{
+            File = $propLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -647,6 +670,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($propLiteralProblems.Count -gt 0) {
+    Write-Host "`nUI property text without a catalog key:" -ForegroundColor Red
+    $propLiteralProblems | Format-Table -Wrap
+    Write-Host 'ApplyTo translates .Text/Content/.ToolTip/.Header only when the value is an English catalog key. Wrap the text in LocalizationService.Translate(...) or add the missing key.'
+}
+
 if ($a11yLiteralProblems.Count -gt 0) {
     Write-Host "`nAccessibility text without a catalog key:" -ForegroundColor Red
     $a11yLiteralProblems | Format-Table -Wrap
@@ -719,7 +748,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $statusLiteralProblems.Count + $confirmLiteralProblems.Count + $a11yLiteralProblems.Count + $propLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1

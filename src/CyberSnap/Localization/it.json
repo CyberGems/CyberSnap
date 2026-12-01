@@ -3334,5 +3334,6 @@
   "Paste failed": "Incolla non riuscito",
   "Could not open the file properties dialog.": "Impossibile aprire la finestra delle proprietà del file.",
   "Resetting...": "Reimpostazione...",
-  "Auto interface language": "Lingua dell'interfaccia automatica"
+  "Auto interface language": "Lingua dell'interfaccia automatica",
+  "Checking translation setup...": "Verifica della configurazione di traduzione..."
 }

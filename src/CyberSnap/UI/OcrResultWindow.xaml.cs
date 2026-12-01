@@ -911,7 +911,7 @@ public partial class OcrResultWindow : Window
     {
         TranslatedTextBox.Text = string.Empty;
         TranslateStatus.Visibility = Visibility.Visible;
-        TranslateStatus.Text = "Checking translation setup...";
+        TranslateStatus.Text = LocalizationService.Translate("Checking translation setup...");
         SetTranslationCopyVisible(false);
         TranslateBtn.IsEnabled = false;
         TranslateBtn.Content = LocalizationService.Translate("Checking...");

@@ -3334,5 +3334,6 @@
   "Paste failed": "Falha ao colar",
   "Could not open the file properties dialog.": "Não foi possível abrir a janela de propriedades do arquivo.",
   "Resetting...": "Redefinindo...",
-  "Auto interface language": "Idioma da interface automático"
+  "Auto interface language": "Idioma da interface automático",
+  "Checking translation setup...": "Verificando a configuração de tradução..."
 }
