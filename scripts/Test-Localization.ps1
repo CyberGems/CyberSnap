@@ -174,9 +174,17 @@ foreach ($file in $sourceFiles) {
 $statusHelpers = Get-StatusHelperNames @($sourceTexts.Values)
 
 foreach ($file in $sourceFiles) {
-    $text = [IO.File]::ReadAllText($file.FullName)
+    # Reuse the text read for the status-helper pass instead of hitting the disk
+    # again; every source file is scanned by five independent checks.
+    $text = if ($sourceTexts.ContainsKey($file.FullName)) {
+        $sourceTexts[$file.FullName]
+    }
+    else {
+        [IO.File]::ReadAllText($file.FullName)
+    }
 
-    # The same mis-decode damages comments and exception messages in code, where    # it is invisible to every string-extraction pattern below. Exception text
+    # The same mis-decode damages comments and exception messages in code, where
+    # it is invisible to every string-extraction pattern below. Exception text
     # reaches error toasts, so mojibake there is a user-visible defect.
     $lineNumber = 0
     foreach ($line in $text -split "\r?\n") {
@@ -371,8 +379,14 @@ foreach ($file in $sourceFiles) {
         # because C# interpolated strings legally contain nested quotes, which no
         # quote-based regex can follow. Position after the opening quote is already
         # inside the string, so scanning starts with $inString = $true.
+        # Most files never call these helpers. Skipping the character-by-character
+        # scan unless the call shape is present keeps the cost proportional to the
+        # handful of files that actually contain one. Guarded with an if rather
+        # than continue, so a later check appended here still runs.
         $noticePattern = '(?:ShowBanner|ShowToolBanner|ShowProgressOverlay)\s*\(\s*\$\x22'
-        foreach ($noticeMatch in [Text.RegularExpressions.Regex]::Matches($text, $noticePattern)) {
+        foreach ($noticeMatch in [Text.RegularExpressions.Regex]::Matches(
+            $(if ($text -match 'ShowBanner|ShowToolBanner|ShowProgressOverlay') { $text } else { '' }),
+            $noticePattern)) {
             $start = $noticeMatch.Index + $noticeMatch.Length
             $end = -1
             $pos = $start
