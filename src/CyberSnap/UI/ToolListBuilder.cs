@@ -602,11 +602,13 @@ public static class ToolListBuilder
     private static void ShowToolHotkeySaveFailed(string action, bool restoredConflict, Exception ex)
     {
         var conflictCopy = restoredConflict
-            ? " Any replaced hotkey was restored."
+            ? " " + LocalizationService.Translate("Any replaced hotkey was restored.")
             : string.Empty;
-        ToastWindow.ShowError(
-            "Hotkey failed",
-            $"The previous hotkey was restored after the failed {action}.{conflictCopy} Check Config -> Tools and try again.\n{ex.Message}");
+        ToastWindow.ShowError(LocalizationService.Translate("Hotkey failed"),
+            string.Format(
+                LocalizationService.Translate("The previous hotkey was restored after the failed {0}.{1} Check Config -> Tools and try again."),
+                LocalizationService.Translate(action),
+                conflictCopy) + $"\n{ex.Message}");
     }
 
     private static Key NormalizeHotkeyKey(System.Windows.Input.KeyEventArgs e)

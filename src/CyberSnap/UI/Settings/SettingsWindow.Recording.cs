@@ -919,8 +919,9 @@ public partial class SettingsWindow
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
-                $"CyberSnap could not open the support link. Copy the link from Config -> About and open it manually.\n{ex.Message}");
+            ToastWindow.ShowError(
+                LocalizationService.Translate("Open failed"),
+                LocalizationService.Translate("CyberSnap could not open the support link. Copy the link from Config -> About and open it manually.") + $"\n{ex.Message}");
             return false;
         }
     }

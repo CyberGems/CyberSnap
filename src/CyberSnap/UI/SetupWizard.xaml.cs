@@ -286,8 +286,8 @@ public partial class SetupWizard : Window
             SelectLanguage(previous);
             _suppressLanguageChange = false;
             ToastWindow.ShowError(
-                "Language change failed",
-                $"The previous language was restored.\n{ex.Message}");
+                LocalizationService.Translate("Language change failed"),
+                LocalizationService.Translate("The previous language was restored.") + $"\n{ex.Message}");
             return;
         }
 
@@ -570,8 +570,8 @@ public partial class SetupWizard : Window
             try { _settingsService.Save(); } catch { }
             WizHotkeyTextBox.Text = HotkeyFormatter.Format(prevMod, prevKey);
             ToastWindow.ShowError(
-                "Hotkey failed",
-                $"The previous hotkey was restored after the failed save. Check your input and try again.\n{ex.Message}");
+                LocalizationService.Translate("Hotkey failed"),
+                LocalizationService.Translate("The previous hotkey was restored after the failed save. Check your input and try again.") + $"\n{ex.Message}");
         }
     }
 
@@ -743,8 +743,8 @@ public partial class SetupWizard : Window
             WizHotkeyTextBox.Text = HotkeyFormatter.Format(prevMod, prevKey);
             app?.RegisterHotkeys(showReadyNotification: false);
             ToastWindow.ShowError(
-                "Hotkey failed",
-                $"The previous hotkey was restored after the failed assignment.\n{ex.Message}");
+                LocalizationService.Translate("Hotkey failed"),
+                LocalizationService.Translate("The previous hotkey was restored after the failed assignment.") + $"\n{ex.Message}");
         }
     }
 
@@ -771,8 +771,8 @@ public partial class SetupWizard : Window
             try { _settingsService.Save(); } catch { }
             WizHotkeyTextBox.Text = HotkeyFormatter.Format(prevMod, prevKey);
             ToastWindow.ShowError(
-                "Hotkey failed",
-                $"The previous hotkey was restored after the failed clear.\n{ex.Message}");
+                LocalizationService.Translate("Hotkey failed"),
+                LocalizationService.Translate("The previous hotkey was restored after the failed clear.") + $"\n{ex.Message}");
         }
     }
 
@@ -802,8 +802,8 @@ public partial class SetupWizard : Window
             try { _settingsService.Save(); } catch { }
             WizHotkeyTextBox.Text = HotkeyFormatter.Format(prevMod, prevKey);
             ToastWindow.ShowError(
-                "Hotkey failed",
-                $"The previous hotkey was restored after the failed restore.\n{ex.Message}");
+                LocalizationService.Translate("Hotkey failed"),
+                LocalizationService.Translate("The previous hotkey was restored after the failed restore.") + $"\n{ex.Message}");
         }
     }
 
@@ -989,8 +989,8 @@ public partial class SetupWizard : Window
 
                 WizSaveDirText.Text = previous;
                 ToastWindow.ShowError(
-                    "Save directory failed",
-                    $"The previous save directory was restored. Stay on this setup step and try again.\n{ex.Message}");
+                LocalizationService.Translate("Save directory failed"),
+                LocalizationService.Translate("The previous save directory was restored. Stay on this setup step and try again.") + $"\n{ex.Message}");
             }
         }
     }

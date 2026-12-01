@@ -420,8 +420,9 @@ public partial class OcrResultWindow : Window
         {
             _copiedText = null;
             ApplyCopyActionState();
-            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                "CyberSnap could not copy the OCR text. Keep the result window open and try again.");
+            ToastWindow.ShowError(
+                LocalizationService.Translate("Copy failed"),
+                LocalizationService.Translate("CyberSnap could not copy the OCR text. Keep the result window open and try again."));
             return;
         }
 
@@ -474,8 +475,9 @@ public partial class OcrResultWindow : Window
         {
             if (ReferenceEquals(_tabs.Active, session))
                 CopyTranslationBtn.IsHitTestVisible = true;
-            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                $"CyberSnap could not copy the translated text. Keep the result window open and try again.\n{ex.Message}");
+            ToastWindow.ShowError(
+                LocalizationService.Translate("Copy failed"),
+                LocalizationService.Translate("CyberSnap could not copy the translated text. Keep the result window open and try again.") + $"\n{ex.Message}");
         }
     }
 

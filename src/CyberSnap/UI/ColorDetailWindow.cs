@@ -1236,8 +1236,9 @@ internal sealed class ColorDetailWindow : Window
         {
             _copiedText = null;
             ApplyCopyActionState();
-            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                "CyberSnap could not copy the color. Keep this window open and try again.");
+            ToastWindow.ShowError(
+                LocalizationService.Translate("Copy failed"),
+                LocalizationService.Translate("CyberSnap could not copy the color. Keep this window open and try again."));
             return false;
         }
 

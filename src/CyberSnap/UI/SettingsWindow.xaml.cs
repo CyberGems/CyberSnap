@@ -824,7 +824,7 @@ public partial class SettingsWindow : Window
     {
         SetCaptureSavePreferenceStatus($"{label} change was not saved. Previous setting restored.");
         ToastWindow.ShowError(
-            $"{label} failed",
+            string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
             $"{LocalizationService.Translate("The previous setting was restored. Check Config and try again.")}\n{ex.Message}");
     }
 
@@ -1112,8 +1112,8 @@ public partial class SettingsWindow : Window
     {
         SetStartupPreferenceStatus("Startup setting change was not saved. Previous setting restored.");
         ToastWindow.ShowError(
-            "Startup setting failed",
-            $"The previous startup setting was restored. Check Config -> About and try again.\n{ex.Message}");
+                LocalizationService.Translate("Startup setting failed"),
+                LocalizationService.Translate("The previous startup setting was restored. Check Config -> About and try again.") + $"\n{ex.Message}");
     }
 
     private void RulerCaptureAllScreensCheck_Changed(object sender, RoutedEventArgs e)

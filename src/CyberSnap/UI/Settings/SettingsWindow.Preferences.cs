@@ -161,7 +161,7 @@ public partial class SettingsWindow
             LoadSettings();
             PopulateToolToggles();
             SetSettingsImportExportStatus("Settings reset to defaults.");
-            ToastWindow.Show("Settings reset", "Defaults have been applied.");
+            ToastWindow.Show(LocalizationService.Translate("Settings reset"), LocalizationService.Translate("Defaults have been applied."));
         }
         catch (Exception ex)
         {
@@ -176,16 +176,16 @@ public partial class SettingsWindow
     {
         SetSettingsImportExportStatus("Reset failed. Previous settings restored.");
         ToastWindow.ShowError(
-            "Reset failed",
-            $"Defaults were not saved. Previous settings were restored. Try again after checking file permissions.\n{ex.Message}");
+                "Reset failed",
+                LocalizationService.Translate("Defaults were not saved. Previous settings were restored. Try again after checking file permissions.") + $"\n{ex.Message}");
     }
 
     private void ShowSettingsExportFailed(Exception ex)
     {
         SetSettingsImportExportStatus("Export failed. Choose another folder and try again.");
         ToastWindow.ShowError(
-            "Export failed",
-            $"CyberSnap could not write the settings export. Choose another folder and try again.\n{ex.Message}");
+                "Export failed",
+                LocalizationService.Translate("CyberSnap could not write the settings export. Choose another folder and try again.") + $"\n{ex.Message}");
     }
 
     private void RestoreSettingsUiAfterFailedReset()
@@ -954,8 +954,8 @@ public partial class SettingsWindow
             applyRuntime?.Invoke(previous);
             SetGeneralPreferenceStatus($"{label} change was not saved. Previous setting restored.");
             ToastWindow.ShowError(
-                $"{label} failed",
-                $"The previous general setting was restored. Check Config -> General and try again.\n{ex.Message}");
+                string.Format(LocalizationService.Translate("{0} failed"), LocalizationService.Translate(label)),
+                LocalizationService.Translate("The previous general setting was restored. Check Config -> General and try again.") + $"\n{ex.Message}");
         }
     }
 
@@ -1043,8 +1043,8 @@ public partial class SettingsWindow
 
             SetImageIndexMaintenanceStatus("Automatic image indexing failed. Previous setting restored.");
             ToastWindow.ShowError(
-                "Image indexing setting failed",
-                $"The previous image indexing setting was restored. Try again from Settings.\n{ex.Message}");
+                LocalizationService.Translate("Image indexing setting failed"),
+                LocalizationService.Translate("The previous image indexing setting was restored. Try again from Settings.") + $"\n{ex.Message}");
             return;
         }
 
@@ -1057,8 +1057,8 @@ public partial class SettingsWindow
             AppDiagnostics.LogError("settings.auto-index-images-history-refresh", ex);
             SetImageIndexMaintenanceStatus("Image indexing saved, but Gallery did not refresh.");
             ToastWindow.ShowError(
-                "Gallery refresh failed",
-                $"The image indexing setting was saved, but Gallery did not refresh. Switch tabs or use Retry in Gallery.\n{ex.Message}");
+                LocalizationService.Translate("Gallery refresh failed"),
+                LocalizationService.Translate("The image indexing setting was saved, but Gallery did not refresh. Switch tabs or use Retry in Gallery.") + $"\n{ex.Message}");
         }
     }
 
@@ -1091,15 +1091,15 @@ public partial class SettingsWindow
             {
                 _imageSearchIndexService.ReindexAll(_historyService.ImageEntries, _settingsService.Settings.OcrLanguageTag);
                 SetImageIndexMaintenanceStatus("Image search index reset requested.");
-                ToastWindow.Show("Image indexes reset", "Screenshot search will rebuild in the background.");
+                ToastWindow.Show(LocalizationService.Translate("Image indexes reset"), LocalizationService.Translate("Screenshot search will rebuild in the background."));
             }
             catch (Exception ex)
             {
                 AppDiagnostics.LogError("settings.image-index-reset", ex);
                 SetImageIndexMaintenanceStatus("Image index reset failed. Existing search data was left in place.");
                 ToastWindow.ShowError(
-                    "Reset index failed",
-                    $"CyberSnap could not reset the image search index. Existing search data was left in place. Try again from Settings.\n{ex.Message}");
+                LocalizationService.Translate("Reset index failed"),
+                LocalizationService.Translate("CyberSnap could not reset the image search index. Existing search data was left in place. Try again from Settings.") + $"\n{ex.Message}");
                 return;
             }
 
@@ -1112,8 +1112,8 @@ public partial class SettingsWindow
                 AppDiagnostics.LogError("settings.image-index-reset-history-refresh", ex);
                 SetImageIndexMaintenanceStatus("Image index reset requested, but Gallery did not refresh.");
                 ToastWindow.ShowError(
-                    "Gallery refresh failed",
-                    $"The image index reset was requested, but Gallery did not refresh. Switch tabs or use Retry in Gallery.\n{ex.Message}");
+                LocalizationService.Translate("Gallery refresh failed"),
+                LocalizationService.Translate("The image index reset was requested, but Gallery did not refresh. Switch tabs or use Retry in Gallery.") + $"\n{ex.Message}");
             }
         }
         finally

@@ -301,7 +301,7 @@ public partial class HistoryWindow
                     using var bmp = BitmapPerf.LoadDetached(entry.FilePath);
                     if (!ClipboardService.CopyToClipboard(bmp, entry.FilePath))
                         throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
-                    ToastWindow.Show("Copied", "Image copied");
+                    ToastWindow.Show("Copied", LocalizationService.Translate("Image copied"));
                 }
             }
             catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
@@ -816,7 +816,7 @@ public partial class HistoryWindow
 
     private static void CopyColorToClipboard(string hex)
     {
-        try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show("Copied", $"{hex} copied"); }
+        try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} copied"), hex)); }
         catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
     }
 

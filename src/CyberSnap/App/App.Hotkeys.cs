@@ -186,19 +186,24 @@ public partial class App
         LaunchWithDelay(CaptureRepeatLastAreaNow);
     }
 
+    // The countdown number is formatted into the catalog template so the toast
+    // reads in every shipped language instead of only English.
+    private static string FormatCaptureCountdown(int seconds) =>
+        string.Format(LocalizationService.Translate("Capturing in {0}..."), seconds);
+
     private void LaunchWithDelay(Action action)
     {
         int delay = _settingsService!.Settings.CaptureDelaySeconds;
         if (delay > 0)
         {
             int remaining = delay;
-            ToastWindow.Show($"Capturing in {remaining}...", "");
+            ToastWindow.Show(FormatCaptureCountdown(remaining), "");
             var timer = new DispatcherTimer { Interval = TimeSpan.FromSeconds(1) };
             timer.Tick += (_, _) =>
             {
                 remaining--;
                 if (remaining > 0)
-                    ToastWindow.Show($"Capturing in {remaining}...", "");
+                    ToastWindow.Show(FormatCaptureCountdown(remaining), "");
                 else
                 {
                     timer.Stop();

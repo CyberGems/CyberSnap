@@ -1114,8 +1114,9 @@ public partial class App
         }
         catch (Exception ex)
         {
-            ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
-                $"CyberSnap could not copy the capture. The result flow will continue.\n{ex.Message}");
+            ToastWindow.ShowError(
+                LocalizationService.Translate("Copy failed"),
+                LocalizationService.Translate("CyberSnap could not copy the capture. The result flow will continue.") + $"\n{ex.Message}");
             return false;
         }
     }

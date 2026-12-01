@@ -109,6 +109,8 @@ function Test-DoubleEncoded {
 $explicitKeys = New-StringSet
 $implicitXamlKeys = New-StringSet
 $sourceEncodingProblems = [Collections.Generic.List[object]]::new()
+$toastLiteralProblems = [Collections.Generic.List[object]]::new()
+$toastLiteralCandidates = [ordered]@{}
 $sourceFiles = Get-ChildItem -LiteralPath $SourceDirectory -Recurse -File |
     Where-Object { $_.Extension -in '.cs', '.xaml' }
 
@@ -168,6 +170,49 @@ foreach ($file in $sourceFiles) {
         Add-MatchesToSet $explicitKeys $text 'ShowHistoryEmptyState\(\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?<value>(?:[^"\\]|\\.)*)"'
         Add-MatchesToSet $explicitKeys $text 'Update(?:History|ImageSearch|Recording)Preference\(\s*"(?:[^"\\]|\\.)*"\s*,\s*"(?<value>(?:[^"\\]|\\.)*)"'
         Add-MatchesToSet $explicitKeys $text 'UpdateToolsPreference\(\s*"(?<value>(?:[^"\\]|\\.)*)"'
+
+        # Toast text reaches the user directly. A literal or interpolated argument
+        # bypasses Translate and ships in English in every locale, which is how the
+        # capture failure toasts, the color toasts and the runtime warning were lost.
+        # Every literal argument is still added as a key so it is at least present;
+        # the literal ones are also recorded as defects below.
+        foreach ($match in [Text.RegularExpressions.Regex]::Matches(
+            $text,
+            'ToastWindow\.(?:Show|ShowError|ShowWithColor|ShowInlinePreview|ShowEncodingWait)\s*\((?<args>[^;]*?)\)\s*;',
+            [Text.RegularExpressions.RegexOptions]::Singleline)) {
+            $args = $match.Groups['args'].Value
+            # Only the first two arguments are display text; the rest are paths,
+            # colors, bitmaps, flags or exception text.
+            $split = [Text.RegularExpressions.Regex]::Split($args, ',(?=(?:[^"]*"[^"]*")*[^"]*$)')
+            for ($i = 0; $i -lt [Math]::Min(2, $split.Count); $i++) {
+                $arg = $split[$i].Trim()
+                if ($arg -match '^(?<value>"(?:[^"\\]|\\.)*")$') {
+                    $literal = [Text.RegularExpressions.Regex]::Unescape($Matches['value'].Trim('"'))
+                    if (-not [string]::IsNullOrWhiteSpace($literal)) {
+                        # A literal that matches a catalog key still renders translated:
+                        # LocalizationService.ApplyTo walks the visual tree and the
+                        # catalog lookup is by English text. Only a literal with no key
+                        # is a real gap, so record it and let the key check decide.
+                        $toastLiteralCandidates[$literal] = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                    }
+                }
+                elseif ($arg -match '^\$"') {
+                    # Interpolated text can never match a catalog key. Only flag it when
+                    # real English words remain after the placeholders are removed:
+                    # $"{label} failed" carries "failed", while $"{message}\n{ex.Message}"
+                    # and $"#{hexBare}" are pure assembly or formatting.
+                    $inner = $arg.Substring(2, $arg.Length - 3)
+                    $skeleton = [Text.RegularExpressions.Regex]::Replace($inner, '\{[^{}]*\}', ' ')
+                    $skeleton = $skeleton -replace '\\[nrt]', ' '
+                    if ($skeleton -match '(?i)\b[A-Za-z]{3,}\b') {
+                        $toastLiteralProblems.Add([pscustomobject]@{
+                            File = [IO.Path]::GetRelativePath($SourceDirectory, $file.FullName)
+                            Literal = $arg
+                        })
+                    }
+                }
+            }
+        }
     }
     else {
         Add-MatchesToSet $explicitKeys $text 'Services:LocalizationService\.Source(?:Text|Content|Header|ToolTip)\s*=\s*"(?<value>[^"]*)"' -DecodeXml
@@ -297,6 +342,19 @@ if ($locales.Contains($defaultLocale)) {
 # are not part of the requirement: forcing secondary locales to translate them
 # would resurrect strings that no longer exist in the interface.
 $translationReferenceCatalog = $requiredBilingualCatalog
+
+# A toast literal only renders translated if the English catalog carries it as a
+# key. This check runs after the catalogs load, so the same English catalog that
+# drives coverage decides which literals are real gaps.
+$englishCatalog = if ($locales.Contains($defaultLocale)) { $locales[$defaultLocale] } else { $null }
+foreach ($literal in $toastLiteralCandidates.Keys) {
+    if ($null -eq $englishCatalog -or -not $englishCatalog.ContainsKey($literal)) {
+        $toastLiteralProblems.Add([pscustomobject]@{
+            File = $toastLiteralCandidates[$literal]
+            Literal = $literal
+        })
+    }
+}
 
 $coverage = [Collections.Generic.List[object]]::new()
 $placeholderProblems = [Collections.Generic.List[object]]::new()
@@ -433,6 +491,12 @@ if ($blankValues.Count -gt 0) {
     $blankValues | Format-Table -Wrap
 }
 
+if ($toastLiteralProblems.Count -gt 0) {
+    Write-Host "`nToast text that bypasses translation:" -ForegroundColor Red
+    $toastLiteralProblems | Format-Table -Wrap
+    Write-Host 'Wrap the text in LocalizationService.Translate(...) and add the catalog key, or move the variable part into a {0} placeholder.'
+}
+
 if ($registerProblems.Count -gt 0) {
     Write-Host "`nFormal address in the German catalog:" -ForegroundColor Red
     $registerProblems | Format-Table -Wrap
@@ -481,7 +545,7 @@ foreach ($localeName in @('en', 'es')) {
 }
 
 $baselineFailureCount = if ($null -eq $baselineError) { 0 } else { 1 }
-$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
+$hardFailureCount = $invalidFiles.Count + $duplicateKeys.Count + $blankValues.Count + $placeholderProblems.Count + $encodingProblems.Count + $sourceEncodingProblems.Count + $registerProblems.Count + $toastLiteralProblems.Count + $requiredMissingKeys.Count + $removedProtectedKeys.Count + $baselineFailureCount
 if ($Strict -and $hardFailureCount -gt 0) {
     Write-Error "Localization audit found $hardFailureCount structural error(s). Every shipped locale must cover the English catalog in full, without double-encoded text; retained/unverified keys are reported but never required."
     exit 1

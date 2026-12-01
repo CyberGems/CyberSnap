@@ -453,8 +453,8 @@ public static class BackgroundRuntimeJobService
         _ = dispatcher.BeginInvoke(DispatcherPriority.Background, new Action(() =>
         {
             ToastWindow.ShowError(
-                "Runtime status not saved",
-                "Runtime setup can continue, but its status may not survive restart. Check Settings and retry if needed.");
+                LocalizationService.Translate("Runtime status not saved"),
+                LocalizationService.Translate("Runtime setup can continue, but its status may not survive restart. Check Settings and retry if needed."));
         }));
     }
 

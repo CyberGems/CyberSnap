@@ -664,7 +664,7 @@ public partial class SettingsWindow
         if (!string.Equals(languageCode, LocalizationService.AutoLanguageCode, StringComparison.OrdinalIgnoreCase) &&
             !LocalizationService.HasInterfaceTranslations(languageCode))
         {
-            ToastWindow.Show("Language not available", "CyberSnap does not have translations for that language yet.");
+            ToastWindow.Show(LocalizationService.Translate("Language not available"), LocalizationService.Translate("CyberSnap does not have translations for that language yet."));
             SelectInterfaceLanguage(_settingsService.Settings.InterfaceLanguage);
             return;
         }
@@ -998,7 +998,7 @@ public partial class SettingsWindow
             PopulateToolToggles();
             SyncPrtScBannerVisibility();
             HotkeyChanged?.Invoke();
-            ToastWindow.Show("Hotkeys reset", "All hotkeys have been reset to defaults.");
+            ToastWindow.Show(LocalizationService.Translate("Hotkeys reset"), LocalizationService.Translate("All hotkeys have been reset to defaults."));
         }
         catch (Exception ex)
         {
