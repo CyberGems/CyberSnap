@@ -114,7 +114,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **Preview Background**: Toggle the checkerboard next to the preview zoom controls or open the adjacent **Solid background and margin** button to choose a color. The picker supports HEX, RGB, HSV, palettes and screen sampling, with a **Theme default** action. Custom colors are remembered separately for the light and dark palettes, including Gray, and shared across tabs and sessions. Changing the preview background alone preserves the image's transparency.
 - **Capture Outline**: Add an outline from Preview with a custom color and a thickness of 1–32 output pixels. It grows outside the capture, preserving its pixels and transparency, and is included in copied and saved images. Each tab keeps its own settings; the last choice is remembered for new captures. The color picker keeps Reset and Accept visible when scrolling at higher DPI.
 - **Capture Margin**: Add 1–256 output pixels around each side using the chosen solid background color. The margin sits outside the outline and is included when copying or saving. Tabs keep their own margin sizes, and the final dimensions include output scaling, outline and margin.
-- **Preview Actions**: The compact More menu can copy the active capture's existing image path or send an exported copy to Paint, including its current output scale, outline and margin. Preview remembers whether it was maximized and plays the capture sound once when closing several tabs together.
+- **Preview Actions**: The compact More menu can copy the active capture's existing image path or send an exported copy to Paint, including its current output scale, outline and margin. Preview remembers whether it was maximized and plays the capture sound once when closing several tabs together. Narrow windows keep the capture beside the action panel, and Fit contains even very wide or tall captures.
 - **Paste in File Explorer**: Copy an image from Preview or Gallery, or copy the Editor canvas with its current edits, to paste it as a file. The clipboard also carries the image for apps that paste pixels.
 
 ### ✏️ Annotation Editor
@@ -157,13 +157,15 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **System Tray**: Runs in background with custom context menu
 - **Configurable Hotkeys**: area, center, fullscreen, active-window, scroll and repeat captures, screen recording, plus one global shortcut per tool (OCR, color picker, QR, ruler, Zoom, and Pin), also shown in capture-bar tooltips. Existing assignments are preserved.
 - **Auto-Start**: Launch at Windows sign-in
-- **Updates**: A floating notice with release highlights, per-version skip, and manual downloads. The installed edition can restart to update, and the portable edition downloads a ZIP.
+- **Updates**: A floating notice with release highlights, per-version skip, and manual downloads. The installed edition can restart to update, and the portable edition downloads a ZIP. The notice also identifies the installed version.
 - **Setup Wizard**: First-run configuration assistant
 - **Automatic Backups**: Configuration → Backup & Data protects settings and achievements on startup, daily (default), weekly, or monthly. Choose a folder, keep 1–50 verified copies (3 by default), and create, restore, or delete backups. Missed intervals catch up when CyberSnap opens. Restoring first creates a recovery copy and keeps current credentials and backup preferences. Captures and recordings are not included; API keys and passwords are excluded.
 - **Achievement Progress**: View when achievement tracking began, reset it for a fresh run, and keep progress separate from general settings. Existing history is migrated once.
 - **Backup Management**: Automatic backups lists each filename, date, size, and restore/delete actions. Files use local timestamps such as `CyberSnap-backup-2026-10-20_07-39-11.json`, with short suffixes only for collisions. Manual JSON export and import are grouped under Manual backup.
 
 ### 🎨 Customization
+- **Settings Search**: Search from the sidebar as soon as Settings opens. Ctrl+F returns to the field; right-click opens the themed editing commands.
+- **Tray Guidance**: The first-run tip demonstrates dragging the icon from the overflow area onto the taskbar, with a static guide when Windows animations are disabled.
 - **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. Auto follows the Windows display language. German, French, Italian and Brazilian Portuguese have full catalog coverage, but their wording has not yet been reviewed by native speakers.
 - **4 Themes**: CyberSnap, Gray, Light, and System. Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
 - **Adjustable UI Scale**: Adapt to any display
