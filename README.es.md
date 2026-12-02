@@ -162,7 +162,7 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 - **Gestión de respaldos**: Copias de seguridad automáticas muestra el nombre, fecha, tamaño y acciones para restaurar o eliminar cada archivo. Los nombres usan hora local, por ejemplo `CyberSnap-backup-2026-10-20_07-39-11.json`, con sufijos cortos solo si coinciden. La exportación e importación JSON se agrupan en Copia de seguridad manual.
 
 ### 🎨 Personalización
-- **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. Automático sigue el idioma de visualización de Windows.
+- **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. Automático sigue el idioma de visualización de Windows. El alemán, francés, italiano y portugués de Brasil tienen cobertura completa de claves, pero su redacción aún no ha sido revisada por hablantes nativos.
 - **4 temas**: CyberSnap, Gris, Claro y Sistema. Gris incluye un damero neutro y colores a juego en el Selector de color y la Regla.
 - **Escala de interfaz ajustable**: adapta a cualquier pantalla
 - **Monitores con distintas escalas**: Configuración y Galería se abren centradas en el monitor elegido, y los avisos respetan la posición configurada desde que aparecen

@@ -2,6 +2,34 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [1.27.0] - 2026-12-02
+
+### 🇺🇸 English
+
+- Six complete interface languages. The language selector now offers English, Spanish, German, French, Italian and Brazilian Portuguese, plus Auto. Previously partial languages have been removed so every shipped language has full catalog coverage.
+- Localized messages throughout the app. Capture and recording errors, achievements, notifications, Gallery dialogs and counts, Settings labels, tooltips and accessibility names now use the translation catalogs.
+- Cleaner German and French text. Repair garbled characters, use consistent informal German wording and correct the German Quit command. German, French, Italian and Portuguese wording still awaits native-speaker review.
+- Search ready in Settings. Search now lives in the sidebar and receives focus when Settings opens. Ctrl+F returns to it, and right-click opens the themed editing menu with undo, redo, cut, copy, paste, select all and delete.
+- Visible previews in narrow windows. The capture viewport stays beside the action panel as the window shrinks, toolbar controls wrap, and Fit contains even very wide or tall captures.
+- A more reliable preview color picker. The background picker stays open while its own popup takes focus and closes when you switch to another app.
+- Clearer clipboard image intent. Copied captures identify themselves as images for clipboard managers such as CyberPaste while retaining file-paste support in File Explorer.
+- Installed version in update notices. The floating update notice shows the version already installed alongside the available update.
+- Animated tray guidance. The first-run tray tip now demonstrates dragging the icon from the overflow area onto the taskbar.
+- Documentation and community links. Both READMEs link the website screenshot galleries and include an animated GitHub Star guide.
+
+### 🇪🇸 Español
+
+- Seis idiomas de interfaz completos. El selector ofrece inglés, español, alemán, francés, italiano y portugués de Brasil, además de Automático. Se retiran los idiomas parciales para que todos los idiomas incluidos tengan cobertura completa de claves.
+- Mensajes traducidos en toda la app. Los errores de captura y grabación, logros, avisos, diálogos y contadores de Galería, etiquetas de Configuración, tooltips y nombres de accesibilidad usan ahora los catálogos de traducción.
+- Textos corregidos en alemán y francés. Se reparan caracteres dañados, se unifica el trato informal en alemán y se corrige su comando Salir. La redacción en alemán, francés, italiano y portugués sigue pendiente de revisión por hablantes nativos.
+- Búsqueda lista en Configuración. El buscador pasa a la barra lateral y recibe el foco al abrir Configuración. Ctrl+F vuelve a él y el clic derecho abre el menú de edición del tema con deshacer, rehacer, cortar, copiar, pegar, seleccionar todo y eliminar.
+- Vistas previas visibles en ventanas estrechas. La captura permanece junto al panel de acciones al reducir la ventana, los controles se distribuyen en varias líneas y Ajustar contiene incluso capturas muy anchas o altas.
+- Selector de color de vista previa más fiable. El selector de fondo permanece abierto cuando su propio desplegable recibe el foco y se cierra al cambiar a otra aplicación.
+- Imágenes identificadas en el portapapeles. Las capturas copiadas se identifican como imágenes para gestores como CyberPaste y conservan el pegado como archivo en el Explorador.
+- Versión instalada en los avisos de actualización. El aviso flotante muestra la versión ya instalada junto a la actualización disponible.
+- Guía animada de la bandeja. El consejo inicial muestra cómo arrastrar el icono desde el área de iconos ocultos hasta la barra de tareas.
+- Documentación y enlaces de comunidad. Ambos README enlazan las galerías de capturas de la web e incluyen una guía animada para dar estrella en GitHub.
+
 ## [1.26.0] - 2026-11-28
 
 ### 🇺🇸 English
