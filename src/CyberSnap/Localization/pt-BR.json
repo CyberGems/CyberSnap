@@ -3335,5 +3335,10 @@
   "Could not open the file properties dialog.": "Não foi possível abrir a janela de propriedades do arquivo.",
   "Resetting...": "Redefinindo...",
   "Auto interface language": "Idioma da interface automático",
-  "Checking translation setup...": "Verificando a configuração de tradução..."
+  "Checking translation setup...": "Verificando a configuração de tradução...",
+  "Create shortcuts for:": "Criar atalhos para:",
+  "Annotation Editor": "Editor de anotações",
+  "Options:": "Opções:",
+  "Run CyberSnap when Windows starts": "Executar o CyberSnap ao iniciar o Windows",
+  "CyberSnap is still running. Choose Exit from the CyberSnap icon menu in the notification area, then click Retry.": "O CyberSnap ainda está aberto. Escolha Sair no menu do ícone do CyberSnap na área de notificação e clique em Repetir."
 }

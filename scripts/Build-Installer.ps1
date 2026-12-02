@@ -26,7 +26,10 @@ if (-not (Test-Path -LiteralPath $CompilerPath -PathType Leaf)) {
     throw "Inno Setup compiler was not found: $CompilerPath"
 }
 
-$compilerArguments = @("/DAppVersion=$installerVersionText")
+$installerLocalizationPath = Join-Path ([IO.Path]::GetTempPath()) ('cybersnap-installer-' + [guid]::NewGuid().ToString('N') + '.isl')
+& pwsh -NoProfile -File (Join-Path $PSScriptRoot 'Write-InstallerLocalization.ps1') -OutputPath $installerLocalizationPath
+if ($LASTEXITCODE -ne 0) { throw 'Installer localization generation failed.' }
+$compilerArguments = @("/DAppVersion=$installerVersionText", "/DInstallerLocalizationFile=$installerLocalizationPath")
 $resolvedOutputDirectory = $repositoryRoot
 if ($OutputDirectory) {
     $resolvedOutputDirectory = $ExecutionContext.SessionState.Path.GetUnresolvedProviderPathFromPSPath($OutputDirectory)
@@ -56,6 +59,7 @@ try {
 }
 finally {
     Pop-Location
+    Remove-Item -LiteralPath $installerLocalizationPath
 }
 
 Write-Output 'Installer compilation: PASS (no compiler warnings).'

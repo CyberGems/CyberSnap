@@ -30,24 +30,8 @@ ArchitecturesAllowed=x64os
 ArchitecturesInstallIn64BitMode=x64os
 ChangesAssociations=yes
 
-[Languages]
-Name: "english"; MessagesFile: "compiler:Default.isl"
-Name: "spanish"; MessagesFile: "compiler:Languages\Spanish.isl"
-
-[CustomMessages]
-english.CreateShortcutGroup=Create shortcuts for:
-english.CyberSnapShortcut=CyberSnap
-english.EditorShortcut=Annotation Editor
-english.OptionsGroup=Options:
-english.RunAtStartup=Run CyberSnap when Windows starts
-english.CloseBeforeUninstall=CyberSnap is still running. Choose Exit from the CyberSnap icon menu in the notification area, then click Retry.
-
-spanish.CreateShortcutGroup=Crear accesos directos para:
-spanish.CyberSnapShortcut=CyberSnap
-spanish.EditorShortcut=Editor de Anotaciones
-spanish.OptionsGroup=Opciones:
-spanish.RunAtStartup=Ejecutar CyberSnap al iniciar Windows
-spanish.CloseBeforeUninstall=CyberSnap sigue abierto. Elige Salir en el menú del icono de CyberSnap en la bandeja del sistema y haz clic en Reintentar.
+; Generated from LocalizationService's registry and the app's translation catalogs.
+#include InstallerLocalizationFile
 
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CyberSnapShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"

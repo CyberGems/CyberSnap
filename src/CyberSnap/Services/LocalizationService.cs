@@ -8,7 +8,8 @@ using System.Windows.Markup;
 
 namespace CyberSnap.Services;
 
-public sealed record LocalizationLanguage(string Code, string EnglishName, string NativeName, bool IsRightToLeft);
+public sealed record LocalizationLanguage(string Code, string EnglishName, string NativeName, bool IsRightToLeft,
+    string? InstallerName = null, string? InstallerMessagesFile = null);
 
 public static class LocalizationService
 {
@@ -21,12 +22,12 @@ public static class LocalizationService
     // a complete file.
     private static readonly LocalizationLanguage[] BuiltInLanguages =
     [
-        new(DefaultLanguageCode, "English", "English", false),
-        new("de", "German", "Deutsch", false),
-        new("es", "Spanish", "Español", false),
-        new("fr", "French", "Français", false),
-        new("it", "Italian", "Italiano", false),
-        new("pt-BR", "Portuguese (Brazil)", "Português (Brasil)", false),
+        new(DefaultLanguageCode, "English", "English", false, "english", "Default.isl"),
+        new("de", "German", "Deutsch", false, "german", "Languages\\German.isl"),
+        new("es", "Spanish", "Español", false, "spanish", "Languages\\Spanish.isl"),
+        new("fr", "French", "Français", false, "french", "Languages\\French.isl"),
+        new("it", "Italian", "Italiano", false, "italian", "Languages\\Italian.isl"),
+        new("pt-BR", "Portuguese (Brazil)", "Português (Brasil)", false, "brazilianportuguese", "Languages\\BrazilianPortuguese.isl"),
     ];
 
     private static readonly DependencyProperty SourceTextProperty =
