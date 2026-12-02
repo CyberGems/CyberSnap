@@ -18,5 +18,8 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '10.0.x'
-      - run: dotnet restore CyberSnap.sln
+      - name: Restore smoke test projects
+        run: |
+          dotnet restore tests/CyberSnap.Tests/CyberSnap.Tests.csproj
+          dotnet restore tests/CyberSnap.ResultTabs.Smoke/CyberSnap.ResultTabs.Smoke.csproj
       - run: node scripts/smoke.mjs
