@@ -265,10 +265,9 @@
                                        Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
-                    <Button x:Name="UpdateLed" Width="20" Height="20" Margin="3,0,0,0" Padding="0"
-                            VerticalAlignment="Center" Visibility="Collapsed" Click="UpdateNotice_Click">
-                        <Ellipse Width="8" Height="8" Fill="{DynamicResource ThemeSuccessBrush}"/>
-                    </Button>
+                    <Button x:Name="UpdateLed" Style="{StaticResource UpdateNoticeButtonStyle}"
+                                    Margin="4,0,0,0" VerticalAlignment="Center"
+                                    Visibility="Collapsed" Click="UpdateNotice_Click"/>
                 </StackPanel>
                 <!-- Panel options (⋯): replaces the old compact chevron so the header
                      keeps only two controls (⋯, X). Capture-modes collapsing moves

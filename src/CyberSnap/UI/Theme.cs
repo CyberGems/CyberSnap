@@ -82,6 +82,12 @@ public static class Theme
     // Emerald: lighter on dark themes for glow contrast, deeper on light for legibility.
     public static Color Success => P(C(52, 211, 153), C(52, 211, 153), C(5, 150, 105));
 
+    // Quiet update shortcuts, shared by the widget and tray menu.
+    public static Color UpdateButtonBg => WithAlpha(Success, 26);
+    public static Color UpdateButtonHover => WithAlpha(Success, 56);
+    public static Color UpdateButtonPressed => WithAlpha(Success, 77);
+    private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
+
     // Settings sidebar close button, matching CyberLauncher's CERRAR: darker fill,
     // hairline border, slightly brighter on hover. Light theme flips to soft gray.
     public static Color CloseButtonBg => P(CA(0, 0, 0, 77), CA(0, 0, 0, 77), CA(0, 0, 0, 18));
@@ -136,6 +142,9 @@ public static class Theme
         resources["HotkeyBadgeBorderBrush"] = Brush(IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32));
         resources["SoundItemCustomSourceBrush"] = Brush(AccentHover);
         resources["ThemeSuccessBrush"] = Brush(Success);
+        resources["ThemeUpdateButtonBgBrush"] = Brush(UpdateButtonBg);
+        resources["ThemeUpdateButtonHoverBrush"] = Brush(UpdateButtonHover);
+        resources["ThemeUpdateButtonPressedBrush"] = Brush(UpdateButtonPressed);
         resources["ThemeSavedPulseBrush"] = SavedPulseBrush();
         resources["ThemeCloseButtonBgBrush"] = Brush(CloseButtonBg);
         resources["ThemeCloseButtonBorderBrush"] = Brush(CloseButtonBorder);

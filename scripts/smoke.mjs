@@ -212,3 +212,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 
 // Keep settings search reachable in the sidebar across themes, languages and UI scales.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--settings-search-only'], { stdio: 'inherit' });
+
+// Keep every release highlight reachable without scrolling update actions away.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-notice-only'], { stdio: 'inherit' });
+
+// Match the suite's compact update shortcut in both entry points and every theme.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-shortcuts-only'], { stdio: 'inherit' });

@@ -219,7 +219,7 @@ public static class UpdateService
         using var installer = Process.Start(psi) ?? throw new InvalidOperationException("The installer did not start.");
     }
 
-    /// <summary>Returns up to four highlights in the interface language.</summary>
+    /// <summary>Returns all release highlights in the interface language.</summary>
     public static string PeekReleaseNotes(string? body, string language)
     {
         if (string.IsNullOrWhiteSpace(body)) return "";
@@ -265,6 +265,6 @@ public static class UpdateService
             else paragraphs.Add(content);
         }
 
-        return string.Join("\n", (highlights.Count == 0 ? paragraphs : highlights).Distinct().Take(4));
+        return string.Join("\n", (highlights.Count == 0 ? paragraphs : highlights).Distinct());
     }
 }

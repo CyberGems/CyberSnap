@@ -66,6 +66,23 @@ public class UpdateServiceTests
         Assert.Equal("Captura rápida", UpdateService.PeekReleaseNotes(notes, "es-CR"));
     }
 
+    [Theory]
+    [InlineData("en")]
+    [InlineData("es-CR")]
+    public void NotesKeepEveryHighlightBeyondTheFirstFour(string language)
+    {
+        var english = Enumerable.Range(1, 12).Select(i => $"- English change {i}");
+        var spanish = Enumerable.Range(1, 12).Select(i => $"- Cambio {i}");
+        var notes = "### Highlights\n" + string.Join("\n", english)
+            + "\n<details><summary>Español</summary>\n### Novedades\n"
+            + string.Join("\n", spanish) + "\n</details>";
+
+        var actual = UpdateService.PeekReleaseNotes(notes, language).Split('\n');
+
+        Assert.Equal(12, actual.Length);
+        Assert.Equal(language == "en" ? "English change 12" : "Cambio 12", actual[^1]);
+    }
+
     private static string Release(params string[] names) => JsonSerializer.Serialize(new
     {
         tag_name = Tag,

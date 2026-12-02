@@ -57,6 +57,18 @@ internal static partial class Program
         try
         {
             CheckSqliteRuntime();
+            if (args.Contains("--update-shortcuts-only"))
+            {
+                CheckUpdateShortcuts(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} update shortcut checks.");
+                return 0;
+            }
+            if (args.Contains("--update-notice-only"))
+            {
+                CheckUpdateNotice(args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} update notice checks.");
+                return 0;
+            }
             if (args.Contains("--settings-search-only"))
             {
                 CheckSettingsSearchSidebar(temp, args.FirstOrDefault(a => !a.StartsWith("--")));

@@ -144,10 +144,9 @@
                                                FontFamily="Segoe UI Variable Display"/>
                                 </StackPanel>
                             </Button>
-                            <Button x:Name="UpdateLed" Width="17" Height="17" Margin="4,0,0,0" Padding="0"
-                                    VerticalAlignment="Center" Visibility="Collapsed" Click="UpdateNotice_Click">
-                                <Ellipse Width="7" Height="7" Fill="{DynamicResource ThemeSuccessBrush}"/>
-                            </Button>
+                            <Button x:Name="UpdateLed" Style="{StaticResource UpdateNoticeButtonStyle}"
+                                    Margin="4,0,0,0" VerticalAlignment="Center"
+                                    Visibility="Collapsed" Click="UpdateNotice_Click"/>
                         </StackPanel>
                         <Button x:Name="WidgetMoreButton" Grid.Column="1" Style="{StaticResource WidgetActionButton}" Width="24" Height="24" Click="More_Click"
                                 Template="{StaticResource CapturePanelHeaderTemplate}"

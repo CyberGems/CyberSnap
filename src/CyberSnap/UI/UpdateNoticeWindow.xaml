@@ -7,10 +7,55 @@
         Background="Transparent" SizeToContent="Height" Width="480"
         FontFamily="Segoe UI Variable Text" Foreground="{DynamicResource ThemeTextPrimaryBrush}"
         UseLayoutRounding="True" SnapsToDevicePixels="True">
+    <Window.Resources>
+        <Style TargetType="Thumb">
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Thumb">
+                        <Border x:Name="Grip" Margin="3,0" CornerRadius="3" Opacity="0.45"
+                                Background="{DynamicResource ThemeTextSecondaryBrush}"/>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True"><Setter TargetName="Grip" Property="Opacity" Value="0.8"/></Trigger>
+                            <Trigger Property="IsDragging" Value="True"><Setter TargetName="Grip" Property="Opacity" Value="1"/></Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+        <Style TargetType="ScrollBar">
+            <Setter Property="Width" Value="14"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ScrollBar">
+                        <Track x:Name="PART_Track" IsDirectionReversed="True">
+                            <Track.DecreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageUpCommand" Focusable="False" IsTabStop="False">
+                                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.DecreaseRepeatButton>
+                            <Track.Thumb><Thumb/></Track.Thumb>
+                            <Track.IncreaseRepeatButton>
+                                <RepeatButton Command="ScrollBar.PageDownCommand" Focusable="False" IsTabStop="False">
+                                    <RepeatButton.Template><ControlTemplate TargetType="RepeatButton"><Border Background="Transparent"/></ControlTemplate></RepeatButton.Template>
+                                </RepeatButton>
+                            </Track.IncreaseRepeatButton>
+                        </Track>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+    </Window.Resources>
     <Border CornerRadius="12" BorderThickness="1" Background="{DynamicResource ThemeCardBrush}"
             BorderBrush="{DynamicResource ThemeWindowBorderBrush}">
-        <ScrollViewer VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
-            <StackPanel Margin="16">
+        <Grid Margin="16">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
                 <Grid Margin="0,0,0,12">
                     <Grid.ColumnDefinitions>
                         <ColumnDefinition Width="Auto"/>
@@ -22,6 +67,8 @@
                         <Image x:Name="AppLogo" Width="24" Height="24"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
+                        <TextBlock Text="CyberSnap" FontSize="11" Margin="0,0,0,2"
+                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">
@@ -52,42 +99,52 @@
                     </Button>
                 </Grid>
 
-                <Border Padding="10,8" CornerRadius="7" BorderThickness="1" Margin="0,0,0,10"
+                <Border Grid.Row="1" Padding="10,8" CornerRadius="7" BorderThickness="1" Margin="0,0,0,10"
                         Background="{DynamicResource ThemeInputBackgroundBrush}"
                         BorderBrush="{DynamicResource ThemeInputBorderBrush}">
-                    <StackPanel>
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
                         <TextBlock x:Name="NotesTitle" FontSize="13" FontWeight="SemiBold" Margin="0,0,0,4"/>
-                        <ItemsControl x:Name="NotesList">
-                            <ItemsControl.ItemTemplate>
-                                <DataTemplate>
-                                    <Grid Margin="0,2,0,0">
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="14"/>
-                                            <ColumnDefinition Width="*"/>
-                                        </Grid.ColumnDefinitions>
-                                        <TextBlock Text="•" Foreground="{DynamicResource ThemeAccentBrush}"/>
-                                        <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
-                                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                    </Grid>
-                                </DataTemplate>
-                            </ItemsControl.ItemTemplate>
-                        </ItemsControl>
-                        <TextBlock x:Name="NotesUnavailable" TextWrapping="Wrap" FontSize="12"
-                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                    </StackPanel>
+                        <ScrollViewer x:Name="NotesScroll" Grid.Row="1" MaxHeight="360"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                                      CanContentScroll="False" PanningMode="VerticalOnly" Focusable="True">
+                            <StackPanel Margin="0,0,6,0">
+                                <ItemsControl x:Name="NotesList">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Grid Margin="0,2,0,0">
+                                                <Grid.ColumnDefinitions>
+                                                    <ColumnDefinition Width="14"/>
+                                                    <ColumnDefinition Width="*"/>
+                                                </Grid.ColumnDefinitions>
+                                                <TextBlock Text="•" Foreground="{DynamicResource ThemeAccentBrush}"/>
+                                                <TextBlock Grid.Column="1" Text="{Binding}" TextWrapping="Wrap" FontSize="12"
+                                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                                            </Grid>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                                <TextBlock x:Name="NotesUnavailable" TextWrapping="Wrap" FontSize="12"
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
                 </Border>
 
-                <StackPanel x:Name="DownloadPanel" Margin="0,0,0,10" Visibility="Collapsed">
+                <StackPanel Grid.Row="2" x:Name="DownloadPanel" Margin="0,0,0,10" Visibility="Collapsed">
                     <TextBlock x:Name="ProgressText" Margin="0,0,0,4" FontSize="12"
                                Foreground="{DynamicResource ThemeTextSecondaryBrush}" TextWrapping="Wrap"/>
                     <ProgressBar x:Name="ProgressBar" Height="6" Maximum="100"
                                  Foreground="{DynamicResource ThemeAccentBrush}"
                                  Background="{DynamicResource ThemeInputBackgroundBrush}"/>
                 </StackPanel>
-                <TextBlock x:Name="StatusText" Margin="0,0,0,8" FontSize="12" TextWrapping="Wrap"
+                <TextBlock Grid.Row="3" x:Name="StatusText" Margin="0,0,0,8" FontSize="12" TextWrapping="Wrap"
                            Foreground="{DynamicResource ThemeTextSecondaryBrush}" AutomationProperties.LiveSetting="Polite"/>
 
-                <controls:RightAlignedWrapPanel>
+                <controls:RightAlignedWrapPanel Grid.Row="4">
                     <Button x:Name="GithubButton" Height="32" Padding="10,0" Margin="0,4,6,0" Click="Github_Click"/>
                     <Button x:Name="SkipButton" Height="32" Padding="10,0" Margin="0,4,6,0" Click="Skip_Click"/>
                     <Button x:Name="LaterButton" Height="32" Padding="10,0" Margin="0,4,6,0" Click="Dismiss_Click"/>
@@ -95,7 +152,6 @@
                     <Button x:Name="PrimaryButton" Height="32" Padding="10,0" Margin="0,4,0,0" Click="Primary_Click"
                             Style="{DynamicResource CyberSnapAccentButton}"/>
                 </controls:RightAlignedWrapPanel>
-            </StackPanel>
-        </ScrollViewer>
+        </Grid>
     </Border>
 </Window>

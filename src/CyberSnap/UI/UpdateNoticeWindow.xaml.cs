@@ -45,6 +45,7 @@ public partial class UpdateNoticeWindow : Window
         var (scaleX, scaleY) = PopupWindowHelper.GetScaleForPoint(anchor);
         Width = Math.Min(480, Math.Max(250, work.Width / scaleX - 32));
         MaxHeight = Math.Max(150, work.Height / scaleY - 32);
+        NotesScroll.MaxHeight = Math.Max(72, Math.Min(360, MaxHeight - 230));
         if (!IsVisible)
         {
             Opacity = 0;
@@ -96,13 +97,14 @@ public partial class UpdateNoticeWindow : Window
         bool available = _phase == UpdateNoticePhase.Available;
         bool downloading = _phase == UpdateNoticePhase.Downloading;
         bool installing = _phase == UpdateNoticePhase.Installing;
-        Title = StageTitle.Text = T(_phase switch
+        StageTitle.Text = T(_phase switch
         {
             UpdateNoticePhase.Downloading => _cancelling ? "Cancelling download..." : "Downloading update...",
             UpdateNoticePhase.Ready => "Update ready",
             UpdateNoticePhase.Installing => "Starting the installer...",
             _ => "Update available"
         });
+        Title = $"CyberSnap · {StageTitle.Text}";
         var installed = UpdateService.GetCurrentVersionLabel();
         InstalledVersionText.Text = installed;
         var installedLabel = string.Format(CultureInfo.CurrentUICulture, T("Installed version {0}"), installed);
@@ -116,6 +118,7 @@ public partial class UpdateNoticeWindow : Window
             ? $"· {date.ToLocalTime().ToString("d", CultureInfo.CurrentUICulture)}" : "";
 
         NotesTitle.Text = T("What's New");
+        AutomationProperties.SetName(NotesScroll, NotesTitle.Text);
         var highlights = UpdateService.PeekReleaseNotes(release.ReleaseNotes, LocalizationService.CurrentLanguageCode)
             .Split('\n', StringSplitOptions.RemoveEmptyEntries);
         NotesList.ItemsSource = highlights;
