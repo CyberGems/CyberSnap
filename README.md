@@ -41,6 +41,7 @@
 - [🧭 Using the App](#-using-the-app)
 - [🛠️ Tech Stack & Architecture](#️-tech-stack--architecture)
 - [⌨️ Keyboard Shortcuts](#️-keyboard-shortcuts)
+- [⭐ Give CyberSnap a Star](#-give-cybersnap-a-star)
 - [❤️ Donate](#️-donate)
 - [📄 License](#-license)
 - [❓ FAQ](#-faq)
@@ -334,6 +335,18 @@ Capture annotations and the Editor can reuse local shortcuts, including their de
 Open the annotation editor directly: `CyberSnap.exe --editor`
 
 For the full shortcut reference, see the [Keyboard Shortcuts wiki](https://github.com/CyberGems/CyberSnap/wiki/Keyboard-Shortcuts).
+
+---
+
+## ⭐ Give CyberSnap a Star
+
+Enjoying **CyberSnap**? Leave a ⭐ on GitHub to support development and help others find it.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberSnap">
+    <img src="https://cybergems.org/media/star/cybersnap-star-en.gif" alt="Give CyberSnap a Star on GitHub" width="680" />
+  </a>
+</p>
 
 ---
 

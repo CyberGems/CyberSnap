@@ -41,6 +41,7 @@
 - [🧭 Cómo usar la app](#-cómo-usar-la-app)
 - [🛠️ Stack tecnológico y arquitectura](#️-stack-tecnológico-y-arquitectura)
 - [⌨️ Atajos de teclado](#️-atajos-de-teclado)
+- [⭐ Dale una estrella a CyberSnap](#-dale-una-estrella-a-cybersnap)
 - [❤️ Donar](#️-donar)
 - [📄 Licencia](#-licencia)
 - [❓ Preguntas frecuentes](#-preguntas-frecuentes)
@@ -332,6 +333,18 @@ Las anotaciones de captura y el Editor pueden compartir atajos locales, incluido
 Abre el editor de anotaciones directamente: `CyberSnap.exe --editor`
 
 Para la referencia completa de atajos, consulta la [wiki de Atajos de teclado](https://github.com/CyberGems/CyberSnap/wiki/Keyboard-Shortcuts-es).
+
+---
+
+## ⭐ Dale una estrella a CyberSnap
+
+¿Te sirve **CyberSnap**? Deja una ⭐ en GitHub para apoyar el desarrollo y ayudar a más personas a encontrarla.
+
+<p align="center">
+  <a href="https://github.com/CyberGems/CyberSnap">
+    <img src="https://cybergems.org/media/star/cybersnap-star-es.gif" alt="Dale una estrella a CyberSnap en GitHub" width="680" />
+  </a>
+</p>
 
 ---
 
