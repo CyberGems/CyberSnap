@@ -34,6 +34,7 @@ public partial class TrayPinTipWindow : Window
         CloseBtn.ToolTip = T("Dismiss");
 
         TipIcon.Source = ThemedLogo.Square(24);
+        PinAnim.AppIconSource = ThemedLogo.Square(24);
 
         SourceInitialized += (_, _) =>
         {
@@ -108,9 +109,9 @@ public partial class TrayPinTipWindow : Window
 
         UpdateLayout();
         double windowWidth = ActualWidth > 0 ? ActualWidth : Width;
-        double windowHeight = ActualHeight > 0 ? ActualHeight : 220;
+        double windowHeight = ActualHeight > 0 ? ActualHeight : 340;
         if (windowWidth <= 0) windowWidth = 360;
-        if (windowHeight <= 0) windowHeight = 220;
+        if (windowHeight <= 0) windowHeight = 340;
 
         var workArea = PhysicalToWindowDips(physWork);
         var anchorDip = PhysicalToWindowDips(anchor);

@@ -1,6 +1,7 @@
 <Window x:Class="CyberSnap.UI.TrayPinTipWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:local="clr-namespace:CyberSnap.UI"
         WindowStyle="None"
         AllowsTransparency="True"
         ShowInTaskbar="False"
@@ -237,11 +238,15 @@
                            Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                            TextWrapping="Wrap" LineHeight="18"/>
 
-                <CheckBox x:Name="DontShowAgainCheck" Grid.Row="2" Grid.ColumnSpan="2"
+                <local:TrayPinAnimationControl x:Name="PinAnim"
+                                               Grid.Row="2" Grid.ColumnSpan="2"
+                                               Margin="0,12,0,0"/>
+
+                <CheckBox x:Name="DontShowAgainCheck" Grid.Row="3" Grid.ColumnSpan="2"
                           Style="{StaticResource TipCheckBox}" IsChecked="True"
                           HorizontalAlignment="Left" Margin="0,12,0,0"/>
 
-                <StackPanel Grid.Row="3" Grid.ColumnSpan="2"
+                <StackPanel Grid.Row="4" Grid.ColumnSpan="2"
                             Orientation="Horizontal"
                             HorizontalAlignment="Right"
                             Margin="0,14,0,0">
