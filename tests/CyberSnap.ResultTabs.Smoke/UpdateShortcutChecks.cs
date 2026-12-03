@@ -44,6 +44,7 @@ internal static partial class Program
                         button.ApplyTemplate();
                         Pump();
                         button.UpdateLayout();
+                        PumpUntilLaidOut(window, button);
                         Assert(ReferenceEquals(button.Style, Application.Current.FindResource("UpdateNoticeButtonStyle")),
                             "widget and tray reuse the same update button style");
                         Assert(button.ActualWidth == 28 && button.ActualHeight == 28 && button.MinWidth == 0,

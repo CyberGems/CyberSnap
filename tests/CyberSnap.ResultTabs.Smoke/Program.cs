@@ -766,6 +766,23 @@ internal static partial class Program
         Dispatcher.PushFrame(frame);
     }
 
+    /// <summary>
+    /// Waits for a newly created control to get a real size. A WPF measure pass
+    /// is not guaranteed to finish within one Pump under load, so asserting
+    /// ActualWidth directly made this suite fail intermittently with width=0.
+    /// Each pass lets the dispatcher drain, then re-measures the pair. The
+    /// bound keeps a genuinely collapsed control from hanging the run.
+    /// </summary>
+    private static void PumpUntilLaidOut(FrameworkElement window, FrameworkElement element)
+    {
+        for (var attempt = 0; attempt < 20 && (element.ActualWidth <= 0 || element.ActualHeight <= 0); attempt++)
+        {
+            window.UpdateLayout();
+            element.UpdateLayout();
+            Pump();
+        }
+    }
+
     private static void Render(FrameworkElement window, string? directory, string name)
     {
         if (directory is null)
