@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Six complete interface languages bring translated messages, dialogs and accessibility labels throughout the app. Settings search moves into the sidebar, narrow previews keep captures visible, clipboard images carry clearer intent, and the tray tip demonstrates pinning the icon.
+Installations now offer six languages with translated setup messages, and update notices show every highlight in a themed, scrollable panel with compact shortcuts in the widget and tray menu.
 <!-- changelog-summary:end -->
 
 > **New to CyberSnap?** An all-in-one Windows capture suite with area, window and scrolling captures, MP4 and GIF recording, an editor, OCR and QR reading, and a searchable gallery.
@@ -18,23 +18,17 @@ Six complete interface languages bring translated messages, dialogs and accessib
 
 ### ✨ Key Features & Highlights
 
-- **Six complete interface languages.** The language selector now offers English, Spanish, German, French, Italian and Brazilian Portuguese, plus Auto. Previously partial languages have been removed so every shipped language has full catalog coverage.
-- **Localized messages throughout the app.** Capture and recording errors, achievements, notifications, Gallery dialogs and counts, Settings labels, tooltips and accessibility names now use the translation catalogs.
-- **Cleaner German and French text.** Repair garbled characters, use consistent informal German wording and correct the German Quit command. German, French, Italian and Portuguese wording still awaits native-speaker review.
-- **Search ready in Settings.** Search now lives in the sidebar and receives focus when Settings opens. Ctrl+F returns to it, and right-click opens the themed editing menu with undo, redo, cut, copy, paste, select all and delete.
-- **Visible previews in narrow windows.** The capture viewport stays beside the action panel as the window shrinks, toolbar controls wrap, and Fit contains even very wide or tall captures.
-- **A more reliable preview color picker.** The background picker stays open while its own popup takes focus and closes when you switch to another app.
-- **Clearer clipboard image intent.** Copied captures identify themselves as images for clipboard managers such as CyberPaste while retaining file-paste support in File Explorer.
-- **Installed version in update notices.** The floating update notice shows the version already installed alongside the available update.
-- **Animated tray guidance.** The first-run tray tip now demonstrates dragging the icon from the overflow area onto the taskbar.
-- **Documentation and community links.** Both READMEs link the website screenshot galleries and include an animated GitHub Star guide.
+- **Installer in six languages.** Setup now offers English, Spanish, German, French, Italian and Brazilian Portuguese. Shortcut, startup and uninstall messages are translated from the same catalogs the app uses, so the installer matches the interface.
+- **Complete update notices.** The floating notice shows the app name, the installed version and every release highlight in a scrollable panel instead of a four-item preview.
+- **Compact update shortcuts.** The capture widget and tray menu replace the small status dot with a themed arrow button that reopens the notice. The button follows all four interface themes.
+- **Updated documentation.** Both READMEs now document settings search, narrow-window previews, tray guidance and the revised update notice.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Seis idiomas de interfaz completos incorporan mensajes, diálogos y etiquetas de accesibilidad traducidos en toda la app. La búsqueda pasa a la barra lateral, las vistas previas estrechas mantienen visible la captura, el portapapeles identifica mejor las imágenes y una animación enseña a fijar el icono.
+La instalación ofrece seis idiomas con mensajes traducidos, y los avisos de actualización muestran todas las novedades en un panel desplazable con atajos compactos en el widget y el menú de la bandeja.
 
 > **¿Nuevo en CyberSnap?** Una suite de captura todo en uno para Windows: capturas de área, ventana y página desplazable, grabación en MP4 y GIF, editor, OCR y lectura de códigos QR, y una galería con búsqueda por contenido.
 
@@ -42,16 +36,10 @@ Seis idiomas de interfaz completos incorporan mensajes, diálogos y etiquetas de
 
 ### ✨ Novedades destacadas
 
-- **Seis idiomas de interfaz completos.** El selector ofrece inglés, español, alemán, francés, italiano y portugués de Brasil, además de Automático. Se retiran los idiomas parciales para que todos los idiomas incluidos tengan cobertura completa de claves.
-- **Mensajes traducidos en toda la app.** Los errores de captura y grabación, logros, avisos, diálogos y contadores de Galería, etiquetas de Configuración, tooltips y nombres de accesibilidad usan ahora los catálogos de traducción.
-- **Textos corregidos en alemán y francés.** Se reparan caracteres dañados, se unifica el trato informal en alemán y se corrige su comando Salir. La redacción en alemán, francés, italiano y portugués sigue pendiente de revisión por hablantes nativos.
-- **Búsqueda lista en Configuración.** El buscador pasa a la barra lateral y recibe el foco al abrir Configuración. Ctrl+F vuelve a él y el clic derecho abre el menú de edición del tema con deshacer, rehacer, cortar, copiar, pegar, seleccionar todo y eliminar.
-- **Vistas previas visibles en ventanas estrechas.** La captura permanece junto al panel de acciones al reducir la ventana, los controles se distribuyen en varias líneas y Ajustar contiene incluso capturas muy anchas o altas.
-- **Selector de color de vista previa más fiable.** El selector de fondo permanece abierto cuando su propio desplegable recibe el foco y se cierra al cambiar a otra aplicación.
-- **Imágenes identificadas en el portapapeles.** Las capturas copiadas se identifican como imágenes para gestores como CyberPaste y conservan el pegado como archivo en el Explorador.
-- **Versión instalada en los avisos de actualización.** El aviso flotante muestra la versión ya instalada junto a la actualización disponible.
-- **Guía animada de la bandeja.** El consejo inicial muestra cómo arrastrar el icono desde el área de iconos ocultos hasta la barra de tareas.
-- **Documentación y enlaces de comunidad.** Ambos README enlazan las galerías de capturas de la web e incluyen una guía animada para dar estrella en GitHub.
+- **Instalador en seis idiomas.** La instalación ofrece inglés, español, alemán, francés, italiano y portugués de Brasil. Los mensajes de accesos directos, inicio y desinstalación se traducen con los mismos catálogos que usa la app, para que el instalador coincida con la interfaz.
+- **Avisos de actualización completos.** El aviso flotante muestra el nombre de la app, la versión instalada y todas las novedades en un panel desplazable, en lugar de un avance de cuatro elementos.
+- **Atajos compactos de actualización.** El widget y el menú de la bandeja sustituyen el punto de estado por un botón con flecha integrado en el tema que vuelve a abrir el aviso. El botón respeta los cuatro temas de interfaz.
+- **Documentación actualizada.** Ambos README documentan ahora la búsqueda en Configuración, las vistas previas en ventanas estrechas, la guía de la bandeja y el aviso de actualización revisado.
 
 ### ℹ️ Antes de instalar
 

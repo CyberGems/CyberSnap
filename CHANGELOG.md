@@ -2,6 +2,22 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [1.28.0] - 2026-12-03
+
+### 🇺🇸 English
+
+- The installer now offers all six interface languages: English, Spanish, German, French, Italian and Brazilian Portuguese. Shortcut, startup and uninstall messages come from the same catalogs the app uses.
+- Update notices show the app name, every release highlight in a scrollable panel and the installed version. Compact arrow buttons in the capture widget and tray menu reopen the notice.
+- The update shortcut in the widget and tray menu uses a themed arrow button that follows all four interface themes.
+- Both READMEs document settings search, narrow-window previews, tray guidance and the updated notice.
+
+### 🇪🇸 Español
+
+- El instalador ofrece ahora los seis idiomas de interfaz: inglés, español, alemán, francés, italiano y portugués de Brasil. Los mensajes de accesos directos, inicio y desinstalación proceden de los mismos catálogos que usa la app.
+- Los avisos de actualización muestran el nombre de la app, todas las novedades en un panel desplazable y la versión instalada. Unas flechas compactas en el widget y el menú de la bandeja vuelven a abrir el aviso.
+- El atajo de actualización del widget y la bandeja usa un botón con flecha integrado en el tema, coherente con los cuatro temas de interfaz.
+- Ambos README documentan la búsqueda en Configuración, las vistas previas en ventanas estrechas, la guía de la bandeja y el aviso actualizado.
+
 ## [1.27.0] - 2026-12-02
 
 ### 🇺🇸 English
