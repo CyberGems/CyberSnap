@@ -195,6 +195,19 @@ if (fs.existsSync('src-tauri/Cargo.toml')) {
 
 if (!fs.existsSync('LICENSE')) problems.push('missing: LICENSE');
 
+// A file that is both ignored and tracked is always a mistake: the ignore rule
+// says it is generated, and git keeps shipping it anyway. Tracking generated
+// output was undone twice elsewhere in this suite, so ask git for the whole
+// class instead of naming one folder.
+const trackedIgnored = execFileSync('git', ['ls-files', '-ci', '--exclude-standard'], {
+  encoding: 'utf8',
+})
+  .split(/\r?\n/)
+  .filter(Boolean);
+for (const file of trackedIgnored) {
+  problems.push(`file is ignored but still tracked: ${file} (run git rm -r --cached ${file})`);
+}
+
 if (problems.length) {
   console.error(`SMOKE FAIL ${APP}`);
   for (const problem of problems) console.error(` - ${problem}`);
