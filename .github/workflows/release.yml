@@ -35,6 +35,10 @@ jobs:
         shell: pwsh
         run: ./scripts/Test-Localization.ps1 -Strict
 
+      - name: Validate installer languages
+        shell: pwsh
+        run: ./scripts/Test-InstallerLanguages.ps1
+
       - name: Validate CyberSnap Share Branding
         shell: pwsh
         run: ./scripts/Test-CyberSnapShareBrand.ps1
