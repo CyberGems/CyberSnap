@@ -42,10 +42,12 @@ internal static partial class Program
                         button.Visibility = Visibility.Visible;
                         window.UpdateLayout();
                         button.ApplyTemplate();
+                        Pump();
+                        button.UpdateLayout();
                         Assert(ReferenceEquals(button.Style, Application.Current.FindResource("UpdateNoticeButtonStyle")),
                             "widget and tray reuse the same update button style");
                         Assert(button.ActualWidth == 28 && button.ActualHeight == 28 && button.MinWidth == 0,
-                            "update shortcut stays compact without global button minimums");
+                            $"update shortcut stays compact without global button minimums (window={window.GetType().Name}, theme={theme}, language={language.Code}, width={button.ActualWidth}, height={button.ActualHeight}, minWidth={button.MinWidth})");
                         Assert(button.Template.FindName("UpdateNoticeArrow", button) is Path
                             && !VisualDescendants(button).OfType<Ellipse>().Any(), "update shortcut uses a down arrow instead of an LED");
                         Assert(!string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)), "update shortcut has a localized accessible name");
