@@ -166,7 +166,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 ### 🎨 Customization
 - **Settings Search**: Search from the sidebar as soon as Settings opens. Ctrl+F returns to the field; right-click opens the themed editing commands.
 - **Tray Guidance**: The first-run tip demonstrates dragging the icon from the overflow area onto the taskbar, with a static guide when Windows animations are disabled.
-- **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. Auto follows the Windows display language. German, French, Italian and Brazilian Portuguese have full catalog coverage, but their wording has not yet been reviewed by native speakers.
+- **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. Auto follows the Windows display language.
 - **4 Themes**: CyberSnap, Gray, Light, and System. Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
 - **Adjustable UI Scale**: Adapt to any display
 - **Mixed-DPI Monitors**: Settings and Gallery open centered on the selected monitor, and notifications use the configured position from their first appearance
