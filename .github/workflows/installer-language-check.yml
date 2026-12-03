@@ -1,0 +1,19 @@
+name: Installer language check
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  installer-languages:
+    runs-on: windows-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v5
+      - name: Verify the installer covers every shipped language
+        shell: pwsh
+        run: ./scripts/Test-InstallerLanguages.ps1
