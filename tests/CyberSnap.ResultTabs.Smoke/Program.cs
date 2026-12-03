@@ -769,12 +769,21 @@ internal static partial class Program
     /// <summary>
     /// Waits for a newly created control to get a real size. A WPF measure pass
     /// is not guaranteed to finish within one Pump under load, so asserting
-    /// ActualWidth directly made this suite fail intermittently with width=0.
-    /// Each pass lets the dispatcher drain, then re-measures the pair. The
-    /// bound keeps a genuinely collapsed control from hanging the run.
+    /// ActualWidth directly made this suite fail intermittently with width=0 in
+    /// a different theme each run. Revealing a Collapsed element does not by
+    /// itself re-measure an ancestor StackPanel, so the parents are invalidated
+    /// before the loop; each pass then drains the dispatcher and re-measures.
+    /// The bound keeps a genuinely collapsed control from hanging the run.
     /// </summary>
     private static void PumpUntilLaidOut(FrameworkElement window, FrameworkElement element)
     {
+        for (DependencyObject? node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+        {
+            if (node is UIElement ui)
+            {
+                ui.InvalidateMeasure();
+            }
+        }
         for (var attempt = 0; attempt < 20 && (element.ActualWidth <= 0 || element.ActualHeight <= 0); attempt++)
         {
             window.UpdateLayout();
