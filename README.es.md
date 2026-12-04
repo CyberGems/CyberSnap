@@ -67,6 +67,8 @@ Una captura suele necesitar cuatro herramientas: una para tomarla, otra para ano
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberSnap no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
+> 🌐 La interfaz admite varios idiomas. Consulta [Idiomas y localización](https://github.com/CyberGems/CyberSnap/wiki/Languages-and-Localization-es) para ver la lista actual y cómo cambiarlos.
+
 ---
 
 ## 🖼️ Capturas
