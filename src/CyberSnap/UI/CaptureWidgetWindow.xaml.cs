@@ -318,8 +318,8 @@ public partial class CaptureWidgetWindow : Window
         var text = Theme.TextPrimary;
         var textMuted = Theme.TextSecondary;
         var border = Theme.IsGray ? System.Windows.Media.Color.FromArgb(32, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(32, 0, 255, 255) : System.Windows.Media.Color.FromArgb(22, 0, 0, 0);
-        var borderActive = Theme.IsGray ? System.Windows.Media.Color.FromArgb(128, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(128, 0, 255, 255) : System.Windows.Media.Color.FromArgb(80, 0, 120, 215);
-        var peekGripBg = Theme.IsGray ? System.Windows.Media.Color.FromArgb(38, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(38, 0, 255, 255) : System.Windows.Media.Color.FromArgb(38, 0, 120, 215);
+        var borderActive = Theme.IsGray ? System.Windows.Media.Color.FromArgb(128, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(128, 0, 255, 255) : System.Windows.Media.Color.FromArgb(80, 13, 107, 123);
+        var peekGripBg = Theme.IsGray ? System.Windows.Media.Color.FromArgb(38, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(38, 0, 255, 255) : System.Windows.Media.Color.FromArgb(38, 13, 107, 123);
 
         Resources["WidgetBg"] = new SolidColorBrush(bg);
         Resources["WidgetAccent"] = new SolidColorBrush(accent);

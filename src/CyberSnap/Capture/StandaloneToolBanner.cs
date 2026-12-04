@@ -53,7 +53,7 @@ public sealed class StandaloneToolBanner : IDisposable
     public static Color AccentColor =>
         Theme.IsGray ? Color.FromArgb(184, 190, 198)
         : Theme.IsDark ? Color.FromArgb(0, 255, 255)
-        : Color.FromArgb(0, 120, 215);
+        : Color.FromArgb(13, 107, 123);
 
     /// <summary>Primary label color (tool name / icon). White on dark/gray; near-black on light.</summary>
     public static Color LabelColor =>

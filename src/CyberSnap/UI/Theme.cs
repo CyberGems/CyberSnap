@@ -44,11 +44,11 @@ public static class Theme
     public static SolidColorBrush StrokeBrush() => Brush(Stroke);
 
     // Accent (Cyberpunk cyan; grey: sober silver)
-    public static Color Accent => P(GraySilver, C(0, 255, 255), C(0, 120, 215));
-    /// <summary>Text on <see cref="Accent"/> fills. Cyan/silver need dark ink; light-theme blue uses white.</summary>
+    public static Color Accent => P(GraySilver, C(0, 255, 255), C(13, 107, 123));
+    /// <summary>Text on <see cref="Accent"/> fills. Cyan/silver need dark ink; light-theme cyan uses white.</summary>
     public static Color AccentForeground => IsDark ? C(11, 14, 22) : C(255, 255, 255);
-    public static Color AccentSubtle => P(CA(184, 190, 198, 22), CA(0, 255, 255, 20), CA(0, 120, 215, 18));
-    public static Color AccentHover => P(CA(184, 190, 198, 44), CA(0, 255, 255, 40), CA(0, 120, 215, 28));
+    public static Color AccentSubtle => P(CA(184, 190, 198, 22), CA(0, 255, 255, 20), CA(13, 107, 123, 18));
+    public static Color AccentHover => P(CA(184, 190, 198, 44), CA(0, 255, 255, 40), CA(13, 107, 123, 28));
     public static Color DangerHover => IsDark ? CA(255, 0, 85, 210) : CA(196, 43, 28, 225);
 
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
@@ -60,7 +60,7 @@ public static class Theme
     public static Color ChromeHoverTile => (!IsGray && IsDark) ? BgHover : AccentSubtle;
 
     // Selection
-    public static Color SelectionBg => P(CA(184, 190, 198, 30), CA(0, 255, 255, 25), CA(0, 120, 215, 10));
+    public static Color SelectionBg => P(CA(184, 190, 198, 30), CA(0, 255, 255, 25), CA(13, 107, 123, 10));
 
     // Window chrome
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
@@ -186,7 +186,7 @@ public static class Theme
         return new ThemePalette(
             Background: Pick(C(22, 24, 27), C(13, 15, 23), C(223, 226, 234)),
             Surface:    Pick(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246)),
-            Accent:     Pick(GraySilver, C(0, 255, 255), C(0, 120, 215)),
+            Accent:     Pick(GraySilver, C(0, 255, 255), C(13, 107, 123)),
             TextLine:   Pick(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26)),
             TextMuted:  Pick(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96)));
     }

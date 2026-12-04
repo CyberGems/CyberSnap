@@ -735,8 +735,8 @@ public partial class ToastWindow : Window
                 ? Color.FromArgb(235, 180, 225, 255)
                 : Color.FromArgb(210, 235, 246, 253));
             btn.BorderBrush = Theme.Brush(active
-                ? Color.FromArgb(255, 0, 120, 215)
-                : Color.FromArgb(130, 0, 120, 215));
+                ? Color.FromArgb(255, 13, 107, 123)
+                : Color.FromArgb(130, 13, 107, 123));
         }
         btn.BorderThickness = new Thickness(1);
 

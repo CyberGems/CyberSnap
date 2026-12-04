@@ -2843,7 +2843,7 @@ internal static class EditorColors
     public static Color TextPrimary => P(Color.FromArgb(232, 234, 236), Color.FromArgb(230, 240, 255), Color.FromArgb(26, 26, 26));
     public static Color TextSecondary => P(Color.FromArgb(166, 171, 178), Color.FromArgb(160, 180, 210), Color.FromArgb(96, 96, 96));
     public static Color TextMuted => P(Color.FromArgb(110, 116, 124), Color.FromArgb(110, 130, 160), Color.FromArgb(128, 128, 128));
-    public static Color Accent => P(GraySilver, Color.FromArgb(0, 255, 255), Color.FromArgb(0, 120, 215));
+    public static Color Accent => P(GraySilver, Color.FromArgb(0, 255, 255), Color.FromArgb(13, 107, 123));
     public static Color AccentPressed => P(Color.FromArgb(150, 156, 164), Color.FromArgb(0, 210, 230), Color.FromArgb(0, 100, 190));
     public static Color Border => P(Color.FromArgb(76, 184, 190, 198), Color.FromArgb(76, 0, 255, 255), Color.FromArgb(22, 0, 0, 0));
     public static Color BorderSubtle => P(Color.FromArgb(34, 184, 190, 198), Color.FromArgb(34, 0, 255, 255), Color.FromArgb(14, 0, 0, 0));

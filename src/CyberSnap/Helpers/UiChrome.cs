@@ -97,7 +97,7 @@ public static class UiChrome
             ? System.Drawing.Color.FromArgb(22, 184, 190, 198)
             : IsDark
                 ? System.Drawing.Color.FromArgb(22, 75, 130, 246)
-                : System.Drawing.Color.FromArgb(14, 0, 120, 215);
+                : System.Drawing.Color.FromArgb(14, 13, 107, 123);
     public static System.Drawing.Color SurfacePill => IsDark ? System.Drawing.Color.FromArgb(255, 46, 49, 50) : System.Drawing.Color.FromArgb(255, 236, 239, 246);
     public static System.Drawing.Color SurfaceTier1 => IsDark ? System.Drawing.Color.FromArgb(255, 26, 27, 31) : System.Drawing.Color.FromArgb(255, 228, 231, 238);
     public static System.Drawing.Color SurfaceTier2 => IsDark ? System.Drawing.Color.FromArgb(255, 36, 38, 42) : System.Drawing.Color.FromArgb(255, 233, 236, 243);
@@ -122,7 +122,7 @@ public static class UiChrome
             ? ToDrawingColor(CyberSnap.UI.Theme.Accent)
             : IsDark
                 ? System.Drawing.Color.FromArgb(255, 75, 130, 246)
-                : System.Drawing.Color.FromArgb(255, 0, 120, 215);
+                : System.Drawing.Color.FromArgb(255, 13, 107, 123);
 
     public static System.Drawing.Color AccentTier2 =>
         IsGray

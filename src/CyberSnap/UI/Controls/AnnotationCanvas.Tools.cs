@@ -1968,8 +1968,8 @@ public sealed partial class AnnotationCanvas
             var marqueeRect = NormRect(_marqueeStartImg, _marqueeEndImg);
             if (marqueeRect.Width > 0 && marqueeRect.Height > 0)
             {
-                using (var fillBrush = new SolidBrush(Color.FromArgb(30, 0, 120, 215)))
-                using (var borderPen = new Pen(Color.FromArgb(180, 0, 120, 215), 1.5f))
+                using (var fillBrush = new SolidBrush(Color.FromArgb(30, 13, 107, 123)))
+                using (var borderPen = new Pen(Color.FromArgb(180, 13, 107, 123), 1.5f))
                 {
                     borderPen.DashStyle = DashStyle.Dash;
                     g.FillRectangle(fillBrush, marqueeRect);
