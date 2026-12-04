@@ -295,6 +295,10 @@ Compila el instalador con [Inno Setup](https://jrsoftware.org/isinfo.php) 6.3 o 
 
 Los detalles de release, CI y sincronización de los iconos del About están en la [guía para mantenedores](docs/maintainers.es.md).
 
+### 🌍 Ayuda a traducir
+
+¿Encontraste una redacción mejor o un error en una traducción? Abre un pull request contra el catálogo de un idioma en este repositorio. Cambia solo el valor traducido, usa un pull request por idioma y ejecuta la verificación de localización antes de enviarlo. Consulta la [guía de traducciones](https://cybergems.org/es/translations/) o la [ruta del catálogo y el comando](https://github.com/CyberGems/CyberSnap/wiki/Languages-and-Localization-es).
+
 ### 🤝 Contribuir
 
 Las contribuciones son bienvenidas. Abre un issue describiendo el cambio antes de empezar trabajos grandes y envía pull requests contra la rama principal.
