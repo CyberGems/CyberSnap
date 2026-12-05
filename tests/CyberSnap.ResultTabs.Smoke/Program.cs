@@ -25,7 +25,11 @@ internal static partial class Program
     [STAThread]
     private static int Main(string[] args)
     {
-        Application app = args.Contains("--preview-close-sound-only") || args.Contains("--titlebar-gesture-only") || args.Contains("--gallery-focus-only") || args.Contains("--editor-title-about-only") || args.Contains("--preview-margin-only") || args.Contains("--preview-outline-only") || args.Contains("--zoom-only") || args.Contains("--pin-only") || args.Contains("--pin-capture-only") || args.Contains("--pin-shadow-only") || args.Contains("--pin-chooser-only") || args.Contains("--pin-appearance-only") || args.Contains("--pin-lifecycle-only") || args.Contains("--widget-cursor-only") || args.Contains("--widget-session-only") || args.Contains("--widget-capture-modes-only") || args.Contains("--hotkeys-only") ? new ZoomFlowTestApp() : new Application();
+        // Always the test application: its OnStartup/OnExit are no-ops, which is
+        // what every section wants (no tray, IPC or user profile), and the full
+        // suite reaches CheckZoom too. Using a plain Application there made the
+        // cast to CyberSnap.App fail halfway through the run.
+        Application app = new ZoomFlowTestApp();
         app.ShutdownMode = ShutdownMode.OnExplicitShutdown;
         SynchronizationContext.SetSynchronizationContext(new DispatcherSynchronizationContext(app.Dispatcher));
         // Real result windows request foreground. Isolate this automated fixture
