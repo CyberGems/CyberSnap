@@ -1,8 +1,8 @@
 # Privacy — CyberSnap
 
-CyberSnap runs on your PC and keeps your data on your PC. It has **no account, no telemetry, no analytics SDK and no ads**. It never sends your captures, recordings, OCR text or settings to its author or to anyone else.
+CyberSnap runs on your PC and has **no account, no telemetry, no analytics SDK and no ads**. Capturing, editing, and saving locally does not upload your screenshots.
 
-Everything it knows (captures, recordings, OCR text or settings) stays in `%APPDATA%\CyberSnap\` (settings, logs and gallery), the save folder you choose for captures, and backups. The standard uninstaller leaves app data. The in-app `--uninstall` routine removes `%APPDATA%\CyberSnap`.
+Local data (captures, recordings, OCR text and settings) is stored in `%APPDATA%\CyberSnap\` (settings, logs and gallery), the save folder you choose for captures, and backups. The standard uninstaller leaves app data. The in-app `--uninstall` routine removes `%APPDATA%\CyberSnap`.
 
 ## When CyberSnap goes online
 
@@ -12,11 +12,13 @@ These are all the connections CyberSnap makes by itself. None of them sends your
 |---|---|---|---|
 | On startup, when enabled | `api.github.com/repos/CyberGems/CyberSnap/releases/latest` | Check for a newer version | `AutoCheckForUpdates` |
 
-Translations contact `translation.googleapis.com` with `api.mymemory.translated.net` as fallback. Uploads go to the provider you choose (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP or a webhook). OCR language downloads and all of these happen only when you start them.
+Translations contact `translation.googleapis.com` with `api.mymemory.translated.net` as fallback. Uploads go to the provider you choose (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP or a webhook). You can also download OCR languages from within the app.
+
+If you use **CyberSnap Share**, the app sends the screenshot you share to the server to create a link. On the official CyberGems service, the link expires after 48 hours. Until then, anyone with the link can view the image. If you choose a different upload provider, its own access and retention rules apply.
 
 ## What CyberSnap reads on your PC
 
-CyberSnap reads the screen area you choose to capture. That information stays on your screen. Anything that changes the system asks for confirmation first and, where possible, is backed up so it can be undone.
+CyberSnap reads the screen area you choose to capture. The capture is processed locally. Anything that changes the system asks for confirmation first and, where possible, is backed up so it can be undone.
 
 ## Questions
 
