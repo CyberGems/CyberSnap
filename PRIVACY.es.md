@@ -1,8 +1,8 @@
 # Privacidad — CyberSnap
 
-CyberSnap funciona en tu PC y guarda tus datos en tu PC. **No tiene cuenta, telemetría, SDK de analítica ni anuncios.** Nunca envía tu capturas, grabaciones, texto OCR o ajustes a su autor ni a nadie más.
+CyberSnap funciona en tu PC y **no tiene cuenta, telemetría, SDK de analítica ni anuncios**. Al capturar, editar o guardar una imagen localmente, la app no la sube a ningún servidor.
 
-Todo lo que sabe (capturas, grabaciones, texto OCR o ajustes) se queda en `%APPDATA%\CyberSnap\` (ajustes, logs y galería), la carpeta que elijas para las capturas y las copias de seguridad. El desinstalador estándar conserva los datos. La rutina interna `--uninstall` elimina `%APPDATA%\CyberSnap`.
+Los datos locales (capturas, grabaciones, texto OCR y ajustes) se guardan en `%APPDATA%\CyberSnap\` (ajustes, logs y galería), la carpeta que elijas para las capturas y las copias de seguridad. El desinstalador estándar conserva los datos. La rutina interna `--uninstall` elimina `%APPDATA%\CyberSnap`.
 
 ## Cuándo CyberSnap se conecta a internet
 
@@ -12,11 +12,13 @@ Estas son todas las conexiones que CyberSnap hace por su cuenta. Ninguna envía 
 |---|---|---|---|
 | Al iniciar, si está activado | `api.github.com/repos/CyberGems/CyberSnap/releases/latest` | Consultar una versión nueva | `AutoCheckForUpdates` |
 
-La traducción contacta `translation.googleapis.com` con `api.mymemory.translated.net` como alternativa. Las subidas van al proveedor que elijas (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP o un webhook). Las descargas de idiomas OCR y todo esto ocurre solo cuando tú lo inicias.
+La traducción contacta `translation.googleapis.com` con `api.mymemory.translated.net` como alternativa. Las subidas van al proveedor que elijas (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP o un webhook). También puedes descargar idiomas de OCR desde la app.
+
+Si usas **CyberSnap Share**, la app envía la captura que compartes al servidor para generar un enlace. En el servicio oficial de CyberGems, el enlace caduca a las 48 horas. Hasta entonces, cualquiera que tenga el enlace puede ver la imagen. Si eliges otro proveedor de subida, se aplican sus propias reglas de acceso y conservación.
 
 ## Qué lee CyberSnap de tu PC
 
-CyberSnap lee el área de pantalla que eliges capturar. Esa información se queda en pantalla. Todo lo que cambia el sistema pide confirmación antes y, cuando es posible, guarda una copia para poder deshacerlo.
+CyberSnap lee el área de pantalla que eliges capturar. La captura se procesa localmente. Todo lo que cambia el sistema pide confirmación antes y, cuando es posible, guarda una copia para poder deshacerlo.
 
 ## Dudas
 
