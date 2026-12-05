@@ -100,6 +100,7 @@ public partial class App
         Capture.StandaloneToolBanner.Enabled = _settingsService.Settings.ShowToolBanners;
         UiScale.Set(_settingsService.Settings.UiScale);
         Theme.SetMode(_settingsService.Settings.ThemeMode);
+        Theme.SetTint(_settingsService.Settings.AccentTint);
         Theme.Refresh();
         Theme.ApplyTo(Resources);
         Helpers.UiChrome.DetectRefreshRate();

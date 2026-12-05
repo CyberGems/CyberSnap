@@ -3098,6 +3098,28 @@
                                 </StackPanel>
                             </Grid>
                             <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
+                            <!-- Accent tint — one swatch per palette entry. Disabled on Gray,
+                                 because that face is monochrome by definition. -->
+                            <Grid x:Name="TintSettingRow" Style="{StaticResource SettingRow}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border Style="{StaticResource SettingIconFrame}" VerticalAlignment="Center">
+                                    <TextBlock Text="&#xE790;" Style="{StaticResource SettingIconGlyph}"/>
+                                </Border>
+                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="280"
+                                            HorizontalAlignment="Left">
+                                    <TextBlock Text="Accent tint" Style="{StaticResource SettingTitle}" Services:LocalizationService.SourceText="Accent tint"/>
+                                    <TextBlock x:Name="TintSettingHint" Text="Paint the app in a different accent. The Gray theme keeps its silver accent." Style="{StaticResource SettingDescription}" Services:LocalizationService.SourceText="Paint the app in a different accent. The Gray theme keeps its silver accent." TextWrapping="Wrap"/>
+                                </StackPanel>
+                                <StackPanel x:Name="TintSwatchHost" Grid.Column="2" Orientation="Horizontal"
+                                            VerticalAlignment="Center"
+                                            AutomationProperties.Name="Accent tint"
+                                            Services:LocalizationService.SourceAutomationName="Accent tint"/>
+                            </Grid>
+                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
                             <!-- UI Scale — Width mirrors language combo so right edges stay aligned. -->
                             <Grid Style="{StaticResource SettingRow}">
                                 <Grid.ColumnDefinitions>

@@ -35,8 +35,10 @@ public static class Theme
     public static Color TextMuted => P(C(110, 116, 124), C(110, 130, 160), C(128, 128, 128));
 
     // Borders
-    public static Color Border => P(CA(255, 255, 255, 26), CA(0, 255, 255, 60), CA(0, 0, 0, 22));
-    public static Color BorderSubtle => P(CA(255, 255, 255, 16), CA(0, 255, 255, 30), CA(0, 0, 0, 14));
+    // The dark face's hairline is the accent at low alpha, so it follows the tint
+    // too; the gray and light faces keep their neutral edges.
+    public static Color Border => !IsGray && IsDark ? WithAlpha(_tint.Dark, 60) : P(CA(255, 255, 255, 26), CA(0, 255, 255, 60), CA(0, 0, 0, 22));
+    public static Color BorderSubtle => !IsGray && IsDark ? WithAlpha(_tint.Dark, 30) : P(CA(255, 255, 255, 16), CA(0, 255, 255, 30), CA(0, 0, 0, 14));
 
     // Shared stroke: the one white outline used on preview, toast, buttons, cards
     public static Color Stroke => IsDark ? CA(255, 255, 255, 0xCC) : CA(0, 0, 0, 0x40);
@@ -44,11 +46,33 @@ public static class Theme
     public static SolidColorBrush StrokeBrush() => Brush(Stroke);
 
     // Accent (Cyberpunk cyan; grey: sober silver)
-    public static Color Accent => P(GraySilver, C(0, 255, 255), C(13, 107, 123));
+    // The active tint supplies the accent on the dark and light faces; the gray
+    // face ignores it and stays silver. `Accent`/`AccentSubtle`/`AccentHover`
+    // each derive from `_tint`, so a tint change reaches every consumer that
+    // already reads the theme instead of leaving scattered copies behind.
+    private static Tints.Tint _tint = Tints.All[0];
+    private static Color TintFace => IsGray ? GraySilver : (IsDark ? _tint.Dark : _tint.Light);
+    public static Color Accent => TintFace;
     /// <summary>Text on <see cref="Accent"/> fills. Cyan/silver need dark ink; light-theme cyan uses white.</summary>
-    public static Color AccentForeground => IsDark ? C(11, 14, 22) : C(255, 255, 255);
-    public static Color AccentSubtle => P(CA(184, 190, 198, 22), CA(0, 255, 255, 20), CA(13, 107, 123, 18));
-    public static Color AccentHover => P(CA(184, 190, 198, 44), CA(0, 255, 255, 40), CA(13, 107, 123, 28));
+    public static Color AccentForeground => IsGray ? C(11, 14, 22) : (IsDark ? _tint.DarkInk : _tint.LightInk);
+    public static Color AccentSubtle => WithAlpha(TintFace, IsGray ? (byte)22 : (byte)(IsDark ? 20 : 18));
+    public static Color AccentHover => WithAlpha(TintFace, IsGray ? (byte)44 : (byte)(IsDark ? 40 : 28));
+
+    /// <summary>Which tint the user picked. Grayscale still hides it.</summary>
+    public static string TintId => _tint.Id;
+
+    /// <summary>
+    /// Sets the accent tint and refreshes every live face. An unknown id falls
+    /// back to the signature cyan, so a hand-edited settings file cannot leave
+    /// the app without an accent.
+    /// </summary>
+    public static void SetTint(string? tintId)
+    {
+        var resolved = Tints.Resolve(tintId);
+        var changed = !string.Equals(_tint.Id, resolved.Id, StringComparison.OrdinalIgnoreCase);
+        _tint = resolved;
+        if (changed) ModeChanged?.Invoke();
+    }
 
     // Semantic ink. The light face used to carry the Windows palette here too:
     // #C42B1C measured 4.37:1 and #059669 only 2.91:1 on BgPrimary, so both are
@@ -69,20 +93,20 @@ public static class Theme
     public static Color ChromeHoverTile => (!IsGray && IsDark) ? BgHover : AccentSubtle;
 
     // Selection
-    public static Color SelectionBg => P(CA(184, 190, 198, 30), CA(0, 255, 255, 25), CA(13, 107, 123, 10));
+    public static Color SelectionBg => IsGray ? WithAlpha(GraySilver, 30) : WithAlpha(TintFace, IsDark ? (byte)25 : (byte)10);
 
     // Window chrome
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
     public static Color TitleHover => P(C(30, 32, 35), C(21, 23, 31), C(218, 221, 229));
-    public static Color WindowBorder => P(CA(255, 255, 255, 40), CA(0, 255, 255, 75), CA(0, 0, 0, 20));
+    public static Color WindowBorder => !IsGray && IsDark ? WithAlpha(_tint.Dark, 75) : P(CA(255, 255, 255, 40), CA(0, 255, 255, 75), CA(0, 0, 0, 20));
     public static Color CardBg => P(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246));
-    public static Color TabActiveBg => P(CA(255, 255, 255, 22), CA(0, 255, 255, 25), CA(0, 0, 0, 16));
+    public static Color TabActiveBg => !IsGray && IsDark ? WithAlpha(_tint.Dark, 25) : P(CA(255, 255, 255, 22), CA(0, 255, 255, 25), CA(0, 0, 0, 16));
     public static Color TabHoverBg => P(CA(255, 255, 255, 12), CA(0, 255, 255, 12), CA(0, 0, 0, 10));
-    public static Color PreviewStroke => P(CA(184, 190, 198, 64), CA(0, 255, 255, 64), CA(0, 0, 0, 25));
+    public static Color PreviewStroke => !IsGray && IsDark ? WithAlpha(_tint.Dark, 64) : P(CA(184, 190, 198, 64), CA(0, 255, 255, 64), CA(0, 0, 0, 25));
 
     // Section icon tints
-    public static Color SectionIconBg => P(CA(255, 255, 255, 14), CA(0, 240, 255, 14), CA(0, 0, 0, 8));
-    public static Color SectionIconFg => P(GraySilver, C(0, 240, 255), CA(0, 0, 0, 170));
+    public static Color SectionIconBg => !IsGray && IsDark ? WithAlpha(_tint.Dark, 14) : P(CA(255, 255, 255, 14), CA(0, 240, 255, 14), CA(0, 0, 0, 8));
+    public static Color SectionIconFg => IsGray ? GraySilver : (IsDark ? TintFace : CA(0, 0, 0, 170));
 
     // Separator
     public static Color Separator => IsDark ? CA(255, 255, 255, 16) : CA(0, 0, 0, 10);
@@ -197,7 +221,7 @@ public static class Theme
         return new ThemePalette(
             Background: Pick(C(22, 24, 27), C(13, 15, 23), C(223, 226, 234)),
             Surface:    Pick(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246)),
-            Accent:     Pick(GraySilver, C(0, 255, 255), C(13, 107, 123)),
+            Accent:     Pick(GraySilver, _tint.Dark, _tint.Light),
             TextLine:   Pick(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26)),
             TextMuted:  Pick(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96)),
             Danger:     isDark ? C(255, 70, 100) : DangerInk,

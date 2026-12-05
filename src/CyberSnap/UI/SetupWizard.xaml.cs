@@ -898,6 +898,61 @@ public partial class SetupWizard : Window
         {
             _suppressThemeChange = false;
         }
+
+        BuildWizTintSwatches();
+    }
+
+    private bool _wizTintBuilt;
+
+    /// <summary>
+    /// Mirrors the Settings accent row in the first-run flow, so the wizard
+    /// offers the same palette instead of leaving the tint at its default.
+    /// </summary>
+    private void BuildWizTintSwatches()
+    {
+        if (_wizTintBuilt) return;
+        _wizTintBuilt = true;
+
+        foreach (var tint in UI.Tints.All)
+        {
+            var swatch = new UI.Controls.TintSwatch
+            {
+                TintId = tint.Id,
+                GroupName = "WizTint",
+                IsChecked = string.Equals(tint.Id, _settingsService.Settings.AccentTint, StringComparison.OrdinalIgnoreCase),
+                Tag = tint.Id,
+            };
+            // The tint name is the accessible name; a tooltip would repeat it.
+            swatch.SetValue(System.Windows.Automation.AutomationProperties.NameProperty,
+                Services.LocalizationService.Translate(tint.Id));
+            swatch.Checked += WizTintSwatch_Checked;
+            WizTintSwatchHost.Children.Add(swatch);
+        }
+
+        UpdateWizTintAvailability();
+    }
+
+    private void UpdateWizTintAvailability()
+    {
+        var available = _settingsService.Settings.ThemeMode != AppThemeMode.Grayscale;
+        foreach (var child in WizTintSwatchHost.Children)
+        {
+            if (child is UI.Controls.TintSwatch swatch)
+            {
+                swatch.IsEnabled = available;
+                swatch.SetAvailable(available);
+            }
+        }
+    }
+
+    private void WizTintSwatch_Checked(object sender, RoutedEventArgs e)
+    {
+        if (_suppressThemeChange) return;
+        if (sender is not UI.Controls.TintSwatch { Tag: string id }) return;
+
+        _settingsService.Settings.AccentTint = id;
+        Theme.SetTint(id);
+        ApplyTheme();
     }
 
     private void ThemeRadio_Changed(object sender, RoutedEventArgs e)
@@ -912,6 +967,7 @@ public partial class SetupWizard : Window
         _settingsService.Settings.ThemeMode = mode;
         Theme.SetMode(mode);
         ApplyTheme();
+        UpdateWizTintAvailability();
         UpdateSteps(_page);
     }
 

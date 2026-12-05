@@ -3340,5 +3340,14 @@
   "Annotation Editor": "Éditeur d’annotations",
   "Options:": "Options :",
   "Run CyberSnap when Windows starts": "Lancer CyberSnap au démarrage de Windows",
-  "CyberSnap is still running. Choose Exit from the CyberSnap icon menu in the notification area, then click Retry.": "CyberSnap est encore ouvert. Choisissez Quitter dans le menu de son icône dans la zone de notification, puis cliquez sur Réessayer."
+  "CyberSnap is still running. Choose Exit from the CyberSnap icon menu in the notification area, then click Retry.": "CyberSnap est encore ouvert. Choisissez Quitter dans le menu de son icône dans la zone de notification, puis cliquez sur Réessayer.",
+  "Accent tint": "Teinte d'accent",
+  "Paint the app in a different accent. The Gray theme keeps its silver accent.": "Peint l'application avec un autre accent. Le thème Gris conserve son accent argenté.",
+  "cyan": "Cyan",
+  "teal": "Bleu-vert",
+  "blue": "Bleu",
+  "violet": "Violet",
+  "green": "Vert",
+  "amber": "Ambre",
+  "rose": "Rose"
 }

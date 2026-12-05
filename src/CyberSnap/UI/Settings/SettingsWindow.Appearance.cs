@@ -274,6 +274,7 @@ public partial class SettingsWindow
             ShowToolBannersCheck.IsChecked = s.ShowToolBanners;
             ConfirmBeforeExitCheck.IsChecked = s.ConfirmBeforeExit;
             SelectAppTheme(s.ThemeMode);
+            BuildTintSwatches();
             SelectUiScale(s.UiScale);
             CrosshairGuidesCheck.IsChecked = s.ShowCrosshairGuides;
             ShowCaptureMagnifierCheck.IsChecked = s.ShowCaptureMagnifier;
@@ -837,6 +838,104 @@ public partial class SettingsWindow
         ThemeGrayscaleRadio.IsChecked = mode == Models.AppThemeMode.Grayscale;
     }
 
+    private bool _tintSwatchesBuilt;
+
+    /// <summary>
+    /// Builds the accent row once. Each swatch carries its tint id in Tag and
+    /// joins GroupName "AppTint", so the existing RadioButton pattern applies:
+    /// clicking one unchecks the others, and the Checked handler saves it.
+    /// </summary>
+    private void BuildTintSwatches()
+    {
+        if (_tintSwatchesBuilt) return;
+        _tintSwatchesBuilt = true;
+
+        foreach (var tint in UI.Tints.All)
+        {
+            var swatch = new UI.Controls.TintSwatch
+            {
+                TintId = tint.Id,
+                GroupName = "AppTint",
+                IsChecked = string.Equals(tint.Id, _settingsService.Settings.AccentTint, StringComparison.OrdinalIgnoreCase),
+                Tag = tint.Id,
+            };
+            // A swatch is a colour with no visible label, so the tint name is the
+            // accessible name. No tooltip: it would only repeat that name.
+            swatch.SetValue(System.Windows.Automation.AutomationProperties.NameProperty, TintLabel(tint.Id));
+            swatch.Checked += TintSwatch_Checked;
+            TintSwatchHost.Children.Add(swatch);
+        }
+        UpdateTintAvailability();
+    }
+
+    /// <summary>The localized name of a tint, falling back to its id if keyed out.</summary>
+    private static string TintLabel(string id) =>
+        Services.LocalizationService.Translate(id);
+
+    /// <summary>Gray is monochrome, so the row is dimmed rather than hidden.</summary>
+    private void UpdateTintAvailability()
+    {
+        var available = _settingsService.Settings.ThemeMode != Models.AppThemeMode.Grayscale;
+        foreach (var child in TintSwatchHost.Children)
+        {
+            if (child is UI.Controls.TintSwatch swatch)
+            {
+                swatch.IsEnabled = available;
+                swatch.SetAvailable(available);
+            }
+        }
+        if (TintSettingHint is not null)
+            TintSettingHint.Opacity = available ? 1.0 : 0.6;
+    }
+
+    private void TintSwatch_Checked(object sender, RoutedEventArgs e)
+    {
+        if (!IsLoaded || _suppressGeneralPreferenceChange) return;
+        if (sender is not UI.Controls.TintSwatch { Tag: string id }) return;
+
+        var previous = _settingsService.Settings.AccentTint;
+        if (string.Equals(id, previous, StringComparison.OrdinalIgnoreCase)) return;
+
+        UpdateGeneralPreference(
+            "settings.accent-tint",
+            "Accent tint",
+            previous,
+            id,
+            value => _settingsService.Settings.AccentTint = value,
+            SelectAccentTint,
+            value =>
+            {
+                UI.Theme.SetTint(value);
+                UI.Theme.ApplyTo(Application.Current.Resources);
+                ApplyThemeColors();
+
+                foreach (Window w in Application.Current.Windows)
+                {
+                    if (w == this || !w.IsLoaded) continue;
+                    try
+                    {
+                        UI.Theme.ApplyTo(Application.Current.Resources);
+                        w.InvalidateVisual();
+                        if (w is HistoryWindow hw && hw.IsLoaded) hw.ApplyThemeColors();
+                        if (w is AboutWindow aw && aw.IsLoaded) aw.ApplyThemeColors();
+                    }
+                    catch (Exception ex)
+                    {
+                        AppDiagnostics.LogError("settings.accent-tint-refresh", ex);
+                    }
+                }
+            });
+    }
+
+    private void SelectAccentTint(string id)
+    {
+        foreach (var child in TintSwatchHost.Children)
+        {
+            if (child is UI.Controls.TintSwatch swatch)
+                swatch.IsChecked = string.Equals(swatch.TintId, id, StringComparison.OrdinalIgnoreCase);
+        }
+    }
+
     private void AppThemeRadio_Changed(object sender, RoutedEventArgs e)
     {
         if (!IsLoaded || _suppressGeneralPreferenceChange) return;
@@ -862,6 +961,9 @@ public partial class SettingsWindow
                 Theme.ApplyTo(Application.Current.Resources);
 
                 ApplyThemeColors();
+                // Gray hides the accent row's effect, so dim it as soon as the
+                // theme switches instead of waiting for the next open.
+                UpdateTintAvailability();
 
                 // Live-refresh all open windows.
                 foreach (Window w in Application.Current.Windows)

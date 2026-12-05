@@ -408,6 +408,13 @@ public sealed class SettingsService : IDisposable
         catch { return null; }
     }
 
+    /// <summary>
+    /// Serializes settings with the same options Save() uses, so a test can check
+    /// that a field survives a write/read cycle without touching the disk.
+    /// </summary>
+    internal static string SerializeForTest(AppSettings settings) =>
+        JsonSerializer.Serialize(SensitiveSettingsProtection.ProtectForStorage(settings, JsonOptions), JsonOptions);
+
     public static bool TryDeserialize(string json, out AppSettings settings)
     {
         try

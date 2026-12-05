@@ -75,6 +75,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} settings sidebar search checks.");
                 return 0;
             }
+            if (args.Contains("--accent-tint-only"))
+            {
+                CheckAccentTint(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} accent tint checks.");
+                return 0;
+            }
             if (args.Contains("--editor-dpi-only"))
             {
                 CheckEditorDpi(args.FirstOrDefault(a => !a.StartsWith("--")));

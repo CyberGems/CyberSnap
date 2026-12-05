@@ -693,6 +693,17 @@
                                              Checked="ThemeRadio_Changed"/>
                             </StackPanel>
                         </Border>
+
+                        <TextBlock Text="Accent tint" FontSize="13" FontWeight="SemiBold"
+                                   FontFamily="Segoe UI Variable Text"
+                                   Foreground="{DynamicResource WizFg}" Margin="0,14,0,8"
+                                   Services:LocalizationService.SourceText="Accent tint"/>
+
+                        <Border Style="{StaticResource WizRow}" Padding="14,14">
+                            <StackPanel x:Name="WizTintSwatchHost" Orientation="Horizontal"
+                                        AutomationProperties.Name="Accent tint"
+                                        Services:LocalizationService.SourceAutomationName="Accent tint"/>
+                        </Border>
                     </StackPanel>
                 </ScrollViewer>
             </Grid>

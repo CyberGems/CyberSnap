@@ -598,6 +598,12 @@ public sealed class AppSettings
     public bool MuteSounds { get; set; }
     public bool DisableAnimations { get; set; }
     public AppThemeMode ThemeMode { get; set; } = AppThemeMode.Dark;
+    /// <summary>
+    /// Accent tint id (see <c>UI.Tints</c>). Stored as a string so a settings file
+    /// written by a newer or older build still loads: an unknown id falls back to
+    /// the signature cyan instead of failing the whole deserialization.
+    /// </summary>
+    public string AccentTint { get; set; } = "cyan";
     /// <summary>Real UI LayoutTransform factor (1.0–1.4). Default 1.1 is shown as "100%" in Settings.</summary>
     public double UiScale { get; set; } = 1.1;
     public string InterfaceLanguage { get; set; } = "auto";
