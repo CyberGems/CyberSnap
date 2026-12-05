@@ -736,7 +736,7 @@ internal sealed class ThemedConfirmDialog : Window
 
     private static WpfColor AccentFor(Kind kind) => kind switch
     {
-        Kind.Danger or Kind.Error => Theme.IsDark ? WpfColor.FromRgb(255, 70, 100) : WpfColor.FromRgb(196, 43, 28),
+        Kind.Danger or Kind.Error => Theme.IsDark ? WpfColor.FromRgb(255, 70, 100) : WpfColor.FromRgb(189, 41, 27),
         Kind.SavePrompt => Theme.Accent,
         _ => Theme.Accent
     };

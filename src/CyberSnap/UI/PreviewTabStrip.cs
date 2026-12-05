@@ -35,7 +35,7 @@ public sealed class PreviewTabStrip : UserControl
     private static System.Windows.Media.Color CloseHoverWash =>
         Theme.IsDark
             ? System.Windows.Media.Color.FromArgb(64, 255, 68, 68)
-            : System.Windows.Media.Color.FromArgb(36, 196, 43, 28);
+            : System.Windows.Media.Color.FromArgb(36, 189, 41, 27);
 
     private readonly ScrollViewer _scroller;
     private readonly StackPanel _host;

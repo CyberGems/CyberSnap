@@ -49,8 +49,17 @@ public static class Theme
     public static Color AccentForeground => IsDark ? C(11, 14, 22) : C(255, 255, 255);
     public static Color AccentSubtle => P(CA(184, 190, 198, 22), CA(0, 255, 255, 20), CA(13, 107, 123, 18));
     public static Color AccentHover => P(CA(184, 190, 198, 44), CA(0, 255, 255, 40), CA(13, 107, 123, 28));
-    public static Color DangerHover => IsDark ? CA(255, 0, 85, 210) : CA(196, 43, 28, 225);
 
+    // Semantic ink. The light face used to carry the Windows palette here too:
+    // #C42B1C measured 4.37:1 and #059669 only 2.91:1 on BgPrimary, so both are
+    // darkened to clear 4.5:1 while staying recognisably red and green.
+    private static Color DangerInk => C(189, 41, 27);
+    private static Color SuccessInk => C(19, 114, 54);
+    /// <summary>The semantic ink a face paints, exposed for the guard in the test project.</summary>
+    internal static Color SemanticInk(bool isDark, bool isSuccess) =>
+        isSuccess ? (isDark ? C(52, 211, 153) : SuccessInk)
+                  : (isDark ? C(255, 70, 100) : DangerInk);
+    public static Color DangerHover => IsDark ? CA(255, 0, 85, 210) : CA(DangerInk.R, DangerInk.G, DangerInk.B, 225);
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
     // brightest text in the default dark theme (the suite's whitish standard),
     // while grayscale keeps its silver accent and light its darkened blue ink.
@@ -80,8 +89,7 @@ public static class Theme
 
     // Suite-standard "saved" confirmation (settings footer pill + separator pulse).
     // Emerald: lighter on dark themes for glow contrast, deeper on light for legibility.
-    public static Color Success => P(C(52, 211, 153), C(52, 211, 153), C(5, 150, 105));
-
+    public static Color Success => P(C(52, 211, 153), C(52, 211, 153), SuccessInk);
     // Quiet update shortcuts, shared by the widget and tray menu.
     public static Color UpdateButtonBg => WithAlpha(Success, 26);
     public static Color UpdateButtonHover => WithAlpha(Success, 56);
@@ -116,9 +124,11 @@ public static class Theme
         resources["ChromeTitleHoverBrush"] = Brush(TitleHover);
         resources["ThemeBgHoverBrush"] = Brush(BgHover);
         resources["ChromeButtonPressedBrush"] = Brush(SelectionBg);
-        resources["ChromeDangerButtonBackground"] = Brush(IsDark ? CA(196, 43, 28, 42) : CA(196, 43, 28, 24));
-        resources["ChromeDangerButtonBorderBrush"] = Brush(IsDark ? CA(196, 43, 28, 92) : CA(196, 43, 28, 72));
-        resources["ChromeDangerButtonHoverBackground"] = Brush(IsDark ? CA(196, 43, 28, 76) : CA(196, 43, 28, 36));
+        // The dark wash stays on its own red; only the light face moved, because
+        // that is where the old value measured under 4.5:1.
+        resources["ChromeDangerButtonBackground"] = Brush(IsDark ? CA(196, 43, 28, 42) : CA(189, 41, 27, 24));
+        resources["ChromeDangerButtonBorderBrush"] = Brush(IsDark ? CA(196, 43, 28, 92) : CA(189, 41, 27, 72));
+        resources["ChromeDangerButtonHoverBackground"] = Brush(IsDark ? CA(196, 43, 28, 76) : CA(189, 41, 27, 36));
         resources["ChromeDangerButtonHoverBorderBrush"] = Brush(IsDark ? C(239, 98, 87) : C(185, 28, 28));
         resources["ChromeDangerButtonHoverForeground"] = Brush(IsDark ? C(255, 154, 146) : C(153, 27, 27));
         resources["ThemeTextPrimaryBrush"] = Brush(TextPrimary);
@@ -174,7 +184,8 @@ public static class Theme
     /// IsDark/IsGray state (which Refresh() drives before every capture).
     /// </summary>
     public readonly record struct ThemePalette(
-        Color Background, Color Surface, Color Accent, Color TextLine, Color TextMuted);
+        Color Background, Color Surface, Color Accent, Color TextLine, Color TextMuted,
+        Color Danger, Color Success);
 
     // Pure palette builder: same formulas as the P()-based properties above, but
     // parameterized instead of reading the static IsDark/IsGray. Only the ~5 colours a
@@ -188,7 +199,9 @@ public static class Theme
             Surface:    Pick(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246)),
             Accent:     Pick(GraySilver, C(0, 255, 255), C(13, 107, 123)),
             TextLine:   Pick(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26)),
-            TextMuted:  Pick(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96)));
+            TextMuted:  Pick(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96)),
+            Danger:     isDark ? C(255, 70, 100) : DangerInk,
+            Success:    isDark ? C(52, 211, 153) : SuccessInk);
     }
 
     /// <summary>Colour snapshot for a theme mode; System resolves the live OS theme.</summary>

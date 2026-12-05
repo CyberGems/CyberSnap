@@ -28,7 +28,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     // Red wash disc on hover: the light X stays legible over it.
     private static Color CloseHoverWash => EditorColors.IsDark
         ? Color.FromArgb(64, 255, 68, 68)
-        : Color.FromArgb(36, 196, 43, 28);
+        : Color.FromArgb(36, 189, 41, 27);
 
     private readonly List<EditorTabInfo> _tabs = new();
     private readonly List<Rectangle> _tabRects = new();

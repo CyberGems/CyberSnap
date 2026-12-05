@@ -99,4 +99,43 @@ public sealed class LightAccentTests
             Hue(accent) > 180 && Hue(accent) < 200,
             $"the previewed light accent {accent} has hue {Hue(accent):F1}");
     }
+
+    /// <summary>
+    /// The semantic ink on the light face carried the Windows palette too, and
+    /// read far worse than the accent did: the old red measured 4.37:1 and the
+    /// old green only 2.91:1. These keep the replacements readable on every
+    /// light surface a label, a chip or a toast can be painted on.
+    /// </summary>
+    [Theory]
+    [InlineData("danger")]
+    [InlineData("success")]
+    public void TheLightSemanticInkClearsTheContrastOnEveryLightSurface(string token)
+    {
+        var light = Theme.PreviewPalette(Models.AppThemeMode.Light);
+        var color = token == "danger" ? light.Danger : light.Success;
+        var ink = ((byte)color.R, (byte)color.G, (byte)color.B);
+
+        foreach (var (name, surface) in LightSurfaces)
+        {
+            var ratio = Contrast(ink, surface);
+            Assert.True(ratio >= 4.5, $"the light {token} ink is {ratio:F2}:1 on the {name}");
+        }
+    }
+
+    [Fact]
+    public void TheLightSemanticInkKeepsItsMeaning()
+    {
+        // Darkening a colour must not turn it into a different one: the danger
+        // ink stays red, the success ink stays green.
+        var light = Theme.PreviewPalette(Models.AppThemeMode.Light);
+        var danger = ((byte)light.Danger.R, (byte)light.Danger.G, (byte)light.Danger.B);
+        var success = ((byte)light.Success.R, (byte)light.Success.G, (byte)light.Success.B);
+        var dangerRgb = (R: danger.Item1, G: danger.Item2, B: danger.Item3);
+        var successRgb = (R: success.Item1, G: success.Item2, B: success.Item3);
+
+        Assert.InRange(Hue(dangerRgb), 0.0, 15.0);
+        Assert.InRange(Hue(successRgb), 100.0, 160.0);
+        Assert.True(successRgb.G > successRgb.R && successRgb.G > successRgb.B, "the success ink is not green");
+        Assert.True(dangerRgb.R > dangerRgb.G && dangerRgb.R > dangerRgb.B, "the danger ink is not red");
+    }
 }
