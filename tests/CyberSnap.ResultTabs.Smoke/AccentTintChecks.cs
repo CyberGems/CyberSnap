@@ -1,9 +1,11 @@
 using System.IO;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Media;
 using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
+using CyberSnap.UI.Controls;
 
 internal static partial class Program
 {
@@ -53,8 +55,27 @@ internal static partial class Program
                 Assert(Theme.TintId == "violet", "picking a swatch repaints the live accent");
 
                 // The accent has to change with it, which is what the eye sees.
+                var violetTint = CyberSnap.UI.Tints.Resolve("violet");
                 var teal = CyberSnap.UI.Tints.Resolve("teal");
                 Assert(Theme.Accent != teal.Dark, "the painted accent follows the picked tint");
+
+                // The selected theme card's highlight is the most visible element
+                // in the panel and it carried the accent from the moment the card
+                // was built. A tint change has to repaint it, not wait for the
+                // theme itself to be switched.
+                var cards = Descendants<ThemeCard>(window).ToList();
+                var selectedCard = cards.FirstOrDefault(c => c.IsChecked == true)
+                    ?? throw new InvalidOperationException("FAIL: no theme card is selected");
+                var highlight = selectedCard.HighlightBrush as SolidColorBrush;
+                Assert(highlight is not null && highlight.Color == violetTint.Dark,
+                    "the selected theme card repaints its highlight on a tint change");
+
+                var otherTint = CyberSnap.UI.Tints.Resolve("amber");
+                var amber = host.Children.OfType<RadioButton>().First(r => (string?)r.Tag == "amber");
+                amber.IsChecked = true; Pump();
+                var amberHighlight = (selectedCard.HighlightBrush as SolidColorBrush)?.Color;
+                Assert(amberHighlight == otherTint.Dark,
+                    "the highlight follows every tint change, not only the first");
 
                 // Gray is monochrome: the row stays visible but unusable.
                 settings.Settings.ThemeMode = AppThemeMode.Grayscale;
@@ -76,7 +97,7 @@ internal static partial class Program
                 settings.Settings.ThemeMode = AppThemeMode.Light;
                 Theme.SetMode(AppThemeMode.Light);
                 Call(window, "UpdateTintAvailability"); Pump();
-                var lightTint = CyberSnap.UI.Tints.Resolve("violet");
+                var lightTint = CyberSnap.UI.Tints.Resolve("amber");
                 Assert(Theme.Accent == lightTint.Light, "the pale face paints the tint's darkened value");
                 Render(window, renderDirectory, "accent-tint-settings-light.png");
             }
@@ -122,6 +143,17 @@ internal static partial class Program
         finally
         {
             LocalizationService.ApplyCurrentCulture(originalLanguage);
+        }
+    }
+
+    /// <summary>Every descendant of the given type, in visual-tree order.</summary>
+    private static IEnumerable<T> Descendants<T>(DependencyObject root) where T : DependencyObject
+    {
+        for (var i = 0; i < System.Windows.Media.VisualTreeHelper.GetChildrenCount(root); i++)
+        {
+            var child = System.Windows.Media.VisualTreeHelper.GetChild(root, i);
+            if (child is T match) yield return match;
+            foreach (var nested in Descendants<T>(child)) yield return nested;
         }
     }
 }

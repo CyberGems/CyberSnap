@@ -101,8 +101,40 @@ internal sealed class ThemeCard : RadioButton
         Unchecked += (_, _) => UpdateSelectionVisual();
         MouseEnter += (_, _) => UpdateSelectionVisual();
         MouseLeave += (_, _) => UpdateSelectionVisual();
-        Loaded += (_, _) => ApplyDefaultTooltip();
+        Loaded += (_, _) =>
+        {
+            ApplyDefaultTooltip();
+            HookThemeChanges();
+        };
+        Unloaded += (_, _) =>
+        {
+            Theme.ModeChanged -= OnThemeChanged;
+            _themeHooked = false;
+        };
     }
+
+    private bool _themeHooked;
+
+    /// <summary>
+    /// The preview dot and the selection glow both carry the accent, and the
+    /// card only built them once. A tint change therefore left the most visible
+    /// element in Settings showing the previous colour until the theme itself
+    /// was switched. Rebuilding on ModeChanged keeps them in step.
+    /// </summary>
+    private void HookThemeChanges()
+    {
+        if (_themeHooked) return;
+        _themeHooked = true;
+        Theme.ModeChanged += OnThemeChanged;
+    }
+
+    private void OnThemeChanged() => Dispatcher.BeginInvoke(() => Rebuild());
+
+    /// <summary>
+    /// The brush actually painted around the selected card, so a check can see
+    /// the highlight the user sees instead of re-deriving it.
+    /// </summary>
+    internal Brush? HighlightBrush => _card?.BorderBrush;
 
     private static void OnVisualChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
