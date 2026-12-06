@@ -5,7 +5,7 @@ PackageLocale: en-US
 Publisher: CyberGems
 PackageName: CyberSnap
 PackageUrl: https://cybergems.org/apps/cybersnap/
-License: GPL-3.0-or-later
+License: GPL-3.0-only
 LicenseUrl: https://github.com/CyberGems/CyberSnap/blob/main/LICENSE
 Copyright: Copyright (C) 2026 CyberGems
 ShortDescription: All-in-one screen capture and annotation suite for Windows
