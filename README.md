@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/apps/cybersnap/">
+    <img src="https://cybergems.org/featured/cybersnap-en.webp" alt="CyberSnap featured desktop preview" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents

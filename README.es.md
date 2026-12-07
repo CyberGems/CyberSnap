@@ -29,6 +29,12 @@
 
 </div>
 
+<p align="center">
+  <a href="https://cybergems.org/es/apps/cybersnap/">
+    <img src="https://cybergems.org/featured/cybersnap-es.webp" alt="Vista destacada de CyberSnap en escritorio" width="840" />
+  </a>
+</p>
+
 ---
 
 ## 📑 Table of Contents
