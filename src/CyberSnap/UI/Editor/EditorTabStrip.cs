@@ -42,10 +42,14 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     private Rectangle _leftChevronRect;
     private Rectangle _rightChevronRect;
     private readonly System.Windows.Forms.Timer _scrollTimer;
+    private readonly System.Windows.Forms.Timer _hoverRevealTimer;
     private int _scrollFrom;
     private int _scrollTo;
     private DateTime _scrollStart;
     private const int ScrollDurationMs = 220;
+    private int _pendingRevealIndex = -1;
+    private bool _suppressRevealUntilMove;
+    private Point? _revealOrigin;
 
     public event EventHandler<int>? TabSelected;
     public event EventHandler<int>? TabCloseRequested;
@@ -64,6 +68,9 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
         // Browser-style eased glide instead of an instant jump.
         _scrollTimer = new System.Windows.Forms.Timer { Interval = 16 };
         _scrollTimer.Tick += (_, _) => OnScrollTick();
+
+        _hoverRevealTimer = new System.Windows.Forms.Timer { Interval = TabStripHoverReveal.HoverRevealDelayMs };
+        _hoverRevealTimer.Tick += (_, _) => OnHoverRevealTick();
     }
 
     public void SetTabs(IReadOnlyList<EditorTabInfo> tabs)
@@ -73,6 +80,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
         _hoverIndex = -1;
         _hoverCloseIndex = -1;
         _hoverChevron = -1;
+        ResetHoverReveal();
         RecalcLayout();
         Invalidate();
     }
@@ -87,21 +95,43 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     protected override void Dispose(bool disposing)
     {
         if (disposing)
+        {
             _scrollTimer.Dispose();
+            _hoverRevealTimer.Dispose();
+        }
         base.Dispose(disposing);
     }
 
     protected override void OnMouseMove(MouseEventArgs e)
     {
         base.OnMouseMove(e);
+        if (_suppressRevealUntilMove &&
+            (_revealOrigin is null ||
+             Math.Abs(e.X - _revealOrigin.Value.X) >= TabStripHoverReveal.MoveThreshold ||
+             Math.Abs(e.Y - _revealOrigin.Value.Y) >= TabStripHoverReveal.MoveThreshold))
+        {
+            _suppressRevealUntilMove = false;
+            _revealOrigin = null;
+        }
+
         int tab = HitTestTab(e.Location);
         int close = HitTestClose(e.Location);
         int chevron = HitTestChevron(e.Location);
         if (tab != _hoverIndex || close != _hoverCloseIndex || chevron != _hoverChevron)
         {
+            bool tabChanged = tab != _hoverIndex;
             _hoverIndex = tab;
             _hoverCloseIndex = close;
             _hoverChevron = chevron;
+            if (tabChanged)
+            {
+                StopHoverRevealTimer();
+                if (tab >= 0 && _showChevrons && !_suppressRevealUntilMove && !_scrollTimer.Enabled)
+                {
+                    _pendingRevealIndex = tab;
+                    _hoverRevealTimer.Start();
+                }
+            }
             Invalidate();
         }
         Cursor = tab >= 0 || chevron >= 0 ? Cursors.Hand : Cursors.Default;
@@ -110,6 +140,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     protected override void OnMouseLeave(EventArgs e)
     {
         base.OnMouseLeave(e);
+        ResetHoverReveal();
         if (_hoverIndex != -1 || _hoverCloseIndex != -1 || _hoverChevron != -1)
         {
             _hoverIndex = -1;
@@ -245,6 +276,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     protected override void OnMouseWheel(MouseEventArgs e)
     {
         base.OnMouseWheel(e);
+        StopHoverRevealTimer();
         if (_contentWidth <= ViewportWidth) return;
         _scrollX = Math.Clamp(_scrollX - Math.Sign(e.Delta) * 48, 0, MaxScroll);
         RecalcLayout();
@@ -379,11 +411,53 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     private bool CanScrollLeft => _showChevrons && _scrollX > 0;
     private bool CanScrollRight => _showChevrons && _scrollX < MaxScroll;
 
+    private void StopHoverRevealTimer()
+    {
+        _hoverRevealTimer.Stop();
+        _pendingRevealIndex = -1;
+    }
+
+    private void ResetHoverReveal()
+    {
+        StopHoverRevealTimer();
+        _suppressRevealUntilMove = false;
+        _revealOrigin = null;
+    }
+
+    private void OnHoverRevealTick()
+    {
+        _hoverRevealTimer.Stop();
+        int index = _pendingRevealIndex;
+        _pendingRevealIndex = -1;
+        if (index < 0 || index != _hoverIndex || index >= _tabRects.Count)
+            return;
+        if (!_showChevrons || _suppressRevealUntilMove || _scrollTimer.Enabled)
+            return;
+
+        int delta = TabStripHoverReveal.ComputeClippedTabScrollDelta(
+            _tabRects[index].Left,
+            _tabRects[index].Right,
+            ChevronZone,
+            Width - ChevronZone);
+        if (delta == 0)
+            return;
+
+        _suppressRevealUntilMove = true;
+        _revealOrigin = PointToClient(Cursor.Position);
+        AnimateScrollTo(_scrollX + delta);
+    }
+
     private void ScrollByChevron(int direction)
     {
+        StopHoverRevealTimer();
         // One viewport-ish step per click, matching the sibling apps.
         int step = Math.Max((int)(ViewportWidth * 0.65), 160);
-        int target = Math.Clamp(_scrollX + direction * step, 0, MaxScroll);
+        AnimateScrollTo(_scrollX + direction * step);
+    }
+
+    private void AnimateScrollTo(int target)
+    {
+        target = Math.Clamp(target, 0, MaxScroll);
         if (target == _scrollX)
             return;
         _scrollFrom = _scrollX;

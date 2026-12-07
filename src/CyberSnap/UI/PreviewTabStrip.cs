@@ -43,12 +43,16 @@ public sealed class PreviewTabStrip : UserControl
     private readonly Border _leftChevron;
     private readonly Border _rightChevron;
     private readonly DispatcherTimer _scrollTimer;
+    private readonly DispatcherTimer _hoverRevealTimer;
     private double _scrollFrom;
     private double _scrollTo;
     private DateTime _scrollStart;
     private const int ScrollDurationMs = 220;
     private int _hoverIndex = -1;
     private int _hoverCloseIndex = -1;
+    private int _pendingRevealIndex = -1;
+    private bool _suppressRevealUntilMove;
+    private System.Windows.Point? _revealOrigin;
 
     public event EventHandler<int>? TabSelected;
     public event EventHandler<int>? TabCloseRequested;
@@ -123,6 +127,15 @@ public sealed class PreviewTabStrip : UserControl
             Interval = TimeSpan.FromMilliseconds(16)
         };
         _scrollTimer.Tick += OnScrollTick;
+
+        _hoverRevealTimer = new DispatcherTimer
+        {
+            Interval = TimeSpan.FromMilliseconds(TabStripHoverReveal.HoverRevealDelayMs)
+        };
+        _hoverRevealTimer.Tick += OnHoverRevealTick;
+
+        _scroller.PreviewMouseMove += OnScrollerPreviewMouseMove;
+        MouseLeave += (_, _) => ResetHoverReveal();
     }
 
     public void SetTabs(IReadOnlyList<PreviewTabInfo> tabs)
@@ -131,6 +144,7 @@ public sealed class PreviewTabStrip : UserControl
         _tabs.AddRange(tabs);
         _hoverIndex = -1;
         _hoverCloseIndex = -1;
+        ResetHoverReveal();
         Rebuild();
         // The scroll extent is only known after a layout pass, so recheck then.
         Dispatcher.BeginInvoke((Action)UpdateChevrons);
@@ -183,10 +197,67 @@ public sealed class PreviewTabStrip : UserControl
 
     private void ScrollBy(bool forward)
     {
+        StopHoverRevealTimer();
         // One viewport-ish step per click, matching the sibling apps.
         double step = Math.Max(_scroller.ViewportWidth * 0.65, 160);
         double target = Math.Clamp(
             _scroller.HorizontalOffset + (forward ? step : -step), 0, _scroller.ScrollableWidth);
+        AnimateScrollTo(target);
+    }
+
+    private void StopHoverRevealTimer()
+    {
+        _hoverRevealTimer.Stop();
+        _pendingRevealIndex = -1;
+    }
+
+    private void ResetHoverReveal()
+    {
+        StopHoverRevealTimer();
+        _suppressRevealUntilMove = false;
+        _revealOrigin = null;
+    }
+
+    private void OnScrollerPreviewMouseMove(object sender, System.Windows.Input.MouseEventArgs e)
+    {
+        if (!_suppressRevealUntilMove)
+            return;
+
+        var pos = e.GetPosition(_scroller);
+        if (_revealOrigin is null ||
+            Math.Abs(pos.X - _revealOrigin.Value.X) >= TabStripHoverReveal.MoveThreshold ||
+            Math.Abs(pos.Y - _revealOrigin.Value.Y) >= TabStripHoverReveal.MoveThreshold)
+        {
+            _suppressRevealUntilMove = false;
+            _revealOrigin = null;
+        }
+    }
+
+    private void OnHoverRevealTick(object? sender, EventArgs e)
+    {
+        _hoverRevealTimer.Stop();
+        int index = _pendingRevealIndex;
+        _pendingRevealIndex = -1;
+        if (index < 0 || index != _hoverIndex || index >= _host.Children.Count)
+            return;
+        if (_suppressRevealUntilMove || _scrollTimer.IsEnabled || _scroller.ExtentWidth <= _scroller.ViewportWidth + 2)
+            return;
+        if (_host.Children[index] is not FrameworkElement card || !card.IsLoaded)
+            return;
+
+        var rect = card.TransformToAncestor(_scroller)
+            .TransformBounds(new Rect(new System.Windows.Point(0, 0), card.RenderSize));
+        double delta = TabStripHoverReveal.ComputeClippedTabScrollDelta(
+            rect.Left,
+            rect.Right,
+            0,
+            _scroller.ViewportWidth);
+        if (Math.Abs(delta) <= 0.5)
+            return;
+
+        _suppressRevealUntilMove = true;
+        _revealOrigin = Mouse.GetPosition(_scroller);
+        double target = Math.Clamp(_scroller.HorizontalOffset + delta, 0, _scroller.ScrollableWidth);
         AnimateScrollTo(target);
     }
 
@@ -237,6 +308,7 @@ public sealed class PreviewTabStrip : UserControl
 
     private void OnMouseWheel(object sender, MouseWheelEventArgs e)
     {
+        StopHoverRevealTimer();
         if (_scroller.ExtentWidth <= _scroller.ViewportWidth)
             return;
         _scroller.ScrollToHorizontalOffset(_scroller.HorizontalOffset - Math.Sign(e.Delta) * 48);
@@ -362,9 +434,20 @@ public sealed class PreviewTabStrip : UserControl
             _hoverIndex = index;
             if (!tab.Active)
                 card.SetResourceReference(Border.BackgroundProperty, "ThemeBgHoverBrush");
+
+            StopHoverRevealTimer();
+            if (!_suppressRevealUntilMove &&
+                !_scrollTimer.IsEnabled &&
+                _scroller.ExtentWidth > _scroller.ViewportWidth + 2)
+            {
+                _pendingRevealIndex = index;
+                _hoverRevealTimer.Start();
+            }
         };
         card.MouseLeave += (_, _) =>
         {
+            if (_pendingRevealIndex == index)
+                StopHoverRevealTimer();
             if (_hoverIndex == index)
                 _hoverIndex = -1;
             if (!tab.Active)
