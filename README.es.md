@@ -173,7 +173,7 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 - **Búsqueda en Configuración**: Busca desde la barra lateral al abrir Configuración. Ctrl+F vuelve al campo y el clic derecho abre los comandos de edición del tema.
 - **Guía de la bandeja**: El consejo inicial muestra cómo arrastrar el icono desde el área de iconos ocultos hasta la barra de tareas, con una guía estática si las animaciones de Windows están desactivadas.
 - **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. La redacción en alemán, francés, italiano y portugués sigue pendiente de revisión por hablantes nativos. Automático sigue el idioma de visualización de Windows.
-- **4 temas**: CyberSnap, Gris, Claro y Sistema. Gris incluye un damero neutro y colores a juego en el Selector de color y la Regla.
+- **3 temas + Sistema**: CyberSnap, Gris y Claro, más Sistema para seguir a Windows (CyberSnap si está en oscuro, Claro si está en claro). Gris incluye un damero neutro y colores a juego en el Selector de color y la Regla.
 - **Escala de interfaz ajustable**: adapta a cualquier pantalla
 - **Monitores con distintas escalas**: Configuración y Galería se abren centradas en el monitor elegido, y los avisos respetan la posición configurada desde que aparecen
 
