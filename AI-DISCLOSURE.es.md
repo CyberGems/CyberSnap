@@ -8,7 +8,8 @@ las pruebas y los lanzamientos los realiza el mantenedor. La salida de la IA
 se trata como un borrador: cada cambio se lee, se verifica y se commitea de
 forma deliberada. Los mensajes de commit no incluyen firmas automáticas de IA,
 por diseño. Las comprobaciones automatizadas (compilaciones, pruebas y
-convenciones del repositorio) se ejecutan en CI en cada push; complementan,
+convenciones del repositorio) se ejecutan en CI en pushes y pull requests,
+con comprobaciones adicionales para releases e instaladores; complementan,
 pero no sustituyen, la revisión humana.
 
 Esta declaración trata de cómo se construye el software. CyberSnap no incluye
