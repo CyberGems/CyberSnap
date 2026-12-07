@@ -2,6 +2,16 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [Unreleased]
+
+### 🇺🇸 English
+
+- Pending.
+
+### 🇪🇸 Español
+
+- Pendiente.
+
 ## [1.28.0] - 2026-12-03
 
 ### 🇺🇸 English

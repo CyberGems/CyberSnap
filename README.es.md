@@ -37,7 +37,7 @@
 
 ---
 
-## 📑 Table of Contents
+## 📑 Índice
 
 - [👋 Introducción](#-introducción)
 - [🖼️ Capturas](#️-capturas)
@@ -54,7 +54,7 @@
 - [🔗 Ver también](#-ver-también)
 
 <details>
-<summary><strong>🔗 Related links (outside this README)</strong></summary>
+<summary><strong>🔗 Enlaces relacionados (fuera de este README)</strong></summary>
 
 - 🌐 [CyberSnap en la web](https://cybergems.org/es/apps/cybersnap/) — resumen, descarga y guía de SmartScreen
 - 📚 [Documentación y FAQ — Wiki](https://github.com/CyberGems/CyberSnap/wiki/Home-es) — solución de problemas y guías detalladas
@@ -82,7 +82,7 @@ Una captura suele necesitar cuatro herramientas: una para tomarla, otra para ano
 <p align="center">
   <img src="./docs/screenshots/main-es.png" alt="Superposición de captura de CyberSnap con barra flotante de anotaciones, flechas, recuadro, regla y barra de confirmación" />
 </p>
-<p align="center"><em>Superposición de selección y anotaciones en pantalla con flechas, trazo libre, formas, regla en píxeles y controles de confirmación.</em></p>
+<p align="center"><em>Superposición de selección y anotaciones en pantalla con flechas, un recuadro, medidas de regla y controles de confirmación.</em></p>
 
 <p align="center">
   <img src="./docs/screenshots/editor-es.png" alt="Editor de anotaciones de CyberSnap mostrando herramientas laterales, paleta de colores, reglas y anotaciones vectoriales con pasos, resaltado, flecha y texto" />
