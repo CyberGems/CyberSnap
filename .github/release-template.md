@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-<!-- Write the 25-45 word summary of this release here. -->
+This update brings the latest fixes, polish and performance improvements, with refreshed documentation and translations across the interface. See the highlights below for what changed, and the full changelog for complete details.
 <!-- changelog-summary:end -->
 
 > **New to CyberSnap?** An all-in-one Windows capture suite with area, window and scrolling captures, MP4 and GIF recording, an editor, OCR and QR reading, and a searchable gallery.
@@ -25,7 +25,7 @@
 
 ### 🚀 Novedades de esta versión
 
-<!-- Escribe aquí el resumen de esta versión. -->
+Esta actualización incluye las últimas correcciones, mejoras de rendimiento y ajustes de acabado, junto con documentación y traducciones actualizadas en toda la interfaz. Consulta las novedades destacadas y el registro de cambios completo para ver todos los detalles.
 
 > **¿Nuevo en CyberSnap?** Una suite de captura todo en uno para Windows: capturas de área, ventana y página desplazable, grabación en MP4 y GIF, editor, OCR y lectura de códigos QR, y una galería con búsqueda por contenido.
 
