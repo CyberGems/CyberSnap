@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/License-GPL--3.0-1F2428.svg?style=flat-square&color=334155" alt="License" />&nbsp;
+  <img src="https://img.shields.io/badge/License-GPL--3.0--only-1F2428.svg?style=flat-square&color=334155" alt="License" />&nbsp;
   <img src="https://img.shields.io/badge/Platform-Windows_10%2F11-1F2428.svg?style=flat-square&color=334155" alt="Platform" />&nbsp;
   <img src="https://img.shields.io/badge/.NET-10-1F2428.svg?style=flat-square&logo=dotnet&logoColor=white&color=334155" alt=".NET" />&nbsp;
   <a href="https://github.com/CyberGems/CyberSnap/wiki"><img src="https://img.shields.io/badge/Wiki-Documentation-1F2428?style=flat-square&logo=gitbook&logoColor=white&color=334155" alt="Wiki" /></a>&nbsp;
@@ -69,7 +69,7 @@
 
 A screenshot usually takes four tools: one to grab it, one to annotate it, one to read the text inside it and one to upload it. CyberSnap does all of that in a single window. Capture an area, a window, the full screen, a long scrolling page or the same region as last time, and record MP4 or GIF when a still is not enough. Annotate on the overlay or open the full editor for shapes, text, rulers and frames. OCR pulls text out of the image and translates it, QR reads codes, Zoom magnifies the screen under the pointer so you can capture a region of the enlarged view, Pin keeps a reference on top of your work and the color picker reads any pixel. Past captures land in a local gallery you can search by the words inside them, and can go straight to FTP, SFTP, S3, ImgBB, Imgur, a webhook or CyberSnap Share. Built with **.NET 10** and **WPF**.
 
-*Free and open source (GPLv3): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
+*Free and open source (GPL-3.0-only): no ads, no tracking, no telemetry and no analytics SDK. Just enjoy it.*
 
 
 - **Privacy:** see [PRIVACY.md](PRIVACY.md). CyberSnap does not send your data anywhere by itself. The only automatic connections are listed there, and none of them carries personal data.
@@ -174,7 +174,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 ### 🎨 Customization
 - **Settings Search**: Search from the sidebar as soon as Settings opens. Ctrl+F returns to the field; right-click opens the themed editing commands.
 - **Tray Guidance**: The first-run tip demonstrates dragging the icon from the overflow area onto the taskbar, with a static guide when Windows animations are disabled.
-- **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. Auto follows the Windows display language.
+- **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. German, French, Italian and Portuguese wording still awaits native-speaker review. Auto follows the Windows display language.
 - **4 Themes**: CyberSnap, Gray, Light, and System. Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
 - **Adjustable UI Scale**: Adapt to any display
 - **Mixed-DPI Monitors**: Settings and Gallery open centered on the selected monitor, and notifications use the configured position from their first appearance
@@ -408,7 +408,7 @@ Enjoying **CyberSnap**? Leave a ⭐ on GitHub to support development and help ot
 
 ## 📄 License
 
-CyberSnap is distributed under the terms of the GNU General Public License v3.0. See [`LICENSE`](LICENSE) for the full license text.
+CyberSnap is distributed under the GNU General Public License v3.0 only (SPDX: `GPL-3.0-only`). See [`LICENSE`](LICENSE) for the full license text.
 
 This project uses AI coding assistants. See [AI disclosure](AI-DISCLOSURE.md).
 

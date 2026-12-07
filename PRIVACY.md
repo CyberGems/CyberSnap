@@ -12,7 +12,7 @@ These are all the connections CyberSnap makes by itself. None of them sends your
 |---|---|---|---|
 | On startup, when enabled | `api.github.com/repos/CyberGems/CyberSnap/releases/latest` | Check for a newer version | `AutoCheckForUpdates` |
 
-Translations contact `translation.googleapis.com` with `api.mymemory.translated.net` as fallback. Uploads go to the provider you choose (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP or a webhook). You can also download OCR languages from within the app.
+Translations contact `translation.googleapis.com` with `api.mymemory.translated.net` as fallback. Uploads go to the provider you choose (CyberSnap Share, ImgBB, Imgur, S3, FTP/SFTP or a webhook). OCR uses the recognizer languages installed in Windows; CyberSnap does not download language packs. If a language is missing, install the corresponding language feature from Windows Settings.
 
 If you use **CyberSnap Share**, the app sends the screenshot you share to the server to create a link. On the official CyberGems service, the link expires after 48 hours. Until then, anyone with the link can view the image. If you choose a different upload provider, its own access and retention rules apply.
 

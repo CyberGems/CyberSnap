@@ -14,7 +14,7 @@
 </p>
 
 <p align="center">
-  <img src="https://img.shields.io/badge/Licencia-GPL--3.0-1F2428.svg?style=flat-square&color=334155" alt="Licencia" />&nbsp;
+  <img src="https://img.shields.io/badge/Licencia-GPL--3.0--only-1F2428.svg?style=flat-square&color=334155" alt="Licencia" />&nbsp;
   <img src="https://img.shields.io/badge/Plataforma-Windows_10%2F11-1F2428.svg?style=flat-square&color=334155" alt="Plataforma" />&nbsp;
   <img src="https://img.shields.io/badge/.NET-10-1F2428.svg?style=flat-square&logo=dotnet&logoColor=white&color=334155" alt=".NET" />&nbsp;
   <a href="https://github.com/CyberGems/CyberSnap/wiki/Home-es"><img src="https://img.shields.io/badge/Wiki-Documentaci%C3%B3n-1F2428?style=flat-square&logo=gitbook&logoColor=white&color=334155" alt="Wiki" /></a>&nbsp;
@@ -69,7 +69,7 @@
 
 Una captura suele necesitar cuatro herramientas: una para tomarla, otra para anotarla, otra para leer el texto que contiene y otra para subirla. CyberSnap hace todo eso en una sola ventana. Captura un área, una ventana, la pantalla completa, una página larga con desplazamiento o la misma región que la última vez, y graba MP4 o GIF cuando una imagen no basta. Anota sobre el overlay o abre el editor completo para formas, texto, reglas y marcos. El OCR extrae el texto de la imagen y lo traduce, el QR lee códigos, Zoom amplía la pantalla bajo el puntero para que captures una región de la vista aumentada, Pin mantiene una referencia sobre tu trabajo y el selector de color lee cualquier píxel. Las capturas anteriores van a una galería local que puedes buscar por las palabras que contienen, y pueden salir directas a FTP, SFTP, S3, ImgBB, Imgur, un webhook o CyberSnap Share. Construido con **.NET 10** y **WPF**.
 
-*Gratuito y de código abierto (GPLv3): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
+*Gratuito y de código abierto (GPL-3.0-only): sin anuncios, sin rastreo, sin telemetría y sin SDK de analítica. Solo disfrútalo.*
 
 - **Privacidad:** consulta [PRIVACY.es.md](PRIVACY.es.md). CyberSnap no envía tus datos por su cuenta. Las únicas conexiones automáticas están listadas ahí y ninguna contiene datos personales.
 
@@ -172,7 +172,7 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 ### 🎨 Personalización
 - **Búsqueda en Configuración**: Busca desde la barra lateral al abrir Configuración. Ctrl+F vuelve al campo y el clic derecho abre los comandos de edición del tema.
 - **Guía de la bandeja**: El consejo inicial muestra cómo arrastrar el icono desde el área de iconos ocultos hasta la barra de tareas, con una guía estática si las animaciones de Windows están desactivadas.
-- **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. Automático sigue el idioma de visualización de Windows.
+- **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. La redacción en alemán, francés, italiano y portugués sigue pendiente de revisión por hablantes nativos. Automático sigue el idioma de visualización de Windows.
 - **4 temas**: CyberSnap, Gris, Claro y Sistema. Gris incluye un damero neutro y colores a juego en el Selector de color y la Regla.
 - **Escala de interfaz ajustable**: adapta a cualquier pantalla
 - **Monitores con distintas escalas**: Configuración y Galería se abren centradas en el monitor elegido, y los avisos respetan la posición configurada desde que aparecen
@@ -406,7 +406,7 @@ Para la referencia completa de atajos, consulta la [wiki de Atajos de teclado](h
 
 ## 📄 Licencia
 
-CyberSnap se distribuye bajo los términos de la Licencia Pública General GNU v3.0. Consulta [`LICENSE`](LICENSE) para el texto completo de la licencia.
+CyberSnap se distribuye bajo la Licencia Pública General GNU v3.0 únicamente (SPDX: `GPL-3.0-only`). Consulta [`LICENSE`](LICENSE) para el texto completo.
 
 Este proyecto usa asistentes de programación con IA. Consulta la [declaración de uso de IA](AI-DISCLOSURE.es.md).
 
