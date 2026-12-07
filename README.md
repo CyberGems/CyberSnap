@@ -86,9 +86,9 @@ A screenshot usually takes four tools: one to grab it, one to annotate it, one t
 <p align="center"><em>On-screen region selection and annotation overlay with arrows, freehand strokes, shapes, ruler measurements and quick confirmation controls.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/ocr-en.png" alt="CyberSnap OCR extraction window with image preview, editable recognized text and inline translation panel" />
+  <img src="./docs/screenshots/editor-en.png" alt="CyberSnap Annotations Editor showing left tool palette, color swatches, rulers, and vector annotations with numbered steps, highlight, arrow, and text" />
 </p>
-<p align="center"><em>OCR extraction window showing captured preview, editable recognized text, search box and inline translation controls.</em></p>
+<p align="center"><em>Full Annotations Editor with vector shapes, arrows, highlights, numbered steps, text callouts, rulers, and export tools.</em></p>
 
 See the full screenshot gallery on [cybergems.org](https://cybergems.org/apps/cybersnap#screenshots).
 

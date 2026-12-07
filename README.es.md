@@ -85,9 +85,9 @@ Una captura suele necesitar cuatro herramientas: una para tomarla, otra para ano
 <p align="center"><em>Superposición de selección y anotaciones en pantalla con flechas, trazo libre, formas, regla en píxeles y controles de confirmación.</em></p>
 
 <p align="center">
-  <img src="./docs/screenshots/ocr-es.png" alt="Ventana de extracción OCR de CyberSnap con vista previa, texto reconocido editable y panel integrado de traducción" />
+  <img src="./docs/screenshots/editor-es.png" alt="Editor de anotaciones de CyberSnap mostrando herramientas laterales, paleta de colores, reglas y anotaciones vectoriales con pasos, resaltado, flecha y texto" />
 </p>
-<p align="center"><em>Ventana de extracción OCR con vista previa de la captura, texto reconocido editable, buscador y controles integrados de traducción.</em></p>
+<p align="center"><em>Editor de anotaciones completo con formas vectoriales, flechas, resaltado, pasos numerados, etiquetas de texto, reglas y opciones de exportación.</em></p>
 
 Consulta la galería completa de capturas en [cybergems.org](https://cybergems.org/es/apps/cybersnap#capturas).
 
