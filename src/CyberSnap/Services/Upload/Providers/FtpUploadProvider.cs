@@ -71,7 +71,7 @@ internal sealed class FtpUploadProvider : IImageUploadProvider
                     : fileName;
                 remotePath = CustomUploadHelpers.CombineRemotePath(remoteDir, name);
 
-                if (config.UniqueSuffixOnCollision && !config.OverwriteOnCollision)
+                if (config.UniqueSuffixOnCollision)
                 {
                     if (await client.FileExists(remotePath, cancellationToken).ConfigureAwait(false))
                     {
@@ -92,9 +92,7 @@ internal sealed class FtpUploadProvider : IImageUploadProvider
                 var status = await client.UploadStream(
                     imageStream,
                     remotePath,
-                    config.OverwriteOnCollision || config.UniqueSuffixOnCollision
-                        ? FtpRemoteExists.Overwrite
-                        : FtpRemoteExists.Skip,
+                    FtpRemoteExists.Overwrite,
                     createRemoteDir: config.AutoCreateRemoteDirectory,
                     token: cancellationToken).ConfigureAwait(false);
 

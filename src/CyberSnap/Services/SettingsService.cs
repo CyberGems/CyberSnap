@@ -860,8 +860,6 @@ public sealed class SettingsService : IDisposable
             settings.UploadMinIntervalMs = 3000;
         if (settings.UploadDailyCapOotb < 0)
             settings.UploadDailyCapOotb = 50;
-        if (settings.UploadHttpTimeoutSeconds is < 15 or > 600)
-            settings.UploadHttpTimeoutSeconds = 120;
 
         // Editor tool bindings are never rewritten, so bare F1 stays a normal tool key
         // (Pick). The one exception is Ctrl+F1: About resolves it before tool and view

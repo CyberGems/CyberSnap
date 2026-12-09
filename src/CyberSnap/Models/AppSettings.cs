@@ -494,10 +494,8 @@ public sealed class AppSettings
     public int UploadMinIntervalMs { get; set; } = 3000;
     /// <summary>Soft daily cap for OOTB (shared) credentials only; 0 = disabled. Custom keys unlimited.</summary>
     public int UploadDailyCapOotb { get; set; } = 50;
-    public int UploadHttpTimeoutSeconds { get; set; } = 120;
     public bool UploadOpenUrlAfterSuccess { get; set; }
     public bool UploadSuppressThirdPartyConfirm { get; set; }
-    public bool UploadOverwriteOnCollision { get; set; } = true;
     public bool UploadUniqueSuffixOnCollision { get; set; }
     public bool UploadAutoCreateRemoteDirectory { get; set; } = true;
     public string UploadCustomHost { get; set; } = "";

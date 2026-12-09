@@ -105,7 +105,7 @@ internal sealed class SftpUploadProvider : IImageUploadProvider
 
                     progress?.Report(new UploadProgress(0.4, LocalizationService.Translate("Uploading…")));
                     imageStream.Position = 0;
-                    client.UploadFile(imageStream, remotePath, canOverride: config.OverwriteOnCollision || config.UniqueSuffixOnCollision);
+                    client.UploadFile(imageStream, remotePath, canOverride: true);
                     break;
                 }
 
