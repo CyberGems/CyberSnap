@@ -366,6 +366,10 @@ public sealed class SettingsService : IDisposable
 
     internal void RefreshPreviewPreferences()
     {
+        // SettingsChanged is static, so a save from any other instance can reach this one.
+        // Flush first: reading the file while a preview change is still pending would put
+        // the older values back and undo what the user just chose.
+        FlushPendingWrites();
         var current = LoadStatic(_settingsPath);
         if (current is not null)
         {
@@ -377,6 +381,7 @@ public sealed class SettingsService : IDisposable
 
     internal void RefreshCursorCapturePreferences()
     {
+        FlushPendingWrites();
         var current = LoadStatic(_settingsPath);
         if (current is null) return;
         Settings.ShowCursor = current.ShowCursor;
@@ -573,6 +578,10 @@ public sealed class SettingsService : IDisposable
         if (wrote)
         {
             _settingsDirty = false;
+            // Keep the shared read cache in step with the file we just wrote. Another
+            // instance may have cached an older snapshot, and a refresh would then
+            // bring those older values back.
+            CacheSettings(_settingsPath, Settings);
             SettingsWritten?.Invoke();
         }
     }
