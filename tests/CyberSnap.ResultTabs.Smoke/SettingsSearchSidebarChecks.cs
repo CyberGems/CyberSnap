@@ -1,4 +1,3 @@
-using System.Collections;
 using System.IO;
 using System.Reflection;
 using System.Windows;
@@ -112,32 +111,19 @@ internal static partial class Program
     /// <summary>
     /// Fails when a Settings search entry cannot reach a control. A catalog entry that
     /// names a removed or renamed control stays in the results but leads nowhere, which
-    /// is how the screenshot-styling entries broke. Catalog entries without a resolver
-    /// key must be covered by a discovered panel entry with the same visible label.
+    /// is how the screenshot-styling entries broke. Every catalog entry must have a
+    /// resolver key. Pages are materialized on demand, so a resolved control may sit
+    /// outside the current visual tree: a non-null control is the contract. It exists
+    /// and can be reached after navigation.
     /// </summary>
     private static void CheckEverySearchEntryHasAControl(Window window, string language)
     {
-        var index = ((IEnumerable)Field(window, "_searchIndex")).Cast<object>().ToList();
-        Assert(index.Count > 0, $"search index is built ({language})");
-
         foreach (var page in SettingsSchemaCatalog.Pages)
         foreach (var section in page.Sections)
         foreach (var setting in section.Items)
         {
             var key = setting.BindingPath ?? setting.Key;
-            var resolved = Call(window, "FindSettingControl", key) as FrameworkElement;
-            // Pages are materialized on demand, so a resolved control may sit outside the
-            // current visual tree. A non-null control is the contract: it exists and can be
-            // reached after navigation.
-            var reachesControl = resolved != null;
-            if (!reachesControl)
-            {
-                var label = LocalizationService.Translate(setting.Label);
-                reachesControl = index.Any(entry =>
-                    string.Equals(Property(entry, "MatchText") as string, label, StringComparison.Ordinal) &&
-                    Property(entry, "TargetElement") is FrameworkElement);
-            }
-            Assert(reachesControl,
+            Assert(Call(window, "FindSettingControl", key) is FrameworkElement,
                 $"search entry leads to a control: {page.Key}/{setting.Key} -> {key} ({language})");
         }
     }
