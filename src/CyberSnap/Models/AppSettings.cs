@@ -273,7 +273,6 @@ public sealed class AppSettings
     public uint OcrHotkeyModifiers { get; set; }
     public uint OcrHotkeyKey { get; set; }
     public string OcrLanguageTag { get; set; } = "auto";
-    public int OcrModelQuality { get; set; } // 0 = Fast (~1 MB), 1 = Standard (~4 MB)
     public string OcrDefaultTranslateFrom { get; set; } = "auto";
     public string OcrDefaultTranslateTo { get; set; } = "auto";
     /// <summary>Copy recognized OCR text automatically.</summary>
@@ -302,7 +301,6 @@ public sealed class AppSettings
 
     public bool OcrTranslationPanelExpanded { get; set; }
     public string? GoogleTranslateApiKey { get; set; }
-    public bool TranslationRuntimeInstalled { get; set; }
     public int TranslationModel { get; set; } = 3; // 1 = Google, 3 = MyMemory (free web)
     public bool AnnotationStrokeShadow { get; set; } = true;
     public float StrokeWidth { get; set; } = 6f;
@@ -567,9 +565,6 @@ public sealed class AppSettings
     public bool AskForFileNameOnSave { get; set; }
     public string FileNameTemplate { get; set; } = Helpers.FileNameTemplate.DefaultTemplate;
     public CaptureImageFormat CaptureImageFormat { get; set; } = CaptureImageFormat.Png;
-    public bool StyleScreenshots { get; set; }
-    public bool AddScreenshotShadow { get; set; }
-    public bool AddScreenshotStroke { get; set; }
     public int CaptureMaxLongEdge { get; set; }
     public string SaveDirectory { get; set; } = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "CyberSnap");
@@ -610,7 +605,6 @@ public sealed class AppSettings
     public bool ShowCrosshairGuides { get; set; }
     public bool ShowToolBanners { get; set; } = true;
     public bool ConfirmBeforeExit { get; set; } = true;
-    public bool HasSeenCaptureBanner { get; set; }
     /// <summary>True after the capture-mode quick-start bubble has been shown and dismissed once.</summary>
     public bool HasSeenQuickStartGuide { get; set; }
     /// <summary>True after the first-run “pin tray icon” tip has been dismissed.</summary>
@@ -628,7 +622,6 @@ public sealed class AppSettings
     public bool OverlayCaptureAllMonitors { get; set; } = true;
     public bool DetectWindows { get; set; } = true;
     public bool ConfirmRegionBeforeCapture { get; set; } = true;
-    public bool CompressHistory { get; set; }
     public int JpegQuality { get; set; } = 85;
     public bool HasCompletedSetup { get; set; }
     public ToastPosition ToastPosition { get; set; } = ToastPosition.TopCenter;
@@ -679,7 +672,6 @@ public sealed class AppSettings
     public bool ShowImageSearchBar { get; set; } = true;
     /// <summary>Gallery date groups collapsed by the user, as yyyy-MM-dd keys.</summary>
     public List<string> CollapsedHistoryDates { get; set; } = new();
-    public bool ShowAutoPrune { get; set; }
     public bool ImageSearchExactMatch { get; set; }
     public bool AutoIndexImages { get; set; } = false;
     public int HistoryCategoryFilter { get; set; } = 0; // 0=All (default)
@@ -703,7 +695,6 @@ public sealed class AppSettings
     public string QuietHoursEnd { get; set; } = "07:00";
     // Toasts always dismiss with a fade-out; this only controls how long that fade takes.
     public double ToastFadeOutSeconds { get; set; } = 1.0;
-    public bool AutoPinPreviews { get; set; }
     /// <summary>Action when left-clicking the toast capture preview (not the action buttons).</summary>
     public ToastPreviewClickAction ToastPreviewClickAction { get; set; } = ToastPreviewClickAction.OpenInEditor;
     public ToastButtonLayoutSettings ToastButtons { get; set; } = new();

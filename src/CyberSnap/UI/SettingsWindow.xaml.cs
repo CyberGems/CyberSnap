@@ -1159,12 +1159,10 @@ public partial class SettingsWindow : Window
             value =>
             {
                 CaptureFormatCombo.SelectedIndex = (int)value;
-                _historyService.CaptureImageFormat = value;
                 UpdateCaptureFormatControls();
             },
             () =>
             {
-                _historyService.CaptureImageFormat = selected;
                 UpdateCaptureFormatControls();
             });
     }
@@ -1193,12 +1191,10 @@ public partial class SettingsWindow : Window
                     >= 75 => 3,
                     _ => 4
                 };
-                _historyService.JpegQuality = value;
             },
             () =>
             {
                 JpegQualityCombo.SelectedIndex = selectedIndex;
-                _historyService.JpegQuality = quality;
             });
     }
 

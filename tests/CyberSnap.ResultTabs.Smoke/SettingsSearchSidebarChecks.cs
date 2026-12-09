@@ -1,8 +1,10 @@
+using System.Collections;
 using System.IO;
 using System.Reflection;
 using System.Windows;
 using System.Windows.Controls;
 using System.Windows.Input;
+using CyberSnap.AppModel.Settings;
 using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
@@ -35,6 +37,7 @@ internal static partial class Program
                     window.Show(); Pump();
                     Assert(LocalizationService.CurrentLanguageCode == language && Theme.IsGray == (theme == AppThemeMode.Grayscale)
                         && Theme.IsDark == (theme != AppThemeMode.Light), "fixture applies the requested language and theme");
+                    CheckEverySearchEntryHasAControl(window, language);
                     var box = Element<TextBox>(window, "SettingsSearchBox");
                     Assert(box.IsKeyboardFocused, "opening settings focuses sidebar search after centering");
                     var sidebar = Element<Border>(window, "SettingsSidebar");
@@ -103,6 +106,39 @@ internal static partial class Program
             UiScale.Set(originalScale);
             Theme.SetMode(AppThemeMode.Dark);
             LocalizationService.ApplyCurrentCulture(originalLanguage);
+        }
+    }
+
+    /// <summary>
+    /// Fails when a Settings search entry cannot reach a control. A catalog entry that
+    /// names a removed or renamed control stays in the results but leads nowhere, which
+    /// is how the screenshot-styling entries broke. Catalog entries without a resolver
+    /// key must be covered by a discovered panel entry with the same visible label.
+    /// </summary>
+    private static void CheckEverySearchEntryHasAControl(Window window, string language)
+    {
+        var index = ((IEnumerable)Field(window, "_searchIndex")).Cast<object>().ToList();
+        Assert(index.Count > 0, $"search index is built ({language})");
+
+        foreach (var page in SettingsSchemaCatalog.Pages)
+        foreach (var section in page.Sections)
+        foreach (var setting in section.Items)
+        {
+            var key = setting.BindingPath ?? setting.Key;
+            var resolved = Call(window, "FindSettingControl", key) as FrameworkElement;
+            // Pages are materialized on demand, so a resolved control may sit outside the
+            // current visual tree. A non-null control is the contract: it exists and can be
+            // reached after navigation.
+            var reachesControl = resolved != null;
+            if (!reachesControl)
+            {
+                var label = LocalizationService.Translate(setting.Label);
+                reachesControl = index.Any(entry =>
+                    string.Equals(Property(entry, "MatchText") as string, label, StringComparison.Ordinal) &&
+                    Property(entry, "TargetElement") is FrameworkElement);
+            }
+            Assert(reachesControl,
+                $"search entry leads to a control: {page.Key}/{setting.Key} -> {key} ({language})");
         }
     }
 }

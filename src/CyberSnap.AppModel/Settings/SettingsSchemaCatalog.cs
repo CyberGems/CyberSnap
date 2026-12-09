@@ -72,15 +72,6 @@ public static class SettingsSchemaCatalog
                         new SettingDefinition("jpeg_quality", "JPG quality", SettingsValueKind.Number, "JPEG compression quality for image captures.", "JpegQuality"),
                         new SettingDefinition("capture_max_long_edge", "Max image size", SettingsValueKind.Number, "Resize oversized captures so the longest edge stays within this limit.", "CaptureMaxLongEdge"),
                     ]),
-                new SettingsSectionDefinition(
-                    "screenshot_style",
-                    "Screenshot styling",
-                    "Optional post-processing applied to image captures.",
-                    [
-                        new SettingDefinition("style_screenshots", "Style screenshots", SettingsValueKind.Toggle, "Enable decorative styling for saved captures.", "StyleScreenshots"),
-                        new SettingDefinition("shadow", "Add screenshot shadow", SettingsValueKind.Toggle, "Apply a soft shadow to styled screenshots.", "AddScreenshotShadow"),
-                        new SettingDefinition("stroke", "Add screenshot stroke", SettingsValueKind.Toggle, "Apply a stroke to styled screenshots.", "AddScreenshotStroke"),
-                    ]),
             ]),
         new(
             "recording",
@@ -178,7 +169,6 @@ public static class SettingsSchemaCatalog
                     [
                         new SettingDefinition("save_history", "Save captures to Gallery", SettingsValueKind.Toggle, "When enabled, captures saved to your save folder are listed in the Gallery.", "SaveHistory"),
                         new SettingDefinition("history_retention", "Auto-delete old captures", SettingsValueKind.Choice, "Automatically removes old items from the Gallery.", "HistoryRetention"),
-                        new SettingDefinition("compress_history", "Compress gallery images", SettingsValueKind.Toggle, "Prefer compressed gallery image formats where applicable.", "CompressHistory"),
                         new SettingDefinition("history_click_action", "Thumbnail click action", SettingsValueKind.Choice, "Action performed when clicking a capture thumbnail in the Gallery.", "HistoryClickAction",
                         [
                             new("open_in_editor", "Open in editor"),
@@ -193,7 +183,6 @@ public static class SettingsSchemaCatalog
                     [
                         new SettingDefinition("auto_index_images", "Auto-index images", SettingsValueKind.Toggle, "Continuously index images for Gallery search.", "AutoIndexImages"),
                         new SettingDefinition("show_image_search", "Show image search bar", SettingsValueKind.Toggle, "Display the image-search UI inside the Gallery.", "ShowImageSearchBar"),
-                        new SettingDefinition("search_sources", "Search sources", SettingsValueKind.Choice, "Sources used by Gallery search.", "ImageSearchSources"),
                     ]),
             ]),
         new(

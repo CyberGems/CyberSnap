@@ -73,6 +73,8 @@ jobs:
         run: dotnet build tests/CyberSnap.ResultTabs.Smoke --configuration Release
       - name: Check tray tooltip format
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --tray-tooltip-only
+      - name: Check every Settings search entry leads to a control
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --settings-search-only
       - name: Check preview backgrounds, hotkey scopes, confirmation, Pin formats and Zoom help
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --capture-tool-regressions-only
       - name: Check outline output through real preview completion

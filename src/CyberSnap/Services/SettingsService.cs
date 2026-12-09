@@ -770,9 +770,6 @@ public sealed class SettingsService : IDisposable
         settings.OpenWithApps = NormalizeOpenWithApps(settings.OpenWithApps);
         SensitiveSettingsProtection.Unprotect(settings);
 
-        if (settings.CompressHistory && settings.CaptureImageFormat == CaptureImageFormat.Png)
-            settings.CaptureImageFormat = CaptureImageFormat.Jpeg;
-
         if (string.Equals(settings.FileNameTemplate, Helpers.FileNameTemplate.LegacyDefaultTemplate, StringComparison.Ordinal))
             settings.FileNameTemplate = Helpers.FileNameTemplate.DefaultTemplate;
 
