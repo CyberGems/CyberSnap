@@ -62,49 +62,41 @@ internal sealed class FtpUploadProvider : IImageUploadProvider
                     .ConfigureAwait(false);
             }
 
-            var attempt = 0;
-            string remotePath;
-            while (true)
+            var name = config.UniqueSuffixOnCollision
+                ? await CustomUploadHelpers.PickAvailableFileNameAsync(
+                        fileName,
+                        CustomUploadHelpers.MaxUniqueNameAttempts,
+                        candidate => client.FileExists(
+                            CustomUploadHelpers.CombineRemotePath(remoteDir, candidate),
+                            cancellationToken))
+                    .ConfigureAwait(false)
+                : fileName;
+
+            if (name is null)
             {
-                var name = config.UniqueSuffixOnCollision
-                    ? CustomUploadHelpers.WithUniqueSuffix(fileName, attempt)
-                    : fileName;
-                remotePath = CustomUploadHelpers.CombineRemotePath(remoteDir, name);
+                return UploadResult.Fail(
+                    Kind,
+                    UploadErrorKind.HostRejected,
+                    LocalizationService.Translate("Upload failed"));
+            }
 
-                if (config.UniqueSuffixOnCollision)
-                {
-                    if (await client.FileExists(remotePath, cancellationToken).ConfigureAwait(false))
-                    {
-                        attempt++;
-                        if (attempt > 50)
-                        {
-                            return UploadResult.Fail(
-                                Kind,
-                                UploadErrorKind.HostRejected,
-                                LocalizationService.Translate("Upload failed"));
-                        }
-                        continue;
-                    }
-                }
+            var remotePath = CustomUploadHelpers.CombineRemotePath(remoteDir, name);
 
-                progress?.Report(new UploadProgress(0.4, LocalizationService.Translate("Uploading…")));
-                imageStream.Position = 0;
-                var status = await client.UploadStream(
-                    imageStream,
-                    remotePath,
-                    FtpRemoteExists.Overwrite,
-                    createRemoteDir: config.AutoCreateRemoteDirectory,
-                    token: cancellationToken).ConfigureAwait(false);
+            progress?.Report(new UploadProgress(0.4, LocalizationService.Translate("Uploading…")));
+            imageStream.Position = 0;
+            var status = await client.UploadStream(
+                imageStream,
+                remotePath,
+                FtpRemoteExists.Overwrite,
+                createRemoteDir: config.AutoCreateRemoteDirectory,
+                token: cancellationToken).ConfigureAwait(false);
 
-                if (status is FtpStatus.Failed)
-                {
-                    return UploadResult.Fail(
-                        Kind,
-                        UploadErrorKind.HostRejected,
-                        LocalizationService.Translate("Upload failed"));
-                }
-
-                break;
+            if (status is FtpStatus.Failed)
+            {
+                return UploadResult.Fail(
+                    Kind,
+                    UploadErrorKind.HostRejected,
+                    LocalizationService.Translate("Upload failed"));
             }
 
             progress?.Report(new UploadProgress(1.0, LocalizationService.Translate("Uploaded")));

@@ -5,6 +5,8 @@ namespace CyberSnap.Services.Upload.Providers;
 
 internal static class CustomUploadHelpers
 {
+    public const int MaxUniqueNameAttempts = 50;
+
     public static string CombinePublicUrl(string? urlBase, string fileName, string? keyPrefix = null)
     {
         if (string.IsNullOrWhiteSpace(urlBase))
@@ -35,6 +37,29 @@ internal static class CustomUploadHelpers
         var ext = Path.GetExtension(fileName);
         var stem = Path.GetFileNameWithoutExtension(fileName);
         return $"{stem}-{attempt}{ext}";
+    }
+
+    /// <summary>
+    /// Returns the first candidate name that <paramref name="existsAsync"/> reports as free.
+    /// Attempt 0 keeps the original name; later attempts add a numeric suffix.
+    /// Returns null when every attempt collides.
+    /// </summary>
+    public static async Task<string?> PickAvailableFileNameAsync(
+        string fileName,
+        int maxAttempts,
+        Func<string, Task<bool>> existsAsync)
+    {
+        ArgumentOutOfRangeException.ThrowIfLessThan(maxAttempts, 1);
+        ArgumentNullException.ThrowIfNull(existsAsync);
+
+        for (var attempt = 0; attempt < maxAttempts; attempt++)
+        {
+            var candidate = WithUniqueSuffix(fileName, attempt);
+            if (!await existsAsync(candidate).ConfigureAwait(false))
+                return candidate;
+        }
+
+        return null;
     }
 
     public static UploadResult SuccessPathOrUrl(
