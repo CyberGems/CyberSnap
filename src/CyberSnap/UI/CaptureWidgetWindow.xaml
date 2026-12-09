@@ -144,7 +144,9 @@
                                                FontFamily="Segoe UI Variable Display"/>
                                 </StackPanel>
                             </Button>
+                            <!-- Matches WidgetMoreButton beside it, so the header reads as one row. -->
                             <Button x:Name="UpdateLed" Style="{StaticResource UpdateNoticeButtonStyle}"
+                                    Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center"
                                     Visibility="Collapsed" Click="UpdateNotice_Click"/>
                         </StackPanel>

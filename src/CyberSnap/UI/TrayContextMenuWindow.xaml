@@ -265,7 +265,9 @@
                                        Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
                         </StackPanel>
                     </Border>
+                    <!-- Matches the 24px header buttons (⋯, X) beside it. -->
                     <Button x:Name="UpdateLed" Style="{StaticResource UpdateNoticeButtonStyle}"
+                                    Width="24" Height="24"
                                     Margin="4,0,0,0" VerticalAlignment="Center"
                                     Visibility="Collapsed" Click="UpdateNotice_Click"/>
                 </StackPanel>

@@ -504,8 +504,13 @@ public partial class CaptureWidgetWindow : Window
         try
         {
             var lang = _settings.InterfaceLanguage;
-            bool updateAvailable = (System.Windows.Application.Current as App)?.HasPendingUpdate == true;
-            var showUpdate = LocalizationService.Translate(lang, "Show update notice");
+            var pendingUpdate = (System.Windows.Application.Current as App)?.PendingUpdateForUi;
+            bool updateAvailable = pendingUpdate is not null;
+            // One catalog key renders the whole sentence, and the same string is the tooltip and
+            // the accessible name. The version carries its own v prefix already.
+            var showUpdate = pendingUpdate is null
+                ? LocalizationService.Translate(lang, "Show update notice")
+                : LocalizationService.Translate(lang, "Update available: v{0}").Replace("{0}", pendingUpdate.LatestVersionLabel.TrimStart('v', 'V'));
             System.Windows.Automation.AutomationProperties.SetName(WidgetBrandingBtn,
                 LocalizationService.Translate(lang, "About tooltip"));
             System.Windows.Automation.AutomationProperties.SetName(UpdateLed, showUpdate);

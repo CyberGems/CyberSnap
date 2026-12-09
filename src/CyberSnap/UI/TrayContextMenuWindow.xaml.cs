@@ -1092,8 +1092,12 @@ public partial class TrayContextMenuWindow : Window
 
     internal void RefreshUpdateBadge()
     {
-        UpdateLed.Visibility = (Application.Current as App)?.HasPendingUpdate == true ? Visibility.Visible : Visibility.Collapsed;
-        var label = T("Show update notice");
+        var pendingUpdate = (Application.Current as App)?.PendingUpdateForUi;
+        UpdateLed.Visibility = pendingUpdate is not null ? Visibility.Visible : Visibility.Collapsed;
+        // Same sentence as the widget header: one catalog key, the version inside it.
+        var label = pendingUpdate is null
+            ? T("Show update notice")
+            : T("Update available: v{0}").Replace("{0}", pendingUpdate.LatestVersionLabel.TrimStart('v', 'V'));
         SetTooltip(UpdateLed, label);
         System.Windows.Automation.AutomationProperties.SetName(UpdateLed, label);
     }

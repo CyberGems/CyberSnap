@@ -114,10 +114,12 @@ public static class Theme
     // Suite-standard "saved" confirmation (settings footer pill + separator pulse).
     // Emerald: lighter on dark themes for glow contrast, deeper on light for legibility.
     public static Color Success => P(C(52, 211, 153), C(52, 211, 153), SuccessInk);
-    // Quiet update shortcuts, shared by the widget and tray menu.
-    public static Color UpdateButtonBg => WithAlpha(Success, 26);
-    public static Color UpdateButtonHover => WithAlpha(Success, 56);
-    public static Color UpdateButtonPressed => WithAlpha(Success, 77);
+    // Quiet update shortcuts, shared by the widget and tray menu. The suite standard wants the
+    // bar's accent here, not the green "saved" state: a pending update is a notice, and green
+    // already means "everything went well" everywhere else in this app.
+    public static Color UpdateButtonBg => WithAlpha(Accent, 26);
+    public static Color UpdateButtonHover => WithAlpha(Accent, 56);
+    public static Color UpdateButtonPressed => WithAlpha(Accent, 77);
     private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
     // Settings sidebar close button, matching CyberLauncher's CERRAR: darker fill,

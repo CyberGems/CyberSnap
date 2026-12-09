@@ -2679,6 +2679,7 @@
   "Hide during captures": "Masquer pendant les captures",
   "Keep the widget out of screenshots and recordings.": "Garde le widget en dehors des captures et des enregistrements.",
   "Show update notice": "Afficher l'avis de mise à jour",
+  "Update available: v{0}": "Mise à jour disponible : v{0}",
   "Cancelling download...": "Annulation du téléchargement...",
   "Update ready": "Mise à jour prête",
   "Starting the installer...": "Lancement de l'installateur...",

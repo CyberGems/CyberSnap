@@ -47,13 +47,21 @@ internal static partial class Program
                         PumpUntilLaidOut(window, button);
                         Assert(ReferenceEquals(button.Style, Application.Current.FindResource("UpdateNoticeButtonStyle")),
                             "widget and tray reuse the same update button style");
-                        Assert(button.ActualWidth == 28 && button.ActualHeight == 28 && button.MinWidth == 0,
-                            $"update shortcut stays compact without global button minimums (window={window.GetType().Name}, theme={theme}, language={language.Code}, width={button.ActualWidth}, height={button.ActualHeight}, minWidth={button.MinWidth})");
+                        // The suite standard sizes this control from the header buttons beside it,
+                        // never from a number picked here, so the test reads the real sibling.
+                        var sibling = Element<Button>(window, window == widget ? "WidgetMoreButton" : "PanelMenuBtn");
+                        sibling.UpdateLayout();
+                        PumpUntilLaidOut(window, sibling);
+                        Assert(button.ActualWidth == sibling.ActualWidth
+                            && button.ActualHeight == sibling.ActualHeight
+                            && button.MinWidth == 0,
+                            $"update shortcut matches the header buttons beside it (window={window.GetType().Name}, theme={theme}, language={language.Code}, width={button.ActualWidth}, height={button.ActualHeight}, sibling={sibling.ActualWidth}x{sibling.ActualHeight}, minWidth={button.MinWidth})");
                         Assert(button.Template.FindName("UpdateNoticeArrow", button) is Path
                             && !VisualDescendants(button).OfType<Ellipse>().Any(), "update shortcut uses a down arrow instead of an LED");
                         Assert(!string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)), "update shortcut has a localized accessible name");
-                        Assert(button.Foreground is SolidColorBrush ink && ink.Color == Theme.Success,
-                            "update shortcut ink follows the active theme");
+                        // The accent, not the green "saved" state: a pending update is a notice.
+                        Assert(button.Foreground is SolidColorBrush ink && ink.Color == Theme.Accent,
+                            "update shortcut ink follows the theme accent");
                         Assert(button.IsVisible, "update shortcut is visible inside its actual surface");
                         Render(window, renderDirectory, $"update-shortcut-{window.GetType().Name}-{theme}-{language.Code}.png");
                         window.Hide();

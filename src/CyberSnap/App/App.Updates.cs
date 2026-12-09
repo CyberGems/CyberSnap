@@ -16,6 +16,12 @@ public partial class App
     internal UpdateCheckResult? LastUpdateCheck { get; private set; }
     internal bool HasPendingUpdate => _pendingUpdate is not null;
 
+    /// <summary>
+    /// The pending release, for the chrome that labels the update control. Read-only and nullable:
+    /// the caller decides what to show when no release is pending.
+    /// </summary>
+    internal UpdateCheckResult? PendingUpdateForUi => _pendingUpdate;
+
     private Task<UpdateCheckResult>? _updateCheck;
     private UpdateCheckResult? _pendingUpdate;
     private UpdateNoticePhase _updatePhase;
