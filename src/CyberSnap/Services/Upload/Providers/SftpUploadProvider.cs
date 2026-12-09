@@ -33,7 +33,7 @@ internal sealed class SftpUploadProvider : IImageUploadProvider
 
         progress?.Report(new UploadProgress(0.05, LocalizationService.Translate("Uploading…")));
 
-        return await Task.Run(() =>
+        return await Task.Run(async () =>
         {
             try
             {
@@ -80,34 +80,28 @@ internal sealed class SftpUploadProvider : IImageUploadProvider
                 if (config.AutoCreateRemoteDirectory && remoteDir is not ("." or "/" or ""))
                     EnsureDirectory(client, remoteDir);
 
-                var attempt = 0;
-                string remotePath;
-                while (true)
+                var name = config.UniqueSuffixOnCollision
+                    ? await CustomUploadHelpers.PickAvailableFileNameAsync(
+                            fileName,
+                            CustomUploadHelpers.MaxUniqueNameAttempts,
+                            candidate => Task.FromResult(client.Exists(CombineSftpPath(remoteDir, candidate))))
+                        .ConfigureAwait(false)
+                    : fileName;
+
+                if (name is null)
                 {
-                    cancellationToken.ThrowIfCancellationRequested();
-                    var name = config.UniqueSuffixOnCollision
-                        ? CustomUploadHelpers.WithUniqueSuffix(fileName, attempt)
-                        : fileName;
-                    remotePath = CombineSftpPath(remoteDir, name);
-
-                    if (config.UniqueSuffixOnCollision && client.Exists(remotePath))
-                    {
-                        attempt++;
-                        if (attempt > 50)
-                        {
-                            return UploadResult.Fail(
-                                Kind,
-                                UploadErrorKind.HostRejected,
-                                LocalizationService.Translate("Upload failed"));
-                        }
-                        continue;
-                    }
-
-                    progress?.Report(new UploadProgress(0.4, LocalizationService.Translate("Uploading…")));
-                    imageStream.Position = 0;
-                    client.UploadFile(imageStream, remotePath, canOverride: true);
-                    break;
+                    return UploadResult.Fail(
+                        Kind,
+                        UploadErrorKind.HostRejected,
+                        LocalizationService.Translate("Upload failed"));
                 }
+
+                var remotePath = CombineSftpPath(remoteDir, name);
+
+                cancellationToken.ThrowIfCancellationRequested();
+                progress?.Report(new UploadProgress(0.4, LocalizationService.Translate("Uploading…")));
+                imageStream.Position = 0;
+                client.UploadFile(imageStream, remotePath, canOverride: true);
 
                 progress?.Report(new UploadProgress(1.0, LocalizationService.Translate("Uploaded")));
                 var publicUrl = CustomUploadHelpers.CombinePublicUrl(config.CustomPublicUrlBase, Path.GetFileName(remotePath));
