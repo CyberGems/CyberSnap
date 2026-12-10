@@ -183,6 +183,16 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 
 ### Instalar
 
+Instala con **WinGet** (Windows Package Manager), el gestor de paquetes oficial de Windows:
+
+```powershell
+winget install --id CyberGems.CyberSnap --exact --source winget
+```
+
+El paquete se instala para el usuario actual sin permisos de administrador, igual que el instalador Inno Setup. Actualízalo con `winget upgrade --id CyberGems.CyberSnap --exact`, comprueba sus datos con `winget show --id CyberGems.CyberSnap --exact` o desinstálalo con `winget uninstall --id CyberGems.CyberSnap --exact`.
+
+WinGet publica cada versión tras una revisión de moderación, así que el catálogo puede ir por detrás del último lanzamiento de GitHub; usa [Releases](https://github.com/CyberGems/CyberSnap/releases/latest) si necesitas la compilación más reciente de inmediato.
+
 Descarga el [instalador de Inno Setup](https://github.com/CyberGems/CyberSnap/releases/latest) y sigue el asistente. El instalador registra las asociaciones de archivos `.csnp`, crea accesos directos y ofrece iniciar con Windows.
 
 Si CyberSnap está abierto al desinstalarlo, elige **Salir** en el menú del icono de la bandeja y luego **Reintentar** en el desinstalador. El aviso aparece antes de eliminar los archivos del programa.

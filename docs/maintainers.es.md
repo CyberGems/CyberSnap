@@ -16,6 +16,22 @@ Usa `-Background` para la ejecución completa; devuelve el control de inmediato 
 
 Ejecuta manualmente [Verify Windows installer](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-installer.yml) para comprobar la instalación, el inicio automático al abrir una sesión real de Windows y la desinstalación en una VM desechable. Las comprobaciones usan cuentas estándar con las solicitudes de credenciales de UAC activadas y conservan el instalador y los registros durante siete días como artefactos de Actions, sin crear una release. El parámetro opcional `installer_run_id` reutiliza un instalador de prueba anterior únicamente si no han cambiado las fuentes del empaquetado. `scripts/Test-Installer.ps1` está pensado exclusivamente para esas VM alojadas y rechaza su ejecución local normal.
 
+## Ciclo de release en WinGet
+
+`CyberGems.CyberSnap` está publicado en la fuente comunitaria de winget. La primera solicitud, PR [#449919](https://github.com/microsoft/winget-pkgs/pull/449919), se abrió el 2026-10-10 para v1.25.1 y se fusionó el 2026-12-10.
+
+La demora se debió a la cola de moderadores voluntarios, no a un fallo de validación: el CLA se firmó el mismo día de apertura, la validación pasó y se publicaron ocho recordatorios automáticos antes de que un moderador verificara y aprobara la solicitud.
+
+Cuando una solicitud tiene la etiqueta `Validation-Completed`, está en la cola de moderación. Un commit nuevo elimina esa etiqueta y reinicia la revisión, así que el workflow congela a propósito la solicitud en cola. Los releases v1.26.0, v1.27.0 y v1.28.0 ejecutaron el workflow correctamente, pero se saltaron actualizar esa solicitud. Por eso el catálogo puede ir varios releases por detrás de GitHub.
+
+Tras una fusión:
+
+- Confirma la versión y el hash publicados con `winget show --id CyberGems.CyberSnap --exact --source winget`.
+- Comprueba que el campo `License` del manifiesto publicado coincide con el identificador SPDX del repositorio. El primer manifiesto publicado dice `GPL-3.0-or-later`, mientras este repositorio usa `GPL-3.0-only`; corrígelo en el próximo PR de versión.
+- El siguiente release estable crea una solicitud nueva para su versión. Una vez fusionada la actual, no queda ninguna solicitud pendiente que actualizar.
+
+Los tiempos de revisión en la fuente comunitaria son imprevisibles. No prometas un plazo fijo para los PR de versión: todavía no se ha fusionado de forma independiente ningún PR que solo cambie la versión en este repositorio, así que no hay una duración medida para ese caso.
+
 ## Sincronización de los iconos del About
 
 Antes de compilar cada release, CI actualiza los iconos del About desde los repositorios oficiales indicados en `scripts/SuiteIconSources.json`. Comprueba que todas las apps del catálogo tengan una fuente, que los PNG se decodifiquen y que cumplan los límites de tamaño y dimensiones cuadradas. Valida el conjunto completo antes de reemplazar imágenes; una fuente ausente o inválida detiene el release. El resumen del proceso muestra las URL y los hashes SHA256. El [workflow de verificación de iconos](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-suite-icons.yml) comprueba el proceso sin publicar un release.
