@@ -223,7 +223,9 @@ namespace CyberSnap.UI
             Topmost = true; // Temporary topmost to force it to the foreground on launch
             ContentRendered += CapturePreviewDialog_ContentRendered;
             Activated += CapturePreviewDialog_Activated;
-            SettingsService.SettingsChanged += SettingsService_SettingsChanged;
+            _settingsService.Changed += SettingsService_SettingsChanged;
+            // Delivery preferences come from other windows through the explicit publish event.
+            SettingsService.AutoCopyPreferencesChanged += SettingsService_SettingsChanged;
             Closing += (_, e) =>
             {
                 // Alt+F4 / taskbar close: same as title-bar X (discard one, confirm-and-commit
@@ -234,7 +236,8 @@ namespace CyberSnap.UI
             };
             Closed += (_, _) =>
             {
-                SettingsService.SettingsChanged -= SettingsService_SettingsChanged;
+                _settingsService.Changed -= SettingsService_SettingsChanged;
+                SettingsService.AutoCopyPreferencesChanged -= SettingsService_SettingsChanged;
                 CancelPillCompletionSimulation();
                 StopAutoCloseCountdown(resetProgress: true);
                 CancelCursorIdleTimer();
