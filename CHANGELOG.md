@@ -2,7 +2,7 @@
 
 All notable changes to CyberSnap are documented here.
 
-## [Unreleased]
+## [1.28.1] - 2026-12-11
 
 ### 🇺🇸 English
 
