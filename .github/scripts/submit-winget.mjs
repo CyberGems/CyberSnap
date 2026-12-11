@@ -133,6 +133,20 @@ function verifySubmission(api, pr, sha, version, previousSha, previousVersion, p
 
 const pauseForRead = milliseconds => Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, milliseconds);
 
+// A fork can stay far behind upstream. GitHub serves a newer upstream commit through the
+// fork, but a tree that only exists upstream is not a valid base_tree for a write in the
+// fork (HTTP 422 "base_tree is not a valid tree oid"). Fast-forward the fork's master so
+// the commit and its tree are stored in the fork before the new branch is built from it.
+function syncForkMaster(api, fork, upstreamSha) {
+  const ref = api('GET', `repos/${fork}/git/ref/heads/master`);
+  if (ref.object.sha === upstreamSha) return upstreamSha;
+  api('PATCH', `repos/${fork}/git/refs/heads/master`, { sha: upstreamSha, force: false });
+  if (api('GET', `repos/${fork}/git/ref/heads/master`).object.sha !== upstreamSha) {
+    throw new Error(`Could not fast-forward ${fork} master to ${upstreamSha}.`);
+  }
+  return upstreamSha;
+}
+
 export function submitWinget({ api, manifests, author, closeSuperseded = true, makeBranchId = randomUUID, pause = pauseForRead }) {
   const user = api('GET', 'user');
   const pending = openSubmissions(api, user.login);
@@ -155,7 +169,8 @@ export function submitWinget({ api, manifests, author, closeSuperseded = true, m
   if (!forkInfo.fork || forkInfo.parent?.full_name !== upstream || forkInfo.owner.login.toLowerCase() !== user.login.toLowerCase()) {
     throw new Error('Expected an owned fork of microsoft/winget-pkgs.');
   }
-  const parent = kept?.head.sha ?? api('GET', `repos/${upstream}/git/ref/heads/master`).object.sha;
+  const parent = kept?.head.sha ??
+    syncForkMaster(api, fork, api('GET', `repos/${upstream}/git/ref/heads/master`).object.sha);
   const previous = api('GET', `repos/${fork}/git/commits/${parent}`);
   const entries = new Map((kept?.files ?? []).map(file => [file.filename, {
     path: file.filename, mode: '100644', type: 'blob', sha: null,

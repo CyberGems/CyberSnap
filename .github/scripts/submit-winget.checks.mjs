@@ -22,7 +22,7 @@ const clone = value => structuredClone(value);
 const missing = () => { const error = new Error('Not found'); error.status = 404; throw error; };
 
 function fixture(prs = [], options = {}) {
-  const state = { prs: new Map(prs.map(pr => [pr.number, clone(pr)])), calls: [], comments: [], branches: [], commits: [] };
+  const state = { prs: new Map(prs.map(pr => [pr.number, clone(pr)])), calls: [], comments: [], branches: [], commits: [], forkMaster: options.forkMaster ?? 'base-head' };
   const api = (method, path, body) => {
     state.calls.push({ method, path, body: clone(body) });
     options.before?.({ method, path, body, state });
@@ -44,6 +44,12 @@ function fixture(prs = [], options = {}) {
     if (path === `repos/${fork}`) return { fork: true, parent: { full_name: upstream }, owner: { login: 'CyberGems' } };
     if (path === `repos/${upstream}/git/ref/heads/master`) return { object: { sha: 'base-head' } };
     if (path.startsWith(`repos/${fork}/git/commits/`)) return { tree: { sha: 'previous-tree' } };
+    if (path === `repos/${fork}/git/ref/heads/master`) return { object: { sha: state.forkMaster } };
+    if (path === `repos/${fork}/git/refs/heads/master` && method === 'PATCH') {
+      assert.equal(body.force, false);
+      state.forkMaster = body.sha;
+      return { object: { sha: body.sha } };
+    }
     if (path === `repos/${fork}/git/trees` && method === 'POST') {
       state.tree = body;
       return { sha: options.unchanged ? 'previous-tree' : 'new-tree' };
@@ -102,6 +108,31 @@ test('keeps the oldest PR, replaces its version and closes later submissions onl
   const verification = state.calls.findIndex((call, i) => i > refUpdate && call.path.includes('/pulls/1/files?'));
   const firstClose = state.calls.findIndex(call => call.body?.state === 'closed');
   assert.ok(verification > refUpdate && firstClose > verification);
+});
+
+test('fast-forwards a stale fork master before building the new branch on it', () => {
+  const { state, run } = fixture([], { forkMaster: 'old-fork-head' });
+  assert.equal(run().number, 500);
+  const sync = state.calls.findIndex(call => call.method === 'PATCH' && call.path === `repos/${fork}/git/refs/heads/master`);
+  const tree = state.calls.findIndex(call => call.path === `repos/${fork}/git/trees`);
+  assert.ok(sync > 0, 'the stale fork master must be updated');
+  assert.ok(tree > sync, 'the branch tree must be built after the fork master is current');
+  assert.deepEqual(state.calls[sync].body, { sha: 'base-head', force: false });
+  assert.equal(state.tree.base_tree, 'previous-tree');
+  assert.deepEqual(state.commits[0].parents, ['base-head']);
+});
+
+test('a fork master that cannot fast-forward fails before writing a tree, commit or branch', () => {
+  const { state, run } = fixture([], {
+    forkMaster: 'old-fork-head',
+    before({ method, path }) {
+      if (method === 'PATCH' && path === `repos/${fork}/git/refs/heads/master`) throw new Error('Update is not a fast forward');
+    },
+  });
+  assert.throws(run, /not a fast forward/);
+  assert.equal(state.tree, undefined);
+  assert.equal(state.commits.length, 0);
+  assert.equal(state.branches.length, 0);
 });
 
 test('creates a new PR only when no CyberSnap submission remains open', () => {
