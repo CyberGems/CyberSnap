@@ -33,7 +33,12 @@ public sealed class SettingsService : IDisposable
 
     public static event Action? AutoCopyPreferencesChanged;
     public static event Action<Helpers.WidgetPreferences>? WidgetPreferencesChanged;
-    public static event Action? SettingsChanged;
+    /// <summary>
+    /// Raised on this instance after it saves. A save from another instance does not reach it,
+    /// so a window only refreshes for changes it made itself. Cross-window changes use the
+    /// explicit publish events above.
+    /// </summary>
+    public event Action? Changed;
     /// <summary>Raised on the flush (background) thread once settings actually hit the disk.</summary>
     public static event Action? SettingsWritten;
 
@@ -87,7 +92,6 @@ public sealed class SettingsService : IDisposable
                 CopyResultDeliveryPreferences(settings, s_cachedSettings);
         }
         AutoCopyPreferencesChanged?.Invoke();
-        SettingsChanged?.Invoke();
     }
 
     private static void CopyResultDeliveryPreferences(AppSettings source, AppSettings target)
@@ -366,7 +370,6 @@ public sealed class SettingsService : IDisposable
 
     internal void RefreshPreviewPreferences()
     {
-        // SettingsChanged is static, so a save from any other instance can reach this one.
         // Flush first: reading the file while a preview change is still pending would put
         // the older values back and undo what the user just chose.
         FlushPendingWrites();
@@ -519,7 +522,7 @@ public sealed class SettingsService : IDisposable
             _settingsDirty = true;
             _flushTimer.Change(_saveDelay, System.Threading.Timeout.InfiniteTimeSpan);
         }
-        SettingsChanged?.Invoke();
+        Changed?.Invoke();
     }
 
     public void FlushPendingWrites()
@@ -753,7 +756,7 @@ public sealed class SettingsService : IDisposable
             _flushTimer.Change(Timeout.InfiniteTimeSpan, Timeout.InfiniteTimeSpan);
             CacheSettings(_settingsPath, copy);
         }
-        SettingsChanged?.Invoke();
+        Changed?.Invoke();
         SettingsWritten?.Invoke();
     }
 

@@ -145,7 +145,7 @@ public partial class CaptureWidgetWindow : Window
         ApplyDragStripCursors();
         Closed += OnClosed;
         SettingsService.AutoCopyPreferencesChanged += OnDeliveryPreferencesChanged;
-        SettingsService.SettingsChanged += OnDeliveryPreferencesChanged;
+        _settingsService.Changed += OnDeliveryPreferencesChanged;
         SettingsService.WidgetPreferencesChanged += OnWidgetPreferencesChanged;
 
         Topmost = _settings.WidgetAlwaysOnTop;
@@ -161,7 +161,7 @@ public partial class CaptureWidgetWindow : Window
     {
         DismissWidgetToolTip();
         SettingsService.AutoCopyPreferencesChanged -= OnDeliveryPreferencesChanged;
-        SettingsService.SettingsChanged -= OnDeliveryPreferencesChanged;
+        _settingsService.Changed -= OnDeliveryPreferencesChanged;
         SettingsService.WidgetPreferencesChanged -= OnWidgetPreferencesChanged;
         var menu = _contextMenu;
         menu?.Close();
