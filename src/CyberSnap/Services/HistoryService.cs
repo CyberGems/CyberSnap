@@ -299,9 +299,6 @@ public sealed partial class HistoryService : IDisposable
         }
     }
 
-    public bool CompressHistory { get; set; }
-    public int JpegQuality { get; set; } = 85;
-    public CaptureImageFormat CaptureImageFormat { get; set; } = CaptureImageFormat.Png;
     public HistoryRetentionPeriod RetentionPeriod { get; set; } = HistoryRetentionPeriod.Never;
     public int HistoryCountLimit { get; set; } = 0;
     public bool HistoryDeleteOriginalOnPrune { get; set; }

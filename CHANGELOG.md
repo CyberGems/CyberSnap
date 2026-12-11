@@ -6,11 +6,15 @@ All notable changes to CyberSnap are documented here.
 
 ### 🇺🇸 English
 
-- Pending.
+- Settings no longer store two upload options that no control could change: `UploadOverwriteOnCollision` and `UploadHttpTimeoutSeconds`. Existing profiles keep working. Uploads always overwrite unless “Unique name if file exists” is on.
+- Unique names now work on FTP. With “Unique name if file exists” on, FTP overwrote the same `-1` file instead of looking for a free name.
+- A chosen preview background no longer falls back to the checkerboard after you accept the color. Another settings instance saved at the same time and replaced your choice.
 
 ### 🇪🇸 Español
 
-- Pendiente.
+- Configuración ya no guarda dos ajustes de subida que ningún control podía cambiar: `UploadOverwriteOnCollision` y `UploadHttpTimeoutSeconds`. Los perfiles existentes siguen funcionando. Las subidas siempre sobrescriben salvo que «Nombre único si el archivo existe» esté activo.
+- Los nombres únicos ya funcionan por FTP. Con «Nombre único si el archivo existe» activo, FTP sobrescribía siempre el mismo archivo `-1` en vez de buscar un nombre libre.
+- El fondo de vista previa elegido ya no vuelve al damero después de aceptar el color. Otra instancia de ajustes guardaba a la vez y reemplazaba tu elección.
 
 ## [1.28.0] - 2026-12-03
 

@@ -327,7 +327,6 @@ public static class ImageUploadService
                 ? "image"
                 : settings.UploadWebhookFormFieldName.Trim(),
             RemoteFileName: remoteName,
-            OverwriteOnCollision: settings.UploadOverwriteOnCollision,
             UniqueSuffixOnCollision: settings.UploadUniqueSuffixOnCollision,
             AutoCreateRemoteDirectory: settings.UploadAutoCreateRemoteDirectory,
             FtpPassive: settings.UploadFtpPassive,
@@ -348,7 +347,6 @@ public static class ImageUploadService
             MaxBytes: maxBytes,
             MinIntervalMs: minInterval,
             DailyCapOotb: dailyCap,
-            HttpTimeout: TimeSpan.FromSeconds(Math.Clamp(settings.UploadHttpTimeoutSeconds, 15, 600)),
             UserAgent: ua);
     }
 

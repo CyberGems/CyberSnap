@@ -366,6 +366,10 @@ public sealed class SettingsService : IDisposable
 
     internal void RefreshPreviewPreferences()
     {
+        // SettingsChanged is static, so a save from any other instance can reach this one.
+        // Flush first: reading the file while a preview change is still pending would put
+        // the older values back and undo what the user just chose.
+        FlushPendingWrites();
         var current = LoadStatic(_settingsPath);
         if (current is not null)
         {
@@ -377,6 +381,7 @@ public sealed class SettingsService : IDisposable
 
     internal void RefreshCursorCapturePreferences()
     {
+        FlushPendingWrites();
         var current = LoadStatic(_settingsPath);
         if (current is null) return;
         Settings.ShowCursor = current.ShowCursor;
@@ -573,6 +578,10 @@ public sealed class SettingsService : IDisposable
         if (wrote)
         {
             _settingsDirty = false;
+            // Keep the shared read cache in step with the file we just wrote. Another
+            // instance may have cached an older snapshot, and a refresh would then
+            // bring those older values back.
+            CacheSettings(_settingsPath, Settings);
             SettingsWritten?.Invoke();
         }
     }
@@ -770,9 +779,6 @@ public sealed class SettingsService : IDisposable
         settings.OpenWithApps = NormalizeOpenWithApps(settings.OpenWithApps);
         SensitiveSettingsProtection.Unprotect(settings);
 
-        if (settings.CompressHistory && settings.CaptureImageFormat == CaptureImageFormat.Png)
-            settings.CaptureImageFormat = CaptureImageFormat.Jpeg;
-
         if (string.Equals(settings.FileNameTemplate, Helpers.FileNameTemplate.LegacyDefaultTemplate, StringComparison.Ordinal))
             settings.FileNameTemplate = Helpers.FileNameTemplate.DefaultTemplate;
 
@@ -863,8 +869,6 @@ public sealed class SettingsService : IDisposable
             settings.UploadMinIntervalMs = 3000;
         if (settings.UploadDailyCapOotb < 0)
             settings.UploadDailyCapOotb = 50;
-        if (settings.UploadHttpTimeoutSeconds is < 15 or > 600)
-            settings.UploadHttpTimeoutSeconds = 120;
 
         // Editor tool bindings are never rewritten, so bare F1 stays a normal tool key
         // (Pick). The one exception is Ctrl+F1: About resolves it before tool and view

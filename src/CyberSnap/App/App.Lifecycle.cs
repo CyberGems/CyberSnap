@@ -538,10 +538,7 @@ public partial class App
                 }
             }
 
-            _historyService.CompressHistory = _settingsService!.Settings.CompressHistory;
-            _historyService.JpegQuality = _settingsService.Settings.JpegQuality;
-            _historyService.CaptureImageFormat = _settingsService.Settings.CaptureImageFormat;
-            _historyService.HistoryCountLimit = _settingsService.Settings.HistoryCountLimit;
+            _historyService.HistoryCountLimit = _settingsService!.Settings.HistoryCountLimit;
             _historyService.HistoryDeleteOriginalOnPrune = _settingsService.Settings.HistoryDeleteOriginalOnPrune;
             QueueHistoryMaintenance();
             return _historyService;

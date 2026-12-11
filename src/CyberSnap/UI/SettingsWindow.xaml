@@ -4177,28 +4177,6 @@
                                                   AutomationProperties.HelpText="Dismiss screenshot previews with a 5 second fade-out animation."/>
                                 </ComboBox>
                             </Grid>
-                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
-                            <!-- Auto-pin screenshot previews: obsolete with confirm-mode destination pills
-                                 (capture image toasts no longer drive the main flow). Setting kept in model for legacy. -->
-                            <Grid Style="{StaticResource SettingRow}" Visibility="Collapsed">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource SettingIconFrame}">
-                                    <TextBlock Text="&#xE840;" Style="{StaticResource SettingIconGlyph}"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Services:LocalizationService.SourceText="Auto-pin screenshot previews" Style="{StaticResource SettingTitle}"/>
-                                    <TextBlock Services:LocalizationService.SourceText="Keep new previews open until dismissed." Style="{StaticResource SettingDescription}"/>
-                                </StackPanel>
-                                <CheckBox x:Name="AutoPinPreviewsCheck" Grid.Column="2" Content="" FontSize="13" VerticalAlignment="Center"
-                                      Width="150" HorizontalAlignment="Left"
-                                      AutomationProperties.Name="Auto-pin screenshot previews"
-                                      Services:LocalizationService.SourceToolTip="Keep new previews open until dismissed."
-                                      Checked="AutoPinPreviewsCheck_Changed" Unchecked="AutoPinPreviewsCheck_Changed"/>
-                            </Grid>
                             <TextBlock x:Name="ToastPreferenceStatusText"
                                        Style="{StaticResource SettingsStatusText}"
                                        Visibility="Collapsed"

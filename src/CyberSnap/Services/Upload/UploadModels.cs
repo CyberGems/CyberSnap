@@ -28,7 +28,6 @@ public sealed record UploadRuntimeConfig(
     UploadWebhookBodyMode WebhookBodyMode,
     string WebhookFormFieldName,
     string RemoteFileName,
-    bool OverwriteOnCollision,
     bool UniqueSuffixOnCollision,
     bool AutoCreateRemoteDirectory,
     bool FtpPassive,
@@ -49,7 +48,6 @@ public sealed record UploadRuntimeConfig(
     int MaxBytes,
     int MinIntervalMs,
     int DailyCapOotb,
-    TimeSpan HttpTimeout,
     string UserAgent);
 
 public sealed record UploadRequest(

@@ -16,6 +16,20 @@ Use `-Background` for the full run; it returns immediately and the summary file 
 
 Run [Verify Windows installer](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-installer.yml) manually to check installation, startup at a real Windows logon, and uninstallation in a disposable Windows VM. The checks use standard accounts with UAC credential prompts enabled and retain the installer and diagnostic logs for seven days as Actions artifacts, without creating a release. The optional `installer_run_id` reuses an earlier test installer only when packaging sources are unchanged. `scripts/Test-Installer.ps1` is intended exclusively for those hosted VMs and rejects normal local execution.
 
+## Winget release cycle
+
+`CyberGems.CyberSnap` is published in the winget community source. The first submission, PR [#449919](https://github.com/microsoft/winget-pkgs/pull/449919), was opened on 2026-10-10 for v1.25.1 and merged on 2026-12-10. The delay was the volunteer moderator queue, not a validation failure: the CLA was signed on the opening day, validation passed, and eight automated moderation reminders were posted before a moderator verified and approved it.
+
+When a submission carries the `Validation-Completed` label it is in the moderator queue. A new commit removes that label and restarts the review, so the workflow deliberately freezes the queued PR. The v1.26.0, v1.27.0 and v1.28.0 releases ran the workflow successfully but skipped updating that PR. This is why the feed can be several releases behind GitHub.
+
+After a merge:
+
+- Confirm the published version and hash with `winget show --id CyberGems.CyberSnap --exact --source winget`.
+- Check that `License` in the published locale manifest matches the repository SPDX identifier. The first published manifest says `GPL-3.0-or-later` while this repository uses `GPL-3.0-only`; resolve that in the next version PR.
+- The next stable release creates a fresh submission for its version. There is no pending PR to update once the current one merges.
+
+Review times in the community source are unpredictable. Do not promise a fixed turnaround for version PRs: no version-only PR in this repository has been merged independently yet, so there is no measured duration for that case.
+
 ## About icon synchronization
 
 Before compiling each release, CI refreshes the About icons from the official app repositories listed in `scripts/SuiteIconSources.json`. It checks catalog coverage, PNG decoding, file size, and square dimensions for the entire batch before replacing any image. A missing or invalid source stops the release; source URLs and SHA256 hashes appear in the job summary. The [icon verification workflow](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-suite-icons.yml) tests this process without publishing a release.

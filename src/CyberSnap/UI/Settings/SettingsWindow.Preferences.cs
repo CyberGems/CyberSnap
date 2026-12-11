@@ -573,21 +573,6 @@ public partial class SettingsWindow
             value => ToastWindow.SetFadeOutSeconds(value));
     }
 
-    private void AutoPinPreviewsCheck_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded || _suppressToastPreferenceChange) return;
-
-        var previous = _settingsService.Settings.AutoPinPreviews;
-        var enabled = AutoPinPreviewsCheck.IsChecked == true;
-        UpdateToastPreference(
-            "settings.auto-pin-previews",
-            "Auto-pin screenshot previews",
-            previous,
-            enabled,
-            value => _settingsService.Settings.AutoPinPreviews = value,
-            value => AutoPinPreviewsCheck.IsChecked = value);
-    }
-
     private void ToastPreviewClickActionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _suppressToastPreferenceChange) return;
