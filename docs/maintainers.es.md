@@ -27,7 +27,7 @@ Cuando una solicitud tiene la etiqueta `Validation-Completed`, está en la cola 
 Tras una fusión:
 
 - Confirma la versión y el hash publicados con `winget show --id CyberGems.CyberSnap --exact --source winget`.
-- Comprueba que el campo `License` del manifiesto publicado coincide con el identificador SPDX del repositorio. El primer manifiesto publicado dice `GPL-3.0-or-later`, mientras este repositorio usa `GPL-3.0-only`; corrígelo en el próximo PR de versión.
+- Comprueba que el campo `License` del manifiesto publicado coincide con el identificador SPDX del repositorio. El manifiesto 1.25.1 usaba `GPL-3.0-or-later`; el de 1.28.1 usa `GPL-3.0-only`, igual que el repositorio.
 - El siguiente release estable crea una solicitud nueva para su versión. Una vez fusionada la actual, no queda ninguna solicitud pendiente que actualizar.
 
 Los tiempos de revisión en la fuente comunitaria son imprevisibles. No prometas un plazo fijo para los PR de versión: todavía no se ha fusionado de forma independiente ningún PR que solo cambie la versión en este repositorio, así que no hay una duración medida para ese caso.

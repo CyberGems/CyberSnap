@@ -25,7 +25,7 @@ When a submission carries the `Validation-Completed` label it is in the moderato
 After a merge:
 
 - Confirm the published version and hash with `winget show --id CyberGems.CyberSnap --exact --source winget`.
-- Check that `License` in the published locale manifest matches the repository SPDX identifier. The first published manifest says `GPL-3.0-or-later` while this repository uses `GPL-3.0-only`; resolve that in the next version PR.
+- Check that `License` in the published locale manifest matches the repository SPDX identifier. The 1.25.1 manifest used `GPL-3.0-or-later`; the 1.28.1 manifest uses `GPL-3.0-only`, matching the repository.
 - The next stable release creates a fresh submission for its version. There is no pending PR to update once the current one merges.
 
 Review times in the community source are unpredictable. Do not promise a fixed turnaround for version PRs: no version-only PR in this repository has been merged independently yet, so there is no measured duration for that case.

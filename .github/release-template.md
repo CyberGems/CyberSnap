@@ -62,6 +62,9 @@ Una versión de parche que corrige las subidas y el fondo de vista previa. Confi
 | **[`CyberSnap-Setup-{{VERSION}}.exe`](https://github.com/CyberGems/CyberSnap/releases/download/{{VERSION}}/CyberSnap-Setup-{{VERSION}}.exe)** | 🚀 **Recommended Installer** (Inno Setup with Start Menu, Desktop & Startup options) | Windows 10 / 11 (x64) |
 | **[`CyberSnap-{{VERSION}}-Portable-win-x64.zip`](https://github.com/CyberGems/CyberSnap/releases/download/{{VERSION}}/CyberSnap-{{VERSION}}-Portable-win-x64.zip)** | 💼 **Portable Archive** (Extract and run without installation) | Windows 10 / 11 (x64) |
 
+> 🇺🇸 **WinGet:** once this version appears in the community source, install or upgrade with `winget install --id CyberGems.CyberSnap --exact`. The feed can lag behind this release.
+> 🇪🇸 **WinGet:** cuando esta versión aparezca en la fuente comunitaria, instala o actualiza con `winget install --id CyberGems.CyberSnap --exact`. El catálogo puede ir por detrás de esta release.
+
 ---
 
 ### 🔐 VirusTotal and SHA256
