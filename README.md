@@ -195,6 +195,8 @@ The package installs for the current user without administrator rights, like the
 
 WinGet publishes each version after moderator review, so the feed can lag behind the latest GitHub release; use [Releases](https://github.com/CyberGems/CyberSnap/releases/latest) when you need the newest build immediately.
 
+WinGet does not take over a copy that you installed by hand, so `winget upgrade` cannot update that copy. To move to WinGet, uninstall the manual copy first, then run the `winget install` command above. Your settings, Gallery and history stay in your user profile and are kept.
+
 Download the [Inno Setup installer](https://github.com/CyberGems/CyberSnap/releases/latest) and follow the wizard. The installer registers `.csnp` file associations, creates shortcuts, and offers to start with Windows.
 
 If CyberSnap is running when you uninstall it, choose **Exit** from the tray icon menu and then **Retry** in the uninstaller. The prompt appears before program files are removed.
