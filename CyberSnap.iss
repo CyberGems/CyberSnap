@@ -7,6 +7,11 @@
 AppId={{D8C8A6A5-9231-4A5C-9A52-7F7B7B7B7B7B}
 AppName=CyberSnap
 AppVersion={#AppVersion}
+; Without this, Setup builds the display name from the localized NameAndVersion
+; message, so the same app reads "CyberSnap versión 1.28.0" on a Spanish install
+; and "CyberSnap version 1.28.0" on an English one. The version has its own
+; column in Settings > Apps; the name does not need to repeat it.
+AppVerName=CyberSnap
 VersionInfoVersion={#AppVersion}
 AppPublisher=CyberGems
 AppPublisherURL={#AppURL}
