@@ -20,15 +20,17 @@ Run [Verify Windows installer](https://github.com/CyberGems/CyberSnap/actions/wo
 
 `CyberGems.CyberSnap` is published in the winget community source. The first submission, PR [#449919](https://github.com/microsoft/winget-pkgs/pull/449919), was opened on 2026-10-10 for v1.25.1 and merged on 2026-12-10. The delay was the volunteer moderator queue, not a validation failure: the CLA was signed on the opening day, validation passed, and eight automated moderation reminders were posted before a moderator verified and approved it.
 
+A fork can stay behind upstream. GitHub serves the newer upstream commit through the fork, but a tree that exists only upstream is not a valid `base_tree` for a write in the fork, and the API answers HTTP 422 `base_tree is not a valid tree oid`. The script fast-forwards the fork's `master` to upstream before it builds the submission branch; that is `syncForkMaster` in `.github/scripts/submit-winget.mjs`, added by PR [#12](https://github.com/CyberGems/CyberSnap/pull/12). Keep the step when the kit moves to another app.
+
 When a submission carries the `Validation-Completed` label it is in the moderator queue. A new commit removes that label and restarts the review, so the workflow deliberately freezes the queued PR. The v1.26.0, v1.27.0 and v1.28.0 releases ran the workflow successfully but skipped updating that PR. This is why the feed can be several releases behind GitHub.
 
 After a merge:
 
 - Confirm the published version and hash with `winget show --id CyberGems.CyberSnap --exact --source winget`.
-- Check that `License` in the published locale manifest matches the repository SPDX identifier. The first published manifest says `GPL-3.0-or-later` while this repository uses `GPL-3.0-only`; resolve that in the next version PR.
+- Check that `License` in the published locale manifest matches the repository SPDX identifier. The 1.25.1 manifest used `GPL-3.0-or-later`; the 1.28.1 manifest uses `GPL-3.0-only`, matching the repository.
 - The next stable release creates a fresh submission for its version. There is no pending PR to update once the current one merges.
 
-Review times in the community source are unpredictable. Do not promise a fixed turnaround for version PRs: no version-only PR in this repository has been merged independently yet, so there is no measured duration for that case.
+Review times in the community source are unpredictable. Do not promise a fixed turnaround for version PRs. PR [#503235](https://github.com/microsoft/winget-pkgs/pull/503235) was the first version-only submission here to merge on its own: it opened on 2026-12-11 at 04:31 UTC, passed its ten checks, and merged at 05:45 UTC, 74 minutes later. Treat that as one measurement, not a rule.
 
 ## About icon synchronization
 

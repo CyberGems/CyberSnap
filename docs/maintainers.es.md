@@ -22,15 +22,17 @@ Ejecuta manualmente [Verify Windows installer](https://github.com/CyberGems/Cybe
 
 La demora se debió a la cola de moderadores voluntarios, no a un fallo de validación: el CLA se firmó el mismo día de apertura, la validación pasó y se publicaron ocho recordatorios automáticos antes de que un moderador verificara y aprobara la solicitud.
 
+El fork puede quedar por detrás del repositorio original. GitHub sirve el commit nuevo del original a través del fork, pero un árbol que solo existe en el original no es un `base_tree` válido para escribir en el fork, y la API responde HTTP 422 `base_tree is not a valid tree oid`. El script adelanta `master` del fork hasta el original antes de crear la rama de la solicitud; esto es `syncForkMaster` en `.github/scripts/submit-winget.mjs`, añadido en el PR [#12](https://github.com/CyberGems/CyberSnap/pull/12). Mantén ese paso al copiar el kit a otra app.
+
 Cuando una solicitud tiene la etiqueta `Validation-Completed`, está en la cola de moderación. Un commit nuevo elimina esa etiqueta y reinicia la revisión, así que el workflow congela a propósito la solicitud en cola. Los releases v1.26.0, v1.27.0 y v1.28.0 ejecutaron el workflow correctamente, pero se saltaron actualizar esa solicitud. Por eso el catálogo puede ir varios releases por detrás de GitHub.
 
 Tras una fusión:
 
 - Confirma la versión y el hash publicados con `winget show --id CyberGems.CyberSnap --exact --source winget`.
-- Comprueba que el campo `License` del manifiesto publicado coincide con el identificador SPDX del repositorio. El primer manifiesto publicado dice `GPL-3.0-or-later`, mientras este repositorio usa `GPL-3.0-only`; corrígelo en el próximo PR de versión.
+- Comprueba que el campo `License` del manifiesto publicado coincide con el identificador SPDX del repositorio. El manifiesto 1.25.1 usaba `GPL-3.0-or-later`; el de 1.28.1 usa `GPL-3.0-only`, igual que el repositorio.
 - El siguiente release estable crea una solicitud nueva para su versión. Una vez fusionada la actual, no queda ninguna solicitud pendiente que actualizar.
 
-Los tiempos de revisión en la fuente comunitaria son imprevisibles. No prometas un plazo fijo para los PR de versión: todavía no se ha fusionado de forma independiente ningún PR que solo cambie la versión en este repositorio, así que no hay una duración medida para ese caso.
+Los tiempos de revisión en la fuente comunitaria son imprevisibles. No prometas un plazo fijo para los PR de versión. El PR [#503235](https://github.com/microsoft/winget-pkgs/pull/503235) fue la primera solicitud de solo versión que se fusionó por sí sola en este repositorio: se abrió el 2026-12-11 a las 04:31 UTC, pasó sus diez comprobaciones y se fusionó a las 05:45 UTC, 74 minutos después. Toma ese dato como una sola medición, no como una regla.
 
 ## Sincronización de los iconos del About
 
