@@ -1221,7 +1221,6 @@ internal sealed class ColorPickerPopup : ContentControl
         protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
         {
             const double step = 0.02;
-            const double page = 0.1;
             bool handled = true;
             switch (e.Key)
             {
@@ -1232,18 +1231,6 @@ internal sealed class ColorPickerPopup : ContentControl
                 case System.Windows.Input.Key.Down:
                 case System.Windows.Input.Key.Left:
                     _value = Math.Max(0.0, _value - step);
-                    break;
-                case System.Windows.Input.Key.PageUp:
-                    _value = Math.Min(1.0, _value + page);
-                    break;
-                case System.Windows.Input.Key.PageDown:
-                    _value = Math.Max(0.0, _value - page);
-                    break;
-                case System.Windows.Input.Key.Home:
-                    _value = 1.0;
-                    break;
-                case System.Windows.Input.Key.End:
-                    _value = 0.0;
                     break;
                 default:
                     handled = false;
