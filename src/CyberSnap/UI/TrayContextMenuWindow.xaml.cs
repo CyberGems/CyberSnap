@@ -734,7 +734,6 @@ public partial class TrayContextMenuWindow : Window
             {
                 timer.Stop();
                 RefreshResetItem();
-                RefreshResetItemDelayed();
             };
             timer.Start();
         }

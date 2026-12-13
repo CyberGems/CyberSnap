@@ -466,7 +466,7 @@
                                 <Ellipse x:Name="Dot" Fill="#FFFFFF"/>
                                 <Path x:Name="Check"
                                       Data="M5,9.5 L8,12.5 L13,6"
-                                      Stroke="#0F141C"
+                                      Stroke="{DynamicResource ThemeAccentForegroundBrush}"
                                       StrokeThickness="2.2"
                                       StrokeStartLineCap="Round"
                                       StrokeEndLineCap="Round"

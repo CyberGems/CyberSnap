@@ -1108,7 +1108,7 @@ public partial class SettingsWindow
         finally
         {
             ImageIndexResetInProgress = false;
-            ResetImageIndexesBtn.Content = "Reset index";
+            ResetImageIndexesBtn.Content = LocalizationService.Translate("Reset index");
             ResetImageIndexesBtn.IsEnabled = true;
         }
     }

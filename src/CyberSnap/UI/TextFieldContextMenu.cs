@@ -24,12 +24,19 @@ internal static class TextFieldContextMenu
             new ContextMenuEventHandler(Open), true);
     }
 
+    private const string MenuTag = "CyberSnap.TextFieldMenu";
+
     private static void Open(object sender, ContextMenuEventArgs e)
     {
         if (sender is not Control field) return;
+        // Only replace the default WPF menu. A field that already carries the app's
+        // own styled menu (the Gallery search box) keeps its richer commands.
+        if (field.ContextMenu is not null && !Equals(field.ContextMenu.Tag, MenuTag))
+            return;
         e.Handled = true;
         field.Focus();
         var menu = Create(field);
+        menu.Tag = MenuTag;
         field.ContextMenu = menu;
         menu.IsOpen = true;
     }

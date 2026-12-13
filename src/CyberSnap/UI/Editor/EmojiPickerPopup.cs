@@ -77,7 +77,10 @@ internal sealed class EmojiPickerPopup : Form
         _search.TextChanged += (_, _) => _grid.SetFilter(_search.Text);
         _search.KeyDown += (sender, e) =>
         {
-            if (e.KeyCode == Keys.Space)
+            // Space belongs to the query once the user starts typing: emoji names
+            // contain spaces ("heart eyes"). With an empty field it keeps the
+            // editor's space-to-pan shortcut.
+            if (e.KeyCode == Keys.Space && _search.Text.Length == 0)
             {
                 e.SuppressKeyPress = true;
                 Close();

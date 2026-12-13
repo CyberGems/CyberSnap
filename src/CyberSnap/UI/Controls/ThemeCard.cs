@@ -367,7 +367,9 @@ internal sealed class ThemeCard : RadioButton
             };
             _glow.Opacity = 1;
             _caption.FontWeight = FontWeights.SemiBold;
-            _caption.Foreground = new SolidColorBrush(WpfColor.FromRgb(240, 242, 246));
+            // The caption sits on the window background, not on the preview tile:
+            // fixed near-white text vanished in the Light theme.
+            _caption.Foreground = Theme.Brush(Theme.TextPrimary);
         }
         else
         {
@@ -378,7 +380,7 @@ internal sealed class ThemeCard : RadioButton
             _glow.Background = Brushes.Transparent;
             _glow.Opacity = 0;
             _caption.FontWeight = FontWeights.Normal;
-            _caption.Foreground = new SolidColorBrush(WpfColor.FromRgb(150, 154, 162));
+            _caption.Foreground = Theme.Brush(Theme.TextSecondary);
         }
     }
 }
