@@ -643,7 +643,7 @@
         </Style>
 
         <Style x:Key="InlineTagChipDanger" TargetType="Border" BasedOn="{StaticResource InlineTagChip}">
-            <Setter Property="Background" Value="#30EF4444"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeDangerSubtleBrush}"/>
         </Style>
 
         <Style x:Key="DangerButton" TargetType="Button" BasedOn="{StaticResource CyberSnapDangerButton}">
@@ -3944,31 +3944,31 @@
                                          </Grid.ColumnDefinitions>
 
                                          <Border x:Name="PosBlock_TopLeft" Grid.Row="0" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Left" Tag="TopLeft">
-                                             <Border x:Name="PosDot_TopLeft" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3"/>
+                                             <Border x:Name="PosDot_TopLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_TopCenter" Grid.Row="0" Grid.Column="1" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Center" Tag="TopCenter">
-                                             <Border x:Name="PosDot_TopCenter" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="3"/>
+                                             <Border x:Name="PosDot_TopCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_TopRight" Grid.Row="0" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Right" Tag="TopRight">
-                                             <Border x:Name="PosDot_TopRight" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"/>
+                                             <Border x:Name="PosDot_TopRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_Left" Grid.Row="1" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Center Left" Tag="Left">
-                                             <Border x:Name="PosDot_Left" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3"/>
+                                             <Border x:Name="PosDot_Left" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3"/>
                                          </Border>
                                          <Border Grid.Row="1" Grid.Column="1" Margin="2" IsHitTestVisible="False" Opacity="0.14">
-                                             <Border Width="7" Height="7" CornerRadius="2" Background="#40808080" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                             <Border Width="7" Height="7" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                          </Border>
                                          <Border x:Name="PosBlock_Right" Grid.Row="1" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Center Right" Tag="Right">
-                                             <Border x:Name="PosDot_Right" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="3"/>
+                                             <Border x:Name="PosDot_Right" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_BottomLeft" Grid.Row="2" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Left" Tag="BottomLeft">
-                                             <Border x:Name="PosDot_BottomLeft" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3"/>
+                                             <Border x:Name="PosDot_BottomLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_BottomCenter" Grid.Row="2" Grid.Column="1" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Center" Tag="BottomCenter">
-                                             <Border x:Name="PosDot_BottomCenter" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="3"/>
+                                             <Border x:Name="PosDot_BottomCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="3"/>
                                          </Border>
                                          <Border x:Name="PosBlock_BottomRight" Grid.Row="2" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Right" Tag="BottomRight">
-                                             <Border x:Name="PosDot_BottomRight" Width="9" Height="9" CornerRadius="2" Background="#40808080" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="3"/>
+                                             <Border x:Name="PosDot_BottomRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="3"/>
                                          </Border>
                                      </Grid>
                                  </Border>
