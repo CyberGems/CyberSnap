@@ -260,7 +260,9 @@ internal sealed class ThemedConfirmDialog : Window
         AssignDialogOwner(dialog, owner, ownerHandle);
 
         bool result = dialog.ShowDialog() == true && dialog._confirmed;
-        dontShowAgain = dialog._suppress;
+        // The checkbox only suppresses on a real confirmation: cancelling with it
+        // checked must not silence the dialog forever.
+        dontShowAgain = result && dialog._suppress;
         return result;
     }
 

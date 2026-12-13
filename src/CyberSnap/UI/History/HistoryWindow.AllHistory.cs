@@ -483,7 +483,7 @@ public partial class HistoryWindow
         };
         colorLabelBlock.Inlines.Add(new System.Windows.Documents.Run
         {
-            Text = "Color  ",
+            Text = LocalizationService.Translate("Color") + "  ",
             FontWeight = FontWeights.Bold
         });
         colorLabelBlock.Inlines.Add(new System.Windows.Documents.Run

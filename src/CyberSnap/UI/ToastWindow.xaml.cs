@@ -265,7 +265,7 @@ public partial class ToastWindow : Window
             AnimateOverlayButtons(1, _isPinned ? 1 : 1);
 
         if (!_isPinned && !_isHovered)
-            RestartVisibleTimer(_durationSeconds);
+            RestartVisibleTimer(_activeDurationSeconds);
 
         return true;
     }
