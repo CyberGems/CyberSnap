@@ -1388,7 +1388,7 @@
                     </Button>
 
                     <Border x:Name="PrtScWarnBanner" CornerRadius="6" Padding="14,12" Margin="0,12,0,16"
-                            Background="#24200E" BorderBrush="#453B18" BorderThickness="1" Visibility="Visible">
+                            Background="{DynamicResource ThemeWarningSurfaceBrush}" BorderBrush="{DynamicResource ThemeWarningBorderBrush}" BorderThickness="1" Visibility="Visible">
                         <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
@@ -1400,17 +1400,17 @@
                             <!-- Warning Icon -->
                             <Path Grid.Column="0" VerticalAlignment="Top" Margin="0,2,12,0" Width="18" Height="18" Stretch="Uniform"
                                   Data="M10 2c-4.42 0-8 3.58-8 8s3.58 8 8 8 8-3.58 8-8-3.58-8-8-8zm1 12H9v-2h2v2zm0-4H9V6h2v4z"
-                                  Fill="#F59E0B"/>
+                                  Fill="{DynamicResource ThemeWarningInkBrush}"/>
 
                             <TextBlock x:Name="PrtScBannerTitle" Grid.Column="1" VerticalAlignment="Center"
                                        Text="How to unbind Snipping Tool from the PrtSc key?"
                                        Services:LocalizationService.SourceText="How to unbind Snipping Tool from the PrtSc key?"
-                                       FontWeight="SemiBold" FontSize="13" Foreground="#FFFFFFFF" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap"/>
+                                       FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource ThemeWarningTextBrush}" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap"/>
 
                             <!-- Close Button -->
                             <Button Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Right"
                                     Style="{StaticResource SettingsHelpButton}"
-                                    Width="24" Height="24" Content="×" FontSize="20" Foreground="#FFFFFFFF" Cursor="Hand"
+                                    Width="24" Height="24" Content="×" FontSize="20" Foreground="{DynamicResource ThemeWarningTextBrush}" Cursor="Hand"
                                     Click="ClosePrtScWarnBanner_Click" ToolTip="Hide"
                                     Services:LocalizationService.SourceToolTip="Hide" Margin="8,0,0,0">
                             </Button>
@@ -1420,12 +1420,12 @@
                         <StackPanel Margin="30,8,0,0">
                             <TextBlock x:Name="PrtScBannerDesc" Text="Open Windows Settings > Accessibility > Keyboard and turn off the option that opens Snipping Tool with Print Screen."
                                        Services:LocalizationService.SourceText="Open Windows Settings > Accessibility > Keyboard and turn off the option that opens Snipping Tool with Print Screen."
-                                       FontSize="11.5" Foreground="#FFDFB9" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap" Margin="0,0,0,10" Opacity="0.9"/>
+                                       FontSize="11.5" Foreground="{DynamicResource ThemeWarningTextMutedBrush}" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap" Margin="0,0,0,10" Opacity="0.9"/>
                             <StackPanel Orientation="Horizontal">
                                 <Button x:Name="OpenWinSettingsBtn" Content="Open Windows Settings"
                                         Services:LocalizationService.SourceText="Open Windows Settings"
                                         HorizontalAlignment="Left" Padding="12,5" Height="28" MinHeight="28" FontSize="11"
-                                        Background="#1EFFFFFF" BorderBrush="#2AFFFFFF" BorderThickness="1" Foreground="#FFFFFFFF"
+                                        Background="{DynamicResource ThemeTabHoverBrush}" BorderBrush="{DynamicResource ThemeHoverBorderBrush}" BorderThickness="1" Foreground="{DynamicResource ThemeWarningTextBrush}"
                                         Cursor="Hand" Click="OpenWinSettingsBtn_Click"/>
                                 <Button x:Name="AssignPrtScBtn" Content="Assign PrtSc to Area Capture" Style="{StaticResource SettingsAccentButton}"
                                         HorizontalAlignment="Left" Padding="12,5" Height="28" MinHeight="28" FontSize="11"

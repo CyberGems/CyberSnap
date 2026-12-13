@@ -251,7 +251,7 @@ public partial class AboutWindow : Window
         System.Windows.Automation.AutomationProperties.SetName(UpdateBtn, UpdateBtn.Content.ToString());
     }
 
-    private void AboutFooterWebsite_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterWebsite_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         OpenUrl(WebsiteUrl);
@@ -280,19 +280,19 @@ public partial class AboutWindow : Window
         AboutFooterStarBtn.IsEnabled = result != GitHubStarResult.Starred;
     }
 
-    private void AboutFooterGithub_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterGithub_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         OpenUrl(RepoUrl);
     }
 
-    private void AboutFooterIssues_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterIssues_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         OpenUrl($"{RepoUrl}/issues");
     }
 
-    private void AboutFooterDiag_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterDiag_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         try
@@ -439,23 +439,28 @@ public partial class AboutWindow : Window
 
     private static string OnOff(bool value) => value ? "on" : "off";
 
-    private void AboutFooterReleases_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterReleases_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         OpenUrl($"{RepoUrl}/releases");
     }
 
-    private void AboutFooterDocs_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterDocs_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         CyberSnap.Helpers.WikiLinks.Open(CyberSnap.Helpers.WikiLinks.HomePage);
     }
 
-    private void AboutFooterDonate_Click(object sender, MouseButtonEventArgs e)
+    private void AboutFooterDonate_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         CyberSnap.Helpers.DonationLinks.Open();
     }
+
+    // The copyright line is still a TextBlock link: it raises a mouse event while
+    // the website button raises Click, so both route to the same action here.
+    private void AboutFooterCopyright_MouseUp(object sender, MouseButtonEventArgs e)
+        => AboutFooterWebsite_Click(sender, e);
 
     private void AboutFooterCopyright_MouseEnter(object sender, MouseEventArgs e)
     {
@@ -469,32 +474,32 @@ public partial class AboutWindow : Window
 
     private void AboutFooterIcon_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (sender is not Border border) return;
-        border.Background = Theme.Brush(Theme.ChromeHoverTile);
-        SetFooterIconAccent(border, hovered: true);
+        if (sender is not System.Windows.Controls.Control control) return;
+        control.Background = Theme.Brush(Theme.ChromeHoverTile);
+        SetFooterIconAccent(control, hovered: true);
     }
 
     private void AboutFooterIcon_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (sender is not Border border) return;
-        border.Background = System.Windows.Media.Brushes.Transparent;
-        SetFooterIconAccent(border, hovered: false);
+        if (sender is not System.Windows.Controls.Control control) return;
+        control.Background = System.Windows.Media.Brushes.Transparent;
+        SetFooterIconAccent(control, hovered: false);
     }
 
-    private void SetFooterIconAccent(Border border, bool hovered)
+    private void SetFooterIconAccent(FrameworkElement element, bool hovered)
     {
         // Hover follows the chrome ink: whitish in the default dark theme,
         // the accent family in grayscale and light (see Theme.ChromeHoverInk).
         var brushKey = hovered ? "ThemeChromeHoverInkBrush" : "ThemeMutedBrush";
-        if (border == AboutFooterWebsiteBtn)
+        if (element == AboutFooterWebsiteBtn)
         {
             AboutFooterWebsiteIcon.SetResourceReference(Shape.StrokeProperty, brushKey);
         }
-        else if (border == AboutFooterGithubBtn)
+        else if (element == AboutFooterGithubBtn)
         {
             AboutFooterGithubIcon.SetResourceReference(Shape.FillProperty, brushKey);
         }
-        else if (border == AboutFooterIssuesBtn)
+        else if (element == AboutFooterIssuesBtn)
         {
             AboutFooterIssuesIcon1.SetResourceReference(Shape.StrokeProperty, brushKey);
             AboutFooterIssuesIcon2.SetResourceReference(Shape.StrokeProperty, brushKey);
@@ -502,18 +507,18 @@ public partial class AboutWindow : Window
             AboutFooterIssuesIcon4.SetResourceReference(Shape.StrokeProperty, brushKey);
             AboutFooterIssuesIcon5.SetResourceReference(Shape.StrokeProperty, brushKey);
         }
-        else if (border == AboutFooterDiagBtn)
+        else if (element == AboutFooterDiagBtn)
         {
             AboutFooterDiagBody.SetResourceReference(Shape.StrokeProperty, brushKey);
             AboutFooterDiagClip.SetResourceReference(Shape.StrokeProperty, brushKey);
             AboutFooterDiagLines.SetResourceReference(Shape.StrokeProperty, brushKey);
         }
-        else if (border == AboutFooterReleasesBtn)
+        else if (element == AboutFooterReleasesBtn)
         {
             AboutFooterTagBody.SetResourceReference(Shape.StrokeProperty, brushKey);
             AboutFooterTagDot.SetResourceReference(Shape.FillProperty, brushKey);
         }
-        else if (border == AboutFooterDocsBtn)
+        else if (element == AboutFooterDocsBtn)
         {
             AboutFooterDocsBody.SetResourceReference(Shape.StrokeProperty, brushKey);
         }

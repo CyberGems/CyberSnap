@@ -732,6 +732,8 @@
   "Search...": "Buscar...",
   "Search OCR text. Press Enter to cycle through matches; Shift+Enter goes back.": "Busca texto OCR. Presiona Enter para recorrer las coincidencias; Shift+Enter para retroceder.",
   "Clear search": "Limpiar búsqueda",
+  "Previous match": "Coincidencia anterior",
+  "Next match": "Coincidencia siguiente",
   "Search filters": "Filtros de búsqueda",
   "Search bar": "Barra de búsqueda",
   "Show or hide the search bar": "Mostrar u ocultar la barra de búsqueda",

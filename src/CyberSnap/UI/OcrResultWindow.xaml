@@ -556,19 +556,23 @@
                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                                            VerticalAlignment="Center" Margin="6,0,0,0" IsHitTestVisible="False"
                                            Opacity="0.5"/>
-                                <TextBlock x:Name="SearchClearBtn" Text="&#x2715;" FontSize="10"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                                           HorizontalAlignment="Right" VerticalAlignment="Center"
-                                           Width="20" TextAlignment="Center" Cursor="Hand"
-                                           Visibility="Collapsed" ToolTip="Clear search"
-                                           MouseLeftButtonDown="SearchClearBtn_MouseLeftButtonDown"/>
+                                <Button x:Name="SearchClearBtn" Content="&#x2715;" FontSize="10"
+                                        Style="{StaticResource OcrSearchNavButton}"
+                                        Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        Width="20" MinWidth="20" Height="20" MinHeight="20" Padding="0"
+                                        Visibility="Collapsed" ToolTip="Clear search"
+                                        AutomationProperties.Name="Clear search"
+                                        Click="SearchClearBtn_Click"/>
                             </Grid>
                         </Border>
                         <Button x:Name="PrevMatchBtn" Content="&#x25B2;"
                                 Style="{StaticResource OcrSearchNavButton}" Visibility="Hidden"
+                                ToolTip="Previous match" AutomationProperties.Name="Previous match"
                                 Click="PrevMatchBtn_Click"/>
                         <Button x:Name="NextMatchBtn" Content="&#x25BC;"
                                 Style="{StaticResource OcrSearchNavButton}" Visibility="Hidden"
+                                ToolTip="Next match" AutomationProperties.Name="Next match"
                                 Click="NextMatchBtn_Click"/>
                         <TextBlock x:Name="MatchCountText" VerticalAlignment="Center"
                                    Width="36" FontSize="10.5" Opacity="0.4"

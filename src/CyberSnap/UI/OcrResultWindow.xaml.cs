@@ -1223,7 +1223,7 @@ public partial class OcrResultWindow : Window
             : Visibility.Collapsed;
     }
 
-    private void SearchClearBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void SearchClearBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         SearchTextBox.Clear();

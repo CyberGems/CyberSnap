@@ -1636,6 +1636,8 @@
   "Search settings (Ctrl+F)": "Search settings (Ctrl+F)",
   "Close search (Esc)": "Close search (Esc)",
   "Clear search": "Clear search",
+  "Previous match": "Previous match",
+  "Next match": "Next match",
   "No results": "No results",
   "result": "result",
   "results": "results",
