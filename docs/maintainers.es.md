@@ -34,6 +34,31 @@ Tras una fusión:
 
 Los tiempos de revisión en la fuente comunitaria son imprevisibles. No prometas un plazo fijo para los PR de versión. El PR [#503235](https://github.com/microsoft/winget-pkgs/pull/503235) fue la primera solicitud de solo versión que se fusionó por sí sola en este repositorio: se abrió el 2026-12-11 a las 04:31 UTC, pasó sus diez comprobaciones y se fusionó a las 05:45 UTC, 74 minutos después. Toma ese dato como una sola medición, no como una regla.
 
+### Sustituir una versión defectuosa en cola
+
+Los envíos automáticos de releases siguen congelando un PR con `Validation-Completed`. Si su instalador tiene un defecto confirmado, publica primero un release estable corregido, con una versión superior y sus propios instaladores. Nunca sustituyas un binario en la URL antigua ni reutilices el número de versión anterior. La excepción explícita siguiente reinicia las validaciones y la revisión; no garantiza conservar la misma prioridad.
+
+Ejecuta manualmente el workflow de envío, indicando los tres campos de sustitución:
+
+```powershell
+gh workflow run submit-winget.yml --repo CyberGems/CyberSnap -f release_tag="v{version}" -f replace_queued_pr="{number}" -f replace_queued_version="{defective-version}" -f replacement_reason="{reason}"
+```
+
+- `release_tag` identifica el último release estable publicado, que debe ser posterior a la versión en cola.
+- `replace_queued_pr` identifica el PR existente exacto. El script rechaza un PR ausente, un número distinto o varios PR pendientes del paquete, en lugar de crear otro o cerrar duplicados.
+- `replace_queued_version` debe coincidir con la versión defectuosa que contiene ese PR.
+- `replacement_reason` es una explicación no vacía, de una sola línea y hasta 1000 caracteres. Queda registrada en la descripción administrada del PR, conservando las notas de los revisores.
+
+El script pausa la revisión convirtiendo el PR en borrador, avanza su rama existente con un commit sin force-push, verifica la versión, los archivos y los hashes de los blobs de los manifiestos, y lo devuelve a revisión. Un PR que ya era borrador permanece así.
+
+Si la sustitución o la verificación falla después de pausar, revisa el PR y mantenlo en borrador hasta confirmar los manifiestos corregidos; reintentar una sustitución ya registrada no realiza nuevas escrituras ni cambia automáticamente el estado de borrador.
+
+Para usarlo en local, añade `--replace-queued-pr`, `--replace-queued-version` y `--replacement-reason` junto a `--manifest-directory`. Los eventos alojados de release, push y pull request no pueden solicitar la excepción.
+
+El token necesita acceso al fork propio y a los PR de upstream, incluido `workflow` cuando la rama incorpora cambios en los workflows de upstream. El flujo predeterminado también vuelve a comprobar la congelación antes de actualizar una rama, para que una validación que termine durante la ejecución no la descongele silenciosamente.
+
+Al copiar el kit a otra app, lleva juntos el script actualizado, las pruebas de política, las entradas del workflow manual y el paso de pruebas en PR. Estos cambios pertenecen al kit de referencia; cada app vecina necesita su propia actualización revisada antes de disponer de las nuevas entradas.
+
 ## Sincronización de los iconos del About
 
 Antes de compilar cada release, CI actualiza los iconos del About desde los repositorios oficiales indicados en `scripts/SuiteIconSources.json`. Comprueba que todas las apps del catálogo tengan una fuente, que los PNG se decodifiquen y que cumplan los límites de tamaño y dimensiones cuadradas. Valida el conjunto completo antes de reemplazar imágenes; una fuente ausente o inválida detiene el release. El resumen del proceso muestra las URL y los hashes SHA256. El [workflow de verificación de iconos](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-suite-icons.yml) comprueba el proceso sin publicar un release.
