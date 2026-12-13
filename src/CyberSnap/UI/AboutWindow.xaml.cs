@@ -457,21 +457,6 @@ public partial class AboutWindow : Window
         CyberSnap.Helpers.DonationLinks.Open();
     }
 
-    // The copyright line is still a TextBlock link: it raises a mouse event while
-    // the website button raises Click, so both route to the same action here.
-    private void AboutFooterCopyright_MouseUp(object sender, MouseButtonEventArgs e)
-        => AboutFooterWebsite_Click(sender, e);
-
-    private void AboutFooterCopyright_MouseEnter(object sender, MouseEventArgs e)
-    {
-        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
-    }
-
-    private void AboutFooterCopyright_MouseLeave(object sender, MouseEventArgs e)
-    {
-        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeMutedBrush");
-    }
-
     private void AboutFooterIcon_MouseEnter(object sender, MouseEventArgs e)
     {
         if (sender is not System.Windows.Controls.Control control) return;
@@ -527,7 +512,7 @@ public partial class AboutWindow : Window
 
     private void ResetFooterVisuals()
     {
-        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeMutedBrush");
+        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ThemeMutedBrush");
         AboutFooterWebsiteBtn.Background = System.Windows.Media.Brushes.Transparent;
         AboutFooterGithubBtn.Background = System.Windows.Media.Brushes.Transparent;
         AboutFooterIssuesBtn.Background = System.Windows.Media.Brushes.Transparent;
