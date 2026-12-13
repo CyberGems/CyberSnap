@@ -158,7 +158,7 @@
              Press squash is animated by ui:PressFeedback (Motion-aware) instead of
              an instant RenderTransform setter, so Disable-animations snaps instantly. -->
         <Style x:Key="ChromeButtonBase" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
             <Setter Property="FontSize" Value="12.5"/>
@@ -312,6 +312,57 @@
 
         <Style x:Key="CyberSnapTitleCloseButton" TargetType="Border" BasedOn="{StaticResource CyberSnapTitleButton}">
             <Setter Property="CornerRadius" Value="0,11,0,0"/>
+        </Style>
+
+        <!-- Shared keyboard focus ring: a 1.5 px accent outline just outside the
+             control. Controls that opt out of the default dotted rectangle use this
+             so keyboard users still see where they are. -->
+        <Style x:Key="CyberSnapFocusVisual">
+            <Setter Property="Control.Template">
+                <Setter.Value>
+                    <ControlTemplate>
+                        <Border BorderBrush="{DynamicResource ThemeAccentBrush}"
+                                BorderThickness="1.5"
+                                CornerRadius="6"
+                                Margin="-3" />
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Accessible twin of CyberSnapTitleButton: a real Button (tab stop, Enter/
+             Space activation, UIA button peer) with the same 48x40 hit area. -->
+        <Style x:Key="CyberSnapTitleButtonControl" TargetType="Button">
+            <Setter Property="Width" Value="48"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="SnapsToDevicePixels" Value="True"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <Style x:Key="CyberSnapTitleCloseButtonControl" TargetType="Button" BasedOn="{StaticResource CyberSnapTitleButtonControl}">
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="0,11,0,0">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
         <Style x:Key="CyberSnapTitleButtonIcon" TargetType="Image">

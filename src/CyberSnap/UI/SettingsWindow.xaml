@@ -3098,7 +3098,7 @@
                                                  Checked="AppThemeRadio_Changed"/>
                                     <controls:ThemeCard x:Name="ThemeGrayscaleRadio" Caption="Gray"
                                                  ThemeMode="Grayscale" CardWidth="104" GroupName="AppTheme" Margin="0,0,14,0"
-                                                 AutomationProperties.Name="Dark theme"
+                                                 AutomationProperties.Name="Gray"
                                                  ToolTip="Sober, monochrome dark theme."
                                                  Checked="AppThemeRadio_Changed"/>
                                     <controls:ThemeCard x:Name="ThemeLightRadio" Caption="Light"

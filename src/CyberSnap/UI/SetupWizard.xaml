@@ -689,7 +689,7 @@
                                 <controls:ThemeCard x:Name="WizThemeGrayscaleRadio"
                                              Caption="Gray" ThemeMode="Grayscale" CardWidth="90"
                                              GroupName="WizTheme" Margin="0,0,10,0"
-                                             AutomationProperties.Name="Dark theme"
+                                             AutomationProperties.Name="Gray"
                                              ToolTip="Sober, monochrome dark theme."
                                              Services:LocalizationService.SourceToolTip="Sober, monochrome dark theme."
                                              Checked="ThemeRadio_Changed"/>

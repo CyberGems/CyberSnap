@@ -78,7 +78,7 @@ public partial class CyberSnapTitleBar : UserControl
     /// synchronously) can shift buttons under a stationary cursor, otherwise delivering
     /// the up to a neighbor that would wrongly open its menu.
     /// </summary>
-    private Border? _pressOrigin;
+    private FrameworkElement? _pressOrigin;
 
     public CyberSnapTitleBar()
     {
@@ -256,6 +256,12 @@ public partial class CyberSnapTitleBar : UserControl
             Services.LocalizationService.Translate(isMaximized ? "Restore" : "Maximize"),
             isMaximized ? "Win+↓" : "Win+↑");
         CloseBtn.ToolTip = ResolveCloseToolTip(this);
+        // Window controls are real buttons now; give them the localized name a
+        // screen reader announces (the tooltip carries a shortcut chip, not a name).
+        var automation = System.Windows.Automation.AutomationProperties.NameProperty;
+        MinimizeBtn.SetValue(automation, Services.LocalizationService.Translate("Minimize"));
+        MaximizeBtn.SetValue(automation, Services.LocalizationService.Translate(isMaximized ? "Restore" : "Maximize"));
+        CloseBtn.SetValue(automation, Services.LocalizationService.Translate("Close"));
         ApplyTooltipPlacement(MinimizeBtn);
         ApplyTooltipPlacement(MaximizeBtn);
         ApplyTooltipPlacement(CloseBtn);
@@ -1015,7 +1021,7 @@ public partial class CyberSnapTitleBar : UserControl
         try { OwnerWindow?.DragMove(); } catch { }
     }
 
-    private void MinimizeBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void MinimizeBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         if (OwnerWindow is { } window)
@@ -1028,7 +1034,7 @@ public partial class CyberSnapTitleBar : UserControl
         DonationLinks.Open();
     }
 
-    private void MaximizeBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void MaximizeBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         ToggleMaximize();
@@ -1052,7 +1058,7 @@ public partial class CyberSnapTitleBar : UserControl
         PinRequested?.Invoke(this, EventArgs.Empty);
     }
 
-    private void CloseBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void CloseBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         CloseRequested?.Invoke(this, EventArgs.Empty);
@@ -1060,64 +1066,73 @@ public partial class CyberSnapTitleBar : UserControl
 
     private void TitleBtn_MouseEnter(object sender, MouseEventArgs e)
     {
-        if (sender is not Border border)
+        if (sender is not FrameworkElement button)
             return;
 
-        ApplyButtonHoverVisual(border, true);
-        PlayHoverPop(border, true);
+        ApplyButtonHoverVisual(button, true);
+        PlayHoverPop(button, true);
     }
 
     private void TitleBtn_MouseLeave(object sender, MouseEventArgs e)
     {
-        if (sender is not Border border)
+        if (sender is not FrameworkElement button)
             return;
 
-        if (ReferenceEquals(border, BurgerBtn) && BurgerBtn.ContextMenu?.IsOpen == true)
+        if (ReferenceEquals(button, BurgerBtn) && BurgerBtn.ContextMenu?.IsOpen == true)
             return;
-        if (ReferenceEquals(border, ActionBtn) && ActionBtn.ContextMenu?.IsOpen == true)
+        if (ReferenceEquals(button, ActionBtn) && ActionBtn.ContextMenu?.IsOpen == true)
             return;
 
-        ApplyButtonHoverVisual(border, false);
+        ApplyButtonHoverVisual(button, false);
         // The pointer may leave mid-press (release happens outside); always settle.
-        PlayHoverPop(border, false);
-        ReleasePressScale(border, hovered: false);
+        PlayHoverPop(button, false);
+        ReleasePressScale(button, hovered: false);
     }
 
-    private void ApplyButtonHoverVisual(Border border, bool hovered)
+    private static void SetButtonBackground(FrameworkElement element, System.Windows.Media.Brush brush)
     {
-        bool isClose = ReferenceEquals(border, CloseBtn);
-        border.Background = hovered
+        switch (element)
+        {
+            case Border border: border.Background = brush; break;
+            case System.Windows.Controls.Control control: control.Background = brush; break;
+        }
+    }
+
+    private void ApplyButtonHoverVisual(FrameworkElement element, bool hovered)
+    {
+        bool isClose = ReferenceEquals(element, CloseBtn);
+        SetButtonBackground(element, hovered
             ? Theme.Brush(isClose ? Theme.DangerHover : Theme.BgHover)
-            : System.Windows.Media.Brushes.Transparent;
+            : System.Windows.Media.Brushes.Transparent);
 
         var iconColor = hovered
             ? (isClose ? TitleBarCloseHoverIconColor : TitleBarHoverIconColor)
             : TitleBarIconColor;
         bool active = hovered;
 
-        if (ReferenceEquals(border, DonateBtn))
+        if (ReferenceEquals(element, DonateBtn))
             DonateIcon.Source = Helpers.FluentIcons.RenderWpf("heart", iconColor, 18, active);
-        else if (ReferenceEquals(border, BurgerBtn))
+        else if (ReferenceEquals(element, BurgerBtn))
             BurgerIcon.Source = Helpers.FluentIcons.RenderWpf("more", iconColor, 18, active);
-        else if (ReferenceEquals(border, AnnotationBtn))
+        else if (ReferenceEquals(element, AnnotationBtn))
             AnnotationIcon.Source = Helpers.FluentIcons.RenderWpf("compose", iconColor, 18, active);
-        else if (ReferenceEquals(border, ActionBtn))
+        else if (ReferenceEquals(element, ActionBtn))
             ActionIcon.Source = Helpers.FluentIcons.RenderWpf("more", iconColor, 18, active);
-        else if (ReferenceEquals(border, PinBtn))
+        else if (ReferenceEquals(element, PinBtn))
         {
             if (hovered)
                 PinIcon.Source = Helpers.FluentIcons.RenderWpf("pin", iconColor, 18, active: true);
             else
                 RefreshPinIcon();
         }
-        else if (ReferenceEquals(border, MinimizeBtn))
+        else if (ReferenceEquals(element, MinimizeBtn))
             MinimizeIcon.Source = Helpers.FluentIcons.RenderWpf("minimize", iconColor, 18, active);
-        else if (ReferenceEquals(border, MaximizeBtn))
+        else if (ReferenceEquals(element, MaximizeBtn))
         {
             string maxIconId = OwnerWindow?.WindowState == WindowState.Maximized ? "restore" : "maximize";
             MaximizeIcon.Source = Helpers.FluentIcons.RenderWpf(maxIconId, iconColor, 18);
         }
-        else if (ReferenceEquals(border, CloseBtn))
+        else if (ReferenceEquals(element, CloseBtn))
             CloseIcon.Source = Helpers.FluentIcons.RenderWpf("close", iconColor, 18, active);
     }
 
@@ -1135,7 +1150,7 @@ public partial class CyberSnapTitleBar : UserControl
     private const int HoverMs = 120;
     private const int ReleaseMs = 200;
 
-    private IEnumerable<(Border Button, System.Windows.Controls.Image Icon)> TitleButtons()
+    private IEnumerable<(FrameworkElement Button, System.Windows.Controls.Image Icon)> TitleButtons()
     {
         yield return (DonateBtn, DonateIcon);
         yield return (BurgerBtn, BurgerIcon);
@@ -1170,12 +1185,12 @@ public partial class CyberSnapTitleBar : UserControl
 
     private void TitleBtn_Press(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Border border)
+        if (sender is not FrameworkElement button)
             return;
 
-        _pressOrigin = border;
-        var icon = IconFor(border);
-        AnimateScale(border, PressedButtonScale, PressMs, Motion.SmoothOut);
+        _pressOrigin = button;
+        var icon = IconFor(button);
+        AnimateScale(button, PressedButtonScale, PressMs, Motion.SmoothOut);
         if (icon is not null)
         {
             AnimateScale(icon, PressedIconScale, PressMs, Motion.SmoothOut);
@@ -1185,24 +1200,24 @@ public partial class CyberSnapTitleBar : UserControl
 
     private void TitleBtn_Release(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Border border)
+        if (sender is not FrameworkElement button)
             return;
 
-        ReleasePressScale(border, hovered: border.IsMouseOver);
+        ReleasePressScale(button, hovered: button.IsMouseOver);
     }
 
     private void TitleBtn_ClearAnimations(object? sender, RoutedEventArgs e)
     {
-        if (sender is not Border border)
+        if (sender is not FrameworkElement button)
             return;
 
-        border.BeginAnimation(UIElement.OpacityProperty, null);
-        border.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
-        border.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, null);
-        if (border.RenderTransform is ScaleTransform buttonScale)
+        button.BeginAnimation(UIElement.OpacityProperty, null);
+        button.RenderTransform.BeginAnimation(ScaleTransform.ScaleXProperty, null);
+        button.RenderTransform.BeginAnimation(ScaleTransform.ScaleYProperty, null);
+        if (button.RenderTransform is ScaleTransform buttonScale)
             buttonScale.ScaleX = buttonScale.ScaleY = 1.0;
 
-        var icon = IconFor(border);
+        var icon = IconFor(button);
         if (icon is null)
             return;
         icon.BeginAnimation(UIElement.OpacityProperty, null);
@@ -1213,49 +1228,49 @@ public partial class CyberSnapTitleBar : UserControl
             iconScale.ScaleX = iconScale.ScaleY = 1.0;
     }
 
-    private void PlayHoverPop(Border border, bool hovered)
+    private void PlayHoverPop(FrameworkElement button, bool hovered)
     {
-        var icon = IconFor(border);
+        var icon = IconFor(button);
         if (icon is null)
             return;
 
         // A gentle icon swell on hover plus a settle back on leave. Skipped while
         // pressed so the press squash wins over the hover swell.
-        if (IsPressed(border))
+        if (IsPressed(button))
             return;
 
         AnimateScale(icon, hovered ? HoverIconScale : 1.0, HoverMs, Motion.SmoothOut);
     }
 
-    private void ReleasePressScale(Border border, bool hovered)
+    private void ReleasePressScale(FrameworkElement button, bool hovered)
     {
         var releaseEase = Motion.Disabled
             ? null
             : new BackEase { EasingMode = EasingMode.EaseOut, Amplitude = 0.45 };
-        AnimateScale(border, 1.0, ReleaseMs, releaseEase);
+        AnimateScale(button, 1.0, ReleaseMs, releaseEase);
 
-        var icon = IconFor(border);
+        var icon = IconFor(button);
         if (icon is null)
             return;
         AnimateScale(icon, hovered ? HoverIconScale : 1.0, ReleaseMs, releaseEase);
         AnimateOpacity(icon, RestIconOpacity, ReleaseMs, Motion.SmoothOut);
     }
 
-    private System.Windows.Controls.Image? IconFor(Border border)
+    private System.Windows.Controls.Image? IconFor(FrameworkElement button)
     {
-        if (ReferenceEquals(border, DonateBtn)) return DonateIcon;
-        if (ReferenceEquals(border, BurgerBtn)) return BurgerIcon;
-        if (ReferenceEquals(border, AnnotationBtn)) return AnnotationIcon;
-        if (ReferenceEquals(border, ActionBtn)) return ActionIcon;
-        if (ReferenceEquals(border, PinBtn)) return PinIcon;
-        if (ReferenceEquals(border, MinimizeBtn)) return MinimizeIcon;
-        if (ReferenceEquals(border, MaximizeBtn)) return MaximizeIcon;
-        if (ReferenceEquals(border, CloseBtn)) return CloseIcon;
+        if (ReferenceEquals(button, DonateBtn)) return DonateIcon;
+        if (ReferenceEquals(button, BurgerBtn)) return BurgerIcon;
+        if (ReferenceEquals(button, AnnotationBtn)) return AnnotationIcon;
+        if (ReferenceEquals(button, ActionBtn)) return ActionIcon;
+        if (ReferenceEquals(button, PinBtn)) return PinIcon;
+        if (ReferenceEquals(button, MinimizeBtn)) return MinimizeIcon;
+        if (ReferenceEquals(button, MaximizeBtn)) return MaximizeIcon;
+        if (ReferenceEquals(button, CloseBtn)) return CloseIcon;
         return null;
     }
 
-    private static bool IsPressed(Border border) =>
-        Mouse.LeftButton == MouseButtonState.Pressed && border.IsMouseOver;
+    private static bool IsPressed(FrameworkElement button) =>
+        Mouse.LeftButton == MouseButtonState.Pressed && button.IsMouseOver;
 
     private static void EnsureScale(FrameworkElement element)
     {
