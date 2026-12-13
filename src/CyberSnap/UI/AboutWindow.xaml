@@ -15,18 +15,8 @@
          Icon="pack://application:,,,/Assets/Icons/CyberSnap.ico">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFF0F0F0"/>
-        <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="ThemeMutedBrush" Color="#FF686868"/>
-        <SolidColorBrush x:Key="ThemeCardBrush" Color="#FF2D2D2D"/>
-        <SolidColorBrush x:Key="ThemeTabActiveBrush" Color="#18FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeTabHoverBrush" Color="#0EFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeInputBackgroundBrush" Color="#FF1E1E1E"/>
-        <SolidColorBrush x:Key="ThemeInputBorderBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeWindowBorderBrush" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="ThemePanelBackgroundBrush" Color="#FF0D0F17"/>
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#0CFFFFFF"/>
+        <!-- The theme brushes come from the app-level palette (Theme.ApplyTo);
+             ApplyTheme() refreshes this window's copy at runtime. -->
         <sys:Double x:Key="SettingsControlHeight">30</sys:Double>
         <Thickness x:Key="SettingsControlPadding">10,5</Thickness>
         <sys:Double x:Key="SettingsControlFontSize">12</sys:Double>
@@ -352,7 +342,7 @@
                 BorderBrush="{DynamicResource ThemeSeparatorBrush}"
                 BorderThickness="0,1,0,0"
                 Padding="18,10"
-                Background="#1F000000">
+                Background="{DynamicResource ThemeTabHoverBrush}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>

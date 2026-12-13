@@ -4,53 +4,13 @@
     "FFFFFF": 1
   },
   "src/CyberSnap/UI/AboutWindow.xaml": {
-    "0CFFFFFF": 1,
-    "0EFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 1,
-    "18FFFFFF": 1,
-    "1F000000": 1,
     "6ACBDC": 1,
-    "F43F5E": 1,
-    "FF0D0F17": 1,
-    "FF1E1E1E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
-    "FFF0F0F0": 1,
-    "FFFFFFFF": 1
-  },
-  "src/CyberSnap/UI/AchievementsWindow.xaml": {
-    "0CFFFFFF": 1,
-    "0EFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 1,
-    "18FFFFFF": 1,
-    "FF0D0F17": 1,
-    "FF1E1E1E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
-    "FFF0F0F0": 1,
-    "FFFFFFFF": 1
+    "F43F5E": 1
   },
   "src/CyberSnap/UI/CapturePreviewDialog.xaml": {
     "00FFFFFF": 2,
-    "0AFFFFFF": 1,
-    "0CFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 4,
-    "21263A": 1,
-    "3800FFFF": 1,
-    "40FFFFFF": 1,
-    "45FFFFFF": 1,
-    "FF0B1220": 1,
-    "FF1E1E1E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
-    "FFF0F0F0": 1,
-    "FFFFFFFF": 1
+    "15FFFFFF": 2,
+    "45FFFFFF": 1
   },
   "src/CyberSnap/UI/CaptureWidgetWindow.xaml": {
     "000000": 1,
