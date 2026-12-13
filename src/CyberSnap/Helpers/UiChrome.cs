@@ -93,11 +93,7 @@ public static class UiChrome
     public static System.Drawing.Color SurfaceTextSecondary => IsDark ? System.Drawing.Color.FromArgb(192, 197, 204) : System.Drawing.Color.FromArgb(120, 0, 0, 0);
     public static System.Drawing.Color SurfaceTextMuted => IsDark ? System.Drawing.Color.FromArgb(120, 130, 146) : System.Drawing.Color.FromArgb(150, 150, 150);
     public static System.Drawing.Color SurfaceHover =>
-        IsGray
-            ? System.Drawing.Color.FromArgb(22, 184, 190, 198)
-            : IsDark
-                ? System.Drawing.Color.FromArgb(22, 75, 130, 246)
-                : System.Drawing.Color.FromArgb(14, 13, 107, 123);
+        ToDrawingColor(CyberSnap.UI.Theme.SelectionBg);
     public static System.Drawing.Color SurfacePill => IsDark ? System.Drawing.Color.FromArgb(255, 46, 49, 50) : System.Drawing.Color.FromArgb(255, 236, 239, 246);
     public static System.Drawing.Color SurfaceTier1 => IsDark ? System.Drawing.Color.FromArgb(255, 26, 27, 31) : System.Drawing.Color.FromArgb(255, 228, 231, 238);
     public static System.Drawing.Color SurfaceTier2 => IsDark ? System.Drawing.Color.FromArgb(255, 36, 38, 42) : System.Drawing.Color.FromArgb(255, 233, 236, 243);
@@ -118,11 +114,7 @@ public static class UiChrome
     }
 
     public static System.Drawing.Color AccentColor =>
-        IsGray
-            ? ToDrawingColor(CyberSnap.UI.Theme.Accent)
-            : IsDark
-                ? System.Drawing.Color.FromArgb(255, 75, 130, 246)
-                : System.Drawing.Color.FromArgb(255, 13, 107, 123);
+        ToDrawingColor(CyberSnap.UI.Theme.Accent);
 
     public static System.Drawing.Color AccentTier2 =>
         IsGray
@@ -136,10 +128,7 @@ public static class UiChrome
             ? AccentColor
             : System.Drawing.Color.FromArgb(255, 249, 115, 22);
 
-    public static System.Drawing.Color SelectionBracketColor =>
-        IsGray
-            ? AccentColor
-            : System.Drawing.Color.FromArgb(255, 0, 255, 255);
+    public static System.Drawing.Color SelectionBracketColor => AccentColor;
 
     // Destructive-action accent (cancel/discard). Matches the menu's danger red so the X reads as "not a tool".
     public static System.Drawing.Color SurfaceDanger => IsDark ? System.Drawing.Color.FromArgb(255, 248, 113, 113) : System.Drawing.Color.FromArgb(255, 220, 38, 38);

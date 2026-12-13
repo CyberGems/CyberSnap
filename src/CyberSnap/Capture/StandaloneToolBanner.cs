@@ -48,12 +48,8 @@ public sealed class StandaloneToolBanner : IDisposable
 
     // ── Theme tokens (mirror Theme / EditorColors so capture banners match the rest of the app) ──
 
-    /// <summary>Accent used for action text, border, and glow.
-    /// Dark: neon cyan · Light: Windows blue · Gray: sober silver.</summary>
-    public static Color AccentColor =>
-        Theme.IsGray ? Color.FromArgb(184, 190, 198)
-        : Theme.IsDark ? Color.FromArgb(0, 255, 255)
-        : Color.FromArgb(13, 107, 123);
+    /// <summary>Accent used for action text, border, and glow. Follows the user's tint.</summary>
+    public static Color AccentColor => UiChrome.ToDrawingColor(Theme.Accent);
 
     /// <summary>Primary label color (tool name / icon). White on dark/gray; near-black on light.</summary>
     public static Color LabelColor =>

@@ -17,16 +17,8 @@
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFF0F0F0"/>
-        <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="ThemeMutedBrush" Color="#FF686868"/>
-        <SolidColorBrush x:Key="ThemeCardBrush" Color="#FF2D2D2D"/>
-        <SolidColorBrush x:Key="ThemeInputBackgroundBrush" Color="#FF1E1E1E"/>
-        <SolidColorBrush x:Key="ThemeInputBorderBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeWindowBorderBrush" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentHoverBrush" Color="#40FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#0CFFFFFF"/>
+        <!-- The theme brushes come from the app-level palette (Theme.ApplyTo);
+             ApplyTheme() refreshes this window's copy at runtime. -->
 
         <Style x:Key="QrTextBox" TargetType="TextBox">
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
@@ -256,7 +248,7 @@
                                 Margin="0,0,10,0"
                                 Style="{StaticResource QrGhostButton}"
                                 Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                Background="#08FFFFFF"
+                                Background="{DynamicResource ThemeTabHoverBrush}"
                                 BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                 BorderThickness="1"
                                 MinHeight="38" MinWidth="104"
