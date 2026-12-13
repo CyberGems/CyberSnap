@@ -267,6 +267,38 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Copyright line as a text link: a real Button with a flat text chrome. -->
+        <Style x:Key="AboutFooterTextButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMutedBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Border Margin="1" CornerRadius="10">
@@ -381,20 +413,15 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="AboutFooterCopyright"
-                           Grid.Column="0"
-                           Text="© CyberGems • 2026"
-                           FontSize="10"
-                           FontWeight="SemiBold"
-                           FontFamily="Segoe UI Variable Text"
-                           Foreground="{DynamicResource ThemeMutedBrush}"
-                           VerticalAlignment="Center"
-                           Cursor="Hand"
-                           ToolTip="Visit CyberGems website"
-                           Services:LocalizationService.SourceToolTip="Visit CyberGems website"
-                           MouseLeftButtonUp="AboutFooterCopyright_MouseUp"
-                           MouseEnter="AboutFooterCopyright_MouseEnter"
-                           MouseLeave="AboutFooterCopyright_MouseLeave"/>
+                <Button x:Name="AboutFooterCopyright"
+                        Grid.Column="0"
+                        Content="© CyberGems • 2026"
+                        Style="{StaticResource AboutFooterTextButton}"
+                        VerticalAlignment="Center"
+                        ToolTip="Visit CyberGems website"
+                        Services:LocalizationService.SourceToolTip="Visit CyberGems website"
+                        AutomationProperties.Name="Visit CyberGems website"
+                        Click="AboutFooterWebsite_Click"/>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Website (diamond) — same icon as CyberClock -->
