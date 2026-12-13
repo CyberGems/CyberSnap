@@ -39,6 +39,9 @@ public static class Theme
     // too; the gray and light faces keep their neutral edges.
     public static Color Border => !IsGray && IsDark ? WithAlpha(_tint.Dark, 60) : P(CA(255, 255, 255, 26), CA(0, 255, 255, 60), CA(0, 0, 0, 22));
     public static Color BorderSubtle => !IsGray && IsDark ? WithAlpha(_tint.Dark, 30) : P(CA(255, 255, 255, 16), CA(0, 255, 255, 30), CA(0, 0, 0, 14));
+    // Hover hairline for inputs and combo boxes: a soft light edge on the dark
+    // faces, a soft dark one on the light face.
+    public static Color HoverBorder => IsDark ? CA(255, 255, 255, 53) : CA(0, 0, 0, 36);
 
     // Shared stroke: the one white outline used on preview, toast, buttons, cards
     public static Color Stroke => IsDark ? CA(255, 255, 255, 0xCC) : CA(0, 0, 0, 0x40);
@@ -169,6 +172,7 @@ public static class Theme
         resources["ThemeCardBrush"] = Brush(BgCard);
         resources["ThemeInputBackgroundBrush"] = Brush(BgSecondary);
         resources["ThemeInputBorderBrush"] = Brush(BorderSubtle);
+        resources["ThemeHoverBorderBrush"] = Brush(HoverBorder);
         resources["ThemeTabHoverBrush"] = Brush(TabHoverBg);
         resources["ThemeTabActiveBrush"] = Brush(TabActiveBg);
         resources["ThemeWindowBorderBrush"] = Brush(WindowBorder);

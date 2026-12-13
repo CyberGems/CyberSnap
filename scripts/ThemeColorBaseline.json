@@ -15,9 +15,6 @@
   "src/CyberSnap/UI/CaptureWidgetWindow.xaml": {
     "000000": 1
   },
-  "src/CyberSnap/UI/ColorDetailWindow.cs": {
-    "35FFFFFF": 1
-  },
   "src/CyberSnap/UI/Controls/MediaVolumeControl.xaml": {
     "18FFFFFF": 1,
     "22FFFFFF": 1,
@@ -26,7 +23,6 @@
     "FF686868": 1
   },
   "src/CyberSnap/UI/HistoryWindow.xaml": {
-    "35FFFFFF": 1,
     "E54B4B": 1
   },
   "src/CyberSnap/UI/MediaPropertiesWindow.xaml": {
@@ -45,15 +41,13 @@
     "12FFFFFF": 1,
     "1400FFFF": 1,
     "14FFFFFF": 1,
-    "2800FFFF": 1,
-    "35FFFFFF": 1
+    "2800FFFF": 1
   },
   "src/CyberSnap/UI/SettingsWindow.xaml": {
     "00FFFF": 1,
     "1EFFFFFF": 1,
     "24200E": 1,
     "2AFFFFFF": 1,
-    "35FFFFFF": 1,
     "453B18": 1,
     "F59E0B": 1,
     "FFDFB9": 1,
@@ -69,16 +63,12 @@
     "1E1E1E": 1,
     "1F1F1F": 1,
     "2D2D2D": 1,
-    "35FFFFFF": 1,
     "40000000": 1,
     "66FFFF": 1,
     "80000000": 1,
     "99F0F0F0": 1,
     "CCF0F0F0": 1,
     "F0F0F0": 1
-  },
-  "src/CyberSnap/UI/ThemedResizeDialog.cs": {
-    "35FFFFFF": 1
   },
   "src/CyberSnap/UI/ToastWindow.xaml": {
     "A8000000": 1,

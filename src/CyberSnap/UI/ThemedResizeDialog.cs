@@ -1220,7 +1220,7 @@ internal sealed class ThemedResizeDialog : Window
                 </Grid>
                 <ControlTemplate.Triggers>
                     <Trigger Property='IsMouseOver' Value='True'>
-                        <Setter TargetName='Bd' Property='BorderBrush' Value='#35FFFFFF'/>
+                        <Setter TargetName='Bd' Property='BorderBrush' Value='{DynamicResource ThemeHoverBorderBrush}'/>
                     </Trigger>
                     <Trigger Property='IsKeyboardFocusWithin' Value='True'>
                         <Setter TargetName='Bd' Property='BorderBrush' Value='{DynamicResource ThemeTextPrimaryBrush}'/>

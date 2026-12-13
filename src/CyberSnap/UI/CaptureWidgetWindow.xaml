@@ -198,22 +198,34 @@
                         <StackPanel x:Name="CaptureModeButtons" Grid.Column="1" Width="92" Margin="4,0,0,0"
                                     VerticalAlignment="Center" TextBlock.FontSize="12">
                             <Button x:Name="FullscreenModeButton" Style="{StaticResource WidgetCaptureModeButton}" Click="FullscreenMode_Click">
-                                <StackPanel Orientation="Horizontal" Margin="6,0,3,0">
+                                <Grid Margin="6,0,3,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
                                     <Image x:Name="FullscreenModeIcon" Width="16" Height="16" Margin="0,0,6,0"/>
-                                    <TextBlock x:Name="FullscreenModeLabel" VerticalAlignment="Center"/>
-                                </StackPanel>
+                                    <TextBlock x:Name="FullscreenModeLabel" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
                             </Button>
                             <Button x:Name="WindowModeButton" Style="{StaticResource WidgetCaptureModeButton}" Click="WindowMode_Click">
-                                <StackPanel Orientation="Horizontal" Margin="6,0,3,0">
+                                <Grid Margin="6,0,3,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
                                     <Image x:Name="WindowModeIcon" Width="16" Height="16" Margin="0,0,6,0"/>
-                                    <TextBlock x:Name="WindowModeLabel" VerticalAlignment="Center"/>
-                                </StackPanel>
+                                    <TextBlock x:Name="WindowModeLabel" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
                             </Button>
                             <Button x:Name="RepeatModeButton" Style="{StaticResource WidgetCaptureModeButton}" Click="RepeatMode_Click">
-                                <StackPanel Orientation="Horizontal" Margin="6,0,3,0">
+                                <Grid Margin="6,0,3,0">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
                                     <Image x:Name="RepeatModeIcon" Width="16" Height="16" Margin="0,0,6,0"/>
-                                    <TextBlock x:Name="RepeatModeLabel" VerticalAlignment="Center"/>
-                                </StackPanel>
+                                    <TextBlock x:Name="RepeatModeLabel" Grid.Column="1" VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+                                </Grid>
                             </Button>
                         </StackPanel>
                     </Grid>

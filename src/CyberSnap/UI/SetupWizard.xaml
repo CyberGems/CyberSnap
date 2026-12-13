@@ -265,7 +265,7 @@
                         </Grid>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="#35FFFFFF"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeHoverBorderBrush}"/>
                             </Trigger>
                             <Trigger Property="IsKeyboardFocusWithin" Value="True">
                                 <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
@@ -502,7 +502,7 @@
                             <TextBlock x:Name="StepLabel1" Text="Appearance" FontSize="14"
                                        FontFamily="Segoe UI Variable Text"
                                        Services:LocalizationService.SourceText="Appearance"/>
-                            <TextBlock x:Name="StepSub1" Text="Language and visual theme" FontSize="11"
+                            <TextBlock x:Name="StepSub1" TextWrapping="Wrap" Text="Language and visual theme" FontSize="11"
                                        FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
                                        Services:LocalizationService.SourceText="Language and visual theme"/>
                         </StackPanel>
@@ -526,7 +526,7 @@
                             <TextBlock x:Name="StepLabel2" Text="Capture" FontSize="14"
                                        FontFamily="Segoe UI Variable Text"
                                        Services:LocalizationService.SourceText="Capture"/>
-                            <TextBlock x:Name="StepSub2" Text="Behavior and overlays" FontSize="11"
+                            <TextBlock x:Name="StepSub2" TextWrapping="Wrap" Text="Behavior and overlays" FontSize="11"
                                        FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
                                        Services:LocalizationService.SourceText="Behavior and overlays"/>
                         </StackPanel>
@@ -550,7 +550,7 @@
                             <TextBlock x:Name="StepLabel3" Text="Saving" FontSize="14"
                                        FontFamily="Segoe UI Variable Text"
                                        Services:LocalizationService.SourceText="Saving"/>
-                            <TextBlock x:Name="StepSub3" Text="After capture and files" FontSize="11"
+                            <TextBlock x:Name="StepSub3" TextWrapping="Wrap" Text="After capture and files" FontSize="11"
                                        FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
                                        Services:LocalizationService.SourceText="After capture and files"/>
                         </StackPanel>
@@ -574,7 +574,7 @@
                             <TextBlock x:Name="StepLabel4" Text="Hotkeys" FontSize="14"
                                        FontFamily="Segoe UI Variable Text"
                                        Services:LocalizationService.SourceText="Hotkeys"/>
-                            <TextBlock x:Name="StepSub4" Text="Your shortcuts" FontSize="11"
+                            <TextBlock x:Name="StepSub4" TextWrapping="Wrap" Text="Your shortcuts" FontSize="11"
                                        FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
                                        Services:LocalizationService.SourceText="Your shortcuts"/>
                         </StackPanel>
@@ -598,7 +598,7 @@
                             <TextBlock x:Name="StepLabel5" Text="Ready" FontSize="14"
                                        FontFamily="Segoe UI Variable Text"
                                        Services:LocalizationService.SourceText="Ready"/>
-                            <TextBlock x:Name="StepSub5" Text="Finish up" FontSize="11"
+                            <TextBlock x:Name="StepSub5" TextWrapping="Wrap" Text="Finish up" FontSize="11"
                                        FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
                                        Services:LocalizationService.SourceText="Finish up"/>
                         </StackPanel>
