@@ -1,5 +1,5 @@
 import { spawnSync } from 'node:child_process';
-import { randomUUID } from 'node:crypto';
+import { createHash, randomUUID } from 'node:crypto';
 import { readFileSync, readdirSync } from 'node:fs';
 import { resolve, join } from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -49,8 +49,9 @@ export function loadManifests(directory) {
   return { version, files };
 }
 
-export function submissionBody(version, previous = '') {
-  const section = `${startMarker}\nAdds ${packageId} version ${version} to Windows Package Manager using the installer and manifests published in the [v${version} release](https://github.com/${sourceRepository}/releases/tag/v${version}).\n\nValidation: \`winget validate --manifest <directory>\` passed for these release manifests.\n${endMarker}`;
+export function submissionBody(version, previous = '', replacement) {
+  const notice = replacement ? `\n\nExplicit replacement of queued version ${replacement.version} in PR #${replacement.prNumber}: ${replacement.reason}\nFresh validation and moderator review are required; review priority is not guaranteed.` : '';
+  const section = `${startMarker}\nAdds ${packageId} version ${version} to Windows Package Manager using the installer and manifests published in the [v${version} release](https://github.com/${sourceRepository}/releases/tag/v${version}).${notice}\n\nValidation: \`winget validate --manifest <directory>\` passed for these release manifests.\n${endMarker}`;
   if (!previous.includes(startMarker) && !previous.includes(endMarker)) return section + (previous ? `\n\n${previous}` : '');
   if (previous.split(startMarker).length !== 2 || previous.split(endMarker).length !== 2 || previous.indexOf(endMarker) < previous.indexOf(startMarker)) {
     throw new Error('Malformed managed PR description; preserve it for manual review.');
@@ -99,11 +100,36 @@ function openSubmissions(api, login) {
   return submissions.sort((a, b) => a.created_at.localeCompare(b.created_at) || a.number - b.number);
 }
 
-function assertUnchanged(api, pr) {
+function assertUnchanged(api, pr, allowQueued = false) {
   const current = api('GET', `repos/${upstream}/pulls/${pr.number}`);
   if (current.state !== 'open' || current.head.sha !== pr.head.sha || current.head.repo?.full_name !== pr.head.repo.full_name ||
       current.title !== pr.title || current.body !== pr.body) {
     throw new Error(`PR #${pr.number} changed during submission; retry after inspecting it.`);
+  }
+  if (!allowQueued && (current.labels ?? []).some(label => (label.name ?? label) === 'Validation-Completed')) {
+    throw new Error(`PR #${pr.number} entered the moderator queue during submission; leave it frozen.`);
+  }
+}
+
+function validateReplacement(replacement) {
+  if (replacement === undefined) return;
+  if (!Number.isSafeInteger(replacement?.prNumber) || replacement.prNumber <= 0 ||
+      typeof replacement.version !== 'string' || typeof replacement.reason !== 'string' ||
+      !replacement.reason.trim() || replacement.reason.length > 1000 ||
+      /[\r\n\x00-\x1f\x7f]/.test(replacement.reason) || replacement.reason.includes('<!--')) {
+    throw new Error('Queued replacement requires a positive PR number, an expected version and a single-line reason (up to 1000 characters).');
+  }
+  compareVersions(replacement.version, replacement.version);
+}
+
+function setDraft(api, pr, draft) {
+  const mutation = draft ? 'convertPullRequestToDraft' : 'markPullRequestReadyForReview';
+  const result = api('POST', 'graphql', {
+    query: `mutation($id:ID!){${mutation}(input:{pullRequestId:$id}){pullRequest{isDraft}}}`,
+    variables: { id: pr.node_id },
+  });
+  if (result.errors?.length || result.data?.[mutation]?.pullRequest?.isDraft !== draft) {
+    throw new Error(`Could not ${draft ? 'pause' : 'resume'} review of PR #${pr.number}; inspect its draft state.`);
   }
 }
 
@@ -147,9 +173,25 @@ function syncForkMaster(api, fork, upstreamSha) {
   return upstreamSha;
 }
 
-export function submitWinget({ api, manifests, author, closeSuperseded = true, makeBranchId = randomUUID, pause = pauseForRead }) {
+export function submitWinget({ api, manifests, author, closeSuperseded = true, makeBranchId = randomUUID, pause = pauseForRead, replacement }) {
+  validateReplacement(replacement);
   const user = api('GET', 'user');
   const pending = openSubmissions(api, user.login);
+  if (replacement) {
+    const target = pending[0];
+    if (pending.length !== 1 || target.number !== replacement.prNumber) {
+      throw new Error('Queued replacement requires exactly one open package PR matching the requested number; no PR was created or closed.');
+    }
+    if (target.version === manifests.version && target.body === submissionBody(manifests.version, target.body, replacement)) {
+      return { skipped: true, reason: `PR #${target.number} already contains this explicit replacement; inspect its validation and draft state.` };
+    }
+    if (target.version !== replacement.version || compareVersions(manifests.version, target.version) <= 0) {
+      throw new Error('Queued replacement must match the expected version and submit a strictly newer version.');
+    }
+    if (!target.labels.includes('Validation-Completed')) {
+      throw new Error(`PR #${target.number} is not queued; use the normal submission flow instead.`);
+    }
+  }
   if (pending.some(pr => compareVersions(pr.version, manifests.version) > 0)) {
     return { skipped: true, reason: 'A newer CyberSnap version is already pending.' };
   }
@@ -160,10 +202,12 @@ export function submitWinget({ api, manifests, author, closeSuperseded = true, m
   // new commit removes it and restarts that review. winget-pkgs currently needs weeks for a
   // new package, so keep an already queued PR frozen instead of pushing every release to it.
   const queued = pending.find(pr => (pr.labels ?? []).includes('Validation-Completed'));
-  if (queued) {
+  if (queued && !replacement) {
     return { skipped: true, reason: `PR #${queued.number} is already waiting for moderator review (Validation-Completed); skip the update to keep its place in the queue.` };
   }
   let kept = pending[0];
+  // Validate managed markers before any writes and preserve reviewer notes.
+  const body = submissionBody(manifests.version, kept?.body, replacement);
   const fork = kept?.head.repo.full_name ?? `${user.login}/winget-pkgs`;
   const forkInfo = api('GET', `repos/${fork}`);
   if (!forkInfo.fork || forkInfo.parent?.full_name !== upstream || forkInfo.owner.login.toLowerCase() !== user.login.toLowerCase()) {
@@ -189,9 +233,11 @@ export function submitWinget({ api, manifests, author, closeSuperseded = true, m
     }).sha;
   }
   const title = `${packageId} version ${manifests.version}`;
-  const body = submissionBody(manifests.version, kept?.body);
+  const resumeReview = Boolean(replacement && !kept.draft);
   if (kept) {
-    assertUnchanged(api, kept);
+    assertUnchanged(api, kept, Boolean(replacement));
+    if (resumeReview) setDraft(api, kept, true);
+    assertUnchanged(api, kept, Boolean(replacement));
     if (sha !== parent) {
       const branch = kept.head.ref.split('/').map(encodeURIComponent).join('/');
       api('PATCH', `repos/${fork}/git/refs/heads/${branch}`, { sha, force: false });
@@ -205,6 +251,19 @@ export function submitWinget({ api, manifests, author, closeSuperseded = true, m
     });
   }
   const verified = verifySubmission(api, kept, sha, manifests.version, parent, pending[0]?.version, pause);
+  if (replacement) {
+    const actual = filesFor(api, verified).files;
+    for (const file of manifests.files) {
+      const digest = createHash('sha1').update(`blob ${Buffer.byteLength(file.content)}\0`).update(file.content).digest('hex');
+      if (actual.find(item => item.filename === `${packageRoot}${manifests.version}/${file.name}`)?.sha !== digest) {
+        throw new Error(`Replacement content does not match the release manifest ${file.name}; keep the PR in draft.`);
+      }
+    }
+  }
+  if (resumeReview) {
+    assertUnchanged(api, verified, true);
+    setDraft(api, verified, false);
+  }
   const closed = [];
   if (closeSuperseded) {
     for (const duplicate of pending.slice(1)) {
@@ -236,11 +295,35 @@ function githubApi(method, endpoint, body) {
   return JSON.parse(command('gh', args, body === undefined ? undefined : JSON.stringify(body)));
 }
 
+export function parseArguments(args, eventName = process.env.GITHUB_EVENT_NAME) {
+  const values = new Map();
+  const flags = new Set(['--manifest-directory', '--replace-queued-pr', '--replace-queued-version', '--replacement-reason']);
+  let closeSuperseded = true;
+  for (let i = 0; i < args.length; i++) {
+    const flag = args[i];
+    if (flag === '--defer-close' && !values.has(flag)) {
+      closeSuperseded = false;
+      values.set(flag, true);
+    } else if (flags.has(flag) && !values.has(flag) && args[i + 1] && !args[i + 1].startsWith('--')) {
+      values.set(flag, args[++i]);
+    } else {
+      throw new Error(`Unknown, duplicate or incomplete argument: ${flag}`);
+    }
+  }
+  if (!values.has('--manifest-directory')) throw new Error('--manifest-directory is required.');
+  let replacement;
+  if (['--replace-queued-pr', '--replace-queued-version', '--replacement-reason'].some(flag => values.has(flag))) {
+    const number = values.get('--replace-queued-pr') ?? '';
+    replacement = { prNumber: /^\d+$/.test(number) ? Number(number) : NaN,
+      version: values.get('--replace-queued-version'), reason: values.get('--replacement-reason') };
+    validateReplacement(replacement);
+    if (eventName && eventName !== 'workflow_dispatch') throw new Error('Queued replacement is only allowed in manual workflow_dispatch runs or a local terminal.');
+  }
+  return { directory: resolve(values.get('--manifest-directory')), closeSuperseded, replacement };
+}
+
 function main() {
-  const args = process.argv.slice(2);
-  const directoryIndex = args.indexOf('--manifest-directory');
-  if (directoryIndex < 0 || !args[directoryIndex + 1]) throw new Error('Usage: submit-winget.mjs --manifest-directory <directory> [--defer-close]');
-  const directory = resolve(args[directoryIndex + 1]);
+  const { directory, closeSuperseded, replacement } = parseArguments(process.argv.slice(2));
   const manifests = loadManifests(directory);
   // Reject delayed publication events before they can create or downgrade a PR.
   const latest = githubApi('GET', `repos/${sourceRepository}/releases/latest`);
@@ -257,7 +340,7 @@ function main() {
   };
   const name = config('user.name'), email = config('user.email');
   const result = submitWinget({ api: githubApi, manifests, author: name && email ? { name, email } : undefined,
-    closeSuperseded: !args.includes('--defer-close') });
+    closeSuperseded, replacement });
   console.log(JSON.stringify(result, null, 2));
 }
 
