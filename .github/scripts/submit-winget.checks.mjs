@@ -1,17 +1,20 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
 import { mkdtempSync, writeFileSync, rmSync, rmdirSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { compareVersions, loadManifests, packageId, packageRoot, submissionBody, submitWinget, upstream } from './submit-winget.mjs';
+import { compareVersions, loadManifests, packageId, packageRoot, parseArguments, submissionBody, submitWinget, upstream } from './submit-winget.mjs';
 
 const fork = 'CyberGems/winget-pkgs';
 const names = [`${packageId}.installer.yaml`, `${packageId}.locale.en-US.yaml`, `${packageId}.yaml`];
 const manifests = version => ({ version, files: names.map(name => ({
   name, content: `PackageIdentifier: ${packageId}\nPackageVersion: ${version}\n`,
 })) });
-const files = version => names.map(name => ({ filename: `${packageRoot}${version}/${name}`, status: 'added' }));
+const blobSha = content => createHash('sha1').update(`blob ${Buffer.byteLength(content)}\0`).update(content).digest('hex');
+const files = version => manifests(version).files.map(file => ({ filename: `${packageRoot}${version}/${file.name}`, status: 'added', sha: blobSha(file.content) }));
 const pull = (number, version, date = '2026-10-10', labels = []) => ({
+  node_id: `PR_${number}`, draft: false,
   number, title: `${packageId} version ${version}`, body: submissionBody(version),
   created_at: date + 'T00:00:00Z', state: 'open', html_url: `https://github.com/${upstream}/pull/${number}`,
   head: { sha: `head-${number}`, ref: `${packageId}-${version}-${number}`,
@@ -30,6 +33,13 @@ function fixture(prs = [], options = {}) {
     return clone(options.response?.({ method, path, body, result: clone(result), state }) ?? result);
   };
   function route(method, path, body) {
+    if (path === 'graphql' && method === 'POST') {
+      const pr = [...state.prs.values()].find(pr => pr.node_id === body.variables.id);
+      assert.ok(pr);
+      const mutation = body.query.includes('convertPullRequestToDraft') ? 'convertPullRequestToDraft' : 'markPullRequestReadyForReview';
+      pr.draft = mutation === 'convertPullRequestToDraft';
+      return { data: { [mutation]: { pullRequest: { isDraft: pr.draft } } } };
+    }
     if (path === 'user') return { login: 'CyberGems', name: 'CyberGems', id: 282432203 };
     if (path.startsWith(`repos/${upstream}/issues?`)) {
       const page = Number(new URLSearchParams(path.split('?')[1]).get('page'));
@@ -62,7 +72,7 @@ function fixture(prs = [], options = {}) {
       const pr = [...state.prs.values()].find(pr => path.endsWith(pr.head.ref));
       assert.ok(pr, 'only an existing PR branch may be updated');
       pr.head.sha = body.sha;
-      pr.files = state.tree.tree.filter(entry => 'content' in entry).map(entry => ({ filename: entry.path, status: 'added' }));
+      pr.files = state.tree.tree.filter(entry => 'content' in entry).map(entry => ({ filename: entry.path, status: 'added', sha: blobSha(entry.content) }));
       return { object: { sha: body.sha } };
     }
     if (path === `repos/${fork}/git/refs` && method === 'POST') { state.branches.push(body); return body; }
@@ -250,6 +260,169 @@ test('a pending PR without the moderator label is still updated', () => {
   assert.equal(run().number, 1);
   assert.equal(state.commits.length, 1);
   assert.deepEqual(state.prs.get(1).files, files('1.21.0'));
+});
+
+const replacement = { prNumber: 1, version: '1.18.0', reason: 'Fix missing language names in first-run onboarding.' };
+const queuedPull = () => pull(1, '1.18.0', '2026-10-10', ['Validation-Completed']);
+
+test('explicit replacement pauses review, advances the same PR and records the reason before resuming', () => {
+  const pr = queuedPull();
+  pr.body += '\nReviewer note';
+  const { state, run } = fixture([pr]);
+  assert.equal(run({ replacement }).number, 1);
+  assert.deepEqual(state.prs.get(1).files, files('1.21.0'));
+  assert.equal(state.prs.get(1).draft, false);
+  assert.ok(state.prs.get(1).body.endsWith('\nReviewer note'));
+  assert.ok(state.prs.get(1).body.includes(replacement.reason));
+  assert.match(state.prs.get(1).body, /Fresh validation and moderator review/);
+  assert.deepEqual(state.commits[0].parents, ['head-1']);
+  assert.equal(state.branches.length, 0);
+  assert.deepEqual(state.comments, []);
+  const pause = state.calls.findIndex(c => c.path === 'graphql' && c.body.query.includes('convertPullRequestToDraft'));
+  const update = state.calls.findIndex(c => c.method === 'PATCH' && c.path.includes('/git/refs/heads/'));
+  const verify = state.calls.findIndex((c, i) => i > update && c.path.includes('/pulls/1/files?'));
+  const resume = state.calls.findIndex(c => c.path === 'graphql' && c.body.query.includes('markPullRequestReadyForReview'));
+  assert.ok(pause < update && update < verify && verify < resume);
+  assert.equal(state.calls[update].body.force, false);
+});
+
+test('replacement retries do not write again or resume a PR that was intentionally left in draft', () => {
+  const { state, run } = fixture([queuedPull()]);
+  run({ replacement });
+  state.prs.get(1).draft = true;
+  state.calls.length = 0;
+  assert.equal(run({ replacement }).skipped, true);
+  assert.deepEqual(writes(state), []);
+  assert.equal(state.prs.get(1).draft, true);
+});
+
+test('replacement preserves an existing draft', () => {
+  const pr = queuedPull(); pr.draft = true;
+  const { state, run } = fixture([pr]);
+  run({ replacement });
+  assert.equal(state.prs.get(1).draft, true);
+  assert.equal(state.calls.some(c => c.path === 'graphql'), false);
+});
+
+test('replacement rejects a missing target, wrong PR, duplicate PRs or stale version without writes', () => {
+  for (const [prs, request] of [
+    [[], replacement],
+    [[queuedPull()], { ...replacement, prNumber: 9 }],
+    [[queuedPull(), pull(2, '1.19.0')], replacement],
+    [[queuedPull()], { ...replacement, version: '1.17.0' }],
+    [[pull(1, '1.18.0')], replacement],
+    [[queuedPull()], { ...replacement, reason: ' ' }],
+    [[queuedPull()], { ...replacement, reason: 'First line\nSecond line' }],
+    [[queuedPull()], { ...replacement, reason: '<!-- managed marker -->' }],
+  ]) {
+    const { state, run } = fixture(prs);
+    assert.throws(() => run({ replacement: request }));
+    assert.deepEqual(writes(state), []);
+  }
+});
+
+test('replacement cannot republish the same version or downgrade a queued version', () => {
+  for (const version of ['1.18.0', '1.17.0']) {
+    const { state, run } = fixture([queuedPull()]);
+    assert.throws(() => run({ replacement, manifests: manifests(version) }), /strictly newer/);
+    assert.deepEqual(writes(state), []);
+  }
+});
+
+test('malformed managed descriptions fail before any replacement writes', () => {
+  const pr = queuedPull(); pr.body = '<!-- cybersnap-winget:start -->';
+  const { state, run } = fixture([pr]);
+  assert.throws(() => run({ replacement }), /Malformed/);
+  assert.deepEqual(writes(state), []);
+});
+
+test('failed replacement verification leaves the PR in draft without resuming review', () => {
+  const { state, run } = fixture([queuedPull()], {
+    response({ path, state, result }) {
+      if (path.includes('/pulls/1/files?') && state.prs.get(1).head.sha === 'new-commit') {
+        return [...result, { filename: 'README.md', status: 'modified' }];
+      }
+    },
+  });
+  assert.throws(() => run({ replacement }), /unexpected changes/);
+  assert.equal(state.prs.get(1).draft, true);
+  assert.equal(state.calls.some(c => c.path === 'graphql' && c.body.query.includes('markPullRequestReadyForReview')), false);
+});
+
+test('failure to pause review prevents changing a replacement branch', () => {
+  const { state, run } = fixture([queuedPull()], {
+    response({ path }) { if (path === 'graphql') return { errors: [{ message: 'Forbidden' }] }; },
+  });
+  assert.throws(() => run({ replacement }), /Could not pause/);
+  assert.equal(state.calls.some(c => c.method === 'PATCH' && c.path.includes('/git/refs/heads/')), false);
+});
+
+test('a rejected fast-forward leaves the queued replacement in draft without rewriting history', () => {
+  const { state, run } = fixture([queuedPull()], {
+    before({ method, path }) {
+      if (method === 'PATCH' && path.includes('/git/refs/heads/')) throw new Error('Not a fast forward');
+    },
+  });
+  assert.throws(() => run({ replacement }), /Not a fast forward/);
+  assert.equal(state.prs.get(1).draft, true);
+  assert.equal(state.prs.get(1).head.sha, 'head-1');
+  assert.equal(state.branches.length, 0);
+  assert.equal(state.calls.some(c => c.body?.force === true), false);
+});
+
+test('a replacement with the right version but wrong manifest content stays in draft', () => {
+  const { state, run } = fixture([queuedPull()], {
+    response({ path, state, result }) {
+      if (path.includes('/pulls/1/files?') && state.prs.get(1).head.sha === 'new-commit') {
+        result[0].sha = blobSha('unexpected content');
+        return result;
+      }
+    },
+  });
+  assert.throws(() => run({ replacement }), /content does not match/);
+  assert.equal(state.prs.get(1).draft, true);
+  assert.equal(state.calls.some(c => c.path === 'graphql' && c.body.query.includes('markPullRequestReadyForReview')), false);
+});
+
+test('normal submissions stay frozen if validation finishes while a commit is prepared', () => {
+  const { state, run } = fixture([pull(1, '1.18.0')], {
+    before({ method, path, state }) {
+      if (method === 'POST' && path.endsWith('/git/commits')) state.prs.get(1).labels.push({ name: 'Validation-Completed' });
+    },
+  });
+  assert.throws(run, /entered the moderator queue/);
+  assert.equal(state.prs.get(1).head.sha, 'head-1');
+  assert.equal(state.calls.some(c => c.method === 'PATCH' && c.path.includes('/git/refs/heads/')), false);
+});
+
+test('concurrent human edits still stop an explicit replacement', () => {
+  const { state, run } = fixture([queuedPull()], {
+    before({ method, path, state }) {
+      if (method === 'POST' && path.endsWith('/git/commits')) state.prs.get(1).head.sha = 'human-edit';
+    },
+  });
+  assert.throws(() => run({ replacement }), /changed during submission/);
+  assert.equal(state.prs.get(1).head.sha, 'human-edit');
+  assert.equal(state.calls.some(c => c.path === 'graphql'), false);
+});
+
+test('CLI requires all replacement arguments and limits hosted replacements to manual dispatch', () => {
+  const normal = ['--manifest-directory', 'winget-pkg'];
+  assert.equal(parseArguments(normal, 'release').replacement, undefined);
+  const reason = 'Fix onboarding; retain all installer facts.';
+  const args = [...normal, '--replace-queued-pr', '1', '--replace-queued-version', '1.18.0', '--replacement-reason', reason];
+  assert.deepEqual(parseArguments(args, 'workflow_dispatch').replacement, { ...replacement, reason });
+  assert.deepEqual(parseArguments(args, '').replacement, { ...replacement, reason });
+  for (const event of ['release', 'push', 'pull_request']) assert.throws(() => parseArguments(args, event), /only allowed/);
+  for (const invalid of [
+    [...normal, '--replace-queued-pr', '1'],
+    [...normal, '--replace-queued-version', '1.18.0'],
+    [...normal, '--replacement-reason', reason],
+    [...args, '--replace-queued-pr', '2'],
+    [...normal, '--force'],
+    args.map(x => x === '1' ? '1e3' : x),
+    args.map(x => x === '1.18.0' ? '../1.18.0' : x),
+  ]) assert.throws(() => parseArguments(invalid, 'workflow_dispatch'));
 });
 
 test('pagination and unrelated packages do not hide or change the pending CyberSnap PR', () => {
