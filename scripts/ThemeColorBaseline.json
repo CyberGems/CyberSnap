@@ -44,14 +44,7 @@
     "2800FFFF": 1
   },
   "src/CyberSnap/UI/SettingsWindow.xaml": {
-    "00FFFF": 1,
-    "1EFFFFFF": 1,
-    "24200E": 1,
-    "2AFFFFFF": 1,
-    "453B18": 1,
-    "F59E0B": 1,
-    "FFDFB9": 1,
-    "FFFFFFFF": 3
+    "00FFFF": 1
   },
   "src/CyberSnap/UI/SetupWizard.xaml": {
     "00FFFF": 3,

@@ -93,6 +93,12 @@ public static class Theme
     public static Color DangerBorder => IsDark ? CA(239, 68, 68, 136) : CA(185, 28, 28, 72);
     public static Color DangerSubtleHover => IsDark ? CA(185, 28, 28, 112) : CA(185, 28, 28, 36);
     public static Color DangerBorderHover => IsDark ? CA(248, 113, 113, 160) : CA(185, 28, 28, 110);
+    // Warning surface, used by notice banners such as the PrtSc hint.
+    public static Color WarningSurface => IsDark ? C(36, 32, 14) : C(255, 248, 231);
+    public static Color WarningBorder => IsDark ? C(69, 59, 24) : C(240, 214, 160);
+    public static Color WarningInk => IsDark ? C(245, 158, 11) : C(180, 83, 9);
+    public static Color WarningText => IsDark ? C(255, 255, 255) : C(92, 61, 0);
+    public static Color WarningTextMuted => IsDark ? C(255, 223, 185) : C(122, 82, 0);
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
     // brightest text in the default dark theme (the suite's whitish standard),
     // while grayscale keeps its silver accent and light its darkened blue ink.
@@ -193,6 +199,11 @@ public static class Theme
         resources["ThemeDangerBorderBrush"] = Brush(DangerBorder);
         resources["ThemeDangerSubtleHoverBrush"] = Brush(DangerSubtleHover);
         resources["ThemeDangerBorderHoverBrush"] = Brush(DangerBorderHover);
+        resources["ThemeWarningSurfaceBrush"] = Brush(WarningSurface);
+        resources["ThemeWarningBorderBrush"] = Brush(WarningBorder);
+        resources["ThemeWarningInkBrush"] = Brush(WarningInk);
+        resources["ThemeWarningTextBrush"] = Brush(WarningText);
+        resources["ThemeWarningTextMutedBrush"] = Brush(WarningTextMuted);
         resources["ThemeUpdateButtonBgBrush"] = Brush(UpdateButtonBg);
         resources["ThemeUpdateButtonHoverBrush"] = Brush(UpdateButtonHover);
         resources["ThemeUpdateButtonPressedBrush"] = Brush(UpdateButtonPressed);
