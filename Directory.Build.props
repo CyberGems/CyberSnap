@@ -1,5 +1,6 @@
 <Project>
   <PropertyGroup>
     <RestoreDisableParallel>true</RestoreDisableParallel>
+    <PackageLicenseExpression>GPL-3.0-only</PackageLicenseExpression>
   </PropertyGroup>
 </Project>
