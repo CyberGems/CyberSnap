@@ -575,50 +575,34 @@ internal sealed class ColorPickerPopup : ContentControl
 
     private FrameworkElement BuildPaletteSwatch(WpfColor color)
     {
-        var swatch = new Border
+        // A real Button so assistive tech sees an invokeable control. Its local
+        // template paints the swatch fill instead of the app button chrome.
+        var swatch = new Button
         {
             Width = 16,
             Height = 16,
-            CornerRadius = new CornerRadius(3),
+            MinWidth = 0,
+            MinHeight = 0,
+            Padding = new Thickness(0),
             Background = Theme.Brush(color),
             BorderBrush = Theme.Brush(WithAlpha(Colors.Black, 40)),
             BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 0, 4, 4),
-            Cursor = WpfCursors.Hand
+            Cursor = WpfCursors.Hand,
+            FocusVisualStyle = System.Windows.Application.Current?.TryFindResource("CyberSnapFocusVisual") as Style,
         };
-        swatch.MouseLeftButtonDown += (_, e) =>
-        {
-            e.Handled = true;
-            swatch.Focus();
-            SetColor(color);
-        };
-
-        // A swatch is a small interactive target: reachable with Tab and
-        // activatable with Enter/Space, with the accent as its focus ring.
-        swatch.Focusable = true;
-        KeyboardNavigation.SetIsTabStop(swatch, true);
+        var fill = new FrameworkElementFactory(typeof(Border), "Fill");
+        fill.SetValue(Border.CornerRadiusProperty, new CornerRadius(3));
+        fill.SetBinding(Border.BackgroundProperty,
+            new System.Windows.Data.Binding(nameof(Button.Background)) { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        fill.SetBinding(Border.BorderBrushProperty,
+            new System.Windows.Data.Binding(nameof(Button.BorderBrush)) { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        fill.SetBinding(Border.BorderThicknessProperty,
+            new System.Windows.Data.Binding(nameof(Button.BorderThickness)) { RelativeSource = new System.Windows.Data.RelativeSource(System.Windows.Data.RelativeSourceMode.TemplatedParent) });
+        swatch.Template = new ControlTemplate(typeof(Button)) { VisualTree = fill };
         System.Windows.Automation.AutomationProperties.SetName(
             swatch, $"#{color.R:X2}{color.G:X2}{color.B:X2}");
-        swatch.KeyDown += (_, e) =>
-        {
-            if (e.Key is Key.Enter or Key.Space)
-            {
-                e.Handled = true;
-                SetColor(color);
-            }
-        };
-        var restBorder = swatch.BorderBrush;
-        var focusBorder = Theme.Brush(Theme.Accent);
-        swatch.GotKeyboardFocus += (_, _) =>
-        {
-            swatch.BorderBrush = focusBorder;
-            swatch.BorderThickness = new Thickness(2);
-        };
-        swatch.LostKeyboardFocus += (_, _) =>
-        {
-            swatch.BorderBrush = restBorder;
-            swatch.BorderThickness = new Thickness(1);
-        };
+        swatch.Click += (_, _) => SetColor(color);
         return swatch;
     }
 

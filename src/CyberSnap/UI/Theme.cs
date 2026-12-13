@@ -84,6 +84,12 @@ public static class Theme
         isSuccess ? (isDark ? C(52, 211, 153) : SuccessInk)
                   : (isDark ? C(255, 70, 100) : DangerInk);
     public static Color DangerHover => IsDark ? CA(255, 0, 85, 210) : CA(DangerInk.R, DangerInk.G, DangerInk.B, 225);
+    // Danger family shared by destructive actions (delete buttons, warning chips).
+    public static Color Danger => IsDark ? C(248, 113, 113) : DangerInk;
+    public static Color DangerSubtle => IsDark ? CA(220, 38, 38, 85) : CA(220, 38, 38, 24);
+    public static Color DangerBorder => IsDark ? CA(239, 68, 68, 136) : CA(185, 28, 28, 72);
+    public static Color DangerSubtleHover => IsDark ? CA(185, 28, 28, 112) : CA(185, 28, 28, 36);
+    public static Color DangerBorderHover => IsDark ? CA(248, 113, 113, 160) : CA(185, 28, 28, 110);
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
     // brightest text in the default dark theme (the suite's whitish standard),
     // while grayscale keeps its silver accent and light its darkened blue ink.
@@ -178,6 +184,11 @@ public static class Theme
         resources["HotkeyBadgeBorderBrush"] = Brush(IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32));
         resources["SoundItemCustomSourceBrush"] = Brush(AccentHover);
         resources["ThemeSuccessBrush"] = Brush(Success);
+        resources["ThemeDangerBrush"] = Brush(Danger);
+        resources["ThemeDangerSubtleBrush"] = Brush(DangerSubtle);
+        resources["ThemeDangerBorderBrush"] = Brush(DangerBorder);
+        resources["ThemeDangerSubtleHoverBrush"] = Brush(DangerSubtleHover);
+        resources["ThemeDangerBorderHoverBrush"] = Brush(DangerBorderHover);
         resources["ThemeUpdateButtonBgBrush"] = Brush(UpdateButtonBg);
         resources["ThemeUpdateButtonHoverBrush"] = Brush(UpdateButtonHover);
         resources["ThemeUpdateButtonPressedBrush"] = Brush(UpdateButtonPressed);
