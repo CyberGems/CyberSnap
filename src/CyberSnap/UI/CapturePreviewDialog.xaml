@@ -17,20 +17,8 @@
         SizeChanged="Window_SizeChanged">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFF0F0F0"/>
-        <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="ThemeMutedBrush" Color="#FF686868"/>
-        <SolidColorBrush x:Key="ThemeCardBrush" Color="#FF2D2D2D"/>
-        <SolidColorBrush x:Key="ThemeInputBackgroundBrush" Color="#FF1E1E1E"/>
-        <SolidColorBrush x:Key="ThemeInputBorderBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeWindowBorderBrush" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentSubtleBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentHoverBrush" Color="#40FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeBgHoverBrush" Color="#21263A"/>
-        <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#0CFFFFFF"/>
-        <SolidColorBrush x:Key="ThemePrimaryButtonForegroundBrush" Color="#FF0B1220"/>
-        <SolidColorBrush x:Key="ThemePrimaryCtaBorderBrush" Color="#3800FFFF"/>
+        <!-- The theme brushes come from the app-level palette (Theme.ApplyTo);
+             ApplyTheme() refreshes this window's copy at runtime. -->
 
         <Style x:Key="PreviewActionButton" TargetType="Button" BasedOn="{StaticResource ChromeButtonBase}">
             <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
@@ -443,7 +431,7 @@
             <Setter Property="MinWidth" Value="120"/>
             <Setter Property="Padding" Value="16,10"/>
             <!-- Quiet fill; accent hairline (applied in code) carries the CTA hierarchy. -->
-            <Setter Property="Background" Value="#0AFFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentSubtleBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemePrimaryCtaBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
