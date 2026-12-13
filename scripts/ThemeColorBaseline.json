@@ -13,15 +13,7 @@
     "45FFFFFF": 1
   },
   "src/CyberSnap/UI/CaptureWidgetWindow.xaml": {
-    "000000": 1,
-    "00FFFF": 2,
-    "0D0F1A": 1,
-    "10FFFFFF": 1,
-    "2000FFFF": 1,
-    "2600FFFF": 1,
-    "8000FFFF": 1,
-    "A0B4D2": 1,
-    "E6F0FF": 1
+    "000000": 1
   },
   "src/CyberSnap/UI/ColorDetailWindow.cs": {
     "35FFFFFF": 1
@@ -34,19 +26,8 @@
     "FF686868": 1
   },
   "src/CyberSnap/UI/HistoryWindow.xaml": {
-    "0CFFFFFF": 1,
-    "0EFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 1,
-    "18FFFFFF": 1,
     "35FFFFFF": 1,
-    "E54B4B": 1,
-    "FF1E1E1E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
-    "FFF0F0F0": 1,
-    "FFFFFFFF": 1
+    "E54B4B": 1
   },
   "src/CyberSnap/UI/MediaPropertiesWindow.xaml": {
     "0CFFFFFF": 1,
@@ -102,9 +83,6 @@
     "35FFFFFF": 1
   },
   "src/CyberSnap/UI/ToastWindow.xaml": {
-    "12FFFFFF": 1,
-    "44FFFFFF": 1,
-    "55FFFFFF": 1,
     "A8000000": 1,
     "FF00F2FF": 1,
     "FF7A00FF": 2,

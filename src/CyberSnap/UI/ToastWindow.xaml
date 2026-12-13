@@ -188,12 +188,12 @@
                     </Grid.ColumnDefinitions>
                     <Border x:Name="ColorSwatch" Grid.Column="0" Width="28" Height="28" CornerRadius="8"
                             Margin="0,0,12,0" Visibility="Collapsed" VerticalAlignment="Center"
-                            BorderBrush="#44FFFFFF" BorderThickness="1"/>
+                            BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"/>
                     <Border x:Name="InlinePreviewHost" Grid.Column="1" Width="48" Height="48" CornerRadius="8"
                             Margin="0,0,12,0" Visibility="Collapsed" VerticalAlignment="Center"
                             SnapsToDevicePixels="True" UseLayoutRounding="True"
                             ClipToBounds="False"
-                            Background="#12FFFFFF" BorderBrush="#55FFFFFF" BorderThickness="1">
+                            Background="{DynamicResource ThemeTabHoverBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1">
                         <Grid>
                             <!-- Clip the photo only — never the host — so the 1px ring stays sharp at the corners. -->
                             <Border x:Name="InlinePreviewClip"
