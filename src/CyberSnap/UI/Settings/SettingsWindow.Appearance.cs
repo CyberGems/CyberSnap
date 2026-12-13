@@ -156,6 +156,15 @@ public partial class SettingsWindow
                 iconTextBlock.Text = glyph;
                 iconTextBlock.Foreground = new SolidColorBrush(foreground);
             }
+            // The active-nav indicator glow used to be a fixed cyan; follow the tint.
+            // The template's effect is frozen, so recolor a modifiable clone.
+            if (radio.Template.FindName("ActiveIndicator", radio) is Border indicator
+                && indicator.Effect is System.Windows.Media.Effects.DropShadowEffect indicatorGlow)
+            {
+                var glow = indicatorGlow.Clone();
+                glow.Color = Theme.Accent;
+                indicator.Effect = glow;
+            }
         }
     }
 
