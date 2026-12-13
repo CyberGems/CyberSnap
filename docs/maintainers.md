@@ -32,6 +32,31 @@ After a merge:
 
 Review times in the community source are unpredictable. Do not promise a fixed turnaround for version PRs. PR [#503235](https://github.com/microsoft/winget-pkgs/pull/503235) was the first version-only submission here to merge on its own: it opened on 2026-12-11 at 04:31 UTC, passed its ten checks, and merged at 05:45 UTC, 74 minutes later. Treat that as one measurement, not a rule.
 
+### Replacing a defective queued version
+
+Automatic release submissions still freeze a PR with `Validation-Completed`. If its installer has a confirmed defect, publish a corrected stable release with a higher version and its own installer assets first. Never replace a binary at the old URL or reuse the old version number. The explicit exception below restarts validation and review; it does not guarantee the same review priority.
+
+Run the submission workflow manually, supplying all three replacement fields:
+
+```powershell
+gh workflow run submit-winget.yml --repo CyberGems/CyberSnap -f release_tag="v{version}" -f replace_queued_pr="{number}" -f replace_queued_version="{defective-version}" -f replacement_reason="{reason}"
+```
+
+- `release_tag` identifies the latest published stable release, which must be newer than the queued version.
+- `replace_queued_pr` identifies the exact existing PR. The script refuses missing, mismatched or multiple pending package PRs instead of creating another one or closing duplicates.
+- `replace_queued_version` must match the defective version currently in that PR.
+- `replacement_reason` is a nonempty, single-line explanation of at most 1000 characters. It is recorded in the managed PR description while preserving reviewer notes.
+
+The script pauses review by converting the PR to a draft, advances its existing branch with a non-forced commit, verifies the version, file set and manifest blob hashes, then restores review readiness. A PR that was already a draft stays a draft.
+
+If replacement or verification fails after pausing, inspect the PR and leave it in draft until the corrected manifests are confirmed; retrying an already recorded replacement makes no further writes or automatic draft changes.
+
+For local use, pass `--replace-queued-pr`, `--replace-queued-version` and `--replacement-reason` alongside `--manifest-directory`. Hosted release, push and pull-request events cannot request the exception.
+
+The token needs access to the owned fork and upstream PRs, including `workflow` when the branch incorporates upstream workflow changes. The default flow also checks the freeze again before updating a branch, so validation completing during a run cannot silently unfreeze it.
+
+When copying the kit to another app, carry the updated script, policy tests, manual workflow inputs and PR test step together. These changes belong to the reference kit; sibling apps need their own reviewed update before the new inputs are available there.
+
 ## About icon synchronization
 
 Before compiling each release, CI refreshes the About icons from the official app repositories listed in `scripts/SuiteIconSources.json`. It checks catalog coverage, PNG decoding, file size, and square dimensions for the entire batch before replacing any image. A missing or invalid source stops the release; source URLs and SHA256 hashes appear in the job summary. The [icon verification workflow](https://github.com/CyberGems/CyberSnap/actions/workflows/verify-suite-icons.yml) tests this process without publishing a release.

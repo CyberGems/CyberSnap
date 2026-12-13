@@ -71,14 +71,6 @@ public partial class CyberSnapTitleBar : UserControl
     internal const string MoreMenuShortcut = "Alt+M";
     /// <summary>Suite gesture for About: the branding itself opens it, matching CyberWall/CyberManager.</summary>
     internal const string AboutShortcut = "F1";
-    /// <summary>
-    /// Which title button received the current press. Set on preview-down (which runs
-    /// before bubble handlers act). Menu buttons only toggle on mouse-up when the press
-    /// started on them: acting on mouse-down (e.g. maximize resizes the window
-    /// synchronously) can shift buttons under a stationary cursor, otherwise delivering
-    /// the up to a neighbor that would wrongly open its menu.
-    /// </summary>
-    private FrameworkElement? _pressOrigin;
 
     public CyberSnapTitleBar()
     {
@@ -256,15 +248,20 @@ public partial class CyberSnapTitleBar : UserControl
             Services.LocalizationService.Translate(isMaximized ? "Restore" : "Maximize"),
             isMaximized ? "Win+↓" : "Win+↑");
         CloseBtn.ToolTip = ResolveCloseToolTip(this);
-        // Window controls are real buttons now; give them the localized name a
+        AnnotationBtn.ToolTip = Services.LocalizationService.Translate("Annotations Editor");
+        // Menu and window controls are real buttons; give them the localized name a
         // screen reader announces (the tooltip carries a shortcut chip, not a name).
         var automation = System.Windows.Automation.AutomationProperties.NameProperty;
         MinimizeBtn.SetValue(automation, Services.LocalizationService.Translate("Minimize"));
         MaximizeBtn.SetValue(automation, Services.LocalizationService.Translate(isMaximized ? "Restore" : "Maximize"));
         CloseBtn.SetValue(automation, Services.LocalizationService.Translate("Close"));
+        BurgerBtn.SetValue(automation, Services.LocalizationService.Translate("More"));
+        ActionBtn.SetValue(automation, Services.LocalizationService.Translate("More"));
+        AnnotationBtn.SetValue(automation, Services.LocalizationService.Translate("Annotations Editor"));
         ApplyTooltipPlacement(MinimizeBtn);
         ApplyTooltipPlacement(MaximizeBtn);
         ApplyTooltipPlacement(CloseBtn);
+        ApplyTooltipPlacement(AnnotationBtn);
     }
 
     /// <summary>Anchor a title-bar button tooltip above the button instead of WPF's default
@@ -344,6 +341,8 @@ public partial class CyberSnapTitleBar : UserControl
             : System.Drawing.Color.FromArgb(190, Theme.TextSecondary.R, Theme.TextSecondary.G, Theme.TextSecondary.B);
         PinIcon.Source = Helpers.FluentIcons.RenderWpf("pin", pinColor, 18, active: true);
         PinBtn.ToolTip = LocalizationService.Translate(IsPinActive ? "Unpin" : "Pin");
+        System.Windows.Automation.AutomationProperties.SetName(
+            PinBtn, LocalizationService.Translate(IsPinActive ? "Unpin" : "Pin"));
         ApplyTooltipPlacement(PinBtn);
     }
 
@@ -1052,7 +1051,7 @@ public partial class CyberSnapTitleBar : UserControl
         RefreshIcons();
     }
 
-    private void PinBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void PinBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         PinRequested?.Invoke(this, EventArgs.Empty);
@@ -1188,7 +1187,6 @@ public partial class CyberSnapTitleBar : UserControl
         if (sender is not FrameworkElement button)
             return;
 
-        _pressOrigin = button;
         var icon = IconFor(button);
         AnimateScale(button, PressedButtonScale, PressMs, Motion.SmoothOut);
         if (icon is not null)
@@ -1326,18 +1324,9 @@ public partial class CyberSnapTitleBar : UserControl
     private static System.Drawing.Color TitleBarCloseHoverIconColor =>
         System.Drawing.Color.FromArgb(255, 255, 255, 255);
 
-    private void BurgerBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        // Swallow mouse-down so the title bar doesn't start a DragMove under the button.
-        e.Handled = true;
-    }
-
-    private void BurgerBtn_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
+    private void BurgerBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        if (!ReferenceEquals(_pressOrigin, BurgerBtn))
-            return;
-        _pressOrigin = null;
         bool wasOpen = _burgerMenuOpen;
         ToggleTitleMenu(BurgerBtn.ContextMenu, BurgerBtn, ref _burgerMenuOpen);
         // The press landed here: keep the highlight when we just closed.
@@ -1345,7 +1334,7 @@ public partial class CyberSnapTitleBar : UserControl
             ApplyButtonHoverVisual(BurgerBtn, true);
     }
 
-    private void AnnotationBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void AnnotationBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         if (OwnerWindow is SettingsWindow)
@@ -1354,22 +1343,14 @@ public partial class CyberSnapTitleBar : UserControl
         }
     }
 
-    private void ActionBtn_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
+    private void ActionBtn_Click(object sender, RoutedEventArgs e)
     {
-        // Swallow mouse-down so History's burger click doesn't start a window drag.
         e.Handled = true;
         if (OwnerWindow is SettingsWindow)
         {
             ((App)Application.Current).ShowHistory();
-        }
-    }
-
-    private void ActionBtn_MouseLeftButtonUp(object sender, MouseButtonEventArgs e)
-    {
-        e.Handled = true;
-        if (!ReferenceEquals(_pressOrigin, ActionBtn))
             return;
-        _pressOrigin = null;
+        }
         if (OwnerWindow is HistoryWindow)
         {
             bool wasOpen = _actionMenuOpen;
