@@ -90,7 +90,7 @@ internal static partial class Program
         Assert(swatches.Length == 12 && swatches.All(swatch => Math.Abs(Bounds(swatch).Top - first.Top) <= .5
             && Bounds(swatch).Left >= 0 && Bounds(swatch).Right <= palette.ActualWidth + .5
             && swatch.ActualWidth >= 16 && swatch.ActualHeight >= 16)
-            && ((Border)swatches[^1]).Background is SolidColorBrush brush && brush.Color == Colors.Black,
+            && ((Button)swatches[^1]).Background is SolidColorBrush brush && brush.Color == Colors.Black,
             "all twelve standard colors, including black, fit one unclipped row");
     }
 
