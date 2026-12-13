@@ -15,8 +15,8 @@ independent of a Debug build the desktop app may have locked.
 
 .PARAMETER Only
 Restricts the run to the named steps, for example -Only preview-margin,preview-outline.
-Guard steps are selectable too: localization, untranslated-text, missing-xaml-text
-and hardcoded-ui-text.
+Guard steps are selectable too: localization, untranslated-text, missing-xaml-text,
+hardcoded-ui-text and theme-colors.
 
 .PARAMETER LogDirectory
 Where the per-step logs and summary.txt go. Defaults to a timestamped folder in the
@@ -74,7 +74,8 @@ $guardSteps = @(
     @{ Name = 'localization';      Script = 'Test-Localization.ps1';        Arguments = @('-Strict') },
     @{ Name = 'untranslated-text'; Script = 'Test-UntranslatedValues.ps1';  Arguments = @() },
     @{ Name = 'missing-xaml-text'; Script = 'Test-MissingXamlText.ps1';     Arguments = @() },
-    @{ Name = 'hardcoded-ui-text'; Script = 'Test-HardcodedUiText.ps1';     Arguments = @() }
+    @{ Name = 'hardcoded-ui-text'; Script = 'Test-HardcodedUiText.ps1';     Arguments = @() },
+    @{ Name = 'theme-colors';      Script = 'Test-HardcodedThemeColors.ps1'; Arguments = @() }
 )
 
 $Only = @($Only | ForEach-Object { $_ -split ',' } | ForEach-Object { $_.Trim() } | Where-Object { $_ })

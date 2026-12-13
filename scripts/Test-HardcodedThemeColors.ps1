@@ -1,0 +1,129 @@
+# Fails when a XAML or C# surface paints a literal hex color instead of reading a
+# token from the theme. The palette lives in src/CyberSnap/UI/Theme.cs and
+# src/CyberSnap/UI/Tints.cs; every other literal is a color that cannot answer a
+# theme switch, which is how Light/Grayscale drift gets in.
+#
+# Existing debt is tracked in scripts/ThemeColorBaseline.json: a file may keep the
+# exact literals recorded there, but any new literal (or an extra use of one) fails.
+# Migrate a color to a token, then refresh the baseline to lock the improvement in:
+#
+#   pwsh -File scripts/Test-HardcodedThemeColors.ps1 -UpdateBaseline
+#
+# Usage: pwsh -File scripts/Test-HardcodedThemeColors.ps1 [-UpdateBaseline]
+[CmdletBinding()]
+param(
+    [string]$SourceRoot = (Join-Path (Split-Path -Parent $PSScriptRoot) 'src/CyberSnap'),
+    [string]$BaselinePath = (Join-Path $PSScriptRoot 'ThemeColorBaseline.json'),
+    [switch]$UpdateBaseline
+)
+
+$ErrorActionPreference = 'Stop'
+$repoRoot = Split-Path -Parent $PSScriptRoot
+
+if (-not (Test-Path -LiteralPath $SourceRoot)) {
+    throw "Source root not found: $SourceRoot"
+}
+
+# The palette itself is where literals are allowed to live.
+$paletteFiles = @(
+    'src/CyberSnap/UI/Theme.cs',
+    'src/CyberSnap/UI/Tints.cs'
+)
+
+$colorPattern = '(?<![0-9A-Za-z])#(?<hex>[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?)(?![0-9A-Za-z])'
+
+function Get-RelativePath([string]$path) {
+    return [System.IO.Path]::GetRelativePath($repoRoot, $path).Replace('\', '/')
+}
+
+function Get-ColorCounts([string]$text, [string]$extension) {
+    # Comments describe colors without painting them; a literal in prose is not debt.
+    if ($extension -eq '.xaml') {
+        $text = [regex]::Replace($text, '<!--.*?-->', '', 'Singleline')
+    }
+    else {
+        $text = [regex]::Replace($text, '/\*.*?\*/', '', 'Singleline')
+        $text = [regex]::Replace($text, '(^|\s)//[^\r\n]*', '$1', 'Multiline')
+    }
+
+    $counts = @{}
+    foreach ($match in [regex]::Matches($text, $colorPattern)) {
+        $hex = $match.Groups['hex'].Value.ToUpperInvariant()
+        $current = if ($counts.ContainsKey($hex)) { [int]$counts[$hex] } else { 0 }
+        $counts[$hex] = $current + 1
+    }
+    return $counts
+}
+
+$files = Get-ChildItem -LiteralPath $SourceRoot -Recurse -File -Include '*.xaml', '*.cs' |
+    Where-Object { $_.FullName -notmatch '[\\/](bin|obj)[\\/]' } |
+    Where-Object { $paletteFiles -notcontains (Get-RelativePath $_.FullName) } |
+    Sort-Object FullName
+
+$actual = [ordered]@{}
+foreach ($file in $files) {
+    $relative = Get-RelativePath $file.FullName
+    $counts = Get-ColorCounts (Get-Content -LiteralPath $file.FullName -Raw) $file.Extension
+    if ($counts.Count -eq 0) { continue }
+
+    $entry = [ordered]@{}
+    foreach ($hex in ($counts.Keys | Sort-Object)) { $entry[$hex] = $counts[$hex] }
+    $actual[$relative] = $entry
+}
+
+if ($UpdateBaseline) {
+    $json = $actual | ConvertTo-Json -Depth 5
+    Set-Content -LiteralPath $BaselinePath -Value $json -Encoding utf8
+    Write-Host "Test-HardcodedThemeColors: baseline updated ($($actual.Count) file(s)) -> $BaselinePath"
+    exit 0
+}
+
+if (-not (Test-Path -LiteralPath $BaselinePath)) {
+    throw "Baseline not found: $BaselinePath. Run with -UpdateBaseline once to record the current debt."
+}
+$baseline = Get-Content -LiteralPath $BaselinePath -Raw | ConvertFrom-Json -AsHashtable
+
+$problems = New-Object System.Collections.Generic.List[string]
+$stale = New-Object System.Collections.Generic.List[string]
+$checked = 0
+
+foreach ($relative in $actual.Keys) {
+    $allowed = $baseline[$relative]
+    if ($null -eq $allowed) { $allowed = @{} }
+
+    foreach ($hex in $actual[$relative].Keys) {
+        $count = $actual[$relative][$hex]
+        $checked += $count
+        $limit = if ($allowed.ContainsKey($hex)) { [int]$allowed[$hex] } else { 0 }
+        if ($count -gt $limit) {
+            $problems.Add("$relative  $hex x$count  (baseline x$limit)")
+        }
+    }
+}
+
+foreach ($relative in $baseline.Keys) {
+    foreach ($hex in $baseline[$relative].Keys) {
+        $limit = [int]$baseline[$relative][$hex]
+        $count = if ($actual.Contains($relative) -and $actual[$relative].Contains($hex)) { [int]$actual[$relative][$hex] } else { 0 }
+        if ($count -lt $limit) {
+            $stale.Add("$relative  $hex x$count  (baseline x$limit)")
+        }
+    }
+}
+
+Write-Host "Test-HardcodedThemeColors: $checked literal(s) checked across $($actual.Count) file(s)"
+
+if ($stale.Count -gt 0) {
+    Write-Host ''
+    Write-Host "Baseline is looser than the code ($($stale.Count)); run -UpdateBaseline to tighten it:" -ForegroundColor Yellow
+    foreach ($item in $stale) { Write-Host "  $item" -ForegroundColor Yellow }
+}
+
+if ($problems.Count -gt 0) {
+    Write-Host ''
+    Write-Host "Hardcoded theme colors found ($($problems.Count)):" -ForegroundColor Red
+    foreach ($problem in $problems) { Write-Host "  $problem" -ForegroundColor Red }
+    throw 'Replace the colors above with a Theme token, or record the debt with -UpdateBaseline and justify it.'
+}
+
+Write-Host 'Test-HardcodedThemeColors: OK'
