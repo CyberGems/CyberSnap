@@ -9,6 +9,18 @@ on:
         description: Published stable release to submit (for example v1.21.0)
         required: true
         type: string
+      replace_queued_pr:
+        description: 'Optional: exact queued PR number to replace (restarts validation)'
+        required: false
+        type: string
+      replace_queued_version:
+        description: 'Required with replacement: defective version currently in that PR'
+        required: false
+        type: string
+      replacement_reason:
+        description: 'Required with replacement: why the queued installer must be replaced'
+        required: false
+        type: string
 
 permissions:
   contents: read
@@ -56,7 +68,16 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ secrets.WINGET_PAT }}
+          REPLACE_QUEUED_PR: ${{ inputs.replace_queued_pr }}
+          REPLACE_QUEUED_VERSION: ${{ inputs.replace_queued_version }}
+          REPLACEMENT_REASON: ${{ inputs.replacement_reason }}
         run: |
           if (-not $env:GH_TOKEN) { throw 'WINGET_PAT is required to submit manifests.' }
-          node .github/scripts/submit-winget.mjs --manifest-directory winget-pkg
+          $submissionArgs = @('.github/scripts/submit-winget.mjs', '--manifest-directory', 'winget-pkg')
+          if ($env:REPLACE_QUEUED_PR -or $env:REPLACE_QUEUED_VERSION -or $env:REPLACEMENT_REASON) {
+            if ($env:GITHUB_EVENT_NAME -ne 'workflow_dispatch') { throw 'Queued replacement requires a manual dispatch.' }
+            $submissionArgs += @('--replace-queued-pr', $env:REPLACE_QUEUED_PR,
+              '--replace-queued-version', $env:REPLACE_QUEUED_VERSION, '--replacement-reason', $env:REPLACEMENT_REASON)
+          }
+          node @submissionArgs
           if ($LASTEXITCODE -ne 0) { throw 'The winget submission failed.' }
