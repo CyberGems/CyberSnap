@@ -109,28 +109,16 @@
   },
   "src/CyberSnap/UI/SettingsWindow.xaml": {
     "00FFFF": 1,
-    "0CFFFFFF": 1,
-    "0EFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 1,
-    "18FFFFFF": 1,
     "1EFFFFFF": 1,
     "24200E": 1,
-    "2600FFFF": 1,
     "2AFFFFFF": 1,
     "30EF4444": 1,
     "35FFFFFF": 1,
     "40808080": 9,
     "453B18": 1,
     "F59E0B": 1,
-    "FF0D0F17": 1,
-    "FF1E1E1E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
     "FFDFB9": 1,
-    "FFF0F0F0": 1,
-    "FFFFFFFF": 4
+    "FFFFFFFF": 3
   },
   "src/CyberSnap/UI/SetupWizard.xaml": {
     "00FFFF": 3,
@@ -173,13 +161,6 @@
     "FFFFFFFF": 1
   },
   "src/CyberSnap/UI/VideoTrimmerWindow.xaml": {
-    "01000000": 3,
-    "0CFFFFFF": 1,
-    "12FFFFFF": 1,
-    "15FFFFFF": 2,
-    "18FFFFFF": 2,
-    "22FFFFFF": 2,
-    "24FFFFFF": 2,
     "3222C55E": 1,
     "33000000": 2,
     "55DC2626": 2,
@@ -195,13 +176,8 @@
     "C0F87171": 1,
     "C8FFFFFF": 1,
     "FF000000": 1,
-    "FF1E1E1E": 1,
     "FF22C55E": 1,
-    "FF2D2D2D": 1,
-    "FF686868": 1,
-    "FF9A9A9A": 1,
-    "FFF0F0F0": 1,
     "FFF87171": 3,
-    "FFFFFFFF": 5
+    "FFFFFFFF": 4
   }
 }

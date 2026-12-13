@@ -22,17 +22,8 @@
         Drop="Window_Drop">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFF0F0F0"/>
-        <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="ThemeMutedBrush" Color="#FF686868"/>
-        <SolidColorBrush x:Key="ThemeCardBrush" Color="#FF2D2D2D"/>
-        <SolidColorBrush x:Key="ThemeInputBackgroundBrush" Color="#FF1E1E1E"/>
-        <SolidColorBrush x:Key="ThemeInputBorderBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeWindowBorderBrush" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentHoverBrush" Color="#22FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentSubtleBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#0CFFFFFF"/>
+        <!-- The theme brushes come from the app-level palette (Theme.ApplyTo);
+             ApplyTheme() refreshes this window's copy at runtime. -->
 
         <Geometry x:Key="PlayIconGeometry">M 6,4 L 18,12 L 6,20 Z</Geometry>
         <Geometry x:Key="PauseIconGeometry">M 5,4 L 8,4 L 8,20 L 5,20 M 13,4 L 16,4 L 16,20 L 13,20</Geometry>
@@ -173,7 +164,7 @@
         </Style>
 
         <Style x:Key="TrimmerChipButtonStyle" TargetType="Button">
-            <Setter Property="Background" Value="#01000000"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="MinHeight" Value="28"/>
@@ -199,10 +190,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#18FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabActiveBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -216,7 +207,7 @@
         </Style>
 
         <Style x:Key="TrimmerMarkerToggleButtonStyle" TargetType="ToggleButton">
-            <Setter Property="Background" Value="#01000000"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="8,4"/>
             <Setter Property="MinHeight" Value="28"/>
@@ -247,10 +238,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#18FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#24FFFFFF"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabActiveBrush}"/>
                                 <Setter TargetName="Content" Property="RenderTransform">
                                     <Setter.Value>
                                         <TranslateTransform Y="1"/>
@@ -426,7 +417,7 @@
         </Style>
 
         <Style x:Key="TrimmerTimerToggleStyle" TargetType="Button">
-            <Setter Property="Background" Value="#01000000"/>
+            <Setter Property="Background" Value="Transparent"/>
             <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -626,7 +617,7 @@
             <Setter Property="FontSize" Value="12"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
-            <Setter Property="Background" Value="#22FFFFFF"/>
+            <Setter Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="BorderThickness" Value="0"/>
