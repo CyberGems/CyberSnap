@@ -86,7 +86,9 @@ internal sealed class ThemeCard : RadioButton
     public ThemeCard()
     {
         Cursor = System.Windows.Input.Cursors.Hand;
-        FocusVisualStyle = null;
+        // The card is a RadioButton with a content-only template: keep a focus ring
+        // so keyboard users can see which theme they are about to pick.
+        FocusVisualStyle = Application.Current?.TryFindResource("CyberSnapFocusVisual") as Style;
         HorizontalAlignment = WpfHorizontalAlignment.Center;
         VerticalAlignment = WpfVerticalAlignment.Top;
         // Strip the default radio bullet: the whole card is the control.

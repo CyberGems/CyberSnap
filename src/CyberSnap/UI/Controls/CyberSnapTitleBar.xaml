@@ -248,29 +248,29 @@
                         Background="{DynamicResource ThemeInputBorderBrush}"
                         Opacity="0.7"
                         VerticalAlignment="Center"/>
-                <Border x:Name="MinimizeBtn"
-                        Style="{StaticResource CyberSnapTitleButton}"
-                        MouseLeftButtonDown="MinimizeBtn_MouseLeftButtonDown"
+                <Button x:Name="MinimizeBtn"
+                        Style="{StaticResource CyberSnapTitleButtonControl}"
+                        Click="MinimizeBtn_Click"
                         MouseEnter="TitleBtn_MouseEnter"
                         MouseLeave="TitleBtn_MouseLeave"
                         ToolTip="Minimize">
                     <Image x:Name="MinimizeIcon" Style="{StaticResource CyberSnapTitleButtonIcon}"/>
-                </Border>
-                <Border x:Name="MaximizeBtn"
-                        Style="{StaticResource CyberSnapTitleButton}"
-                        MouseLeftButtonDown="MaximizeBtn_MouseLeftButtonDown"
+                </Button>
+                <Button x:Name="MaximizeBtn"
+                        Style="{StaticResource CyberSnapTitleButtonControl}"
+                        Click="MaximizeBtn_Click"
                         MouseEnter="TitleBtn_MouseEnter"
                         MouseLeave="TitleBtn_MouseLeave"
                         ToolTip="Maximize">
                     <Image x:Name="MaximizeIcon" Style="{StaticResource CyberSnapTitleButtonIcon}"/>
-                </Border>
-                <Border x:Name="CloseBtn"
-                        Style="{StaticResource CyberSnapTitleCloseButton}"
-                        MouseLeftButtonDown="CloseBtn_MouseLeftButtonDown"
+                </Button>
+                <Button x:Name="CloseBtn"
+                        Style="{StaticResource CyberSnapTitleCloseButtonControl}"
+                        Click="CloseBtn_Click"
                         MouseEnter="TitleBtn_MouseEnter"
                         MouseLeave="TitleBtn_MouseLeave">
                     <Image x:Name="CloseIcon" Style="{StaticResource CyberSnapTitleButtonIcon}"/>
-                </Border>
+                </Button>
             </StackPanel>
         </Grid>
     </Border>
