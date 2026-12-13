@@ -101,8 +101,8 @@ internal static partial class Program
                 chooser.SourceRequested += sources.Add;
                 chooser.Show(); Pump();
                 var titleBar = VisualDescendants(chooser).OfType<CyberSnap.UI.Controls.CyberSnapTitleBar>().Single();
-                Assert(((System.Windows.Controls.Border)titleBar.FindName("MinimizeBtn")).Visibility == Visibility.Collapsed
-                    && ((System.Windows.Controls.Border)titleBar.FindName("MaximizeBtn")).Visibility == Visibility.Collapsed,
+                Assert(((FrameworkElement)titleBar.FindName("MinimizeBtn")).Visibility == Visibility.Collapsed
+                    && ((FrameworkElement)titleBar.FindName("MaximizeBtn")).Visibility == Visibility.Collapsed,
                     "the fixed Pin chooser exposes only its supported close action");
                 var buttons = VisualDescendants(chooser).OfType<Button>().Where(button => !string.IsNullOrEmpty(AutomationProperties.GetName(button))).ToArray();
                 foreach (string label in new[] { "Select region...", "From clipboard", "Select image..." })

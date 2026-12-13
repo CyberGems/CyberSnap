@@ -18,16 +18,9 @@
         MouseLeave="Window_MouseLeave">
 
     <Window.Resources>
-        <!-- CyberGems / Cyberpunk Styles -->
-        <SolidColorBrush x:Key="WidgetBg" Color="#0D0F1A"/>
-        <SolidColorBrush x:Key="WidgetAccent" Color="#00FFFF"/>
-        <SolidColorBrush x:Key="WidgetText" Color="#E6F0FF"/>
-        <SolidColorBrush x:Key="WidgetTextMuted" Color="#A0B4D2"/>
-        <SolidColorBrush x:Key="WidgetBorder" Color="#2000FFFF"/>
-        <SolidColorBrush x:Key="WidgetBorderActive" Color="#8000FFFF"/>
-        <SolidColorBrush x:Key="WidgetSeparator" Color="#10FFFFFF"/>
-        <SolidColorBrush x:Key="WidgetPeekGripBg" Color="#2600FFFF"/>
-        <Color x:Key="WidgetAccentColor">#00FFFF</Color>
+        <!-- CyberGems / Cyberpunk Styles.
+             The Widget* brushes are assigned from the theme in ApplyTheme(); these
+             runtime values are the only source, so no literals are kept here. -->
 
         <!-- Action Button Style (Larger buttons/margins) -->
         <Style x:Key="WidgetActionButton" TargetType="Button">

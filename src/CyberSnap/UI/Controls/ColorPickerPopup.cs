@@ -589,7 +589,35 @@ internal sealed class ColorPickerPopup : ContentControl
         swatch.MouseLeftButtonDown += (_, e) =>
         {
             e.Handled = true;
+            swatch.Focus();
             SetColor(color);
+        };
+
+        // A swatch is a small interactive target: reachable with Tab and
+        // activatable with Enter/Space, with the accent as its focus ring.
+        swatch.Focusable = true;
+        KeyboardNavigation.SetIsTabStop(swatch, true);
+        System.Windows.Automation.AutomationProperties.SetName(
+            swatch, $"#{color.R:X2}{color.G:X2}{color.B:X2}");
+        swatch.KeyDown += (_, e) =>
+        {
+            if (e.Key is Key.Enter or Key.Space)
+            {
+                e.Handled = true;
+                SetColor(color);
+            }
+        };
+        var restBorder = swatch.BorderBrush;
+        var focusBorder = Theme.Brush(Theme.Accent);
+        swatch.GotKeyboardFocus += (_, _) =>
+        {
+            swatch.BorderBrush = focusBorder;
+            swatch.BorderThickness = new Thickness(2);
+        };
+        swatch.LostKeyboardFocus += (_, _) =>
+        {
+            swatch.BorderBrush = restBorder;
+            swatch.BorderThickness = new Thickness(1);
         };
         return swatch;
     }
@@ -956,6 +984,55 @@ internal sealed class ColorPickerPopup : ContentControl
         public HsvColorWheel()
         {
             Cursor = WpfCursors.Hand;
+            Focusable = true;
+            KeyboardNavigation.SetIsTabStop(this, true);
+            System.Windows.Automation.AutomationProperties.SetName(
+                this, LocalizationService.Translate("Color wheel"));
+        }
+
+        protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+        {
+            base.OnGotKeyboardFocus(e);
+            InvalidateVisual();
+        }
+
+        protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+        {
+            base.OnLostKeyboardFocus(e);
+            InvalidateVisual();
+        }
+
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+        {
+            const double hueStep = 2.0;
+            const double saturationStep = 0.02;
+            bool handled = true;
+            switch (e.Key)
+            {
+                case System.Windows.Input.Key.Left:
+                    _hue = (_hue - hueStep + 360.0) % 360.0;
+                    break;
+                case System.Windows.Input.Key.Right:
+                    _hue = (_hue + hueStep) % 360.0;
+                    break;
+                case System.Windows.Input.Key.Up:
+                    _saturation = Math.Min(1.0, _saturation + saturationStep);
+                    break;
+                case System.Windows.Input.Key.Down:
+                    _saturation = Math.Max(0.0, _saturation - saturationStep);
+                    break;
+                default:
+                    handled = false;
+                    break;
+            }
+
+            if (handled)
+            {
+                InvalidateVisual();
+                HsvChanged?.Invoke(_hue, _saturation);
+                e.Handled = true;
+            }
+            base.OnKeyDown(e);
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -981,6 +1058,12 @@ internal sealed class ColorPickerPopup : ContentControl
 
             dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.Black, 2.5), new System.Windows.Point(tx, ty), 5, 5);
             dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.White, 1.5), new System.Windows.Point(tx, ty), 5, 5);
+
+            if (IsKeyboardFocused && radius > 4)
+            {
+                dc.DrawEllipse(null, new System.Windows.Media.Pen(Theme.Brush(Theme.Accent), 2),
+                    new System.Windows.Point(centerX, centerY), radius - 2, radius - 2);
+            }
         }
 
         private void EnsureBitmap(int w, int h)
@@ -1035,6 +1118,7 @@ internal sealed class ColorPickerPopup : ContentControl
             base.OnMouseDown(e);
             if (e.ChangedButton == MouseButton.Left)
             {
+                Focus();
                 CaptureMouse();
                 UpdateFromPoint(e.GetPosition(this));
             }
@@ -1116,6 +1200,50 @@ internal sealed class ColorPickerPopup : ContentControl
         public HsvValueSlider()
         {
             Cursor = WpfCursors.Hand;
+            Focusable = true;
+            KeyboardNavigation.SetIsTabStop(this, true);
+            System.Windows.Automation.AutomationProperties.SetName(
+                this, LocalizationService.Translate("Adjust brightness"));
+        }
+
+        protected override void OnGotKeyboardFocus(KeyboardFocusChangedEventArgs e)
+        {
+            base.OnGotKeyboardFocus(e);
+            InvalidateVisual();
+        }
+
+        protected override void OnLostKeyboardFocus(KeyboardFocusChangedEventArgs e)
+        {
+            base.OnLostKeyboardFocus(e);
+            InvalidateVisual();
+        }
+
+        protected override void OnKeyDown(System.Windows.Input.KeyEventArgs e)
+        {
+            const double step = 0.02;
+            bool handled = true;
+            switch (e.Key)
+            {
+                case System.Windows.Input.Key.Up:
+                case System.Windows.Input.Key.Right:
+                    _value = Math.Min(1.0, _value + step);
+                    break;
+                case System.Windows.Input.Key.Down:
+                case System.Windows.Input.Key.Left:
+                    _value = Math.Max(0.0, _value - step);
+                    break;
+                default:
+                    handled = false;
+                    break;
+            }
+
+            if (handled)
+            {
+                InvalidateVisual();
+                ValueChanged?.Invoke(_value);
+                e.Handled = true;
+            }
+            base.OnKeyDown(e);
         }
 
         protected override void OnRender(DrawingContext dc)
@@ -1130,6 +1258,12 @@ internal sealed class ColorPickerPopup : ContentControl
 
             double ty = (1.0 - _value) * h;
             dc.DrawRectangle(System.Windows.Media.Brushes.White, new System.Windows.Media.Pen(System.Windows.Media.Brushes.Black, 1), new Rect(-2, ty - 2, w + 4, 4));
+
+            if (IsKeyboardFocused)
+            {
+                dc.DrawRoundedRectangle(null, new System.Windows.Media.Pen(Theme.Brush(Theme.Accent), 1.5),
+                    new Rect(0.75, 0.75, w - 1.5, h - 1.5), 4, 4);
+            }
         }
 
         protected override void OnMouseDown(MouseButtonEventArgs e)
@@ -1137,6 +1271,7 @@ internal sealed class ColorPickerPopup : ContentControl
             base.OnMouseDown(e);
             if (e.ChangedButton == MouseButton.Left)
             {
+                Focus();
                 CaptureMouse();
                 UpdateFromPoint(e.GetPosition(this));
             }

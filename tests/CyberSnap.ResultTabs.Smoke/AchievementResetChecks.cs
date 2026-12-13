@@ -94,7 +94,7 @@ internal static partial class Program
             void CheckHelpEntry(string helpLabel, string wikiLabel)
             {
                 var titleBar = Element<FrameworkElement>(window, "AchievementsTitleBar");
-                var menu = ((Border)titleBar.FindName("BurgerBtn")).ContextMenu;
+                var menu = ((FrameworkElement)titleBar.FindName("BurgerBtn")).ContextMenu;
                 var help = menu.Items.OfType<MenuItem>().Single(item => Equals(item.Header, helpLabel));
                 Assert(help.Items.OfType<MenuItem>().First().Header is string header && header == wikiLabel,
                     "Achievements shows its localized wiki entry under Help");

@@ -1574,7 +1574,7 @@ public partial class HistoryWindow
             HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
             HorizontalContentAlignment = System.Windows.HorizontalAlignment.Left,
             Cursor = System.Windows.Input.Cursors.Hand,
-            FocusVisualStyle = null,
+            FocusVisualStyle = System.Windows.Application.Current?.TryFindResource("CyberSnapFocusVisual") as Style,
             Tag = state,
         };
         state.Header.Template = CreateHistoryGroupHeaderTemplate();
