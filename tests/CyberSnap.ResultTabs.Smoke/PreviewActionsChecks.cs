@@ -63,7 +63,7 @@ internal static partial class Program
                     Assert(menu.Items.OfType<MenuItem>().All(item => item.Icon is Image { Source: System.Windows.Media.DrawingImage }),
                         "preview More uses vector icons at every display scale", false);
                     var titleBar = Element<FrameworkElement>(preview, "TitleBar");
-                    var titleMenu = ((Border)titleBar.FindName("BurgerBtn")).ContextMenu;
+                    var titleMenu = ((FrameworkElement)titleBar.FindName("BurgerBtn")).ContextMenu;
                     Assert(titleMenu is not null && UsesVectorIcons(titleMenu),
                         "the shared title menu and its submenus use vector icons", false);
                     menu.PlacementTarget = Element<Button>(preview, "MoreBtn");
