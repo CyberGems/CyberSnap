@@ -1,6 +1,9 @@
 using System.Reflection;
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
+using System.Windows.Input;
+using System.Windows.Media;
 using CyberSnap.Services;
 using CyberSnap.UI;
 
@@ -33,6 +36,7 @@ internal static partial class Program
             {
                 settings.Settings.InterfaceLanguage = language;
                 LocalizationService.ApplyCurrentCulture(language);
+                CheckAboutFooterAccessibility(settings, language);
                 foreach (double scale in new[] { 1.0, 1.4 })
                 foreach (double width in new[] { 600.0, 740.0 })
                 {
@@ -166,6 +170,56 @@ internal static partial class Program
 
     private static Rect AboutBounds(FrameworkElement element, Window window) =>
         element.TransformToAncestor(window).TransformBounds(new Rect(element.RenderSize));
+
+    /// <summary>
+    /// Every interactive item in the About footer must be a real Button: a Border
+    /// with a mouse handler is invisible to the keyboard and to UI Automation.
+    /// </summary>
+    private static void CheckAboutFooterAccessibility(SettingsService settings, string language)
+    {
+        var window = new AboutWindow(settings) { Width = 740, Height = 680 };
+        try
+        {
+            window.Show();
+            Pump();
+            string[] names =
+            [
+                "AboutFooterCopyright", "AboutFooterWebsiteBtn", "AboutFooterDocsBtn",
+                "AboutFooterGithubBtn", "AboutFooterIssuesBtn", "AboutFooterDiagBtn",
+                "AboutFooterReleasesBtn", "AboutFooterDonateBtn", "AboutFooterStarBtn"
+            ];
+            foreach (string name in names)
+            {
+                var button = window.FindName(name) as Button;
+                Assert(button is { Focusable: true } && KeyboardNavigation.GetIsTabStop(button),
+                    $"{name} is a keyboard-reachable Button: {language}");
+                Assert(button is not null && !string.IsNullOrWhiteSpace(AutomationProperties.GetName(button)),
+                    $"{name} has an accessible name: {language}");
+            }
+
+            // A hand cursor with no Button behind it is the mouse-only regression
+            // this check exists to catch.
+            var footer = VisualTreeHelper.GetParent(Element<Button>(window, "AboutFooterCopyright"));
+            var mouseOnly = VisualDescendants(footer)
+                .OfType<FrameworkElement>()
+                .Where(element => element.Cursor == Cursors.Hand && element is not Button && !HasButtonAncestor(element))
+                .Select(element => $"{element.GetType().Name}:{element.Name}")
+                .ToArray();
+            Assert(mouseOnly.Length == 0,
+                $"the About footer has no mouse-only targets ({string.Join(", ", mouseOnly)}): {language}");
+
+            static bool HasButtonAncestor(DependencyObject element)
+            {
+                for (DependencyObject? node = element; node is not null; node = VisualTreeHelper.GetParent(node))
+                {
+                    if (node is Button)
+                        return true;
+                }
+                return false;
+            }
+        }
+        finally { window.Close(); Pump(); }
+    }
 
     private static void CheckAboutUpdateBounds(AboutWindow window, string context)
     {
