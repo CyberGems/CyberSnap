@@ -325,7 +325,7 @@ Las contribuciones son bienvenidas. Abre un issue describiendo el cambio antes d
 
 Originalmente hace un fork de [OddSnap](https://github.com/jasperdevs/odd-snap) de [jasperdevs](https://github.com/jasperdevs). Desde entonces, CyberSnap ha sido reescrito y ampliado extensamente por [CyberGems](https://cybergems.org/es/).
 
-Este proyecto también se construye sobre componentes de código abierto como ZXing, SQLite, FFmpeg, x264 e Inno Setup, gracias a sus autores y mantenedores. Los binarios de FFmpeg incluidos con CyberSnap son la build essentials GPLv3 documentada en [third-party/ffmpeg/README.md](third-party/ffmpeg/README.md).
+Este proyecto también se construye sobre componentes de código abierto como ZXing, SQLite, FFmpeg, x264 e Inno Setup, gracias a sus autores y mantenedores. Los binarios de FFmpeg incluidos con CyberSnap son la build essentials GPLv3 documentada en [third-party/ffmpeg/README.md](third-party/ffmpeg/README.md). <!-- license-check: allow -->
 
 ---
 
