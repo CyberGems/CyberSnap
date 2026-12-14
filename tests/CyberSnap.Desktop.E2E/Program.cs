@@ -86,14 +86,21 @@ internal static class Program
             var window = WaitForWindow(automation, app, TimeSpan.FromMilliseconds(StartupTimeoutMs), "Configuration");
             Console.WriteLine("Opened: " + window.Title);
 
+            // Resolve the window again on every pass while waiting for its
+            // children: a frameless window found by caption can stay empty.
+            AutomationElement? ResolveWindow() =>
+                FindWindowHandle(app.ProcessId, "Configuration") is var handle && handle != IntPtr.Zero
+                    ? automation.FromHandle(handle)
+                    : null;
+
             // Real input: click the Light theme card by its accessible name.
-            var lightCard = WaitForElement(window, automation, "Light theme", TimeSpan.FromSeconds(20));
+            var lightCard = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(30));
             Click(lightCard);
             Thread.Sleep(1500); // let the debounced settings write flush
 
             // The click must also change the running UI, not only a variable.
-            Assert(IsSelected(WaitForElement(window, automation, "Light theme", TimeSpan.FromSeconds(10))),
-                "The Light theme card should be selected after clicking it.");
+            var selected = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(10));
+            Assert(IsSelected(selected), "The Light theme card should be selected after clicking it.");
 
             CloseWindow(window, automation, quitFile);
             WaitForExit(app, TimeSpan.FromSeconds(20));
@@ -243,21 +250,57 @@ internal static class Program
 
     private static AutomationElement WaitForElement(Window window, UIA3Automation automation, string name, TimeSpan timeout)
     {
+        return WaitForElement(automation, () => window, name, timeout);
+    }
+
+    /// <summary>
+    /// Polls for a descendant by accessible name.
+    ///
+    /// The resolver is invoked on every pass: a frameless WPF window can be
+    /// found by its caption before it has published any UI Automation children,
+    /// and holding on to that early element keeps it empty forever. Re-resolving
+    /// from the native handle makes each pass look at the current tree.
+    /// </summary>
+    private static AutomationElement WaitForElement(UIA3Automation automation, Func<AutomationElement?> resolve, string name, TimeSpan timeout)
+    {
         var deadline = DateTime.UtcNow + timeout;
+        var seen = new List<string>();
         while (DateTime.UtcNow < deadline)
         {
-            var element = window.FindFirstDescendant(cf => cf.ByName(name));
-            if (element is not null)
-                return element;
-            // The settings window renders its tabs lazily; retry through the tree.
+            try
+            {
+                var root = resolve();
+                if (root is not null)
+                {
+                    var element = root.FindFirstDescendant(cf => cf.ByName(name));
+                    if (element is not null)
+                        return element;
+                }
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // The window is still settling; retry on the next pass.
+            }
             Thread.Sleep(300);
         }
-        var seen = string.Join(", ", window.FindAllDescendants()
-            .Where(e => !string.IsNullOrWhiteSpace(e.Name))
-            .Select(e => e.Name)
-            .Distinct()
-            .Take(40));
-        throw new TimeoutException($"Element '{name}' not found. Visible names: {seen}");
+
+        try
+        {
+            var root = resolve();
+            seen = root is null
+                ? new List<string>()
+                : root.FindAllDescendants()
+                    .Where(e => !string.IsNullOrWhiteSpace(e.Name))
+                    .Select(e => e.Name)
+                    .Distinct()
+                    .Take(40)
+                    .ToList();
+        }
+        catch (Exception)
+        {
+            // Diagnostics must not mask the real timeout.
+        }
+        throw new TimeoutException($"Element '{name}' not found. Visible names: {string.Join(", ", seen)}");
     }
 
     private static void CloseWindow(Window window, UIA3Automation automation, string quitFile)
