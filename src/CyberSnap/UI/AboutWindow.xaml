@@ -267,6 +267,38 @@
                 </Setter.Value>
             </Setter>
         </Style>
+        <!-- Copyright line as a text link: a real Button with a flat text chrome. -->
+        <Style x:Key="AboutFooterTextButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FontSize" Value="10"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeMutedBrush}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border Background="{TemplateBinding Background}" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
     </Window.Resources>
 
     <Border Margin="1" CornerRadius="10">
@@ -381,26 +413,22 @@
                     <ColumnDefinition Width="Auto"/>
                 </Grid.ColumnDefinitions>
 
-                <TextBlock x:Name="AboutFooterCopyright"
-                           Grid.Column="0"
-                           Text="© CyberGems • 2026"
-                           FontSize="10"
-                           FontWeight="SemiBold"
-                           FontFamily="Segoe UI Variable Text"
-                           Foreground="{DynamicResource ThemeMutedBrush}"
-                           VerticalAlignment="Center"
-                           Cursor="Hand"
-                           ToolTip="Visit CyberGems website"
-                           Services:LocalizationService.SourceToolTip="Visit CyberGems website"
-                           MouseLeftButtonUp="AboutFooterCopyright_MouseUp"
-                           MouseEnter="AboutFooterCopyright_MouseEnter"
-                           MouseLeave="AboutFooterCopyright_MouseLeave"/>
+                <Button x:Name="AboutFooterCopyright"
+                        Grid.Column="0"
+                        Content="© CyberGems • 2026"
+                        Style="{StaticResource AboutFooterTextButton}"
+                        VerticalAlignment="Center"
+                        ToolTip="Visit CyberGems website"
+                        Services:LocalizationService.SourceToolTip="Visit CyberGems website"
+                        AutomationProperties.Name="Visit CyberGems website"
+                        Click="AboutFooterWebsite_Click"/>
 
                 <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
                     <!-- Website (diamond) — same icon as CyberClock -->
                     <Button x:Name="AboutFooterWebsiteBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="Visit CyberGems website"
+                            AutomationProperties.Name="Visit CyberGems website"
                             Services:LocalizationService.SourceToolTip="Visit CyberGems website"
                             Click="AboutFooterWebsite_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -417,6 +445,7 @@
                     <Button x:Name="AboutFooterDocsBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="Open the online documentation"
+                            AutomationProperties.Name="Open the online documentation"
                             Services:LocalizationService.SourceToolTip="Open the online documentation"
                             Click="AboutFooterDocs_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -432,6 +461,7 @@
                     <Button x:Name="AboutFooterGithubBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="View project on GitHub"
+                            AutomationProperties.Name="View project on GitHub"
                             Services:LocalizationService.SourceToolTip="View project on GitHub"
                             Click="AboutFooterGithub_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -482,6 +512,7 @@
                     <Button x:Name="AboutFooterIssuesBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="Report a bug or open an issue"
+                            AutomationProperties.Name="Report a bug or open an issue"
                             Services:LocalizationService.SourceToolTip="Report a bug or open an issue"
                             Click="AboutFooterIssues_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -505,6 +536,7 @@
                     <Button x:Name="AboutFooterDiagBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="Copy diagnostic information"
+                            AutomationProperties.Name="Copy diagnostic information"
                             Services:LocalizationService.SourceToolTip="Copy diagnostic information"
                             Click="AboutFooterDiag_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -526,6 +558,7 @@
                     <Button x:Name="AboutFooterReleasesBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="View releases and changelogs"
+                            AutomationProperties.Name="View releases and changelogs"
                             Services:LocalizationService.SourceToolTip="View releases and changelogs"
                             Click="AboutFooterReleases_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
@@ -545,6 +578,7 @@
                     <Button x:Name="AboutFooterDonateBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
                             ToolTip="Donate to project"
+                            AutomationProperties.Name="Donate to project"
                             Services:LocalizationService.SourceToolTip="Donate to project"
                             Click="AboutFooterDonate_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
