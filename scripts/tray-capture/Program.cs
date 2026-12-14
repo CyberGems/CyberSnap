@@ -3,6 +3,7 @@ using System.Drawing;
 using System.Drawing.Imaging;
 using System.Globalization;
 using System.IO;
+using System.Linq;
 using System.Reflection;
 using System.Threading;
 using System.Windows;
@@ -25,12 +26,13 @@ using DrawingSolidBrush = System.Drawing.SolidBrush;
 using DrawingStringFormat = System.Drawing.StringFormat;
 
 // Capture host for the tray quick-panel gallery composite (SUITE-CAPTURES):
-// stages the real TrayContextMenuWindow in both states (expanded and
-// compact), ASSERTS the compact state really collapses the capture-modes
-// panel, renders both and composites them side by side over the 1060x680
-// gallery backdrop. Settings are patched in memory only (language, dark
-// theme, all sections shown); nothing on disk is modified and the firewall
-// is never touched (this host only borrows the tray window).
+// stages the real TrayContextMenuWindow in three states (expanded, compact
+// with capture modes collapsed, and minimal with every section hidden),
+// ASSERTS each state really collapses what it should, renders all three and
+// composites them side by side over the 1060x680 gallery backdrop. Settings
+// are patched in memory only (language, dark theme); nothing on disk is
+// modified and the firewall is never touched (this host only borrows the
+// tray window).
 //
 // Usage: CyberSnapTrayCapture <en|es> <outPng>
 internal static class Program
@@ -58,7 +60,7 @@ internal static class Program
         // (LoadStatic hands out clones; the tray window reads the cache).
         _ = SettingsService.LoadStatic()
             ?? throw new InvalidOperationException("settings failed to load");
-        var saved = PatchCachedSettings(lang, compact: false);
+        var saved = PatchCachedSettings(lang, compact: false, sections: true);
 
         var app = new App();
         app.InitializeComponent();
@@ -73,7 +75,7 @@ internal static class Program
             timer.Stop();
             try
             {
-                exitCode = CaptureBoth(trayIcon, lang, outPng);
+                exitCode = CaptureAll(trayIcon, lang, outPng);
             }
             catch (InvalidOperationException ex)
             {
@@ -97,7 +99,7 @@ internal static class Program
         return exitCode;
     }
 
-    private static AppSettings PatchCachedSettings(string lang, bool compact)
+    private static AppSettings PatchCachedSettings(string lang, bool compact, bool sections)
     {
         var cached = (AppSettings)typeof(SettingsService)
             .GetField("s_cachedSettings", BindingFlags.NonPublic | BindingFlags.Static)!
@@ -105,28 +107,31 @@ internal static class Program
         cached.InterfaceLanguage = lang;
         cached.ThemeMode = AppThemeMode.Dark;
         cached.QuickPanelCompact = compact;
-        cached.QuickPanelShowRecording = true;
-        cached.QuickPanelShowTools = true;
-        cached.QuickPanelShowGallery = true;
+        cached.QuickPanelShowRecording = sections;
+        cached.QuickPanelShowTools = sections;
+        cached.QuickPanelShowGallery = sections;
         LocalizationService.ApplyCurrentCulture(lang);
         return cached;
     }
 
-    private static int CaptureBoth(TrayIcon trayIcon, string lang, string outPng)
+    private static int CaptureAll(TrayIcon trayIcon, string lang, string outPng)
     {
         // Re-patch the settings cache before each window: the app startup that
         // pumps in this host reloads settings from disk, replacing the cache.
-        void Patch(bool compact) => PatchCachedSettings(lang, compact);
+        void Patch(bool compact, bool sections) => PatchCachedSettings(lang, compact, sections);
 
-        Patch(false);
-        var expanded = CaptureWindow(trayIcon, expectedCompact: false);
-        Patch(true);
-        var compact = CaptureWindow(trayIcon, expectedCompact: true);
+        Patch(false, true);
+        var expanded = CaptureWindow(trayIcon, expectModesVisible: true, expectSectionsVisible: true);
+        Patch(true, true);
+        var medium = CaptureWindow(trayIcon, expectModesVisible: false, expectSectionsVisible: true);
+        Patch(true, false);
+        var minimal = CaptureWindow(trayIcon, expectModesVisible: false, expectSectionsVisible: false);
 
         using var expandedTrim = Trim(expanded);
-        using var compactTrim = Trim(compact);
+        using var mediumTrim = Trim(medium);
+        using var minimalTrim = Trim(minimal);
         Console.WriteLine(
-            $"expanded {expandedTrim.Width}x{expandedTrim.Height} compact {compactTrim.Width}x{compactTrim.Height}");
+            $"expanded {expandedTrim.Width}x{expandedTrim.Height} medium {mediumTrim.Width}x{mediumTrim.Height} minimal {minimalTrim.Width}x{minimalTrim.Height}");
         var (title, subtitle) = lang == "es" ? Es : En;
         const int canvasW = 1060;
         const int canvasH = 680;
@@ -159,16 +164,25 @@ internal static class Program
             }
             sf.Dispose();
 
-            var gap = 28;
-            var expandedScale = Math.Min(545.0 / expandedTrim.Height, 1.0);
-            var compactScale = Math.Min(545.0 / compactTrim.Height, 1.0);
-            var ew = (int)(expandedTrim.Width * expandedScale);
-            var eh = (int)(expandedTrim.Height * expandedScale);
-            var cw = (int)(compactTrim.Width * compactScale);
-            var ch = (int)(compactTrim.Height * compactScale);
-            var startX = (canvasW - ew - gap - cw) / 2;
-            g.DrawImage(expandedTrim, startX, 108, ew, eh);
-            g.DrawImage(compactTrim, startX + ew + gap, 108, cw, ch);
+            var shots = new[] { expandedTrim, mediumTrim, minimalTrim };
+            var gap = 24;
+            var sizes = shots
+                .Select(s =>
+                {
+                    var sc = Math.Min(545.0 / s.Height, 1.0);
+                    return (w: (int)(s.Width * sc), h: (int)(s.Height * sc));
+                })
+                .ToArray();
+            var totalW = sizes.Sum(s => s.w) + gap * (sizes.Length - 1);
+            var groupScale = totalW > 1000 ? 1000.0 / totalW : 1.0;
+            var cursorX = (canvasW - (int)(totalW * groupScale)) / 2;
+            for (var i = 0; i < shots.Length; i++)
+            {
+                var w = (int)(sizes[i].w * groupScale);
+                var h = (int)(sizes[i].h * groupScale);
+                g.DrawImage(shots[i], cursorX, 108, w, h);
+                cursorX += w + gap;
+            }
         }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPng))!);
         canvas.Save(outPng, ImageFormat.Png);
@@ -179,7 +193,7 @@ internal static class Program
     private static DrawingColor DrawingColorTranslatorHtml(string html) =>
         System.Drawing.ColorTranslator.FromHtml(html);
 
-    private static DrawingBitmap CaptureWindow(TrayIcon trayIcon, bool expectedCompact)
+    private static DrawingBitmap CaptureWindow(TrayIcon trayIcon, bool expectModesVisible, bool expectSectionsVisible)
     {
         var tray = new TrayContextMenuWindow(trayIcon, new System.Drawing.Point(480, 450));
         // The window closes itself on deactivation; this host is not the
@@ -193,25 +207,36 @@ internal static class Program
 
         var modes = tray.FindName("CaptureModesPanel") as FrameworkElement
             ?? throw new InvalidOperationException("ASSERT FAIL: CaptureModesPanel not found");
-        if (expectedCompact && modes.Visibility != Visibility.Collapsed)
+        if (!expectModesVisible && modes.Visibility != Visibility.Collapsed)
         {
             throw new InvalidOperationException(
-                $"ASSERT FAIL: CaptureModesPanel is {modes.Visibility}, expected Collapsed in compact state");
+                $"ASSERT FAIL: CaptureModesPanel is {modes.Visibility}, expected Collapsed when capture modes are hidden");
         }
-        if (!expectedCompact && modes.Visibility != Visibility.Visible)
+        if (expectModesVisible && modes.Visibility != Visibility.Visible)
         {
             throw new InvalidOperationException(
-                $"ASSERT FAIL: CaptureModesPanel is {modes.Visibility}, expected Visible in expanded state");
+                $"ASSERT FAIL: CaptureModesPanel is {modes.Visibility}, expected Visible when capture modes are shown");
         }
-        if (expectedCompact && modes.ActualWidth >= 10)
+        if (!expectModesVisible && modes.ActualWidth >= 10)
         {
             throw new InvalidOperationException(
-                $"ASSERT FAIL: CaptureModesPanel width is {modes.ActualWidth}, expected collapsed in compact state");
+                $"ASSERT FAIL: CaptureModesPanel width is {modes.ActualWidth}, expected collapsed when capture modes are hidden");
         }
-        if (!expectedCompact && modes.ActualWidth < 100)
+        if (expectModesVisible && modes.ActualWidth < 100)
         {
             throw new InvalidOperationException(
-                $"ASSERT FAIL: CaptureModesPanel width is {modes.ActualWidth}, expected visible in expanded state");
+                $"ASSERT FAIL: CaptureModesPanel width is {modes.ActualWidth}, expected visible when capture modes are shown");
+        }
+        foreach (var blockName in new[] { "RecordingBlock", "ToolsBlock", "GalleryBlock" })
+        {
+            var block = tray.FindName(blockName) as FrameworkElement
+                ?? throw new InvalidOperationException($"ASSERT FAIL: {blockName} not found");
+            var expectedVis = expectSectionsVisible ? Visibility.Visible : Visibility.Collapsed;
+            if (block.Visibility != expectedVis)
+            {
+                throw new InvalidOperationException(
+                    $"ASSERT FAIL: {blockName} is {block.Visibility}, expected {expectedVis}");
+            }
         }
 
         var dpi = VisualTreeHelper.GetDpi(tray);
