@@ -1,4 +1,4 @@
-using System.Diagnostics;
+﻿using System.Diagnostics;
 using System.IO;
 using System.IO.Pipes;
 using System.Text;
@@ -7,7 +7,7 @@ namespace CyberSnap.Services;
 
 public static class SingleInstanceIpcServer
 {
-    private const string PipeName = "CyberSnap_SingleInstance_IPC";
+    private static string PipeName => SingleInstanceIdentity.PipeName;
     private static CancellationTokenSource? _cts;
 
     public static void Start()
@@ -71,7 +71,7 @@ public static class SingleInstanceIpcServer
 
 public static class SingleInstanceIpcClient
 {
-    private const string PipeName = "CyberSnap_SingleInstance_IPC";
+    private static string PipeName => SingleInstanceIdentity.PipeName;
 
     public static void SendArgs(string[] args)
     {

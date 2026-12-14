@@ -1,3 +1,4 @@
+using System.IO;
 using System.Windows;
 using System.Windows.Threading;
 using CyberSnap.Services;
@@ -38,7 +39,12 @@ public partial class App
         bool isPostInstall = e.Args.Any(a => a.Equals("--post-install", StringComparison.OrdinalIgnoreCase));
         bool openSettingsOnStartup = e.Args.Any(a => a.Equals("--settings", StringComparison.OrdinalIgnoreCase) || a.Equals("/settings", StringComparison.OrdinalIgnoreCase));
 
-        _mutex = new Mutex(false, "CyberSnapScreenshotTool_SingleInstance");
+        // A test profile gets its own single-instance slot. Without this the
+        // desktop E2E could not start while the user's real app is running,
+        // and answering its second-instance path would drive the user's app.
+        // A normal launch keeps the exact mutex name shipped today.
+        _mutex = new Mutex(false, SingleInstanceIdentity.MutexName);
+
         bool acquired;
         try
         {
@@ -66,7 +72,6 @@ public partial class App
 
         try { UninstallService.RegisterInstalledAppEntry(); } catch (Exception ex) { AppDiagnostics.LogError("startup.register-installed-entry", ex); }
         try { UninstallService.EnsureStartMenuShortcut(); } catch (Exception ex) { AppDiagnostics.LogError("startup.ensure-start-menu-shortcut", ex); }
-
         // Process startup arguments if there are any
         if (e.Args.Length > 0)
         {
@@ -117,6 +122,8 @@ public partial class App
         _idleTrimTimer.Tick += (_, _) => TrimIdleMemory();
         ScheduleIdleMemoryTrim();
 
+        WatchDesktopE2EQuitRequest();
+
         bool openSettingsAfterWizard = false;
         if (!_settingsService.Settings.HasCompletedSetup)
         {
@@ -137,6 +144,53 @@ public partial class App
 
         if (openSettingsAfterWizard || openSettingsOnStartup)
             ShowSettings();
+    }
+
+    /// <summary>
+    /// Test-only clean shutdown. The desktop E2E has no reliable way to reach the
+    /// tray menu from an unattended session, so it asks for the same path the
+    /// tray Quit item uses: a background watcher that calls <see cref="Application.Shutdown()"/>
+    /// once the file named by <c>CYBERSNAP_E2E_TEST_QUIT_FILE</c> appears.
+    ///
+    /// Inert unless that variable is set, which only the E2E does alongside
+    /// <see cref="Services.AppStoragePaths.UserDataOverrideVariable"/>, so a
+    /// shipped build never watches for it.
+    /// </summary>
+    private void WatchDesktopE2EQuitRequest()
+    {
+        var quitFile = Environment.GetEnvironmentVariable("CYBERSNAP_E2E_TEST_QUIT_FILE");
+        if (string.IsNullOrWhiteSpace(quitFile))
+            return;
+
+        var cancellation = new System.Threading.CancellationTokenSource();
+        Exit += (_, _) => cancellation.Cancel();
+        _ = Task.Run(async () =>        {
+            try
+            {
+                while (!cancellation.IsCancellationRequested)
+                {
+                    if (File.Exists(quitFile))
+                    {
+                        // Marshal to the UI thread: Shutdown must leave from it.
+                        _ = Dispatcher.BeginInvoke(() =>
+                        {
+                            try { Shutdown(); }
+                            catch (Exception ex) { AppDiagnostics.LogError("e2e.quit", ex); }
+                        });
+                        return;
+                    }
+                    await Task.Delay(150, cancellation.Token).ConfigureAwait(false);
+                }
+            }
+            catch (OperationCanceledException)
+            {
+                // Expected while the app is still running.
+            }
+            catch (Exception ex)
+            {
+                AppDiagnostics.LogError("e2e.quit-watch", ex);
+            }
+        });
     }
 
     private void WireUnhandledExceptionLogging()
