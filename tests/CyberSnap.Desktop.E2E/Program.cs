@@ -16,9 +16,10 @@ namespace CyberSnap.Desktop.E2E;
 ///
 /// It starts the real built application with an isolated profile
 /// (<c>CYBERSNAP_USER_DATA_DIR</c>), drives the real Settings window through UI
-/// Automation (FlaUI), closes the app and then reads settings.json to prove the
-/// change reached disk. The profile is removed in a finally block, so a failure
-/// never leaves user-visible state behind.
+/// Automation (FlaUI), opens the Gallery, About and Achievements windows from
+/// the title-bar More menu, closes the app and then reads settings.json to prove
+/// the change reached disk. The profile is removed in a finally block, so a
+/// failure never leaves user-visible state behind.
 ///
 /// The window is frameless (WindowStyle=None), so windows are located by their
 /// AutomationProperties names and window titles rather than by native chrome.
@@ -44,7 +45,7 @@ internal static class Program
         try
         {
             RunScenario(exePath, profile);
-            Console.WriteLine("E2E PASS: isolated profile, real Settings window, theme change persisted and reloaded");
+            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About and Achievements windows, theme change persisted and reloaded");
             return 0;
         }
         catch (Exception ex)
@@ -88,10 +89,22 @@ internal static class Program
 
             // Resolve the window again on every pass while waiting for its
             // children: a frameless window found by caption can stay empty.
-            AutomationElement? ResolveWindow() =>
-                FindWindowHandle(app.ProcessId, "Configuration") is var handle && handle != IntPtr.Zero
-                    ? automation.FromHandle(handle)
-                    : null;
+            // The lookup can time out while the window is busy (for example
+            // right after a theme change), which the caller retries.
+            AutomationElement? ResolveWindow()
+            {
+                var handle = FindWindowHandle(app.ProcessId, "Configuration");
+                if (handle == IntPtr.Zero)
+                    return null;
+                try
+                {
+                    return automation.FromHandle(handle);
+                }
+                catch (Exception)
+                {
+                    return null;
+                }
+            }
 
             // Real input: click the Light theme card by its accessible name.
             var lightCard = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(30));
@@ -101,6 +114,28 @@ internal static class Program
             // The click must also change the running UI, not only a variable.
             var selected = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(10));
             Assert(IsSelected(selected), "The Light theme card should be selected after clicking it.");
+
+            // The More menu is the real entry point to the other windows, so
+            // drive it instead of calling app internals: each window is opened
+            // the same way a user opens it.
+            OpenMenuPath(automation, app.ProcessId, ResolveWindow, "Capture Gallery...");
+            var gallery = WaitForWindow(automation, app, TimeSpan.FromSeconds(30), "Gallery");
+            Console.WriteLine("Opened: " + gallery.Title);
+            WaitForElement(automation, () => WindowByTitle(automation, app.ProcessId, "Gallery"),
+                "Select gallery items", TimeSpan.FromSeconds(20));
+            CloseAndWaitForWindow(gallery, app.ProcessId, "Gallery");
+
+            OpenMenuPath(automation, app.ProcessId, ResolveWindow, "Help", "About CyberSnap...");
+            var about = WaitForWindow(automation, app, TimeSpan.FromSeconds(30), "About");
+            Console.WriteLine("Opened: " + about.Title);
+            WaitForElement(automation, () => WindowByTitle(automation, app.ProcessId, "About"),
+                "Check Now", TimeSpan.FromSeconds(20));
+            CloseAndWaitForWindow(about, app.ProcessId, "About");
+
+            OpenMenuPath(automation, app.ProcessId, ResolveWindow, "Achievements...");
+            var achievements = WaitForWindow(automation, app, TimeSpan.FromSeconds(30), "Achievements");
+            Console.WriteLine("Opened: " + achievements.Title);
+            CloseAndWaitForWindow(achievements, app.ProcessId, "Achievements");
 
             CloseWindow(window, automation, quitFile);
             WaitForExit(app, TimeSpan.FromSeconds(20));
@@ -301,6 +336,131 @@ internal static class Program
             // Diagnostics must not mask the real timeout.
         }
         throw new TimeoutException($"Element '{name}' not found. Visible names: {string.Join(", ", seen)}");
+    }
+
+    /// <summary>
+    /// Resolve a top-level window by a fragment of its caption. Returns null
+    /// while the window is busy or still settling, so callers can retry.
+    /// </summary>
+    private static AutomationElement? WindowByTitle(UIA3Automation automation, int processId, string titleFragment)
+    {
+        var handle = FindWindowHandle(processId, titleFragment);
+        if (handle == IntPtr.Zero)
+            return null;
+        try
+        {
+            return automation.FromHandle(handle);
+        }
+        catch (Exception)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>
+    /// Opens the title-bar More menu and follows a path of menu items. The last
+    /// item is invoked; earlier items are expanded as submenus.
+    /// </summary>
+    private static void OpenMenuPath(UIA3Automation automation, int processId, Func<AutomationElement?> resolveWindow, params string[] items)
+    {
+        var more = WaitForElement(automation, resolveWindow, "More", TimeSpan.FromSeconds(10));
+        Click(more);
+
+        for (var i = 0; i < items.Length; i++)
+        {
+            var item = WaitForElementInProcessWindows(automation, processId, items[i], TimeSpan.FromSeconds(15));
+            if (i == items.Length - 1)
+                Click(item);
+            else
+                Expand(item);
+        }
+    }
+
+    private static void Expand(AutomationElement element)
+    {
+        if (element.Patterns.ExpandCollapse.PatternOrDefault is { } expand)
+        {
+            expand.Expand();
+            return;
+        }
+        Click(element);
+    }
+
+    /// <summary>
+    /// Polls every top-level window of the process for a descendant with the
+    /// given accessible name. Menu popups are separate top-level windows, so a
+    /// search scoped to the main window would never see them.
+    /// </summary>
+    private static AutomationElement WaitForElementInProcessWindows(UIA3Automation automation, int processId, string name, TimeSpan timeout)
+    {
+        var deadline = DateTime.UtcNow + timeout;
+        while (DateTime.UtcNow < deadline)
+        {
+            try
+            {
+                foreach (var root in automation.GetDesktop().FindAllChildren(cf => cf.ByProcessId(processId)))
+                {
+                    try
+                    {
+                        var element = root.FindFirstDescendant(cf => cf.ByName(name));
+                        if (element is not null)
+                            return element;
+                    }
+                    catch (System.Runtime.InteropServices.COMException)
+                    {
+                        // The popup is still settling; retry on the next pass.
+                    }
+                }
+            }
+            catch (System.Runtime.InteropServices.COMException)
+            {
+                // The desktop tree changed while enumerating; retry.
+            }
+            Thread.Sleep(200);
+        }
+
+        var seen = new List<string>();
+        try
+        {
+            foreach (var root in automation.GetDesktop().FindAllChildren(cf => cf.ByProcessId(processId)))
+            {
+                try
+                {
+                    seen.Add("[window] " + (root.Name ?? ""));
+                    seen.AddRange(root.FindAllDescendants()
+                        .Where(e => !string.IsNullOrWhiteSpace(e.Name))
+                        .Select(e => e.Name)
+                        .Distinct()
+                        .Take(40));
+                }
+                catch (System.Runtime.InteropServices.COMException)
+                {
+                    // A window can vanish while the dump is collected.
+                }
+            }
+        }
+        catch (Exception)
+        {
+            // Diagnostics must not mask the real timeout.
+        }
+        throw new TimeoutException($"Element '{name}' not found in any window of process {processId}. Visible names: {string.Join(", ", seen)}");
+    }
+
+    /// <summary>
+    /// Closes a window and waits until its native handle is gone, so the next
+    /// lookup cannot match a stale window.
+    /// </summary>
+    private static void CloseAndWaitForWindow(Window window, int processId, string titleFragment)
+    {
+        window.Close();
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(15);
+        while (DateTime.UtcNow < deadline)
+        {
+            if (FindWindowHandle(processId, titleFragment) == IntPtr.Zero)
+                return;
+            Thread.Sleep(200);
+        }
+        throw new TimeoutException($"Window '{titleFragment}' did not close.");
     }
 
     private static void CloseWindow(Window window, UIA3Automation automation, string quitFile)
