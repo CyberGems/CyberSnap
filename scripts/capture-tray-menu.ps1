@@ -1,12 +1,13 @@
 <#
 .SYNOPSIS
-  Captures CyberSnap's tray quick panel in both states (expanded and
-  compact) as one 1060x680 gallery composite.
+  Captures CyberSnap's tray quick panel in three states (expanded, compact
+  with capture modes collapsed, and minimal with every section hidden) as
+  one 1060x680 gallery composite.
 .DESCRIPTION
   Thin wrapper around scripts\tray-capture, which stages the real
   TrayContextMenuWindow in-process (no elevation, settings patched in
-  memory only), asserts the compact state really collapses the
-  capture-modes panel, and composites both states side by side. Refuses
+  memory only), asserts each state really collapses what it should, and
+  composites all three states side by side. Refuses
   (nonzero exit) instead of publishing pixels whose content does not match
   the running window.
 
