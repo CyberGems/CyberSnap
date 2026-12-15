@@ -22,7 +22,7 @@ public sealed partial class RegionOverlayForm
         using (var g = Graphics.FromImage(bitmap))
         {
             g.CompositingMode = CompositingMode.SourceCopy;
-            g.DrawImageUnscaled(_screenshot, 0, 0);
+            g.DrawImage(_screenshot, new Rectangle(0, 0, _bmpW, _bmpH), 0, 0, _bmpW, _bmpH, GraphicsUnit.Pixel);
             g.CompositingMode = CompositingMode.SourceOver;
             RenderAnnotationsTo(g);
         }
