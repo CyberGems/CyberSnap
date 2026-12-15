@@ -48,7 +48,7 @@ $renderFeatured = Join-Path $WebsiteRoot 'scripts\featured\render-featured.mjs'
 $backplate = Join-Path $env:TEMP ("cybersnap-main-backplate-{0}.png" -f $Lang)
 Push-Location $WebsiteRoot
 try {
-  node $renderFeatured --export-screen $backplate
+  node $renderFeatured --apps cybersnap --export-screen $backplate
   if ($LASTEXITCODE -ne 0) { throw 'export-screen backplate generation failed' }
 } finally {
   Pop-Location
