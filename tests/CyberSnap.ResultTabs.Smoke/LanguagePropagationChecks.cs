@@ -55,6 +55,33 @@ internal static partial class Program
                 {
                     wizard.Close();
                 }
+
+                // Code-populated lists must be rebuilt, because ApplyTo caches
+                // the already-translated item text as its translation source.
+                Call(window, "LoadOcrTab");
+                Pump();
+
+                var languageCombo = Element<ComboBox>(window, "InterfaceLanguageCombo");
+                var french = languageCombo.Items.OfType<ComboBoxItem>().First(item => (string?)item.Tag == "fr");
+                languageCombo.SelectedItem = french; Pump();
+
+                var ocrLanguage = Element<ComboBox>(window, "OcrLanguageCombo");
+                Assert(ocrLanguage.Items.Count > 0 &&
+                    (string)((ComboBoxItem)ocrLanguage.Items[0]).Content == LocalizationService.Translate("Auto (system language)"),
+                    "OCR language list is rebuilt in the new language");
+
+                var toastMonitor = Element<ComboBox>(window, "ToastMonitorCombo");
+                Assert(toastMonitor.Items.Count > 1, "toast monitor list stays populated");
+                var monitorTemplate = LocalizationService.Translate("Monitor {0} ({1})");
+                var monitorPrefix = monitorTemplate[..monitorTemplate.IndexOf("{0}", StringComparison.Ordinal)];
+                Assert(((ComboBoxItem)toastMonitor.Items[^1]).Content.ToString()!.StartsWith(monitorPrefix, StringComparison.Ordinal),
+                    "toast monitor labels are rebuilt in the new language");
+
+                var burgerMenu = window.SettingsTitleBar.BurgerBtn.ContextMenu;
+                Assert(burgerMenu is not null &&
+                    burgerMenu.Items.OfType<MenuItem>().Any(item =>
+                        item.Header?.ToString()?.StartsWith(LocalizationService.Translate("Capture Gallery"), StringComparison.Ordinal) == true),
+                    "title-bar action menu is rebuilt in the new language");
             }
             finally
             {

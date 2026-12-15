@@ -26,12 +26,7 @@ public partial class TrayPinTipWindow : Window
         if (Application.Current != null)
             Theme.ApplyTo(Application.Current.Resources);
 
-        TitleText.Text = T("Keep CyberSnap visible in the tray");
-        TrayOverflowText.Set(BodyText, T("Windows hides new tray icons behind the overflow (^). Drag CyberSnap onto the taskbar, or pin it in Windows Settings."));
-        DontShowAgainCheck.Content = T("Don't show again");
-        GotItBtn.Content = T("Got it");
-        OpenSettingsBtn.Content = T("Open Windows Settings");
-        CloseBtn.ToolTip = T("Dismiss");
+        RefreshLocalization();
 
         TipIcon.Source = ThemedLogo.Square(24);
         PinAnim.AppIconSource = ThemedLogo.Square(24);
@@ -49,6 +44,17 @@ public partial class TrayPinTipWindow : Window
             if (hwnd != IntPtr.Zero)
                 CaptureWindowExclusion.Unregister(hwnd);
         };
+    }
+
+    /// <summary>Re-reads every catalog string after an interface language change.</summary>
+    public void RefreshLocalization()
+    {
+        TitleText.Text = T("Keep CyberSnap visible in the tray");
+        TrayOverflowText.Set(BodyText, T("Windows hides new tray icons behind the overflow (^). Drag CyberSnap onto the taskbar, or pin it in Windows Settings."));
+        DontShowAgainCheck.Content = T("Don't show again");
+        GotItBtn.Content = T("Got it");
+        OpenSettingsBtn.Content = T("Open Windows Settings");
+        CloseBtn.ToolTip = T("Dismiss");
     }
 
     private void Window_Loaded(object sender, RoutedEventArgs e)

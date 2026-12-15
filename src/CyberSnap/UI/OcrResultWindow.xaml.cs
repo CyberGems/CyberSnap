@@ -212,7 +212,7 @@ public partial class OcrResultWindow : Window
         SearchPlaceholder.Text = LocalizationService.Translate(lang, "Search...");
         SearchClearBtn.ToolTip = LocalizationService.Translate(lang, "Clear search");
         OcrTitleBar.CloseToolTip = LocalizationService.Translate(lang, "Close");
-        OcrTitleBar.RefreshTooltips();
+        OcrTitleBar.RefreshLocalization();
         CopyOnlyBtn.ToolTip = CyberSnap.Helpers.HotkeyToolTipContent.WithShortcutHint(
             LocalizationService.Translate(lang, "Copy the text and keep this window open."),
             CopyOnlyShortcut);
@@ -227,6 +227,9 @@ public partial class OcrResultWindow : Window
         try { PopulateLanguageCombos(); }
         finally { _suppressTranslationPreferenceChange = wasSuppressed; }
         _tabs?.Refresh();
+        // The text-box menus are built once per text box, so they are rebuilt
+        // here instead of relying on ApplyTo, which cannot reach a closed menu.
+        SetupOcrContextMenu();
     }
 
     private void ApplyMicaBackdrop()

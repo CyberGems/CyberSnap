@@ -703,8 +703,11 @@ public partial class SettingsWindow
         for (int i = 0; i < screens.Length; i++)
         {
             var s = screens[i];
-            var label = $"Monitor {i + 1} ({s.Bounds.Width}x{s.Bounds.Height})";
-            if (s.Primary) label += " [Primary]";
+            var label = string.Format(
+                LocalizationService.Translate("Monitor {0} ({1})"),
+                i + 1,
+                $"{s.Bounds.Width}x{s.Bounds.Height}");
+            if (s.Primary) label += $" [{LocalizationService.Translate("Primary")}]";
             ToastMonitorCombo.Items.Add(new ComboBoxItem { Content = label, Tag = i.ToString() });
         }
     }
@@ -752,10 +755,13 @@ public partial class SettingsWindow
         RefreshToolShortcut();
         // ApplyTo caches the already-translated title-bar tooltips as their source;
         // re-apply them from the clean "Close"/"Minimize"/"Maximize" keys.
-        SettingsTitleBar?.RefreshTooltips();
+        SettingsTitleBar?.RefreshLocalization();
         // Re-apply the default theme tooltip after ApplyTo re-translates it from SourceToolTip.
         ThemeDarkRadio?.ApplyDefaultTooltip();
         RefreshLanguageComboDisplay();
+        // ApplyTo caches the already-translated text of code-populated lists as
+        // their source, so these lists are rebuilt from the catalog instead.
+        RefreshCodePopulatedLists();
         PopulateToolToggles();
         SyncPrtScBannerVisibility();
         PopulateSoundCustomizationPanel();
@@ -803,6 +809,47 @@ public partial class SettingsWindow
             {
                 Services.AppDiagnostics.LogWarning("settings.lang-refresh-editor", "Failed to refresh EditorForm localization", ex);
             }
+        }
+    }
+
+    private void RefreshCodePopulatedLists()
+    {
+        if (_ocrTabLoaded)
+        {
+            var ocrSuppressed = _suppressOcrPreferenceChange;
+            _suppressOcrPreferenceChange = true;
+            try
+            {
+                LoadOcrLanguageOptions();
+                LoadTranslateLanguageCombos();
+            }
+            finally
+            {
+                _suppressOcrPreferenceChange = ocrSuppressed;
+            }
+        }
+
+        var generalSuppressed = _suppressGeneralPreferenceChange;
+        _suppressGeneralPreferenceChange = true;
+        try
+        {
+            PopulateToastMonitorOptions();
+            SelectToastMonitor(_settingsService.Settings.ToastMonitorIndex);
+        }
+        finally
+        {
+            _suppressGeneralPreferenceChange = generalSuppressed;
+        }
+
+        var recordingSuppressed = _suppressRecordingPreferenceChange;
+        _suppressRecordingPreferenceChange = true;
+        try
+        {
+            PopulateAudioDevices();
+        }
+        finally
+        {
+            _suppressRecordingPreferenceChange = recordingSuppressed;
         }
     }
 

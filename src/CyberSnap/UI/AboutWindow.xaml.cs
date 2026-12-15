@@ -85,6 +85,7 @@ public partial class AboutWindow : Window
         LocalizationService.ApplyCurrentCulture(_settingsService.Settings.InterfaceLanguage);
         LocalizationService.ApplyTo(this, _settingsService.Settings.InterfaceLanguage);
         RefreshAboutLocalization();
+        AboutTitleBar.RefreshLocalization();
         UpdateWindowTitle();
         LoadVersionLabels();
     }
