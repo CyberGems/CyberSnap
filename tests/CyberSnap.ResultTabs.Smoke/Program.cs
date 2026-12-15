@@ -85,6 +85,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} accent tint checks.");
                 return 0;
             }
+            if (args.Contains("--setup-language-only"))
+            {
+                CheckSetupWizardLanguagePropagation(temp);
+                Console.WriteLine($"PASS: {_checks} setup wizard language checks.");
+                return 0;
+            }
             if (args.Contains("--editor-dpi-only"))
             {
                 CheckEditorDpi(args.FirstOrDefault(a => !a.StartsWith("--")));
