@@ -30,6 +30,12 @@ public partial class SetupWizard : Window
     private System.Windows.Controls.ToolTip _tooltip = null!;
     private bool _wizPrtScBannerDismissed;
 
+    /// <summary>
+    /// Raised after the wizard applies a new interface language, so the app can
+    /// re-localize the windows that are open behind it.
+    /// </summary>
+    public event Action? LanguageChanged;
+
     public SetupWizard(SettingsService settingsService)
     {
         _settingsService = settingsService;
@@ -298,6 +304,7 @@ public partial class SetupWizard : Window
         UpdateSaveDirectoryState();
         UpdateNavButtons();
         RefreshLanguageComboDisplay();
+        LanguageChanged?.Invoke();
     }
 
     private void UpdateNavButtons()

@@ -1263,13 +1263,24 @@ public partial class SettingsWindow : Window
 
     public void RunSetupWizard()
     {
-        var wizard = new SetupWizard(_settingsService);
+        var wizard = CreateSetupWizard();
         wizard.Owner = this;
         wizard.ShowDialog();
 
         // Reload all settings panels so any changes made in the wizard are reflected live
         LoadSettings();
         ((App)Application.Current).RegisterHotkeys(showReadyNotification: false);
+    }
+
+    /// <summary>
+    /// Builds the wizard and forwards its language changes to the app-wide
+    /// handler, which refreshes the windows open behind the modal.
+    /// </summary>
+    internal SetupWizard CreateSetupWizard()
+    {
+        var wizard = new SetupWizard(_settingsService);
+        wizard.LanguageChanged += () => LocalizationChanged?.Invoke();
+        return wizard;
     }
 
     private void OpenWinSettingsBtn_Click(object sender, RoutedEventArgs e)
