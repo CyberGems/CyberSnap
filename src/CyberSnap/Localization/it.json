@@ -3353,5 +3353,12 @@
   "violet": "Viola",
   "green": "Verde",
   "amber": "Ambra",
-  "rose": "Rosa"
+  "rose": "Rosa",
+  "Continue editing": "Continua a modificare",
+  "Capture full screen": "Cattura schermo intero",
+  "Hidden buttons:": "Pulsanti nascosti:",
+  "Hidden tools:": "Strumenti nascosti:",
+  "Restore hidden buttons": "Ripristina pulsanti nascosti",
+  "Keep at least one capture button enabled.": "Deve rimanere attivo almeno un pulsante di cattura.",
+  "{0} button · Always visible": "Pulsante {0} · Sempre visibile"
 }

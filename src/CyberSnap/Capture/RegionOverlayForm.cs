@@ -2783,12 +2783,8 @@ public sealed partial class RegionOverlayForm : Form
     {
         var menu = WindowsMenuRenderer.Create(showImages: true, minWidth: 220);
         menu.Font = UiChrome.ChromeFont(11.0f); // unified style with confirm context menu
-        var isSpanish = string.Equals(
-            Services.SettingsService.LoadStatic()?.InterfaceLanguage ?? "en",
-            "es", StringComparison.OrdinalIgnoreCase);
 
         bool multi = _multiSelectedIndices.Count > 1;
-        int count = multi ? _multiSelectedIndices.Count : 1;
 
         // Smart duplicate label with type and count
         string duplicateLabel;
@@ -2804,30 +2800,19 @@ public sealed partial class RegionOverlayForm : Form
                     ? new List<string> { GetAnnotationTypeLabel(_undoStack[_selectedAnnotationIndex]) }
                     : new List<string>());
 
-            if (ann.Count == 1)
-            {
-                var typeName = ann[0];
-                if (count == 1)
-                    duplicateLabel = isSpanish ? $"Duplicar {typeName}" : $"Duplicate {typeName}";
-                else
-                    duplicateLabel = isSpanish ? $"Duplicar {count} {typeName}s" : $"Duplicate {count} {typeName}s";
-            }
-            else
-            {
-                duplicateLabel = isSpanish ? "Duplicar selección" : "Duplicate selection";
-            }
+            duplicateLabel = ann.Count == 1 && !multi
+                ? $"{LocalizationService.Translate("Duplicate")} {ann[0]}"
+                : LocalizationService.Translate("Duplicate selection");
         }
         else
         {
-            duplicateLabel = isSpanish ? "Duplicar" : "Duplicate";
+            duplicateLabel = LocalizationService.Translate("Duplicate");
         }
 
         var duplicateItem = WindowsMenuRenderer.Item(duplicateLabel, iconId: "copy", iconSize: 24);
         duplicateItem.Click += (s, e) => DuplicateSelection();
 
-        var deleteLabel = multi
-            ? (isSpanish ? "Eliminar selección" : "Delete selection")
-            : (isSpanish ? "Eliminar" : "Delete");
+        var deleteLabel = LocalizationService.Translate(multi ? "Delete selection" : "Delete");
         var deleteItem = WindowsMenuRenderer.Item(deleteLabel, iconId: "trash", danger: true, dangerIconOnly: true, iconSize: 24);
         deleteItem.Click += (s, e) => {
             if (_multiSelectedIndices.Count > 1)
@@ -2845,7 +2830,7 @@ public sealed partial class RegionOverlayForm : Form
         {
             menu.Items.Add(new ToolStripSeparator());
 
-            var captureFsLabel = isSpanish ? "Capturar pantalla completa" : "Capture full screen";
+            var captureFsLabel = LocalizationService.Translate("Capture full screen");
             var captureItem = WindowsMenuRenderer.Item(captureFsLabel, iconId: "captureRect", iconSize: 24);
             captureItem.Click += (s, e) =>
             {
@@ -2862,7 +2847,7 @@ public sealed partial class RegionOverlayForm : Form
         menu.Items.Add(new ToolStripSeparator());
 
         // "Continue editing" reads as resuming the capture, not cancelling an action.
-        var closeMenuLabel = isSpanish ? "Continuar editando" : "Continue editing";
+        var closeMenuLabel = LocalizationService.Translate("Continue editing");
         var closeItem = WindowsMenuRenderer.Item(closeMenuLabel, iconId: "undo", iconSize: 24);
         closeItem.Click += (s, e) => menu.Close();
         menu.Items.Add(closeItem);
@@ -2899,7 +2884,7 @@ public sealed partial class RegionOverlayForm : Form
             if (tool != null)
                 return LocalizationService.Translate(tool.Label).ToLowerInvariant();
         }
-        return "object";
+        return LocalizationService.Translate("Object").ToLowerInvariant();
     }
 
     private void ShowToolBanner(string text, bool persistent = false)

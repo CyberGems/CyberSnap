@@ -1966,14 +1966,14 @@ public partial class ToastWindow : Window
 
         var openFolderItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Mostrar captura en carpeta"
+            Header = T("Show in folder")
         };
         openFolderItem.Click += (_, _) => OpenFileLocation(_savedFilePath);
         menu.Items.Add(openFolderItem);
 
         var openViewerItem = new System.Windows.Controls.MenuItem
         {
-            Header = "Mostrar el visor de imágenes predeterminado del sistema"
+            Header = T("Open in default viewer")
         };
         openViewerItem.Click += (_, _) => OpenWithDefaultViewer();
         menu.Items.Add(openViewerItem);
