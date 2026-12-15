@@ -3353,5 +3353,12 @@
   "violet": "Violett",
   "green": "Grün",
   "amber": "Bernstein",
-  "rose": "Rosé"
+  "rose": "Rosé",
+  "Continue editing": "Weiter bearbeiten",
+  "Capture full screen": "Gesamten Bildschirm aufnehmen",
+  "Hidden buttons:": "Ausgeblendete Schaltflächen:",
+  "Hidden tools:": "Ausgeblendete Werkzeuge:",
+  "Restore hidden buttons": "Ausgeblendete Schaltflächen wiederherstellen",
+  "Keep at least one capture button enabled.": "Mindestens eine Aufnahmeschaltfläche muss aktiv bleiben.",
+  "{0} button · Always visible": "Schaltfläche {0} · Immer sichtbar"
 }

@@ -188,7 +188,6 @@ public sealed partial class RegionOverlayForm
         var settings = Services.SettingsService.LoadStatic();
         if (settings == null) return;
 
-        var isSpanish = string.Equals(settings.InterfaceLanguage, "es", StringComparison.OrdinalIgnoreCase);
         var currentlyEnabled = settings.EnabledTools ?? ToolDef.DefaultEnabledIds();
 
         var menu = WindowsMenuRenderer.Create(showImages: true, minWidth: 200);
@@ -236,9 +235,9 @@ public sealed partial class RegionOverlayForm
             if (systemButtonName != null)
             {
                 // Button reference line — shows the icon for visual context
-                var sysLine = isSpanish
-                    ? $"Botón {systemButtonName}  •  Siempre visible"
-                    : $"{systemButtonName}  button  •  Always visible";
+                var sysLine = string.Format(
+                    LocalizationService.Translate("{0} button · Always visible"),
+                    systemButtonName);
                 var refItem = WindowsMenuRenderer.Item(sysLine, iconId: systemIconId, iconSize: 24);
                 refItem.Enabled = false;
                 menu.Items.Add(refItem);
@@ -264,7 +263,9 @@ public sealed partial class RegionOverlayForm
         if (tool != null)
         {
             var toolIconId = tool.Id switch { "crop" => "rect", "rect" => "captureRect", "scroll" => "scrollCapture", var id => id };
-            var hideText = isSpanish ? $"Ocultar \"{LocalizationService.Translate(tool.Label)}\"" : $"Hide \"{LocalizationService.Translate(tool.Label)}\"";
+            var hideText = string.Format(
+                LocalizationService.Translate("Hide \"{0}\""),
+                LocalizationService.Translate(tool.Label));
             var hideItem = WindowsMenuRenderer.Item(hideText, iconId: toolIconId, iconSize: 24);
             hideItem.Click += (s, e) => {
                 HideTool(tool.Id);
@@ -278,7 +279,7 @@ public sealed partial class RegionOverlayForm
                 if (captureToolsCount <= 1)
                 {
                     hideItem.Enabled = false;
-                    hideItem.ToolTipText = isSpanish ? "Debe haber al menos un botón de captura activo." : "Keep at least one capture button enabled.";
+                    hideItem.ToolTipText = LocalizationService.Translate("Keep at least one capture button enabled.");
                 }
             }
             menu.Items.Add(hideItem);
@@ -303,11 +304,10 @@ public sealed partial class RegionOverlayForm
             // Capture bar speaks in "buttons"; the confirm-dock (annotation chrome) keeps
             // "tools" for the annotation set. Same items, just localized to the bar.
             bool captionAsButtons = !_isConfirmingSelection;
-            AddRestoreHiddenToolsItem(menu, isSpanish, hiddenTools.Count, captionAsButtons);
+            AddRestoreHiddenToolsItem(menu, hiddenTools.Count, captionAsButtons);
 
-            var headerText = captionAsButtons
-                ? (isSpanish ? "Botones ocultos:" : "Hidden buttons:")
-                : (isSpanish ? "Herramientas ocultas:" : "Hidden tools:");
+            var headerText = LocalizationService.Translate(
+                captionAsButtons ? "Hidden buttons:" : "Hidden tools:");
             var header = WindowsMenuRenderer.Item(headerText, iconId: null, iconSize: 24);
             header.Enabled = false;
             menu.Items.Add(header);
@@ -335,7 +335,7 @@ public sealed partial class RegionOverlayForm
             // Help banners toggle
             AddMenuSeparatorIfNeeded(menu);
             var bannersEnabled = settings.ShowToolBanners;
-            var bannersText = isSpanish ? "Mostrar banners de ayuda" : "Show help banners";
+            var bannersText = LocalizationService.Translate("Show help banners");
             var bannersItem = WindowsMenuRenderer.Item(bannersText, iconId: bannersEnabled ? "check" : null, iconSize: 24);
             bannersItem.Click += (s, e) =>
             {
@@ -420,12 +420,11 @@ public sealed partial class RegionOverlayForm
         RefreshToolbar();
     }
 
-    private void AddRestoreHiddenToolsItem(ContextMenuStrip menu, bool isSpanish, int hiddenCount, bool captionAsButtons = false)
+    private void AddRestoreHiddenToolsItem(ContextMenuStrip menu, int hiddenCount, bool captionAsButtons = false)
     {
         // On the capture bar the hidden entries are buttons; on the confirm dock they're tools.
-        var restoreText = captionAsButtons
-            ? (isSpanish ? "Restaurar botones ocultos" : "Restore hidden buttons")
-            : (isSpanish ? "Restaurar herramientas ocultas" : "Restore hidden tools");
+        var restoreText = LocalizationService.Translate(
+            captionAsButtons ? "Restore hidden buttons" : "Restore hidden tools");
         var restoreItem = WindowsMenuRenderer.Item(restoreText, iconId: "add", iconSize: 24);
         restoreItem.Enabled = hiddenCount > 0;
         restoreItem.Click += (s, e) => {

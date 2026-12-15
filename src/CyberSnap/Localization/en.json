@@ -3353,5 +3353,12 @@
   "violet": "Violet",
   "green": "Green",
   "amber": "Amber",
-  "rose": "Rose"
+  "rose": "Rose",
+  "Continue editing": "Continue editing",
+  "Capture full screen": "Capture full screen",
+  "Hidden buttons:": "Hidden buttons:",
+  "Hidden tools:": "Hidden tools:",
+  "Restore hidden buttons": "Restore hidden buttons",
+  "Keep at least one capture button enabled.": "Keep at least one capture button enabled.",
+  "{0} button · Always visible": "{0} button · Always visible"
 }
