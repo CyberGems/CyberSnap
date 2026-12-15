@@ -112,12 +112,6 @@ namespace CyberSnap.UI
             SetupPreviewZoom();
             DpiChanged += (_, _) => UpdateZoomCursor();
             
-            LocalizationService.ApplyCurrentCulture(settingsService.Settings.InterfaceLanguage);
-            LocalizationService.ApplyTo(this, settingsService.Settings.InterfaceLanguage);
-            var lang = settingsService.Settings.InterfaceLanguage;
-            WindowTitles.ApplyTaskbar(this, WindowTitles.Trimmer, lang);
-            TrimmerTitleBar.Title = LocalizationService.Translate(lang, WindowTitles.Trimmer);
-            
             _lastPlaybackUpdate = DateTime.UtcNow;
             CompositionTarget.Rendering += OnRendering;
             StateChanged += (_, _) => RecenterPreviewOnStateChange();
@@ -132,20 +126,12 @@ namespace CyberSnap.UI
             CacheTrimButtonWidth();
             SetTrimButtonVisible(false, animate: false);
 
-            CopyFileBtn.Content = LocalizationService.Translate(lang, "Copy");
-            SaveAsNewBtn.Content = LocalizationService.Translate(lang, "Save As New");
-            TrimBtn.Content = LocalizationService.Translate(lang, "Trim");
-            ResetBtn.Content = LocalizationService.Translate(lang, "Reset");
-            PropsBtn.Content = LocalizationService.Translate(lang, "Properties");
-            PropsBtn.ToolTip = LocalizationService.Translate(lang, "Show media properties");
             _preciseCut = settingsService.Settings.VideoTrimmerPreciseCut;
             PreciseCutToggleBtn.IsChecked = _preciseCut;
-            UpdatePreciseCutTooltip();
             _loopEnabled = settingsService.Settings.VideoTrimmerLoopEnabled;
             LoopToggleBtn.IsChecked = _loopEnabled;
             _detailedTimeDisplay = settingsService.Settings.VideoTrimmerDetailedTimeDisplay;
-            UpdatePlayPauseToolTip();
-            UpdateAllTooltips();
+            RefreshLocalization();
 
             // Open animation: start slightly scaled down and transparent, animate in when Loaded
             RootBorder.Opacity = 0;
@@ -156,6 +142,28 @@ namespace CyberSnap.UI
             InitializeTabs(filePath, posterFrame, ephemeral);
         }
         
+        /// <summary>Re-reads every catalog string after an interface language change.</summary>
+        public void RefreshLocalization()
+        {
+            var lang = _settingsService.Settings.InterfaceLanguage;
+            LocalizationService.ApplyCurrentCulture(lang);
+            LocalizationService.ApplyTo(this, lang);
+            WindowTitles.ApplyTaskbar(this, WindowTitles.Trimmer, lang);
+            TrimmerTitleBar.Title = LocalizationService.Translate(lang, WindowTitles.Trimmer);
+            TrimmerTitleBar.RefreshLocalization();
+            CopyFileBtn.Content = LocalizationService.Translate(lang, "Copy");
+            SaveAsNewBtn.Content = LocalizationService.Translate(lang, "Save As New");
+            TrimBtn.Content = LocalizationService.Translate(lang, "Trim");
+            ResetBtn.Content = LocalizationService.Translate(lang, "Reset");
+            PropsBtn.Content = LocalizationService.Translate(lang, "Properties");
+            PropsBtn.ToolTip = LocalizationService.Translate(lang, "Show media properties");
+            VolumeControl.InterfaceLanguage = lang;
+            VolumeControl.UpdateTooltips();
+            UpdatePreciseCutTooltip();
+            UpdatePlayPauseToolTip();
+            UpdateAllTooltips();
+        }
+
         public void ApplyTheme()
         {
             Theme.Refresh();

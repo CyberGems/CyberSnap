@@ -1619,6 +1619,13 @@ public sealed partial class RecordingControlBarWindow : Window
         return false;
     }
 
+    /// <summary>Re-reads the catalog strings after an interface language change.</summary>
+    public void RefreshLocalization()
+    {
+        UpdateTooltips();
+        UpdateStatusText();
+    }
+
     private void UpdateTooltips()
     {
         // FPS combo

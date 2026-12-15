@@ -195,7 +195,7 @@ public partial class HistoryWindow : Window
         LocalizationService.ApplyTo(this, _settingsService.Settings.InterfaceLanguage);
         WindowTitles.ApplyTaskbar(this, WindowTitles.Gallery, _settingsService.Settings.InterfaceLanguage);
         SettingsTitleBar.Title = LocalizationService.Translate(_settingsService.Settings.InterfaceLanguage, WindowTitles.Gallery);
-        SettingsTitleBar.RefreshTooltips();
+        SettingsTitleBar.RefreshLocalization();
         ScheduleHistoryTabLoad(preserveTransientState: true);
     }
 

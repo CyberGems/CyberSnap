@@ -144,7 +144,7 @@ public partial class QrResultWindow : Window
             shortcut: null);
         ApplyCopyActionState();
         QrTitleBar.CloseToolTip = LocalizationService.Translate(language, "Close");
-        QrTitleBar.RefreshTooltips();
+        QrTitleBar.RefreshLocalization();
         _tabs?.Refresh();
     }
 

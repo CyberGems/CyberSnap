@@ -279,6 +279,13 @@ public partial class CyberSnapTitleBar : UserControl
         if (d is CyberSnapTitleBar tb) tb.RefreshPinIcon();
     }
 
+    /// <summary>
+    /// Rebuilds the localized tooltips and the action menu after an interface
+    /// language change. The menus are created once in <see cref="InitializeActionBtn"/>,
+    /// so a language switch has to run it again instead of only retranslating labels.
+    /// </summary>
+    public void RefreshLocalization() => RefreshIcons();
+
     public void RefreshIcons()
     {
         TitleLogo.Source = OwnerWindow?.Icon ?? ThemedLogo.Square(18);

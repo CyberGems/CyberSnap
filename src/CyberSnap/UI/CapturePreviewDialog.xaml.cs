@@ -333,6 +333,18 @@ namespace CyberSnap.UI
             ToolTipService.SetVerticalOffset(element, -6);
         }
 
+        /// <summary>Re-reads every catalog string after an interface language change.</summary>
+        public void RefreshLocalization()
+        {
+            var lang = _settingsService.Settings.InterfaceLanguage;
+            LocalizationService.ApplyCurrentCulture(lang);
+            LocalizationService.ApplyTo(this, lang);
+            ApplyLocalizedLabels();
+            PopulateAfterCapturePills();
+            UpdateOptionalActionsAvailability();
+            TitleBar.RefreshLocalization();
+        }
+
         private void ApplyLocalizedLabels()
         {
             var lang = _settingsService.Settings.InterfaceLanguage;

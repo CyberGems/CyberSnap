@@ -367,13 +367,30 @@ public partial class App
             _achievementsWindow?.RefreshLocalization();
             _historyWindow?.RefreshLocalization();
             UI.Editor.EditorForm.ActiveInstance?.RefreshLocalization();
+            UI.ToastWindow.RefreshCurrentLocalization();
 
+            // Modeless windows can be open behind Settings while the language
+            // changes, so each one re-reads its own catalog strings here.
             foreach (Window w in Application.Current.Windows)
             {
-                if (w is UI.QrResultWindow qrWin && qrWin.IsLoaded)
-                    qrWin.RefreshLocalization();
-                if (w is UI.OcrResultWindow ocrWin && ocrWin.IsLoaded)
-                    ocrWin.RefreshLocalization();
+                if (!w.IsLoaded) continue;
+                try
+                {
+                    switch (w)
+                    {
+                        case UI.QrResultWindow qrWin: qrWin.RefreshLocalization(); break;
+                        case UI.OcrResultWindow ocrWin: ocrWin.RefreshLocalization(); break;
+                        case UI.PinSourceWindow pinSource: pinSource.RefreshLocalization(); break;
+                        case UI.VideoTrimmerWindow trimmer: trimmer.RefreshLocalization(); break;
+                        case UI.CapturePreviewDialog preview: preview.RefreshLocalization(); break;
+                        case UI.TrayPinTipWindow pinTip: pinTip.RefreshLocalization(); break;
+                        case Capture.RecordingControlBarWindow recordingBar: recordingBar.RefreshLocalization(); break;
+                    }
+                }
+                catch (Exception ex)
+                {
+                    AppDiagnostics.LogWarning("app.lang-refresh-window", $"Failed to refresh {w.GetType().Name}", ex);
+                }
             }
         };
         win.HotkeyChanged += hotkeyHandler;

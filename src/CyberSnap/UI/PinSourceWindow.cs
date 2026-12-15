@@ -28,6 +28,9 @@ public sealed class PinSourceWindow : Window
     private System.Drawing.Point _attentionOrigin;
     private readonly Func<bool> _clipboardContainsImage;
     private Button _clipboardButton = null!;
+    private CyberSnapTitleBar _titleBar = null!;
+    private TextBlock _introText = null!;
+    private readonly List<(Button Button, TextBlock Label, string Key)> _sourceButtons = new();
     private HwndSource? _windowSource;
     private bool _clipboardListenerRegistered;
     private DispatcherTimer? _clipboardPollTimer;
@@ -53,16 +56,17 @@ public sealed class PinSourceWindow : Window
         // from the Border below. A second, native WindowChrome region can retain
         // the old monitor's pixel width during DPI adoption and crop the right side.
         var panel = new StackPanel();
-        var title = new CyberSnapTitleBar { Title = Title };
-        title.CloseRequested += (_, _) => Close();
-        panel.Children.Add(title);
+        _titleBar = new CyberSnapTitleBar { Title = Title };
+        _titleBar.CloseRequested += (_, _) => Close();
+        panel.Children.Add(_titleBar);
         var body = new StackPanel { Margin = new Thickness(22, 12, 22, 22) };
-        body.Children.Add(new TextBlock
+        _introText = new TextBlock
         {
             Text = LocalizationService.Translate("Keep an image visible while you work."),
             Foreground = Theme.Brush(Theme.TextSecondary), FontSize = 14,
             TextWrapping = TextWrapping.Wrap, Margin = new Thickness(0, 0, 0, 18)
-        });
+        };
+        body.Children.Add(_introText);
         var sources = new Grid();
         var sourceButtonStyle = new Style(typeof(Button), (Style)FindResource("ChromeButtonBase"))
         {
@@ -92,10 +96,12 @@ public sealed class PinSourceWindow : Window
                 RelativeSource = new RelativeSource(RelativeSourceMode.FindAncestor, typeof(Button), 1)
             });
             content.Children.Add(glyph);
-            content.Children.Add(new TextBlock { Text = LocalizationService.Translate(text), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center });
+            var label = new TextBlock { Text = LocalizationService.Translate(text), TextWrapping = TextWrapping.Wrap, TextAlignment = TextAlignment.Center };
+            content.Children.Add(label);
             var button = new Button { Content = content, MinHeight = 105, Margin = new Thickness(i == 0 ? 0 : 5, 0, i == 2 ? 0 : 5, 0), Padding = new Thickness(10) };
             button.Style = sourceButtonStyle;
             System.Windows.Automation.AutomationProperties.SetName(button, LocalizationService.Translate(text));
+            _sourceButtons.Add((button, label, text));
             if (id == "clipboard")
             {
                 _clipboardButton = button;
@@ -186,6 +192,23 @@ public sealed class PinSourceWindow : Window
             _backdrop?.Dispose();
             _backdrop = null;
         };
+    }
+
+    /// <summary>Re-reads every catalog string after an interface language change.</summary>
+    public void RefreshLocalization()
+    {
+        if (_closed) return;
+        Title = LocalizationService.Translate("Pin to screen");
+        _titleBar.Title = Title;
+        _titleBar.RefreshLocalization();
+        _introText.Text = LocalizationService.Translate("Keep an image visible while you work.");
+        foreach (var (button, label, key) in _sourceButtons)
+        {
+            var text = LocalizationService.Translate(key);
+            label.Text = text;
+            System.Windows.Automation.AutomationProperties.SetName(button, text);
+        }
+        RefreshClipboardAvailability();
     }
 
     private IntPtr WindowProc(IntPtr hwnd, int message, IntPtr wParam, IntPtr lParam, ref bool handled)

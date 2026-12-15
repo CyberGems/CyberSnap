@@ -236,6 +236,24 @@ public partial class ToastWindow : Window
     }
 
 
+    /// <summary>Re-reads the catalog strings of the visible toast after a language change.</summary>
+    public static void RefreshCurrentLocalization() => _current?.RefreshLocalization();
+
+    private void RefreshLocalization()
+    {
+        if (!IsLoaded || _isDismissing)
+            return;
+
+        TitleText.Text = LocalizationService.Translate(_spec.Title);
+        SetBodyContent(
+            LocalizationService.Translate(_spec.Body),
+            _spec.Celebrate && !_spec.IsError,
+            _spec.CelebrationBodyIconId);
+        PopulateStatusLines(_spec.StatusLines);
+        RefreshToastContentAccessibility(_spec);
+        RefreshInteractiveTooltip(_spec);
+    }
+
     internal bool TryUpdateInPlace(ToastSpec spec)
     {
         if (!IsLoaded || _isDragging)
