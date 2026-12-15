@@ -158,7 +158,7 @@ internal static class Program
         stack.Add(new RectShapeAnnotation(new DrawingRectangle(465, 375, 450, 200), cyan, 3.5f));
         stack.Add(new RulerAnnotation(new DrawingPoint(520, 548), new DrawingPoint(895, 462)));
         stack.Add(new TextAnnotation(
-            new DrawingPoint(690, 238),
+            new DrawingPoint(560, 238),
             "CyberSnap",
             44f,
             DrawingColor.White,
@@ -202,22 +202,21 @@ internal static class Program
         DrawingBitmap? toolbarShot = null;
         var toolbarOffset = new DrawingPoint(0, 0);
         var toolbarScale = 1.0;
-        if (toolbarForm != null && Native.GetWindowRect(toolbarForm.Handle, out var toolbarRect))
+        if (toolbarForm != null)
         {
-            var gripX = (toolbarRect.Left + toolbarRect.Right) / 2;
-            var gripY = (toolbarRect.Top + toolbarRect.Bottom) / 2;
-            var start = System.Windows.Forms.Cursor.Position;
-            for (var i = 1; i <= 10; i++)
-            {
-                Native.SetCursorPos(
-                    start.X + (gripX - start.X) * i / 10,
-                    start.Y + (gripY - start.Y) * i / 10);
-                PumpFor(60);
-            }
-            PumpFor(800);
-            var surface = toolbarForm.GetType()
+            DrawingBitmap? Surface() => toolbarForm.GetType()
                 .GetField("_surface", BindingFlags.NonPublic | BindingFlags.Instance)?
                 .GetValue(toolbarForm) as DrawingBitmap;
+            var before = Surface();
+            if (before != null)
+            {
+                // Expand through the same snap path the hover trigger uses.
+                typeof(RegionOverlayForm)
+                    .GetMethod("SetAnnotationToolsExpandTarget", BindingFlags.NonPublic | BindingFlags.Instance)!
+                    .Invoke(overlay, new object[] { 1f });
+                PumpFor(500);
+            }
+            var surface = Surface();
             if (surface != null)
             {
                 toolbarShot = new DrawingBitmap(surface);
@@ -225,8 +224,14 @@ internal static class Program
                 toolbarScale = surface.Width > 0
                     ? (double)toolbarForm.Bounds.Width / surface.Width
                     : 1.0;
+                using var trimmedToolbar = Trim(toolbarShot);
                 Console.WriteLine(
-                    $"toolbar surface {surface.Width}x{surface.Height} bounds {toolbarForm.Bounds.Width}x{toolbarForm.Bounds.Height} scale {toolbarScale:F2}");
+                    $"toolbar surface {surface.Width}x{surface.Height} trimmed content {trimmedToolbar.Width}x{trimmedToolbar.Height} scale {toolbarScale:F2}");
+                if (trimmedToolbar.Height < 400)
+                {
+                    throw new InvalidOperationException(
+                        $"ASSERT FAIL: annotation toolbar did not expand (trimmed height {trimmedToolbar.Height})");
+                }
             }
         }
         try { overlay.Close(); }
