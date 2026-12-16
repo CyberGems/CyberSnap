@@ -170,7 +170,11 @@ internal static class Program
         try
         {
             var window = WaitForWindow(automation2, second, TimeSpan.FromMilliseconds(StartupTimeoutMs), "Configuration");
-            var light = WaitForElement(window, automation2, "Light theme", TimeSpan.FromSeconds(20));
+
+            // Re-resolve on every pass, like the first launch: a frameless
+            // window found by caption can stay empty while it populates.
+            AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
+            var light = WaitForElement(automation2, ResolveSecondWindow, "Light theme", TimeSpan.FromSeconds(30));
             Assert(light.Patterns.SelectionItem.PatternOrDefault is not null ||
                    light.Patterns.Selection.PatternOrDefault is not null,
                    "Light theme card should expose a selection pattern");
@@ -180,7 +184,6 @@ internal static class Program
             // The seeded GIF entry proves the Gallery shows a real media card and
             // hands it to the Trimmer through the same click a user makes, not by
             // calling the window factory directly.
-            AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
             OpenMenuPath(automation2, second.ProcessId, ResolveSecondWindow, "Capture Gallery...");
             var gallery = WaitForWindow(automation2, second, TimeSpan.FromSeconds(30), "Gallery");
             Console.WriteLine("Opened: " + gallery.Title);
