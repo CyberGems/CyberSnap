@@ -101,21 +101,27 @@ internal static partial class Program
     }
 
     /// <summary>
-    /// The toast shell exists in every theme, so every ink it paints must clear
-    /// WCAG contrast on each one. A bright colour tuned only for the dark shell
-    /// fails here instead of shipping.
+    /// Every theme must clear WCAG contrast for the inks that the toast, the
+    /// tray menu and the update notice paint on their own surfaces. A bright
+    /// colour tuned only for the dark shell fails here instead of shipping.
     /// </summary>
-    private static void CheckToastThemeContrast()
+    private static void CheckThemeInkContrast()
     {
         try
         {
             foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
             {
                 Theme.SetMode(mode);
+
+                // Toast shell.
                 AssertContrast("reward ink on the reward surface", Theme.WarningInk, Theme.WarningSurface);
                 AssertContrast("accent on the toast surface", Theme.Accent, Theme.BgCard);
                 AssertContrast("error ink on the toast surface", Theme.Danger, Theme.BgCard);
                 AssertContrast("success ink on the toast surface", Theme.Success, Theme.BgCard);
+
+                // Tray menu and update notice both paint on the card surface.
+                AssertContrast("primary text on the card surface", Theme.TextPrimary, Theme.BgCard);
+                AssertContrast("secondary text on the card surface", Theme.TextSecondary, Theme.BgCard);
             }
         }
         finally
