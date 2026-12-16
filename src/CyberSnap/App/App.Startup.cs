@@ -72,14 +72,17 @@ public partial class App
 
         try { UninstallService.RegisterInstalledAppEntry(); } catch (Exception ex) { AppDiagnostics.LogError("startup.register-installed-entry", ex); }
         try { UninstallService.EnsureStartMenuShortcut(); } catch (Exception ex) { AppDiagnostics.LogError("startup.ensure-start-menu-shortcut", ex); }
+        // Settings first: command-line handling can open windows whose background
+        // work (history recovery) reads the save directory, and running it before
+        // this load made that work read default settings.
+        _settingsService = new SettingsService();
+        _settingsService.Load();
+
         // Process startup arguments if there are any
         if (e.Args.Length > 0)
         {
             try { HandleCommandLineArgs(e.Args); } catch (Exception ex) { AppDiagnostics.LogError("startup.handle-args", ex); }
         }
-
-        _settingsService = new SettingsService();
-        _settingsService.Load();
         try { UninstallService.ApplyInstallerStartupPreference(_settingsService); } catch (Exception ex) { AppDiagnostics.LogError("startup.installer-startup-preference", ex); }
         SettingsService.AutoCopyPreferencesChanged += () =>
         {

@@ -18,8 +18,9 @@ namespace CyberSnap.Desktop.E2E;
 /// It starts the real built application with an isolated profile
 /// (<c>CYBERSNAP_USER_DATA_DIR</c>), drives the real Settings window through UI
 /// Automation (FlaUI), opens the Gallery, About and Achievements windows from
-/// the title-bar More menu, seeds one Gallery entry and opens it in the Trimmer,
-/// closes the app and then reads settings.json to prove the change reached disk.
+/// the title-bar More menu, seeds one Gallery entry, opens it in the Trimmer and
+/// opens the Trimmer's properties dialog, closes the app and then reads
+/// settings.json to prove the change reached disk.
 /// The profile is removed in a finally block, so a failure never leaves
 /// user-visible state behind.
 ///
@@ -47,7 +48,7 @@ internal static class Program
         try
         {
             RunScenario(exePath, profile);
-            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements and Trimmer windows, theme change persisted and reloaded");
+            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements, Trimmer and media properties windows, theme change persisted and reloaded");
             return 0;
         }
         catch (Exception ex)
@@ -188,6 +189,19 @@ internal static class Program
             Console.WriteLine("Opened: " + trimmer.Title);
             WaitForElement(automation2, () => WindowByTitle(automation2, second.ProcessId, "Trimmer"),
                 "Zoom in", TimeSpan.FromSeconds(20));
+
+            // The media properties dialog opens from the Trimmer as a modal
+            // window, so it is closed through its own button before moving on.
+            var propertiesButton = WaitForElement(automation2, () => WindowByTitle(automation2, second.ProcessId, "Trimmer"),
+                "Properties", TimeSpan.FromSeconds(10));
+            Click(propertiesButton);
+            var properties = WaitForWindow(automation2, second, TimeSpan.FromSeconds(20), "Properties");
+            Console.WriteLine("Opened: " + properties.Title);
+            var propertiesClose = WaitForElement(automation2, () => WindowByTitle(automation2, second.ProcessId, "Properties"),
+                "Close", TimeSpan.FromSeconds(10));
+            Click(propertiesClose);
+            WaitForWindowGone(second.ProcessId, "Properties");
+
             CloseAndWaitForWindow(trimmer, second.ProcessId, "Trimmer");
             CloseAndWaitForWindow(gallery, second.ProcessId, "Gallery");
 
@@ -536,6 +550,11 @@ internal static class Program
     private static void CloseAndWaitForWindow(Window window, int processId, string titleFragment)
     {
         window.Close();
+        WaitForWindowGone(processId, titleFragment);
+    }
+
+    private static void WaitForWindowGone(int processId, string titleFragment)
+    {
         var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(15);
         while (DateTime.UtcNow < deadline)
         {
@@ -577,9 +596,15 @@ internal static class Program
         {
             HasCompletedSetup = hasCompletedSetup,
             ThemeMode = themeMode,
-            InterfaceLanguage = "en"
+            InterfaceLanguage = "en",
+            // Keep the Gallery recovery scan inside the isolated profile
+            // instead of walking the user's real Pictures folder.
+            SaveDirectory = Path.Combine(profile, "captures")
         };
         Directory.CreateDirectory(profile);
+        // The Gallery recovery scan walks this folder, so it must exist and
+        // stay inside the profile.
+        Directory.CreateDirectory(Path.Combine(profile, "captures"));
         File.WriteAllText(Path.Combine(profile, "settings.json"), JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }));
     }
 
@@ -605,6 +630,23 @@ internal static class Program
         }.ToString();
         using var connection = new SqliteConnection(connectionString);
         connection.Open();
+
+        // An isolated profile must not inherit the user's legacy history, so
+        // the database is empty before the test adds its own entry.
+        using var countCommand = connection.CreateCommand();
+        countCommand.CommandText = "SELECT COUNT(*) FROM history_entries;";
+        var existing = (long)countCommand.ExecuteScalar()!;
+        if (existing != 0)
+        {
+            using var sampleCommand = connection.CreateCommand();
+            sampleCommand.CommandText = "SELECT file_path FROM history_entries LIMIT 3;";
+            using var reader = sampleCommand.ExecuteReader();
+            var sample = new List<string>();
+            while (reader.Read())
+                sample.Add(reader.GetString(0));
+            Assert(false, $"The isolated profile should start with an empty history but held {existing} entries, e.g. {string.Join(", ", sample)}");
+        }
+
         using var command = connection.CreateCommand();
         command.CommandText = """
             INSERT OR REPLACE INTO history_entries

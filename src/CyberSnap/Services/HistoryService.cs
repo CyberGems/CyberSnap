@@ -187,13 +187,25 @@ public sealed partial class HistoryService : IDisposable
             Directory.CreateDirectory(GalleryDataDir);
             Directory.CreateDirectory(ThumbnailDir);
             Directory.CreateDirectory(ImageThumbnailDir);
-            MigrateGalleryDataFromLegacyLocations_NoLock();
+
+            // An isolated test profile (CYBERSNAP_USER_DATA_DIR) must start
+            // empty: importing the user's legacy history into it would make
+            // tests depend on real user data, and the legacy cleanup below
+            // would delete caches outside the profile.
+            var isolatedProfile = AppStoragePaths.UserDataDirectoryOverride() is not null;
+            if (!isolatedProfile)
+                MigrateGalleryDataFromLegacyLocations_NoLock();
+
             EnsureDatabase_NoLock();
             LoadFromDatabase_NoLock();
-            ImportLegacyJsonIndexes_NoLock();
 
-            MigrateLegacyStorage();
-            CleanupLegacyThumbnailDirectories_NoLock();
+            if (!isolatedProfile)
+            {
+                ImportLegacyJsonIndexes_NoLock();
+                MigrateLegacyStorage();
+                CleanupLegacyThumbnailDirectories_NoLock();
+            }
+
             PruneByRetention(HistoryRetentionPeriod.Never);
             FlushPendingWrites_NoLock();
         }
