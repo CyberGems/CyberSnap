@@ -13,13 +13,12 @@ namespace CyberSnap.UI;
 ///
 /// <para>The values are not free. Each was picked by starting at the tint's hue
 /// and moving lightness until it cleared 4.5:1 both ways: as text on every
-/// surface of its face, and as a fill behind the face's label ink.
-/// <c>TintTests</c> measures every one of them, so a tint can be added or nudged
-/// only if it spends that budget.</para>
+/// surface of its dark, gray and light faces, and as a fill behind the face's
+/// label ink. <c>TintTests</c> measures every one of them, so a tint can be
+/// added or nudged only if it spends that budget.</para>
 ///
-/// <para>Grayscale ignores tints entirely: it is a monochrome variant by
-/// definition, and <see cref="Theme"/> keeps redirecting to the silver accent
-/// there.</para>
+/// <para>Grayscale honours the active tint too, and includes <c>silver</c> for
+/// users who want the pure monochrome look.</para>
 /// </summary>
 public static class Tints
 {
@@ -31,13 +30,14 @@ public static class Tints
     // Greedy list kept in a fixed order so the picker always reads the same.
     public static readonly Tint[] All =
     [
-        Entry("cyan",  0x00, 0xFF, 0xFF, 0x0D, 0x6B, 0x7B),
-        Entry("teal",  0x04, 0xA0, 0x8B, 0x09, 0x71, 0x63),
-        Entry("blue",  0x31, 0x8F, 0xFA, 0x10, 0x62, 0xC0),
-        Entry("violet",0xAF, 0x6D, 0xFB, 0x85, 0x29, 0xEE),
-        Entry("green", 0x04, 0xA4, 0x49, 0x09, 0x73, 0x37),
-        Entry("amber", 0xC5, 0x7F, 0x05, 0x88, 0x5A, 0x0B),
-        Entry("rose",  0xFA, 0x4E, 0x70, 0xC7, 0x10, 0x35),
+        Entry("cyan",   0x00, 0xFF, 0xFF, 0x0D, 0x6B, 0x7B),
+        Entry("teal",   0x14, 0xB4, 0x9E, 0x09, 0x71, 0x63),
+        Entry("blue",   0x4C, 0xA0, 0xFF, 0x10, 0x62, 0xC0),
+        Entry("violet", 0xBE, 0x83, 0xFC, 0x85, 0x29, 0xEE),
+        Entry("green",  0x1C, 0xB8, 0x5B, 0x09, 0x73, 0x37),
+        Entry("amber",  0xDC, 0x91, 0x0E, 0x88, 0x5A, 0x0B),
+        Entry("rose",   0xFF, 0x69, 0x87, 0xC7, 0x10, 0x35),
+        Entry("silver", 0xB8, 0xBE, 0xC6, 0x4B, 0x55, 0x63),
     ];
 
     /// <summary>Ink the dark face paints on an accent fill.</summary>

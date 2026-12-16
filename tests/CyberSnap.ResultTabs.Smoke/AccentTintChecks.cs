@@ -11,9 +11,10 @@ internal static partial class Program
 {
     /// <summary>
     /// Drives the accent row in Settings and in the wizard: it has to list one
-    /// swatch per tint, preselect the stored one, save a pick, and dim the row
-    /// on the Gray theme. This is the check that would have caught a swatch row
-    /// that renders but never reaches the settings file.
+    /// swatch per tint, preselect the stored one, save a pick, and honour the
+    /// active tint on Dark, Gray and Light (including Silver for monochrome gray).
+    /// This is the check that would have caught a swatch row that renders but
+    /// never reaches the settings file.
     /// </summary>
     private static void CheckAccentTint(string temp, string? renderDirectory)
     {
@@ -77,18 +78,41 @@ internal static partial class Program
                 Assert(amberHighlight == otherTint.Dark,
                     "the highlight follows every tint change, not only the first");
 
-                // Gray is monochrome: the row stays visible but unusable.
+                // Gray honours the active tint too, and keeps swatches enabled so
+                // users can switch freely or pick Silver for monochrome gray.
+                var cyanTint = CyberSnap.UI.Tints.Resolve(CyberSnap.UI.Tints.DefaultId);
                 settings.Settings.ThemeMode = AppThemeMode.Grayscale;
                 Theme.SetMode(AppThemeMode.Grayscale);
                 Call(window, "UpdateTintAvailability"); Pump();
-                Assert(host.Children.OfType<RadioButton>().All(r => !r.IsEnabled),
-                    "the accent row is disabled on the Gray theme");
+                Assert(host.Children.OfType<RadioButton>().All(r => r.IsEnabled),
+                    "the accent row stays enabled on the Gray theme");
+                var hint = Element<FrameworkElement>(window, "TintSettingHint");
+                Assert(Math.Abs(hint.Opacity - 1.0) < 0.01,
+                    "the accent hint stays at full opacity on the Gray theme");
+                Assert(Theme.Accent == otherTint.Dark,
+                    "the Gray theme preserves the active accent tint");
+                Assert(Theme.PreviewPalette(AppThemeMode.Grayscale).Accent == otherTint.Dark,
+                    "the Gray preview card reflects the active accent tint");
+                Assert(Theme.BrandAccent == cyanTint.Dark,
+                    "the brand accent stays signature cyan when a non-cyan tint is active");
+
+                var silverTint = CyberSnap.UI.Tints.Resolve("silver");
+                var silverSwatch = host.Children.OfType<RadioButton>().First(r => (string?)r.Tag == "silver");
+                silverSwatch.IsChecked = true; Pump();
+                Assert(settings.Settings.AccentTint == "silver",
+                    "picking Silver on Gray persists the tint");
+                Assert(Theme.Accent == silverTint.Dark,
+                    "picking Silver switches the Gray theme to monochrome silver");
+                Assert(Theme.BrandAccent == cyanTint.Dark,
+                    "the brand accent stays signature cyan when Silver is selected");
 
                 settings.Settings.ThemeMode = AppThemeMode.Dark;
                 Theme.SetMode(AppThemeMode.Dark);
                 Call(window, "UpdateTintAvailability"); Pump();
                 Assert(host.Children.OfType<RadioButton>().All(r => r.IsEnabled),
-                    "the accent row returns when the theme leaves Gray");
+                    "the accent row stays enabled when leaving Gray");
+                Assert(Theme.Accent == silverTint.Dark,
+                    "leaving Gray preserves the selected tint");
 
                 Render(window, renderDirectory, "accent-tint-settings.png");
 
@@ -97,8 +121,8 @@ internal static partial class Program
                 settings.Settings.ThemeMode = AppThemeMode.Light;
                 Theme.SetMode(AppThemeMode.Light);
                 Call(window, "UpdateTintAvailability"); Pump();
-                var lightTint = CyberSnap.UI.Tints.Resolve("amber");
-                Assert(Theme.Accent == lightTint.Light, "the pale face paints the tint's darkened value");
+                Assert(Theme.Accent == silverTint.Light, "the pale face paints the tint's darkened value");
+                Assert(Theme.BrandAccent == cyanTint.Light, "the brand accent keeps light-face cyan on Light");
                 Render(window, renderDirectory, "accent-tint-settings-light.png");
             }
             finally
@@ -124,6 +148,11 @@ internal static partial class Program
                 var wizardChecked = wizardHost.Children.OfType<RadioButton>().Where(r => r.IsChecked == true).ToList();
                 Assert(wizardChecked.Count == 1 && (string?)wizardChecked[0].Tag == "rose",
                     "the wizard preselects the stored tint");
+                settings.Settings.ThemeMode = AppThemeMode.Grayscale;
+                Theme.SetMode(AppThemeMode.Grayscale);
+                Call(wizard, "UpdateWizTintAvailability"); Pump();
+                Assert(wizardHost.Children.OfType<RadioButton>().All(r => r.IsEnabled),
+                    "the wizard accent swatches stay enabled on the Gray theme");
                 // The row sits below the fold and the page fades in on navigation,
                 // so a screenshot here would capture an empty shell. The assertions
                 // above already prove the wizard builds and preselects the row; the

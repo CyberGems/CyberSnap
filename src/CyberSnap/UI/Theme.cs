@@ -10,13 +10,11 @@ public static class Theme
 
     // Grayscale is a *variant* of dark: IsDark stays true (so the ~195 scattered
     // `IsDark ? ...` ternaries across the app keep taking the dark branch), while
-    // IsGray redirects the palette below toward sober, desaturated greys with a
-    // silver accent instead of the cyberpunk cyan/blue.
+    // IsGray redirects backgrounds and neutral chrome toward sober, desaturated greys.
+    // Accent tints continue to flow through `TintFace` (with `silver` available for
+    // pure monochrome gray).
     public static bool IsGray { get; private set; }
     internal static event Action? ModeChanged;
-
-    // Sober silver accent used across the grayscale theme (replaces cyan).
-    private static Color GraySilver => C(184, 190, 198);
 
     // Palette selector: grey takes priority, else the usual dark/light ternary.
     private static Color P(Color gray, Color dark, Color light) => IsGray ? gray : (IsDark ? dark : light);
@@ -48,20 +46,21 @@ public static class Theme
     public const double StrokeThickness = 1.5;
     public static SolidColorBrush StrokeBrush() => Brush(Stroke);
 
-    // Accent (Cyberpunk cyan; grey: sober silver)
-    // The active tint supplies the accent on the dark and light faces; the gray
-    // face ignores it and stays silver. `Accent`/`AccentSubtle`/`AccentHover`
-    // each derive from `_tint`, so a tint change reaches every consumer that
-    // already reads the theme instead of leaving scattered copies behind.
+    // Accent (signature cyan by default; other tints opt in, including on gray)
+    // The active tint supplies the accent on every face (including gray, where users
+    // can pick the `silver` tint for monochrome chrome). `Accent`, `AccentSubtle`
+    // and `AccentHover` derive from `TintFace` so every theme-aware consumer follows.
     private static Tints.Tint _tint = Tints.All[0];
-    private static Color TintFace => IsGray ? GraySilver : (IsDark ? _tint.Dark : _tint.Light);
+    private static Color TintFace => IsDark ? _tint.Dark : _tint.Light;
     public static Color Accent => TintFace;
-    /// <summary>Text on <see cref="Accent"/> fills. Cyan/silver need dark ink; light-theme cyan uses white.</summary>
-    public static Color AccentForeground => IsGray ? C(11, 14, 22) : (IsDark ? _tint.DarkInk : _tint.LightInk);
+    /// <summary>Signature brand cyan (theme-aware) reserved for app identity elements such as the About logo glow.</summary>
+    public static Color BrandAccent => IsDark ? Tints.All[0].Dark : Tints.All[0].Light;
+    /// <summary>Text on <see cref="Accent"/> fills. Dark accents use dark ink; pale-face tints use white.</summary>
+    public static Color AccentForeground => IsDark ? _tint.DarkInk : _tint.LightInk;
     public static Color AccentSubtle => WithAlpha(TintFace, IsGray ? (byte)22 : (byte)(IsDark ? 20 : 18));
     public static Color AccentHover => WithAlpha(TintFace, IsGray ? (byte)44 : (byte)(IsDark ? 40 : 28));
 
-    /// <summary>Which tint the user picked. Grayscale still hides it.</summary>
+    /// <summary>Which tint the user picked.</summary>
     public static string TintId => _tint.Id;
 
     /// <summary>
@@ -101,14 +100,14 @@ public static class Theme
     public static Color WarningTextMuted => IsDark ? C(255, 223, 185) : C(122, 82, 0);
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
     // brightest text in the default dark theme (the suite's whitish standard),
-    // while grayscale keeps its silver accent and light its darkened blue ink.
+    // while grayscale and light use the active accent tint.
     // The hover tile follows the same split: neutral wash here, accent family
     // elsewhere.
     public static Color ChromeHoverInk => (!IsGray && IsDark) ? TextPrimary : Accent;
     public static Color ChromeHoverTile => (!IsGray && IsDark) ? BgHover : AccentSubtle;
 
     // Selection
-    public static Color SelectionBg => IsGray ? WithAlpha(GraySilver, 30) : WithAlpha(TintFace, IsDark ? (byte)25 : (byte)10);
+    public static Color SelectionBg => WithAlpha(TintFace, IsGray ? (byte)30 : (IsDark ? (byte)25 : (byte)10));
 
     // Window chrome
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
@@ -121,7 +120,7 @@ public static class Theme
 
     // Section icon tints
     public static Color SectionIconBg => !IsGray && IsDark ? WithAlpha(_tint.Dark, 14) : P(CA(255, 255, 255, 14), CA(0, 240, 255, 14), CA(0, 0, 0, 8));
-    public static Color SectionIconFg => IsGray ? GraySilver : (IsDark ? TintFace : CA(0, 0, 0, 170));
+    public static Color SectionIconFg => IsDark ? TintFace : CA(0, 0, 0, 170);
 
     // Separator
     public static Color Separator => IsDark ? CA(255, 255, 255, 16) : CA(0, 0, 0, 10);
@@ -249,7 +248,7 @@ public static class Theme
         return new ThemePalette(
             Background: Pick(C(22, 24, 27), C(13, 15, 23), C(223, 226, 234)),
             Surface:    Pick(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246)),
-            Accent:     Pick(GraySilver, _tint.Dark, _tint.Light),
+            Accent:     Pick(_tint.Dark, _tint.Dark, _tint.Light),
             TextLine:   Pick(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26)),
             TextMuted:  Pick(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96)),
             Danger:     isDark ? C(255, 70, 100) : DangerInk,
