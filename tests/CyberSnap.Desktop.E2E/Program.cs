@@ -18,10 +18,10 @@ namespace CyberSnap.Desktop.E2E;
 /// It starts the real built application with an isolated profile
 /// (<c>CYBERSNAP_USER_DATA_DIR</c>), drives the real Settings window through UI
 /// Automation (FlaUI), opens the Gallery, About and Achievements windows from
-/// the title-bar More menu, seeds Gallery entries, opens the OCR result window,
-/// the Trimmer and its properties dialog, checks that the save-directory
-/// recovery indexed an untracked file, closes the app and then reads
-/// settings.json to prove the change reached disk.
+/// the title-bar More menu, opens the Editor, seeds Gallery entries, opens the
+/// OCR result window, the Trimmer and its properties dialog, checks that the
+/// save-directory recovery indexed an untracked file, closes the app and then
+/// reads settings.json to prove the change reached disk.
 /// The profile is removed in a finally block, so a failure never leaves
 /// user-visible state behind.
 ///
@@ -50,7 +50,7 @@ internal static class Program
         try
         {
             RunScenario(exePath, profile);
-            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements, Trimmer, media properties and OCR windows, save-directory recovery, theme change persisted and reloaded");
+            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements, Editor, Trimmer, media properties and OCR windows, save-directory recovery, theme change persisted and reloaded");
             return 0;
         }
         catch (Exception ex)
@@ -146,6 +146,13 @@ internal static class Program
             var achievements = WaitForWindow(automation, app, TimeSpan.FromSeconds(30), "Achievements");
             Console.WriteLine("Opened: " + achievements.Title);
             CloseAndWaitForWindow(achievements, app.ProcessId, "Achievements");
+
+            // The editor builds its UI behind a splash titled "Editor", so the
+            // real window caption is matched to skip the splash.
+            OpenMenuPath(automation, app.ProcessId, ResolveWindow, "Annotations Editor...");
+            var editor = WaitForWindow(automation, app, TimeSpan.FromSeconds(60), "Annotations Editor");
+            Console.WriteLine("Opened: " + editor.Title);
+            CloseAndWaitForWindow(editor, app.ProcessId, "Annotations Editor");
 
             CloseWindow(window, automation, quitFile);
             WaitForExit(app, TimeSpan.FromSeconds(20));
@@ -287,7 +294,8 @@ internal static class Program
             Thread.Sleep(300);
         }
         throw new TimeoutException(
-            $"Window containing '{titleFragment}' did not appear." + (lastError is null ? "" : $" Last error: {lastError}"));
+            $"Window containing '{titleFragment}' did not appear. Process windows: {DescribeProcessWindows(app.ProcessId)}" +
+            (lastError is null ? "" : $". Last error: {lastError}"));
     }
 
     [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
@@ -300,6 +308,24 @@ internal static class Program
     private static extern bool EnumWindows(EnumWindowsProc callback, IntPtr lParam);
 
     private delegate bool EnumWindowsProc(IntPtr hWnd, IntPtr lParam);
+
+    /// <summary>Captions of every top-level window of the process, for failure messages.</summary>
+    private static string DescribeProcessWindows(int processId)
+    {
+        var captions = new List<string>();
+        EnumWindows((hWnd, _) =>
+        {
+            GetWindowThreadProcessId(hWnd, out var owner);
+            if (owner == processId)
+            {
+                var caption = new System.Text.StringBuilder(512);
+                GetWindowText(hWnd, caption, caption.Capacity);
+                captions.Add("'" + caption + "'");
+            }
+            return true;
+        }, IntPtr.Zero);
+        return string.Join(", ", captions);
+    }
 
     /// <summary>First visible top-level window of the process whose caption contains the fragment.</summary>
     private static IntPtr FindWindowHandle(int processId, string titleFragment)
