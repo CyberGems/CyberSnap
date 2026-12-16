@@ -99,4 +99,54 @@ internal static partial class Program
             return toast;
         }
     }
+
+    /// <summary>
+    /// The toast shell exists in every theme, so every ink it paints must clear
+    /// WCAG contrast on each one. A bright colour tuned only for the dark shell
+    /// fails here instead of shipping.
+    /// </summary>
+    private static void CheckToastThemeContrast()
+    {
+        try
+        {
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
+            {
+                Theme.SetMode(mode);
+                AssertContrast("reward ink on the reward surface", Theme.WarningInk, Theme.WarningSurface);
+                AssertContrast("accent on the toast surface", Theme.Accent, Theme.BgCard);
+                AssertContrast("error ink on the toast surface", Theme.Danger, Theme.BgCard);
+                AssertContrast("success ink on the toast surface", Theme.Success, Theme.BgCard);
+            }
+        }
+        finally
+        {
+            Theme.SetMode(AppThemeMode.Dark);
+        }
+    }
+
+    private static void AssertContrast(string name, System.Windows.Media.Color ink, System.Windows.Media.Color surface)
+    {
+        var ratio = ContrastRatio(ink, surface);
+        Assert(ratio >= 4.5, $"{name} contrast is {ratio:F2}:1 (minimum 4.5:1)");
+    }
+
+    /// <summary>WCAG relative-luminance contrast for two sRGB colours.</summary>
+    private static double ContrastRatio(System.Windows.Media.Color a, System.Windows.Media.Color b)
+    {
+        static double Luminance(System.Windows.Media.Color color)
+        {
+            static double Channel(byte value)
+            {
+                var channel = value / 255.0;
+                return channel <= 0.03928 ? channel / 12.92 : System.Math.Pow((channel + 0.055) / 1.055, 2.4);
+            }
+            return 0.2126 * Channel(color.R) + 0.7152 * Channel(color.G) + 0.0722 * Channel(color.B);
+        }
+
+        var luminanceA = Luminance(a);
+        var luminanceB = Luminance(b);
+        var high = System.Math.Max(luminanceA, luminanceB);
+        var low = System.Math.Min(luminanceA, luminanceB);
+        return (high + 0.05) / (low + 0.05);
+    }
 }

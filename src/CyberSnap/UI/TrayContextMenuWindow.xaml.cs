@@ -269,7 +269,7 @@ public partial class TrayContextMenuWindow : Window
         {
             VideoRecordText.Text = T("Stop recording");
             SetTooltip(VideoRecordBtn, T("Stop the current screen recording"));
-            VideoRecordBtn.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(239, 68, 68));
+            VideoRecordBtn.Foreground = Theme.Brush(Theme.Danger);
             GifRecordBtn.IsEnabled = false;
         }
         else
@@ -336,7 +336,8 @@ public partial class TrayContextMenuWindow : Window
 
     private ImageSource? GetDangerIcon(string id, int size)
     {
-        return FluentIcons.RenderWpf(id, System.Drawing.Color.FromArgb(239, 68, 68), size);
+        var danger = Theme.Danger;
+        return FluentIcons.RenderWpf(id, System.Drawing.Color.FromArgb(danger.A, danger.R, danger.G, danger.B), size);
     }
 
     private static string T(string text) => LocalizationService.Translate(text);
