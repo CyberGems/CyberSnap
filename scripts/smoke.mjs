@@ -231,3 +231,7 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 
 // Match the suite's compact update shortcut in both entry points and every theme.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-shortcuts-only'], { stdio: 'inherit' });
+
+// Keyboard Everywhere pilot: default hotkey scope rules, preview Escape/P
+// keys, and editor F6/Escape tool handling in-process (no tray or OS input).
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--keyboard-only'], { stdio: 'inherit' });

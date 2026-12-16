@@ -122,6 +122,14 @@ internal static partial class Program
                 CheckGalleryFocus((CyberSnap.App)app, settings);
                 return 0;
             }
+            if (args.Contains("--keyboard-only"))
+            {
+                CheckDefaultHotkeyScope(settings);
+                CheckPreviewKeyboard(temp);
+                CheckEditorKeyboard((CyberSnap.App)app);
+                Console.WriteLine($"PASS: {_checks} keyboard checks.");
+                return 0;
+            }
             if (args.Contains("--titlebar-gesture-only"))
             {
                 CheckSharedTitleAboutGestures((CyberSnap.App)app, settings, temp);
