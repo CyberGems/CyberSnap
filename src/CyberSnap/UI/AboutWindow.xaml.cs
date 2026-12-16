@@ -73,7 +73,7 @@ public partial class AboutWindow : Window
         OuterBorder.BorderBrush = Theme.Brush(Theme.WindowBorder);
         Icon = WindowIcons.Wpf(WindowIconKind.About);
         if (_aboutLogoGlow != null)
-            _aboutLogoGlow.Color = Theme.Accent;
+            _aboutLogoGlow.Color = Theme.BrandAccent;
         Foreground = Theme.Brush(Theme.TextPrimary);
         UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: false);
         ApplyThemeToVisualTree(OuterBorder);

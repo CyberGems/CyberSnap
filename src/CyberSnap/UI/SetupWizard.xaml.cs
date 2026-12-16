@@ -941,13 +941,12 @@ public partial class SetupWizard : Window
 
     private void UpdateWizTintAvailability()
     {
-        var available = _settingsService.Settings.ThemeMode != AppThemeMode.Grayscale;
         foreach (var child in WizTintSwatchHost.Children)
         {
             if (child is UI.Controls.TintSwatch swatch)
             {
-                swatch.IsEnabled = available;
-                swatch.SetAvailable(available);
+                swatch.IsEnabled = true;
+                swatch.SetAvailable(true);
             }
         }
     }

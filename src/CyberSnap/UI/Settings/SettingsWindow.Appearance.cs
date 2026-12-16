@@ -927,20 +927,19 @@ public partial class SettingsWindow
     private static string TintLabel(string id) =>
         Services.LocalizationService.Translate(id);
 
-    /// <summary>Gray is monochrome, so the row is dimmed rather than hidden.</summary>
+    /// <summary>Keeps all tint swatches interactive across Dark, Grayscale and Light.</summary>
     private void UpdateTintAvailability()
     {
-        var available = _settingsService.Settings.ThemeMode != Models.AppThemeMode.Grayscale;
         foreach (var child in TintSwatchHost.Children)
         {
             if (child is UI.Controls.TintSwatch swatch)
             {
-                swatch.IsEnabled = available;
-                swatch.SetAvailable(available);
+                swatch.IsEnabled = true;
+                swatch.SetAvailable(true);
             }
         }
         if (TintSettingHint is not null)
-            TintSettingHint.Opacity = available ? 1.0 : 0.6;
+            TintSettingHint.Opacity = 1.0;
     }
 
     private void TintSwatch_Checked(object sender, RoutedEventArgs e)

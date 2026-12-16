@@ -72,9 +72,7 @@ internal sealed class TintSwatch : RadioButton
     internal void Refresh()
     {
         var tint = Tints.Resolve(TintId);
-        var color = Theme.IsGray
-            ? WpfColor.FromRgb(184, 190, 198)
-            : (Theme.IsDark ? tint.Dark : tint.Light);
+        var color = Theme.IsDark ? tint.Dark : tint.Light;
 
         _fill.Fill = new SolidColorBrush(color);
         _ring.Stroke = IsChecked == true

@@ -3,12 +3,12 @@ using CyberSnap.UI;
 namespace CyberSnap.Tests;
 
 /// <summary>
-/// Measures every accent tint on both faces it can be painted on.
+/// Measures every accent tint on every face it can be painted on.
 ///
 /// A tint is not one colour: the same hue needs a bright value to read on navy
-/// and a darkened one to read on off-white, and each fill also has to carry the
-/// face's label ink. All three roles are measured here, so a tint can be added
-/// or nudged only if it spends that budget before it ships.
+/// and neutral charcoal, and a darkened one to read on off-white, and each fill
+/// also has to carry the face's label ink. All roles are measured here, so a tint
+/// can be added or nudged only if it spends that budget before it ships.
 /// </summary>
 public sealed class TintTests
 {
@@ -16,6 +16,11 @@ public sealed class TintTests
     private static readonly (byte R, byte G, byte B)[] DarkSurfaces =
     {
         (13, 15, 23), (18, 20, 31), (23, 26, 40), (33, 38, 58),
+    };
+
+    private static readonly (byte R, byte G, byte B)[] GraySurfaces =
+    {
+        (22, 24, 27), (29, 32, 35), (36, 39, 43), (46, 50, 55),
     };
 
     private static readonly (byte R, byte G, byte B)[] LightSurfaces =
@@ -59,6 +64,18 @@ public sealed class TintTests
         {
             var ratio = Contrast(Rgb(tint.Dark), surface);
             Assert.True(ratio >= 4.5, $"{id} dark on {surface} is {ratio:F2}:1");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(TintIds))]
+    public void TheDarkValueReadsOnEveryGraySurface(string id)
+    {
+        var tint = Tints.Resolve(id);
+        foreach (var surface in GraySurfaces)
+        {
+            var ratio = Contrast(Rgb(tint.Dark), surface);
+            Assert.True(ratio >= 4.5, $"{id} dark on gray {surface} is {ratio:F2}:1");
         }
     }
 
@@ -122,6 +139,14 @@ public sealed class TintTests
         var tint = Tints.Resolve(Tints.DefaultId);
         Assert.Equal(System.Windows.Media.Color.FromRgb(0, 255, 255), tint.Dark);
         Assert.Equal(System.Windows.Media.Color.FromRgb(13, 107, 123), tint.Light);
+    }
+
+    [Fact]
+    public void TheSilverTintExistsForMonochromeGray()
+    {
+        Assert.True(Tints.IsKnown("silver"));
+        var tint = Tints.Resolve("silver");
+        Assert.Equal("silver", tint.Id);
     }
 
     [Fact]
