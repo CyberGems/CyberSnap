@@ -3,6 +3,7 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:CyberSnap.UI.Controls"
         xmlns:Services="clr-namespace:CyberSnap.Services"
+        Title="Setup wizard"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
         WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
         Width="840" Height="600" Topmost="True" UseLayoutRounding="True"

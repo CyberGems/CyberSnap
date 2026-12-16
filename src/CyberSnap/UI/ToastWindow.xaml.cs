@@ -388,8 +388,8 @@ public partial class ToastWindow : Window
             // layout doesn't feel lopsided against the top-right action buttons.
             HideInlineBadge();
             InlinePreviewHost.Visibility = Visibility.Visible;
-            InlinePreviewHost.Background = Theme.Brush(Color.FromArgb(0x12, 0xFF, 0xFF, 0xFF));
-            InlinePreviewHost.BorderBrush = Theme.Brush(Color.FromArgb(0x22, 0xFF, 0xFF, 0xFF));
+            InlinePreviewHost.Background = Theme.Brush(Theme.AccentSubtle);
+            InlinePreviewHost.BorderBrush = Theme.Brush(Theme.AccentHover);
             InlinePreviewHost.BorderThickness = new Thickness(1);
             InlinePreviewHost.Width = 44;
             InlinePreviewHost.Height = 44;
@@ -476,10 +476,14 @@ public partial class ToastWindow : Window
 
     private FrameworkElement BuildStatusLineRow(ToastStatusLine line)
     {
+        // Theme inks instead of a fixed bright red/green pair, which only reads
+        // on the dark shell.
+        var danger = Theme.Danger;
+        var success = Theme.Success;
         var iconColor = line.IsError
-            ? System.Drawing.Color.FromArgb(255, 239, 83, 80)   // soft red
+            ? System.Drawing.Color.FromArgb(255, danger.R, danger.G, danger.B)
             : line.IconId == "check"
-                ? System.Drawing.Color.FromArgb(255, 34, 197, 94)  // success green
+                ? System.Drawing.Color.FromArgb(255, success.R, success.G, success.B)
                 : System.Drawing.Color.FromArgb(220, Theme.TextSecondary.R, Theme.TextSecondary.G, Theme.TextSecondary.B);
 
         var icon = new System.Windows.Controls.Image
@@ -499,7 +503,7 @@ public partial class ToastWindow : Window
             FontWeight = FontWeights.SemiBold,
             VerticalAlignment = VerticalAlignment.Center,
             Foreground = line.IsError
-                ? new SolidColorBrush(Color.FromRgb(239, 83, 80))
+                ? Theme.Brush(Theme.Danger)
                 : Theme.Brush(Theme.TextPrimary),
             TextTrimming = TextTrimming.CharacterEllipsis
         };
@@ -547,7 +551,7 @@ public partial class ToastWindow : Window
     {
         var icon = new System.Windows.Controls.Image { Width = 14, Height = 14, Stretch = Stretch.Uniform };
         RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
-        icon.Source = FluentIcons.RenderWpf("copy", IconWhite, 20);
+        icon.Source = FluentIcons.RenderWpf("copy", IconOnToast, 20);
 
         var btn = new Border
         {
@@ -565,7 +569,9 @@ public partial class ToastWindow : Window
 
         btn.MouseEnter += (_, _) =>
         {
-            btn.Background = new SolidColorBrush(Color.FromArgb(20, 255, 255, 255));
+            btn.Background = Theme.Brush(Theme.IsDark
+                ? Color.FromArgb(20, 255, 255, 255)
+                : Color.FromArgb(16, 0, 0, 0));
         };
         btn.MouseLeave += (_, _) =>
         {
@@ -577,10 +583,11 @@ public partial class ToastWindow : Window
             try
             {
                 ClipboardService.CopyTextToClipboard(textToCopy);
-                icon.Source = FluentIcons.RenderWpf("check", System.Drawing.Color.FromArgb(255, 34, 197, 94), 20);
+                var success = Theme.Success;
+                icon.Source = FluentIcons.RenderWpf("check", System.Drawing.Color.FromArgb(255, success.R, success.G, success.B), 20);
                 await Task.Delay(1200);
                 if (IsLoaded)
-                    icon.Source = FluentIcons.RenderWpf("copy", IconWhite, 20);
+                    icon.Source = FluentIcons.RenderWpf("copy", IconOnToast, 20);
             }
             catch (Exception ex)
             {
@@ -598,12 +605,17 @@ public partial class ToastWindow : Window
         const double inner = size - ring * 2;
         const double radius = 7;
 
+        // Celebration badges sit on a warm reward surface in the light theme,
+        // where the neutral grey left the gold glyph with almost no contrast.
+        var celebrating = _spec.Celebrate && !_spec.IsError;
         InlinePreviewHost.Width = size;
         InlinePreviewHost.Height = size;
-        InlinePreviewHost.Background = Theme.Brush(Color.FromArgb(0x22, 0, 0, 0));
+        InlinePreviewHost.Background = Theme.Brush(Theme.IsDark
+            ? Color.FromArgb(0x22, 0, 0, 0)
+            : celebrating ? Theme.WarningSurface : Color.FromArgb(0x14, 0, 0, 0));
         InlinePreviewHost.BorderBrush = Theme.Brush(Theme.IsDark
             ? Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)
-            : Color.FromArgb(0x55, 0, 0, 0));
+            : celebrating ? Theme.WarningBorder : Color.FromArgb(0x33, 0, 0, 0));
         InlinePreviewHost.BorderThickness = new Thickness(ring);
         InlinePreviewHost.Clip = null;
         InlinePreviewClip.Clip = new RectangleGeometry(new Rect(0, 0, inner, inner), radius, radius);
@@ -636,6 +648,14 @@ public partial class ToastWindow : Window
     }
 
     private static readonly System.Drawing.Color IconWhite = System.Drawing.Color.FromArgb(230, 255, 255, 255);
+
+    /// <summary>
+    /// Ink for glyphs drawn on the toast shell (not over a preview image), so
+    /// they stay readable in the light theme instead of being white on white.
+    /// </summary>
+    private static System.Drawing.Color IconOnToast => Theme.IsDark
+        ? System.Drawing.Color.FromArgb(230, 255, 255, 255)
+        : System.Drawing.Color.FromArgb(220, 24, 24, 24);
 
     private void LoadOverlayIcons()
     {
@@ -2644,12 +2664,13 @@ public partial class ToastWindow : Window
             return;
         }
 
-        // Default to the cyan capture motif; a "trophy" (or other) icon is tinted gold so it reads
-        // as a reward on achievement toasts instead of an unrelated capture icon.
+        // Default to the capture motif; a "trophy" (or other) icon uses the reward
+        // ink so it reads as an achievement instead of an unrelated capture icon.
+        // Both colours come from the theme: the fixed gold and cyan were
+        // illegible on the light toast shell.
         var iconId = string.IsNullOrEmpty(celebrationIconId) ? "captureRect" : celebrationIconId;
-        var iconColor = iconId == "captureRect"
-            ? System.Drawing.Color.FromArgb(0x00, 0xF2, 0xFF)
-            : System.Drawing.Color.FromArgb(0xFF, 0xC1, 0x07);
+        var ink = iconId == "captureRect" ? Theme.Accent : Theme.WarningInk;
+        var iconColor = System.Drawing.Color.FromArgb(ink.A, ink.R, ink.G, ink.B);
 
         var icon = new System.Windows.Controls.Image
         {
