@@ -136,10 +136,12 @@ internal static partial class Program
         const System.Reflection.BindingFlags nonPublicInstance =
             System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
         var previous = Theme.IsGray ? AppThemeMode.Grayscale : Theme.IsDark ? AppThemeMode.Dark : AppThemeMode.Light;
+        var previousTint = Theme.TintId;
         var colorType = typeof(Theme).Assembly.GetType("CyberSnap.UI.ColorDetailWindow")!;
         var makeBlank = typeof(CyberSnap.UI.Editor.EditorForm).GetMethod("CreateBlankCheckerboard", nonPublicStatic)!;
         var rulerBorder = typeof(CyberSnap.Capture.RulerRenderer).GetField("_borderPen", nonPublicStatic)!;
         Theme.SetMode(AppThemeMode.Dark);
+        Theme.SetTint(Tints.DefaultId);
         using var magnifier = new CyberSnap.Capture.PickerMagnifierForm();
         _ = magnifier.Handle;
         var detail = (Window)Activator.CreateInstance(colorType, (byte)24, (byte)85, (byte)176, null!)!;
@@ -152,10 +154,14 @@ internal static partial class Program
             var grayPanel = ((SolidColorBrush)((Border)detail.Content).Background).Color;
             Assert(darkPanel != grayPanel && grayPanel == Theme.BgElevated,
                 "the existing color detail window adopts the Gray palette");
+            var preservedBorder = System.Drawing.Color.FromArgb(160, Theme.Accent.R, Theme.Accent.G, Theme.Accent.B);
+            Assert(((System.Drawing.Pen)Field(magnifier, "_lensBorderPen")).Color == preservedBorder,
+                "the existing color magnifier keeps the active tint when entering Gray");
+            Theme.SetTint("silver");
             var expectedBorder = System.Drawing.Color.FromArgb(160, Theme.Accent.R, Theme.Accent.G, Theme.Accent.B);
             AwaitCondition(() => ((System.Drawing.Pen)Field(magnifier, "_lensBorderPen")).Color == expectedBorder,
-                "The existing color magnifier did not adopt the Gray palette", 5000);
-            Assert(darkBorder != expectedBorder, "the existing color magnifier repaints its accent in Gray");
+                "The existing color magnifier did not adopt the Silver tint in Gray", 5000);
+            Assert(darkBorder != expectedBorder, "the existing color magnifier repaints its accent when switching tint in Gray");
 
             var tiles = (DrawingGroup)((DrawingBrush)Theme.CreateCheckerboardBrush()).Drawing;
             var background = ((SolidColorBrush)((GeometryDrawing)tiles.Children[0]).Brush).Color;
@@ -182,6 +188,7 @@ internal static partial class Program
         finally
         {
             detail.Close();
+            Theme.SetTint(previousTint);
             Theme.SetMode(previous);
         }
     }
