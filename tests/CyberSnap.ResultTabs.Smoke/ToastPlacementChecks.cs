@@ -1,7 +1,11 @@
 using System.Reflection;
 using System.Runtime.InteropServices;
 using System.Windows;
+using System.Windows.Controls;
 using System.Windows.Interop;
+using System.Windows.Media;
+using System.Windows.Media.Imaging;
+using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
@@ -128,6 +132,98 @@ internal static partial class Program
         {
             Theme.SetMode(AppThemeMode.Dark);
         }
+
+        CheckToastBadgePixelContrast();
+        CheckDialogThemeContrast();
+    }
+
+    /// <summary>
+    /// Rendered-pixel companion to the token check: composites the badge icon
+    /// bitmap the toast actually displays over the badge surface it actually
+    /// paints, and measures their contrast. The App layer picks the icon colour,
+    /// which this harness cannot see, but the toast's own surface is measured
+    /// for real, and that is where the light-theme regression lived.
+    /// </summary>
+    private static void CheckToastBadgePixelContrast()
+    {
+        var specType = typeof(ToastWindow).Assembly.GetType("CyberSnap.UI.ToastSpec")!;
+        var inlinePreview = specType.GetMethod("InlinePreview", BindingFlags.Public | BindingFlags.Static)!;
+        var show = typeof(ToastWindow).GetMethod("Show", BindingFlags.Static | BindingFlags.NonPublic)!;
+        const BindingFlags fields = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
+        var hostField = typeof(ToastWindow).GetField("InlinePreviewHost", fields)!;
+        var imageField = typeof(ToastWindow).GetField("InlinePreviewImage", fields)!;
+        var rootField = typeof(ToastWindow).GetField("Root", fields)!;
+
+        try
+        {
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Light })
+            {
+                Theme.SetMode(mode);
+                var ink = Theme.WarningInk;
+                using var glyph = FluentIcons.RenderBitmap("trophy", Drawing.Color.FromArgb(ink.A, ink.R, ink.G, ink.B), 40);
+                var spec = inlinePreview.Invoke(null, [glyph, "Achievement unlocked!", "First editor", null])!;
+                specType.GetProperty("Celebrate")!.SetValue(spec, true);
+                specType.GetProperty("SuppressSound")!.SetValue(spec, true);
+                specType.GetProperty("BypassQuietHours")!.SetValue(spec, true);
+                specType.GetProperty("DurationSeconds")!.SetValue(spec, 60d);
+                show.Invoke(null, [spec]);
+                var toast = Application.Current.Windows.OfType<ToastWindow>().Single();
+                try
+                {
+                    AwaitCondition(() => toast.Opacity == 1, "toast has not completed its first placement", 3000);
+                    Pump();
+
+                    var host = (Border)hostField.GetValue(toast)!;
+                    var image = (System.Windows.Controls.Image)imageField.GetValue(toast)!;
+                    var root = (Border)rootField.GetValue(toast)!;
+                    var shell = root.Background is SolidColorBrush solidShell
+                        ? solidShell.Color
+                        : Theme.BgCard;
+                    var surface = Composite(((SolidColorBrush)host.Background).Color, shell);
+                    var ratio = MinimumGlyphContrast((BitmapSource)image.Source, surface);
+                    Assert(ratio >= 3.0, $"achievement badge glyph contrast is {ratio:F2}:1 in the {mode} theme");
+                }
+                finally
+                {
+                    toast.Close();
+                    Pump();
+                }
+            }
+        }
+        finally
+        {
+            Theme.SetMode(AppThemeMode.Dark);
+        }
+    }
+
+    /// <summary>Lowest contrast of the fully opaque glyph pixels over a surface.</summary>
+    private static double MinimumGlyphContrast(BitmapSource source, System.Windows.Media.Color surface)
+    {
+        var converted = new FormatConvertedBitmap(source, PixelFormats.Bgra32, null, 0);
+        var stride = converted.PixelWidth * 4;
+        var pixels = new byte[stride * converted.PixelHeight];
+        converted.CopyPixels(pixels, stride, 0);
+
+        double? minimum = null;
+        for (var i = 0; i < pixels.Length; i += 4)
+        {
+            if (pixels[i + 3] < 250)
+                continue; // antialiased edge
+            var pixel = System.Windows.Media.Color.FromArgb(255, pixels[i + 2], pixels[i + 1], pixels[i]);
+            var ratio = ContrastRatio(pixel, surface);
+            minimum = minimum is null ? ratio : System.Math.Min(minimum.Value, ratio);
+        }
+        Assert(minimum is not null, "the badge glyph has opaque pixels to measure");
+        return minimum!.Value;
+    }
+
+    /// <summary>Source colour composited over an opaque destination.</summary>
+    private static System.Windows.Media.Color Composite(System.Windows.Media.Color source, System.Windows.Media.Color destination)
+    {
+        var alpha = source.A / 255.0;
+        byte Blend(byte src, byte dest) => (byte)System.Math.Round(src * alpha + dest * (1 - alpha));
+        return System.Windows.Media.Color.FromArgb(255,
+            Blend(source.R, destination.R), Blend(source.G, destination.G), Blend(source.B, destination.B));
     }
 
     private static void AssertContrast(string name, System.Windows.Media.Color ink, System.Windows.Media.Color surface)
