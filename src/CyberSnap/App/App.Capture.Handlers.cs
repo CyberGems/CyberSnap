@@ -846,9 +846,11 @@ public partial class App
     private void ShowFirstTimeAchievementToast(string achievementTitleKey, string iconId) =>
         ShowDelayedCelebrationToast(() =>
         {
-            // Warm gold reads as a reward and stays legible on the dark toast shell.
-            var accent = System.Drawing.Color.FromArgb(255, 0xFF, 0xC1, 0x07);
-            var icon = Helpers.FluentIcons.RenderBitmap(iconId, accent, 40);
+            // Warm gold reads as a reward, and the theme ink keeps it legible on
+            // the light toast shell too (the fixed gold did not).
+            var accent = CyberSnap.UI.Theme.WarningInk;
+            var icon = Helpers.FluentIcons.RenderBitmap(iconId,
+                System.Drawing.Color.FromArgb(accent.A, accent.R, accent.G, accent.B), 40);
             var title = LocalizationService.Translate("Achievement unlocked!");
             var body = LocalizationService.Translate(achievementTitleKey);
 
