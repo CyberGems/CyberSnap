@@ -348,10 +348,10 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} toast placement checks.");
                 return 0;
             }
-            if (args.Contains("--toast-theme-only"))
+            if (args.Contains("--theme-contrast-only"))
             {
-                CheckToastThemeContrast();
-                Console.WriteLine($"PASS: {_checks} toast theme contrast checks.");
+                CheckThemeInkContrast();
+                Console.WriteLine($"PASS: {_checks} theme ink contrast checks.");
                 return 0;
             }
             if (args.Contains("--backups-only"))
