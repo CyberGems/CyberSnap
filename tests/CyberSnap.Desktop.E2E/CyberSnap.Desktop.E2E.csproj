@@ -12,6 +12,13 @@
   <ItemGroup>
     <PackageReference Include="FlaUI.Core" Version="5.0.0" />
     <PackageReference Include="FlaUI.UIA3" Version="5.0.0" />
+    <!-- Seeds one history entry before the relaunch; the app itself owns the schema. -->
+    <PackageReference Include="Microsoft.Data.Sqlite" Version="10.0.16" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <!-- A real animated GIF used to seed the Gallery entry the Trimmer opens. -->
+    <None Update="Fixtures\animated.gif" CopyToOutputDirectory="PreserveNewest" />
   </ItemGroup>
 
 </Project>
