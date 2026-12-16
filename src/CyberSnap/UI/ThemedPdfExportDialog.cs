@@ -381,7 +381,7 @@ internal sealed class ThemedPdfExportDialog : Window
             Text = Services.LocalizationService.Translate("PREVIEW").ToUpper(CultureInfo.CurrentCulture),
             FontSize = 10.5,
             FontWeight = FontWeights.Bold,
-            Foreground = Theme.Brush(Theme.TextMuted),
+            Foreground = Theme.Brush(Theme.TextSecondary),
             HorizontalAlignment = WpfHorizontalAlignment.Center,
             Margin = new Thickness(0, 0, 0, 16)
         });
@@ -611,7 +611,7 @@ internal sealed class ThemedPdfExportDialog : Window
         Text = Services.LocalizationService.Translate(text).ToUpper(CultureInfo.CurrentCulture),
         FontSize = 10,
         FontWeight = FontWeights.Bold,
-        Foreground = Theme.Brush(Theme.TextMuted),
+        Foreground = Theme.Brush(Theme.TextSecondary),
         Margin = new Thickness(0, top, 0, 6)
     };
 
@@ -775,7 +775,11 @@ internal sealed class ThemedPdfExportDialog : Window
         if (isPrimary)
         {
             var baseBg = WithAlpha(accent, Theme.IsDark ? (byte)40 : (byte)28);
-            var restText = Theme.Brush(WpfColor.FromRgb(accent.R, accent.G, accent.B));
+            // The accent is too dark as text on its own pale tint in the light
+            // theme (4.21:1), so the label uses the primary ink there.
+            var restText = Theme.Brush(Theme.IsDark
+                ? WpfColor.FromRgb(accent.R, accent.G, accent.B)
+                : Theme.TextPrimary);
             var hoverText = Theme.Brush(Theme.IsDark ? Colors.Black : Colors.White);
 
             button.Background = Theme.Brush(baseBg);

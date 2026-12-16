@@ -590,7 +590,13 @@ internal sealed class ThemedConfirmDialog : Window
         if (isPrimary)
         {
             var baseBg = WithAlpha(accent, Theme.IsDark ? (byte)40 : (byte)28);
-            var restText = Theme.Brush(WpfColor.FromRgb(accent.R, accent.G, accent.B));
+            // The danger red is unreadable as text on its own tinted surface
+            // (3.86:1 dark, 3.97:1 light); the primary ink keeps the label
+            // readable while the red tint, border and glow still signal danger.
+            var restInk = kind is Kind.Danger or Kind.Error
+                ? Theme.TextPrimary
+                : WpfColor.FromRgb(accent.R, accent.G, accent.B);
+            var restText = Theme.Brush(restInk);
             var hoverText = Theme.Brush(PrimaryHoverText(kind));
 
             button.Background = Theme.Brush(baseBg);
