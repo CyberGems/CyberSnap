@@ -6,8 +6,9 @@ using System.Text.Json;
 using System.Threading;
 using FlaUI.Core;
 using FlaUI.Core.AutomationElements;
-using FlaUI.Core.Definitions;
+using FlaUI.Core.Conditions;
 using FlaUI.UIA3;
+using Microsoft.Data.Sqlite;
 
 namespace CyberSnap.Desktop.E2E;
 
@@ -17,9 +18,10 @@ namespace CyberSnap.Desktop.E2E;
 /// It starts the real built application with an isolated profile
 /// (<c>CYBERSNAP_USER_DATA_DIR</c>), drives the real Settings window through UI
 /// Automation (FlaUI), opens the Gallery, About and Achievements windows from
-/// the title-bar More menu, closes the app and then reads settings.json to prove
-/// the change reached disk. The profile is removed in a finally block, so a
-/// failure never leaves user-visible state behind.
+/// the title-bar More menu, seeds one Gallery entry and opens it in the Trimmer,
+/// closes the app and then reads settings.json to prove the change reached disk.
+/// The profile is removed in a finally block, so a failure never leaves
+/// user-visible state behind.
 ///
 /// The window is frameless (WindowStyle=None), so windows are located by their
 /// AutomationProperties names and window titles rather than by native chrome.
@@ -45,7 +47,7 @@ internal static class Program
         try
         {
             RunScenario(exePath, profile);
-            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About and Achievements windows, theme change persisted and reloaded");
+            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements and Trimmer windows, theme change persisted and reloaded");
             return 0;
         }
         catch (Exception ex)
@@ -106,9 +108,14 @@ internal static class Program
                 }
             }
 
-            // Real input: click the Light theme card by its accessible name.
+            // Real input: choose the Light theme card by its accessible name.
+            // It is a radio card, so the selection pattern is the direct UIA
+            // action; a mouse click needs a clickable point and is flakier.
             var lightCard = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(30));
-            Click(lightCard);
+            if (lightCard.Patterns.SelectionItem.PatternOrDefault is { } selectCard)
+                selectCard.Select();
+            else
+                Click(lightCard);
             Thread.Sleep(1500); // let the debounced settings write flush
 
             // The click must also change the running UI, not only a variable.
@@ -154,6 +161,7 @@ internal static class Program
         // only happen if the value was read back from disk. The previous quit
         // request must be cleared first, or the new instance would leave at once.
         File.Delete(quitFile);
+        SeedTrimSample(profile);
         using var second = Application.Launch(startInfo);
         using var automation2 = new UIA3Automation();
         try
@@ -165,6 +173,23 @@ internal static class Program
                    "Light theme card should expose a selection pattern");
             var isSelected = IsSelected(light);
             Assert(isSelected, "Light theme card should be selected after the relaunch");
+
+            // The seeded GIF entry proves the Gallery shows a real media card and
+            // hands it to the Trimmer through the same click a user makes, not by
+            // calling the window factory directly.
+            AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
+            OpenMenuPath(automation2, second.ProcessId, ResolveSecondWindow, "Capture Gallery...");
+            var gallery = WaitForWindow(automation2, second, TimeSpan.FromSeconds(30), "Gallery");
+            Console.WriteLine("Opened: " + gallery.Title);
+            ActivateGalleryEntry(automation2,
+                () => WindowByTitle(automation2, second.ProcessId, "Gallery"),
+                "e2e-sample.gif", TimeSpan.FromSeconds(20));
+            var trimmer = WaitForWindow(automation2, second, TimeSpan.FromSeconds(30), "Trimmer");
+            Console.WriteLine("Opened: " + trimmer.Title);
+            WaitForElement(automation2, () => WindowByTitle(automation2, second.ProcessId, "Trimmer"),
+                "Zoom in", TimeSpan.FromSeconds(20));
+            CloseAndWaitForWindow(trimmer, second.ProcessId, "Trimmer");
+            CloseAndWaitForWindow(gallery, second.ProcessId, "Gallery");
 
             CloseWindow(window, automation2, quitFile);
             WaitForExit(second, TimeSpan.FromSeconds(20));
@@ -297,6 +322,9 @@ internal static class Program
     /// from the native handle makes each pass look at the current tree.
     /// </summary>
     private static AutomationElement WaitForElement(UIA3Automation automation, Func<AutomationElement?> resolve, string name, TimeSpan timeout)
+        => WaitForElement(automation, resolve, cf => cf.ByName(name), $"Element '{name}'", timeout);
+
+    private static AutomationElement WaitForElement(UIA3Automation automation, Func<AutomationElement?> resolve, Func<ConditionFactory, ConditionBase> condition, string description, TimeSpan timeout)
     {
         var deadline = DateTime.UtcNow + timeout;
         var seen = new List<string>();
@@ -307,7 +335,7 @@ internal static class Program
                 var root = resolve();
                 if (root is not null)
                 {
-                    var element = root.FindFirstDescendant(cf => cf.ByName(name));
+                    var element = root.FindFirstDescendant(condition);
                     if (element is not null)
                         return element;
                 }
@@ -335,8 +363,42 @@ internal static class Program
         {
             // Diagnostics must not mask the real timeout.
         }
-        throw new TimeoutException($"Element '{name}' not found. Visible names: {string.Join(", ", seen)}");
+        throw new TimeoutException($"{description} not found. Visible names: {string.Join(", ", seen)}");
     }
+
+    /// <summary>
+    /// Clicks the thumbnail of one specific Gallery entry. The card is a WPF
+    /// Border without an automation peer, so it never appears in the UI
+    /// Automation tree; the file-name label identifies the card, and the click
+    /// goes into the image row above it, the area that activates the card (the
+    /// info panel deliberately swallows its own clicks).
+    /// </summary>
+    private static void ActivateGalleryEntry(UIA3Automation automation, Func<AutomationElement?> resolveWindow, string fileName, TimeSpan timeout)
+    {
+        var label = WaitForElement(automation, resolveWindow,
+            cf => cf.ByName(fileName), $"Gallery file name '{fileName}'", timeout);
+        var bounds = label.BoundingRectangle;
+        // The image row is between 88 and 132px tall and sits directly above
+        // the info panel, so 60px above the label is inside it at any width.
+        ClickAt(bounds.Left + bounds.Width / 2, bounds.Top - 60);
+    }
+
+    private static void ClickAt(double x, double y)
+    {
+        SetCursorPos((int)Math.Round(x), (int)Math.Round(y));
+        Thread.Sleep(100);
+        mouse_event(MouseEventLeftDown, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
+    }
+
+    private const uint MouseEventLeftDown = 0x0002;
+    private const uint MouseEventLeftUp = 0x0004;
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetCursorPos(int x, int y);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
 
     /// <summary>
     /// Resolve a top-level window by a fragment of its caption. Returns null
@@ -363,17 +425,38 @@ internal static class Program
     /// </summary>
     private static void OpenMenuPath(UIA3Automation automation, int processId, Func<AutomationElement?> resolveWindow, params string[] items)
     {
-        var more = WaitForElement(automation, resolveWindow, "More", TimeSpan.FromSeconds(10));
-        Click(more);
-
-        for (var i = 0; i < items.Length; i++)
+        // The first Invoke can land while the title bar is being rebuilt (for
+        // example right after a theme change) and open nothing, so retry until
+        // the menu is really there. Clicking again is safe: when the menu did
+        // open, its first item is found and the retry is not used.
+        for (var attempt = 0; attempt < 3; attempt++)
         {
-            var item = WaitForElementInProcessWindows(automation, processId, items[i], TimeSpan.FromSeconds(15));
-            if (i == items.Length - 1)
-                Click(item);
-            else
-                Expand(item);
+            var more = WaitForElement(automation, resolveWindow, "More", TimeSpan.FromSeconds(10));
+            Click(more);
+
+            AutomationElement? current;
+            try
+            {
+                current = WaitForElementInProcessWindows(automation, processId, items[0], TimeSpan.FromSeconds(4));
+            }
+            catch (TimeoutException)
+            {
+                continue;
+            }
+
+            for (var i = 0; i < items.Length; i++)
+            {
+                if (i > 0)
+                    current = WaitForElementInProcessWindows(automation, processId, items[i], TimeSpan.FromSeconds(10));
+
+                if (i == items.Length - 1)
+                    Click(current!);
+                else
+                    Expand(current!);
+            }
+            return;
         }
+        throw new TimeoutException($"The More menu did not open for: {string.Join(" > ", items)}");
     }
 
     private static void Expand(AutomationElement element)
@@ -498,6 +581,44 @@ internal static class Program
         };
         Directory.CreateDirectory(profile);
         File.WriteAllText(Path.Combine(profile, "settings.json"), JsonSerializer.Serialize(payload, new JsonSerializerOptions { WriteIndented = true }));
+    }
+
+    /// <summary>
+    /// Copies a real animated GIF into the profile and inserts the history row
+    /// the app itself would store for it, so the Gallery shows a media card
+    /// whose Trimmer action can be exercised. Runs after the first launch,
+    /// which created the database with the app's own schema.
+    /// </summary>
+    private static void SeedTrimSample(string profile)
+    {
+        var gifPath = Path.Combine(profile, "captures", "e2e-sample.gif");
+        Directory.CreateDirectory(Path.GetDirectoryName(gifPath)!);
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "animated.gif"), gifPath, overwrite: true);
+
+        var databasePath = Path.Combine(profile, "gallery", "gallery.db");
+        Assert(File.Exists(databasePath), $"The app should have created {databasePath} on its first launch.");
+
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Pooling = false
+        }.ToString();
+        using var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        using var command = connection.CreateCommand();
+        command.CommandText = """
+            INSERT OR REPLACE INTO history_entries
+                (file_path, file_name, captured_at_ticks, width, height, file_size_bytes, kind)
+            VALUES ($filePath, $fileName, $capturedAt, $width, $height, $fileSize, $kind);
+            """;
+        command.Parameters.AddWithValue("$filePath", gifPath);
+        command.Parameters.AddWithValue("$fileName", Path.GetFileName(gifPath));
+        command.Parameters.AddWithValue("$capturedAt", DateTime.Now.ToBinary());
+        command.Parameters.AddWithValue("$width", 32);
+        command.Parameters.AddWithValue("$height", 32);
+        command.Parameters.AddWithValue("$fileSize", new FileInfo(gifPath).Length);
+        command.Parameters.AddWithValue("$kind", 1); // HistoryKind.Gif
+        command.ExecuteNonQuery();
     }
 
     private static int ReadThemeMode(string profile)
