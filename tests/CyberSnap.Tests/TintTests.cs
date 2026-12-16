@@ -52,6 +52,9 @@ public sealed class TintTests
     public void EveryTintIdIsUniqueAndTheDefaultIsFirst()
     {
         Assert.Equal(Tints.DefaultId, Tints.All[0].Id);
+        Assert.Contains(Tints.All, t => t.Id == "coral");
+        Assert.DoesNotContain(Tints.All, t => t.Id == "teal");
+        Assert.Equal(Tints.DefaultId, Tints.Resolve("teal").Id);
         Assert.Equal(Tints.All.Length, Tints.All.Select(t => t.Id).Distinct().Count());
     }
 

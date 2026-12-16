@@ -25,13 +25,13 @@ internal static partial class Program
             settings.Settings.InterfaceLanguage = "en";
             settings.Settings.DisableAnimations = true;
             settings.Settings.ThemeMode = AppThemeMode.Dark;
-            settings.Settings.AccentTint = "teal";
+            settings.Settings.AccentTint = "coral";
             settings.Save(); settings.FlushPendingWrites();
 
             LocalizationService.ApplyCurrentCulture("en");
             UiScale.Set(1);
             Theme.SetMode(AppThemeMode.Dark);
-            Theme.SetTint("teal");
+            Theme.SetTint("coral");
 
             using var history = new HistoryService();
             using var search = new ImageSearchIndexService();
@@ -45,7 +45,7 @@ internal static partial class Program
                     $"settings lists all {CyberSnap.UI.Tints.All.Length} accent swatches");
 
                 var checkedSwatches = host.Children.OfType<RadioButton>().Where(r => r.IsChecked == true).ToList();
-                Assert(checkedSwatches.Count == 1 && (string?)checkedSwatches[0].Tag == "teal",
+                Assert(checkedSwatches.Count == 1 && (string?)checkedSwatches[0].Tag == "coral",
                     "settings preselects the stored tint");
 
                 // Picking another swatch has to reach the settings service.
@@ -57,8 +57,8 @@ internal static partial class Program
 
                 // The accent has to change with it, which is what the eye sees.
                 var violetTint = CyberSnap.UI.Tints.Resolve("violet");
-                var teal = CyberSnap.UI.Tints.Resolve("teal");
-                Assert(Theme.Accent != teal.Dark, "the painted accent follows the picked tint");
+                var coral = CyberSnap.UI.Tints.Resolve("coral");
+                Assert(Theme.Accent != coral.Dark, "the painted accent follows the picked tint");
 
                 // The selected theme card's highlight is the most visible element
                 // in the panel and it carried the accent from the moment the card
