@@ -18,8 +18,9 @@ namespace CyberSnap.Desktop.E2E;
 /// It starts the real built application with an isolated profile
 /// (<c>CYBERSNAP_USER_DATA_DIR</c>), drives the real Settings window through UI
 /// Automation (FlaUI), opens the Gallery, About and Achievements windows from
-/// the title-bar More menu, seeds one Gallery entry, opens it in the Trimmer and
-/// opens the Trimmer's properties dialog, closes the app and then reads
+/// the title-bar More menu, seeds Gallery entries, opens the OCR result window,
+/// the Trimmer and its properties dialog, checks that the save-directory
+/// recovery indexed an untracked file, closes the app and then reads
 /// settings.json to prove the change reached disk.
 /// The profile is removed in a finally block, so a failure never leaves
 /// user-visible state behind.
@@ -31,6 +32,7 @@ internal static class Program
 {
     private const string UserDataVariable = "CYBERSNAP_USER_DATA_DIR";
     private const int StartupTimeoutMs = 60_000;
+    private const string OcrSampleText = "E2E sample OCR text";
 
     private static int Main()
     {
@@ -48,7 +50,7 @@ internal static class Program
         try
         {
             RunScenario(exePath, profile);
-            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements, Trimmer and media properties windows, theme change persisted and reloaded");
+            Console.WriteLine("E2E PASS: isolated profile, Settings, Gallery, About, Achievements, Trimmer, media properties and OCR windows, save-directory recovery, theme change persisted and reloaded");
             return 0;
         }
         catch (Exception ex)
@@ -162,13 +164,17 @@ internal static class Program
         // only happen if the value was read back from disk. The previous quit
         // request must be cleared first, or the new instance would leave at once.
         File.Delete(quitFile);
-        SeedTrimSample(profile);
+        SeedGallerySamples(profile);
         using var second = Application.Launch(startInfo);
         using var automation2 = new UIA3Automation();
         try
         {
             var window = WaitForWindow(automation2, second, TimeSpan.FromMilliseconds(StartupTimeoutMs), "Configuration");
-            var light = WaitForElement(window, automation2, "Light theme", TimeSpan.FromSeconds(20));
+
+            // Re-resolve on every pass, like the first launch: a frameless
+            // window found by caption can stay empty while it populates.
+            AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
+            var light = WaitForElement(automation2, ResolveSecondWindow, "Light theme", TimeSpan.FromSeconds(30));
             Assert(light.Patterns.SelectionItem.PatternOrDefault is not null ||
                    light.Patterns.Selection.PatternOrDefault is not null,
                    "Light theme card should expose a selection pattern");
@@ -178,12 +184,21 @@ internal static class Program
             // The seeded GIF entry proves the Gallery shows a real media card and
             // hands it to the Trimmer through the same click a user makes, not by
             // calling the window factory directly.
-            AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
             OpenMenuPath(automation2, second.ProcessId, ResolveSecondWindow, "Capture Gallery...");
             var gallery = WaitForWindow(automation2, second, TimeSpan.FromSeconds(30), "Gallery");
             Console.WriteLine("Opened: " + gallery.Title);
-            ActivateGalleryEntry(automation2,
-                () => WindowByTitle(automation2, second.ProcessId, "Gallery"),
+
+            // The OCR text card opens its result window from the card's context
+            // menu. The card has no automation peer, so the text label is
+            // right-clicked by its accessible name.
+            RightClickGalleryLabel(automation2, second.ProcessId, OcrSampleText, "View extracted text");
+            var ocrWindow = WaitForWindow(automation2, second, TimeSpan.FromSeconds(20), "Text extraction");
+            Console.WriteLine("Opened: " + ocrWindow.Title);
+            WaitForElement(automation2, () => WindowByTitle(automation2, second.ProcessId, "Text extraction"),
+                "Copy", TimeSpan.FromSeconds(20));
+            CloseAndWaitForWindow(ocrWindow, second.ProcessId, "Text extraction");
+
+            ActivateGalleryEntry(automation2, second.ProcessId,
                 "e2e-sample.gif", TimeSpan.FromSeconds(20));
             var trimmer = WaitForWindow(automation2, second, TimeSpan.FromSeconds(30), "Trimmer");
             Console.WriteLine("Opened: " + trimmer.Title);
@@ -207,6 +222,10 @@ internal static class Program
 
             CloseWindow(window, automation2, quitFile);
             WaitForExit(second, TimeSpan.FromSeconds(20));
+
+            // The untracked file in the save directory must be in the history
+            // now: recovery scans that folder on startup.
+            AssertHistoryHasEntry(profile, Path.Combine(profile, "captures", "e2e-recovered.gif"));
         }
         finally
         {
@@ -387,14 +406,63 @@ internal static class Program
     /// goes into the image row above it, the area that activates the card (the
     /// info panel deliberately swallows its own clicks).
     /// </summary>
-    private static void ActivateGalleryEntry(UIA3Automation automation, Func<AutomationElement?> resolveWindow, string fileName, TimeSpan timeout)
+    private static void ActivateGalleryEntry(UIA3Automation automation, int processId, string fileName, TimeSpan timeout)
     {
-        var label = WaitForElement(automation, resolveWindow,
-            cf => cf.ByName(fileName), $"Gallery file name '{fileName}'", timeout);
-        var bounds = label.BoundingRectangle;
+        var bounds = WaitForGalleryLabel(automation, processId, fileName, timeout);
         // The image row is between 88 and 132px tall and sits directly above
         // the info panel, so 60px above the label is inside it at any width.
         ClickAt(bounds.Left + bounds.Width / 2, bounds.Top - 60);
+    }
+
+    private static void RightClickGalleryLabel(UIA3Automation automation, int processId, string fileName, string menuItem)
+    {
+        for (var attempt = 0; attempt < 3; attempt++)
+        {
+            var bounds = WaitForGalleryLabel(automation, processId, fileName, TimeSpan.FromSeconds(20));
+            RightClickAt(bounds.Left + bounds.Width / 2, bounds.Top + bounds.Height / 2);
+            try
+            {
+                var item = WaitForElementInProcessWindows(automation, processId, menuItem, TimeSpan.FromSeconds(4));
+                Click(item);
+                return;
+            }
+            catch (TimeoutException)
+            {
+                // The menu did not open; retry from a fresh position.
+            }
+        }
+        throw new TimeoutException($"The context menu item '{menuItem}' did not open for '{fileName}'.");
+    }
+
+    /// <summary>
+    /// Brings the Gallery forward and returns the label's bounds once they are
+    /// stable: the window animates in, so an early measurement can be stale.
+    /// </summary>
+    private static System.Drawing.Rectangle WaitForGalleryLabel(UIA3Automation automation, int processId, string fileName, TimeSpan timeout)
+    {
+        BringToForeground(processId, "Gallery");
+        var label = WaitForElement(automation, () => WindowByTitle(automation, processId, "Gallery"),
+            cf => cf.ByName(fileName), $"Gallery file name '{fileName}'", timeout);
+
+        var deadline = DateTime.UtcNow + TimeSpan.FromSeconds(5);
+        var previous = label.BoundingRectangle;
+        while (DateTime.UtcNow < deadline)
+        {
+            Thread.Sleep(250);
+            var current = label.BoundingRectangle;
+            if (current == previous && current.Width > 0 && current.Height > 0)
+                return current;
+            previous = current;
+        }
+        return previous;
+    }
+
+    private static void BringToForeground(int processId, string titleFragment)
+    {
+        var handle = FindWindowHandle(processId, titleFragment);
+        if (handle != IntPtr.Zero)
+            SetForegroundWindow(handle);
+        Thread.Sleep(150);
     }
 
     private static void ClickAt(double x, double y)
@@ -405,11 +473,24 @@ internal static class Program
         mouse_event(MouseEventLeftUp, 0, 0, 0, UIntPtr.Zero);
     }
 
+    private static void RightClickAt(double x, double y)
+    {
+        SetCursorPos((int)Math.Round(x), (int)Math.Round(y));
+        Thread.Sleep(100);
+        mouse_event(MouseEventRightDown, 0, 0, 0, UIntPtr.Zero);
+        mouse_event(MouseEventRightUp, 0, 0, 0, UIntPtr.Zero);
+    }
+
     private const uint MouseEventLeftDown = 0x0002;
     private const uint MouseEventLeftUp = 0x0004;
+    private const uint MouseEventRightDown = 0x0008;
+    private const uint MouseEventRightUp = 0x0010;
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern bool SetCursorPos(int x, int y);
+
+    [System.Runtime.InteropServices.DllImport("user32.dll")]
+    private static extern bool SetForegroundWindow(IntPtr hWnd);
 
     [System.Runtime.InteropServices.DllImport("user32.dll")]
     private static extern void mouse_event(uint flags, uint dx, uint dy, uint data, UIntPtr extraInfo);
@@ -443,8 +524,10 @@ internal static class Program
         // example right after a theme change) and open nothing, so retry until
         // the menu is really there. Clicking again is safe: when the menu did
         // open, its first item is found and the retry is not used.
-        for (var attempt = 0; attempt < 3; attempt++)
+        string? lastError = null;
+        for (var attempt = 0; attempt < 4; attempt++)
         {
+            BringToForeground(processId, "Configuration");
             var more = WaitForElement(automation, resolveWindow, "More", TimeSpan.FromSeconds(10));
             Click(more);
 
@@ -453,8 +536,9 @@ internal static class Program
             {
                 current = WaitForElementInProcessWindows(automation, processId, items[0], TimeSpan.FromSeconds(4));
             }
-            catch (TimeoutException)
+            catch (TimeoutException ex)
             {
+                lastError = ex.Message;
                 continue;
             }
 
@@ -470,7 +554,7 @@ internal static class Program
             }
             return;
         }
-        throw new TimeoutException($"The More menu did not open for: {string.Join(" > ", items)}");
+        throw new TimeoutException($"The More menu did not open for: {string.Join(" > ", items)}. Last attempt: {lastError}");
     }
 
     private static void Expand(AutomationElement element)
@@ -609,27 +693,24 @@ internal static class Program
     }
 
     /// <summary>
-    /// Copies a real animated GIF into the profile and inserts the history row
-    /// the app itself would store for it, so the Gallery shows a media card
-    /// whose Trimmer action can be exercised. Runs after the first launch,
-    /// which created the database with the app's own schema.
+    /// Copies real animated GIFs into the profile and inserts the history rows
+    /// the app itself would store: one tracked media entry for the Trimmer, one
+    /// untracked file for the recovery scan, and one OCR text entry. Runs after
+    /// the first launch, which created the database with the app's own schema.
     /// </summary>
-    private static void SeedTrimSample(string profile)
+    private static void SeedGallerySamples(string profile)
     {
-        var gifPath = Path.Combine(profile, "captures", "e2e-sample.gif");
-        Directory.CreateDirectory(Path.GetDirectoryName(gifPath)!);
+        var capturesDir = Path.Combine(profile, "captures");
+        var gifPath = Path.Combine(capturesDir, "e2e-sample.gif");
+        Directory.CreateDirectory(capturesDir);
         File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "animated.gif"), gifPath, overwrite: true);
 
-        var databasePath = Path.Combine(profile, "gallery", "gallery.db");
-        Assert(File.Exists(databasePath), $"The app should have created {databasePath} on its first launch.");
+        // A second file with no history row: the Gallery recovery scan must
+        // pick it up from the save directory on the next launch.
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "Fixtures", "animated.gif"),
+            Path.Combine(capturesDir, "e2e-recovered.gif"), overwrite: true);
 
-        var connectionString = new SqliteConnectionStringBuilder
-        {
-            DataSource = databasePath,
-            Pooling = false
-        }.ToString();
-        using var connection = new SqliteConnection(connectionString);
-        connection.Open();
+        using var connection = OpenHistoryDatabase(profile);
 
         // An isolated profile must not inherit the user's legacy history, so
         // the database is empty before the test adds its own entry.
@@ -661,6 +742,39 @@ internal static class Program
         command.Parameters.AddWithValue("$fileSize", new FileInfo(gifPath).Length);
         command.Parameters.AddWithValue("$kind", 1); // HistoryKind.Gif
         command.ExecuteNonQuery();
+
+        // OCR text entry: its Gallery card opens the OCR result window from
+        // the card's context menu.
+        using var ocrCommand = connection.CreateCommand();
+        ocrCommand.CommandText = "INSERT INTO ocr_entries (text, captured_at_ticks) VALUES ($text, $capturedAt);";
+        ocrCommand.Parameters.AddWithValue("$text", OcrSampleText);
+        ocrCommand.Parameters.AddWithValue("$capturedAt", DateTime.Now.ToBinary());
+        ocrCommand.ExecuteNonQuery();
+    }
+
+    private static SqliteConnection OpenHistoryDatabase(string profile)
+    {
+        var databasePath = Path.Combine(profile, "gallery", "gallery.db");
+        Assert(File.Exists(databasePath), $"The app should have created {databasePath} on its first launch.");
+
+        var connectionString = new SqliteConnectionStringBuilder
+        {
+            DataSource = databasePath,
+            Pooling = false
+        }.ToString();
+        var connection = new SqliteConnection(connectionString);
+        connection.Open();
+        return connection;
+    }
+
+    private static void AssertHistoryHasEntry(string profile, string filePath)
+    {
+        using var connection = OpenHistoryDatabase(profile);
+        using var command = connection.CreateCommand();
+        command.CommandText = "SELECT COUNT(*) FROM history_entries WHERE lower(file_path) = lower($filePath);";
+        command.Parameters.AddWithValue("$filePath", filePath);
+        var count = (long)command.ExecuteScalar()!;
+        Assert(count == 1, $"The Gallery recovery should have added '{filePath}' to the history, found {count} rows.");
     }
 
     private static int ReadThemeMode(string profile)
