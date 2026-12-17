@@ -533,24 +533,59 @@ public partial class TrayContextMenuWindow : Window
             stack.Children.Add(resetRow);
             stack.Children.Add(Divider());
 
+            var helpItems = new StackPanel();
+            var helpShell = new Border
+            {
+                CornerRadius = new CornerRadius(6),
+                Padding = new Thickness(4),
+                MinWidth = 180,
+                SnapsToDevicePixels = true,
+                BorderThickness = new Thickness(1),
+                Child = helpItems,
+            };
+            helpShell.SetResourceReference(Border.BackgroundProperty, "ThemeCardBrush");
+            helpShell.SetResourceReference(Border.BorderBrushProperty, "ThemeInputBorderBrush");
+            // Flyout instead of an inline accordion, matching the widget's Help
+            // submenu: the items open to the side and leave the main panel size
+            // unchanged.
+            var helpPopup = new System.Windows.Controls.Primitives.Popup
+            {
+                Placement = System.Windows.Controls.Primitives.PlacementMode.Right,
+                HorizontalOffset = 2,
+                VerticalOffset = -6,
+                AllowsTransparency = true,
+                StaysOpen = true,
+                Child = helpShell,
+            };
+
             System.Windows.Controls.Button HelpAction(string label, string iconId, Action action)
             {
-                var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
-                content.Children.Add(new System.Windows.Controls.Image
+                // The icon renders at twice its display size: the popup is scaled
+                // on high-DPI monitors, and a 16px raster upscaled there looked
+                // soft next to the widget's menu.
+                var icon = new System.Windows.Controls.Image
                 {
-                    Source = GetIcon(iconId, Theme.TextPrimary, 16),
+                    Source = GetIcon(iconId, Theme.TextPrimary, 32),
                     Width = 16, Height = 16, Margin = new Thickness(0, 0, 12, 0),
                     VerticalAlignment = VerticalAlignment.Center
-                });
+                };
+                RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
+                var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
+                content.Children.Add(icon);
                 content.Children.Add(new TextBlock { Text = T(label), VerticalAlignment = VerticalAlignment.Center });
                 var row = new System.Windows.Controls.Button { Content = content, Focusable = true };
                 row.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
-                row.Click += (_, _) => { ClosePanelMenu(); CloseMenu(); action(); };
+                row.Click += (_, _) =>
+                {
+                    helpPopup.IsOpen = false;
+                    ClosePanelMenu();
+                    CloseMenu();
+                    action();
+                };
                 System.Windows.Automation.AutomationProperties.SetName(row, T(label));
                 return row;
             }
 
-            var helpItems = new StackPanel { Visibility = Visibility.Collapsed };
             helpItems.Children.Add(HelpAction("Star on GitHub", "star", () => _ = GitHubStarService.StarAsync()));
             helpItems.Children.Add(Divider());
             helpItems.Children.Add(HelpAction("Documentation & Wiki", "question", () => WikiLinks.Open(WikiLinks.HomePage)));
@@ -558,6 +593,7 @@ public partial class TrayContextMenuWindow : Window
             helpItems.Children.Add(HelpAction("Check for Updates...", "redo", () => (System.Windows.Application.Current as App)?.ShowAboutAndCheckForUpdates()));
             helpItems.Children.Add(HelpAction("Pin icon to taskbar...", "pin", () => (System.Windows.Application.Current as App)?.ShowTrayPinTip()));
             helpItems.Children.Add(HelpAction("About", "info", () => (System.Windows.Application.Current as App)?.ShowAbout()));
+
             var helpLabel = new TextBlock { Text = T("Help"), VerticalAlignment = VerticalAlignment.Center };
             var helpContent = new DockPanel();
             var helpArrow = new TextBlock { Text = "›", Margin = new Thickness(12, 0, 0, 0), VerticalAlignment = VerticalAlignment.Center };
@@ -567,22 +603,20 @@ public partial class TrayContextMenuWindow : Window
             var helpRow = new System.Windows.Controls.Button { Content = helpContent, Focusable = true };
             helpRow.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
             System.Windows.Automation.AutomationProperties.SetName(helpRow, T("Help"));
-            helpRow.Click += (_, _) =>
-            {
-                bool expanded = helpItems.Visibility != Visibility.Visible;
-                helpItems.Visibility = expanded ? Visibility.Visible : Visibility.Collapsed;
-                helpArrow.Text = expanded ? "⌄" : "›";
-            };
+            helpPopup.PlacementTarget = helpRow;
+            helpRow.Click += (_, _) => helpPopup.IsOpen = !helpPopup.IsOpen;
             helpItems.PreviewKeyDown += (_, args) =>
             {
-                if (args.Key != Key.Left) return;
-                helpItems.Visibility = Visibility.Collapsed;
-                helpArrow.Text = "›";
+                if (args.Key is not (Key.Left or Key.Escape)) return;
+                helpPopup.IsOpen = false;
                 helpRow.Focus();
                 args.Handled = true;
             };
+            Closed += (_, _) =>
+            {
+                try { helpPopup.IsOpen = false; } catch { }
+            };
             stack.Children.Add(helpRow);
-            stack.Children.Add(helpItems);
 
             var shell = new Border
             {
