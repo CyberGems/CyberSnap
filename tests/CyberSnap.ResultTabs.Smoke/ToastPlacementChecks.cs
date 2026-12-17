@@ -109,7 +109,7 @@ internal static partial class Program
     /// tray menu and the update notice paint on their own surfaces. A bright
     /// colour tuned only for the dark shell fails here instead of shipping.
     /// </summary>
-    private static void CheckThemeInkContrast(string? renderDirectory)
+    private static void CheckThemeInkContrast(SettingsService settings, string? renderDirectory)
     {
         try
         {
@@ -134,7 +134,7 @@ internal static partial class Program
         }
 
         CheckToastBadgePixelContrast(renderDirectory);
-        CheckDialogThemeContrast(renderDirectory);
+        CheckDialogThemeContrast(settings, renderDirectory);
     }
 
     /// <summary>
@@ -156,9 +156,10 @@ internal static partial class Program
 
         try
         {
-            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Light })
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
             {
                 Theme.SetMode(mode);
+                Theme.ApplyTo(Application.Current.Resources);
                 var ink = Theme.WarningInk;
                 using var glyph = FluentIcons.RenderBitmap("trophy", Drawing.Color.FromArgb(ink.A, ink.R, ink.G, ink.B), 40);
                 var spec = inlinePreview.Invoke(null, [glyph, "Achievement unlocked!", "First editor", null])!;
@@ -182,6 +183,7 @@ internal static partial class Program
                     var surface = Composite(((SolidColorBrush)host.Background).Color, shell);
                     var ratio = MinimumGlyphContrast((BitmapSource)image.Source, surface);
                     Assert(ratio >= 3.0, $"achievement badge glyph contrast is {ratio:F2}:1 in the {mode} theme");
+                    AssertTextContrast(toast, $"achievement toast ({mode})");
                     Render(root, renderDirectory, $"toast-achievement-{mode}.png");
                 }
                 finally

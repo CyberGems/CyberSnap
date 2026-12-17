@@ -124,7 +124,7 @@
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock x:Name="PreviewUnavailableText"
                                    Text="Source preview unavailable"
-                                   Foreground="{DynamicResource ThemeMutedBrush}"
+                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                                    FontSize="11"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"

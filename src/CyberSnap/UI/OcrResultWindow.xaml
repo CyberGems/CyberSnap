@@ -644,7 +644,7 @@
                                            Margin="8,0,2,0"
                                            FontSize="11.5" FontWeight="SemiBold"
                                            VerticalAlignment="Center"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                             </StackPanel>
                         </Button>
                         <WrapPanel x:Name="DeliveryOptions" HorizontalAlignment="Right" VerticalAlignment="Center">

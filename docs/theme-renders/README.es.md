@@ -2,7 +2,7 @@
 
 Estos PNG son capturas `RenderTargetBitmap` de ventanas reales de CyberSnap, guardadas por el guard de contraste de la suite de smoke. Sirven como referencia para revisar los temas visualmente; no son imágenes patrón que los tests comparen.
 
-Los dos archivos versionados muestran el toast de logro y el aviso de actualización en tema claro, las superficies donde las tintas fijas y brillantes antes eran ilegibles.
+Los archivos versionados muestran el toast de logro y el aviso de actualización en los temas oscuro, gris y claro, para poder comparar las tres caras de un vistazo.
 
 Para regenerarlas (o capturar otras ventanas y temas) en cualquier carpeta:
 

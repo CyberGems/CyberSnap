@@ -185,6 +185,10 @@ public static class Theme
         resources["ThemeAccentBrush"] = Brush(Accent);
         resources["ThemeChromeHoverInkBrush"] = Brush(ChromeHoverInk);
         resources["ThemeAccentForegroundBrush"] = Brush(AccentForeground);
+        // Accent-button ink: the accent reads on the dark and grey shells, but on
+        // the pale light face it measures under 4.5:1 against its own subtle
+        // fill, so the light face uses the primary text ink there.
+        resources["ThemeAccentButtonForegroundBrush"] = Brush(IsDark ? Accent : TextPrimary);
         resources["ThemeAccentSubtleBrush"] = Brush(AccentSubtle);
         resources["ThemeAccentHoverBrush"] = Brush(AccentHover);
         resources["ThemeTooltipBackgroundBrush"] = Brush(IsDark ? C(20, 20, 20) : C(233, 236, 243));
