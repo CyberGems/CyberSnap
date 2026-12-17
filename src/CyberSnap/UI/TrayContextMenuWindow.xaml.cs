@@ -604,7 +604,36 @@ public partial class TrayContextMenuWindow : Window
             helpRow.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
             System.Windows.Automation.AutomationProperties.SetName(helpRow, T("Help"));
             helpPopup.PlacementTarget = helpRow;
-            helpRow.Click += (_, _) => helpPopup.IsOpen = !helpPopup.IsOpen;
+
+            // Hover opens the flyout, like the widget's submenu: the pointer can
+            // travel from the row into the popup, so the close is delayed and
+            // cancelled while either surface is hovered.
+            var helpCloseTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromMilliseconds(400)
+            };
+            helpCloseTimer.Tick += (_, _) =>
+            {
+                helpCloseTimer.Stop();
+                helpPopup.IsOpen = false;
+            };
+            void OpenHelp()
+            {
+                helpCloseTimer.Stop();
+                helpPopup.IsOpen = true;
+            }
+            void ScheduleHelpClose()
+            {
+                helpCloseTimer.Stop();
+                helpCloseTimer.Start();
+            }
+
+            helpRow.MouseEnter += (_, _) => OpenHelp();
+            helpRow.MouseLeave += (_, _) => ScheduleHelpClose();
+            helpShell.MouseEnter += (_, _) => helpCloseTimer.Stop();
+            helpShell.MouseLeave += (_, _) => ScheduleHelpClose();
+            // Keyboard and touch still open it explicitly.
+            helpRow.Click += (_, _) => OpenHelp();
             helpItems.PreviewKeyDown += (_, args) =>
             {
                 if (args.Key is not (Key.Left or Key.Escape)) return;
