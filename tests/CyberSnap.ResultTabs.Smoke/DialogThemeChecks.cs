@@ -29,6 +29,7 @@ internal static partial class Program
                 WalkAndRender(CreateConfirmDialog(), $"confirm dialog ({mode})", renderDirectory, $"confirm-{mode}.png");
                 WalkAndRender(CreatePdfExportDialog(), $"PDF export dialog ({mode})", renderDirectory, $"pdf-export-{mode}.png");
                 WalkAndRender(CreateUpdateNotice(), $"update notice ({mode})", renderDirectory, $"update-notice-{mode}.png");
+                WalkAndRender(CreatePinSourceWindow(), $"pin source window ({mode})", renderDirectory, $"pin-source-{mode}.png");
             }
         }
         finally
@@ -51,6 +52,14 @@ internal static partial class Program
             window.Close();
             Pump();
         }
+    }
+
+    private static Window CreatePinSourceWindow()
+    {
+        var window = new PinSourceWindow();
+        window.Show();
+        Pump();
+        return window;
     }
 
     private static Window CreateUpdateNotice()
