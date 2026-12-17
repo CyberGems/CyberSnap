@@ -1111,6 +1111,7 @@ public partial class SettingsWindow
             SearchResultsPanel.Visibility = Visibility.Visible;
 
             PageTitleText.Text = LocalizationService.Translate("Search Results");
+            PageSubtitleText.Visibility = Visibility.Collapsed;
             UpdateSettingsSearchChrome();
         }
         else
@@ -1130,6 +1131,8 @@ public partial class SettingsWindow
             SearchResultsPanel.Visibility = Visibility.Collapsed;
 
             PageTitleText.Text = LocalizationService.Translate(GetSelectedSettingsPageTitle());
+            PageSubtitleText.Text = LocalizationService.Translate(GetSelectedSettingsPageDescription());
+            PageSubtitleText.Visibility = Visibility.Visible;
             UpdateSettingsSearchChrome();
 
             if (ToolsTab.IsChecked == true)
@@ -1177,6 +1180,22 @@ public partial class SettingsWindow
         if (UploadsTab.IsChecked == true) return "Uploads";
         if (BackupDataTab.IsChecked == true) return "Backup & Data";
         return "General";
+    }
+
+    private string GetSelectedSettingsPageDescription()
+    {
+        if (ToastTab.IsChecked == true) return "Placement and on-screen time for notifications.";
+        if (SoundsTab.IsChecked == true) return "Sound effects for captures, errors, and actions.";
+        if (CaptureTab.IsChecked == true) return "Selection, capture behavior, image output, and scrolling capture.";
+        if (WidgetTab.IsChecked == true) return "Position, size, and behavior of the floating widget.";
+        if (EditorTab.IsChecked == true) return "Annotation appearance, performance, export, and dialogs.";
+        if (RecordingTab.IsChecked == true) return "Recording format, audio, and GIF options.";
+        if (ToolsTab.IsChecked == true) return "OCR, color picker, QR codes, ruler, zoom, and pin.";
+        if (HotkeysTab.IsChecked == true) return "Global shortcuts and annotation shortcuts.";
+        if (HistoryTab.IsChecked == true) return "Storage, retention, interaction, and search.";
+        if (UploadsTab.IsChecked == true) return "Share defaults and upload destinations.";
+        if (BackupDataTab.IsChecked == true) return "Automatic and manual backups, storage, and recovery.";
+        return "Language, theme, saving options, and system behavior.";
     }
 
     private void EditorFitCheck_Changed(object sender, RoutedEventArgs e)
