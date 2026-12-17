@@ -1,4 +1,4 @@
-<Window x:Class="CyberSnap.UI.QrResultWindow"
+﻿<Window x:Class="CyberSnap.UI.QrResultWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:CyberSnap.UI"
@@ -124,7 +124,7 @@
                                RenderOptions.BitmapScalingMode="HighQuality"/>
                         <TextBlock x:Name="PreviewUnavailableText"
                                    Text="Source preview unavailable"
-                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                   Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                                    FontSize="11"
                                    TextWrapping="Wrap"
                                    TextAlignment="Center"

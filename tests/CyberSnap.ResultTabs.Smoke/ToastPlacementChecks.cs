@@ -109,7 +109,7 @@ internal static partial class Program
     /// tray menu and the update notice paint on their own surfaces. A bright
     /// colour tuned only for the dark shell fails here instead of shipping.
     /// </summary>
-    private static void CheckThemeInkContrast(SettingsService settings, string? renderDirectory)
+    private static void CheckThemeInkContrast(SettingsService settings, string temp, string? renderDirectory)
     {
         try
         {
@@ -134,7 +134,7 @@ internal static partial class Program
         }
 
         CheckToastBadgePixelContrast(renderDirectory);
-        CheckDialogThemeContrast(settings, renderDirectory);
+        CheckDialogThemeContrast(settings, temp, renderDirectory);
     }
 
     /// <summary>
