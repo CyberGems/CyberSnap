@@ -389,7 +389,7 @@
             <Setter Property="MinWidth" Value="0"/>
             <Setter Property="Padding" Value="8,3"/>
             <Setter Property="FontSize" Value="12.5"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeAccentButtonForegroundBrush}"/>
             <Setter Property="Background" Value="{DynamicResource ThemeAccentSubtleBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>

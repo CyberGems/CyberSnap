@@ -14,7 +14,7 @@ internal static partial class Program
     /// painted on (composited through transparent layers). Disabled controls are
     /// skipped: WCAG exempts them, and their dimmed ink is intentional.
     /// </summary>
-    private static void CheckDialogThemeContrast(string? renderDirectory)
+    private static void CheckDialogThemeContrast(SettingsService settings, string? renderDirectory)
     {
         try
         {
@@ -30,6 +30,10 @@ internal static partial class Program
                 WalkAndRender(CreatePdfExportDialog(), $"PDF export dialog ({mode})", renderDirectory, $"pdf-export-{mode}.png");
                 WalkAndRender(CreateUpdateNotice(), $"update notice ({mode})", renderDirectory, $"update-notice-{mode}.png");
                 WalkAndRender(CreatePinSourceWindow(), $"pin source window ({mode})", renderDirectory, $"pin-source-{mode}.png");
+                WalkAndRender(OcrResultWindow.ShowResult("E2E sample OCR text", settings),
+                    $"OCR result window ({mode})", renderDirectory, $"ocr-result-{mode}.png");
+                WalkAndRender(QrResultWindow.ShowResult("https://cybergems.example", ZXing.BarcodeFormat.QR_CODE, settings),
+                    $"QR result window ({mode})", renderDirectory, $"qr-result-{mode}.png");
             }
         }
         finally
