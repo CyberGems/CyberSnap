@@ -354,6 +354,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} theme ink contrast checks.");
                 return 0;
             }
+            if (args.Contains("--icons-only"))
+            {
+                CheckWindowIconSizes();
+                Console.WriteLine($"PASS: {_checks} window icon size checks.");
+                return 0;
+            }
             if (args.Contains("--backups-only"))
             {
                 CheckAutomaticBackups(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
