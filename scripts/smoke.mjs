@@ -236,6 +236,10 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // clear WCAG contrast there.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--theme-contrast-only'], { stdio: 'inherit' });
 
+// Every window icon keeps a native frame for each display scale, so the tray
+// icon is never scaled up from a smaller size.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--icons-only'], { stdio: 'inherit' });
+
 // Keyboard Everywhere pilot: default hotkey scope rules, preview Escape/P
 // keys, and editor F6/Escape tool handling in-process (no tray or OS input).
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--keyboard-only'], { stdio: 'inherit' });
