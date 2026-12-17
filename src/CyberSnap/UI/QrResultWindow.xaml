@@ -1,12 +1,12 @@
-﻿<Window x:Class="CyberSnap.UI.QrResultWindow"
+<Window x:Class="CyberSnap.UI.QrResultWindow"
         xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:ui="clr-namespace:CyberSnap.UI"
         xmlns:controls="clr-namespace:CyberSnap.UI.Controls"
         xmlns:Services="clr-namespace:CyberSnap.Services"
         Title="CyberSnap · QR &amp; Barcode Scanner"
-        Height="440" Width="560"
-        MinHeight="340" MinWidth="420"
+        Height="400" Width="520"
+        MinHeight="320" MinWidth="400"
         ResizeMode="CanResize"
         WindowStartupLocation="CenterScreen"
         Background="Transparent"
@@ -251,8 +251,8 @@
                                 Background="{DynamicResource ThemeTabHoverBrush}"
                                 BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                 BorderThickness="1"
-                                MinHeight="38" MinWidth="104"
-                                Padding="16,8">
+                                MinHeight="32" MinWidth="104"
+                                Padding="12,6">
                             <StackPanel Orientation="Horizontal">
                                 <Path Data="{StaticResource CopyIconGeometry}"
                                       Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
@@ -271,7 +271,7 @@
                         <Button x:Name="CopyButton"
                                 Click="CopyButton_Click"
                                 IsDefault="True"
-                                MinHeight="38" MinWidth="132" Padding="16,8"
+                                MinHeight="32" MinWidth="132" Padding="12,6"
                                 Style="{StaticResource CyberSnapAccentButton}">
                             <StackPanel Orientation="Horizontal">
                                 <Path x:Name="CopyButtonIcon"
