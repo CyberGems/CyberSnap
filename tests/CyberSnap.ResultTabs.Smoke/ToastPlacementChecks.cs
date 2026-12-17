@@ -109,7 +109,7 @@ internal static partial class Program
     /// tray menu and the update notice paint on their own surfaces. A bright
     /// colour tuned only for the dark shell fails here instead of shipping.
     /// </summary>
-    private static void CheckThemeInkContrast()
+    private static void CheckThemeInkContrast(string? renderDirectory)
     {
         try
         {
@@ -133,8 +133,8 @@ internal static partial class Program
             Theme.SetMode(AppThemeMode.Dark);
         }
 
-        CheckToastBadgePixelContrast();
-        CheckDialogThemeContrast();
+        CheckToastBadgePixelContrast(renderDirectory);
+        CheckDialogThemeContrast(renderDirectory);
     }
 
     /// <summary>
@@ -144,7 +144,7 @@ internal static partial class Program
     /// which this harness cannot see, but the toast's own surface is measured
     /// for real, and that is where the light-theme regression lived.
     /// </summary>
-    private static void CheckToastBadgePixelContrast()
+    private static void CheckToastBadgePixelContrast(string? renderDirectory)
     {
         var specType = typeof(ToastWindow).Assembly.GetType("CyberSnap.UI.ToastSpec")!;
         var inlinePreview = specType.GetMethod("InlinePreview", BindingFlags.Public | BindingFlags.Static)!;
@@ -182,6 +182,7 @@ internal static partial class Program
                     var surface = Composite(((SolidColorBrush)host.Background).Color, shell);
                     var ratio = MinimumGlyphContrast((BitmapSource)image.Source, surface);
                     Assert(ratio >= 3.0, $"achievement badge glyph contrast is {ratio:F2}:1 in the {mode} theme");
+                    Render(root, renderDirectory, $"toast-achievement-{mode}.png");
                 }
                 finally
                 {

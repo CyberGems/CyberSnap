@@ -80,7 +80,7 @@
                                            TextTrimming="CharacterEllipsis"/>
                             </Border>
                             <TextBlock Text="→" FontSize="11" Margin="6,0" VerticalAlignment="Center"
-                                       Foreground="{DynamicResource ThemeMutedBrush}" AutomationProperties.Name=""/>
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" AutomationProperties.Name=""/>
                             <Border x:Name="LatestBadge" Padding="6,2" CornerRadius="4" BorderThickness="1"
                                     Background="{DynamicResource ThemeAccentSubtleBrush}"
                                     BorderBrush="{DynamicResource ThemeAccentBrush}">
