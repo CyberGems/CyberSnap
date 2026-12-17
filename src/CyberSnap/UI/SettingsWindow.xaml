@@ -1319,8 +1319,13 @@
 
             <!-- Content area -->
             <Grid Grid.Column="1">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
                 <!-- Sticky page title, aligned with the content cards below. -->
                 <Border x:Name="SettingsContentHeader"
+                        Grid.Row="0"
                         VerticalAlignment="Top"
                         Background="{DynamicResource ThemePanelBackgroundBrush}"
                         Padding="18,8,34,12"
@@ -1348,7 +1353,7 @@
 
 
             <!-- Hotkeys (unified hotkeys + reset toolbar) -->
-            <ScrollViewer x:Name="HotkeysPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="HotkeysPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <CheckBox x:Name="ShowToolNumberBadgesCheck" Visibility="Collapsed"
                               Checked="ShowToolNumberBadgesCheck_Changed" Unchecked="ShowToolNumberBadgesCheck_Changed"/>
@@ -1478,7 +1483,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="CapturePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="CapturePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <!-- Hidden legacy controls kept for code references / persistence / search -->
                     <ComboBox x:Name="ToastPreviewClickActionCombo" Visibility="Collapsed">
@@ -2120,7 +2125,7 @@
             </ScrollViewer>
 
             <!-- Recording: Video & GIF -->
-            <ScrollViewer x:Name="RecordingPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="18,56,18,18">
+            <ScrollViewer x:Name="RecordingPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Video recording (MP4)" Style="{StaticResource SectionLabel}"
                                Services:LocalizationService.SourceText="Video recording (MP4)"/>
@@ -2387,7 +2392,7 @@
             </ScrollViewer>
 
             <!-- Standalone tools: focused subpages sharing shortcut and result preferences. -->
-            <ScrollViewer x:Name="ToolsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="ToolsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <WrapPanel x:Name="ToolsTabStrip" Margin="0,0,0,8">
                         <RadioButton x:Name="ToolOcrTab" Tag="ocr" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
@@ -3022,7 +3027,7 @@
             <!-- About panel placeholder - content is below -->
 
             <!-- Search Results Panel -->
-            <ScrollViewer x:Name="SearchResultsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="SearchResultsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel x:Name="SearchResultsStack">
                     <TextBlock Text="Edit matched settings directly. Changes are saved automatically." 
                                Style="{StaticResource SettingDescription}" 
@@ -3037,7 +3042,7 @@
             <!-- We need to close and reopen for the General section -->
             <!-- H-scroll Disabled so rows measure against a finite width (Auto would measure
                  infinitely and let fixed ThemeCards overflow under high UiScale LayoutTransform). -->
-            <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Interface" Style="{StaticResource SectionLabel}"/>
                     <Border Style="{StaticResource Card}">
@@ -3544,7 +3549,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="SoundsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="SoundsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Sounds" Style="{StaticResource SectionLabel}"/>
                     <Border Style="{StaticResource Card}">
@@ -3587,7 +3592,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="WidgetPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="WidgetPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Floating Widget" Style="{StaticResource SectionLabel}"/>
                     <Border Style="{StaticResource Card}">
@@ -3780,7 +3785,7 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="ToastPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="ToastPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <!-- 1) Visibility: master + which notification families can appear -->
                     <TextBlock Services:LocalizationService.SourceText="Visibility" Style="{StaticResource SectionLabel}"/>
@@ -4202,7 +4207,7 @@
             </ScrollViewer>
 
             <!-- Editor -->
-            <ScrollViewer x:Name="EditorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Padding="18,56,18,18">
+            <ScrollViewer x:Name="EditorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Appearance" Style="{StaticResource SectionLabel}"/>
                     <Border Style="{StaticResource Card}">
@@ -4540,7 +4545,7 @@
             </ScrollViewer>
 
             <!-- Gallery -->
-            <ScrollViewer x:Name="HistoryPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="HistoryPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Storage &amp; Retention" Style="{StaticResource SectionLabel}"/>
                     <Border Style="{StaticResource Card}">
@@ -4778,7 +4783,7 @@
             </ScrollViewer>
 
             <!-- Uploads / Share -->
-            <ScrollViewer x:Name="UploadsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="UploadsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <WrapPanel x:Name="UploadSubTabStrip" Margin="0,0,0,8">
                             <RadioButton x:Name="UploadSubTabGeneral" Content="General" Tag="general"
@@ -5764,7 +5769,7 @@
             </ScrollViewer>
 
             <!-- Backup & Data -->
-            <ScrollViewer x:Name="BackupDataPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Padding="18,56,18,18">
+            <ScrollViewer x:Name="BackupDataPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Automatic backups" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Automatic backups"/>
                     <Border x:Name="AutomaticBackupsCard" Style="{StaticResource Card}" Grid.IsSharedSizeScope="True">
