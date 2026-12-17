@@ -370,8 +370,8 @@
                                 <TextBlock x:Name="AboutUpdateIcon" Text="&#xE896;" Style="{StaticResource SettingIconGlyph}"/>
                             </Border>
                             <StackPanel Grid.Column="1" Margin="0,3,12,0">
-                                <TextBlock x:Name="AboutUpdateTitle" Text="Check for updates" Style="{StaticResource SettingTitle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for updates"/>
-                                <TextBlock x:Name="AboutUpdateDesc" Text="Check for the latest version" Style="{StaticResource SettingDescription}" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for the latest version"/>
+                                <TextBlock x:Name="AboutUpdateTitle" Text="Check for updates" Style="{StaticResource SettingTitle}" FontSize="13.5" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for updates"/>
+                                <TextBlock x:Name="AboutUpdateDesc" Text="Check for the latest version" FontSize="13" Margin="0,3,0,0" TextWrapping="Wrap" Foreground="{DynamicResource ThemeTextPrimaryBrush}" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for the latest version"/>
                             </StackPanel>
                             <Button x:Name="UpdateBtn" Grid.Column="2" Content="Check Now" MinWidth="96" Height="32" MinHeight="32"
                                     Services:LocalizationService.SourceContent="Check Now"
