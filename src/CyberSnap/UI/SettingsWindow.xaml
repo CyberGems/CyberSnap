@@ -1358,6 +1358,7 @@
                     <CheckBox x:Name="ShowToolNumberBadgesCheck" Visibility="Collapsed"
                               Checked="ShowToolNumberBadgesCheck_Changed" Unchecked="ShowToolNumberBadgesCheck_Changed"/>
                     <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Hotkeys"/>
+                    <TextBlock Text="Global and in-app keyboard shortcuts." Services:LocalizationService.SourceText="Global and in-app keyboard shortcuts." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <Grid Style="{StaticResource SettingRow}">
                             <Grid.ColumnDefinitions>
@@ -1497,6 +1498,7 @@
 
                     <TextBlock Services:LocalizationService.SourceText="After capture"
                                Text="After capture" Style="{StaticResource SectionLabel}"/>
+                               <TextBlock Text="What happens right after a capture is taken." Services:LocalizationService.SourceText="What happens right after a capture is taken." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}" Margin="0,0,0,10">
@@ -1565,6 +1567,7 @@
                     </Border>
 
                     <TextBlock Text="Selection" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Selection"/>
+                    <TextBlock Text="How the capture area is chosen." Services:LocalizationService.SourceText="How the capture area is chosen." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                     <Grid Style="{StaticResource SettingRow}">
@@ -1790,6 +1793,7 @@
 
 
                     <TextBlock Text="Capture behavior" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="Delays, cursor, and options while capturing." Services:LocalizationService.SourceText="Delays, cursor, and options while capturing." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -1949,6 +1953,7 @@
 
                     <TextBlock Text="Image output" Style="{StaticResource SectionLabel}" Margin="4,18,0,9"
                                Services:LocalizationService.SourceText="Image output"/>
+                    <TextBlock Text="Format and quality of saved images." Services:LocalizationService.SourceText="Format and quality of saved images." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
 
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
@@ -2085,6 +2090,7 @@
                     </Border>
 
                     <TextBlock Text="Scrolling capture" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="Options for capturing long, scrolling content." Services:LocalizationService.SourceText="Options for capturing long, scrolling content." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -2129,6 +2135,7 @@
                 <StackPanel>
                     <TextBlock Text="Video recording (MP4)" Style="{StaticResource SectionLabel}"
                                Services:LocalizationService.SourceText="Video recording (MP4)"/>
+                    <TextBlock Text="Format, quality, and audio for video captures." Services:LocalizationService.SourceText="Format, quality, and audio for video captures." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="VideoOnlySettings" Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -2306,6 +2313,7 @@
 
                     <TextBlock Text="GIF recording" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"
                                Services:LocalizationService.SourceText="GIF recording"/>
+                    <TextBlock Text="Frame rate and quality for GIF captures." Services:LocalizationService.SourceText="Frame rate and quality for GIF captures." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -2463,6 +2471,7 @@
                     </Border>
                     <StackPanel x:Name="OcrToolPanel">
                         <TextBlock Text="Recognition" Style="{StaticResource SectionLabel}" Margin="4,0,0,9"/>
+                        <TextBlock Text="Text recognition and what happens with the result." Services:LocalizationService.SourceText="Text recognition and what happens with the result." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                             <Grid x:Name="AutoCopyOcrRow" Style="{StaticResource SettingRow}">
@@ -2541,6 +2550,7 @@
                                     Margin="4,8,0,0"/>
 
                         <TextBlock Text="Translation" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Translation" Margin="4,16,0,9"/>
+                        <TextBlock Text="Translate recognized text and choose the target language." Services:LocalizationService.SourceText="Translate recognized text and choose the target language." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <Grid HorizontalAlignment="Stretch">
                                 <Grid.RowDefinitions>
@@ -2714,6 +2724,7 @@
                     </StackPanel>
                     <StackPanel x:Name="PickerToolPanel" Visibility="Collapsed">
                         <TextBlock Text="Color output" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Color output"/>
+                        <TextBlock Text="Color format copied from the picker." Services:LocalizationService.SourceText="Color format copied from the picker." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <Grid x:Name="AutoCopyColorRow" Style="{StaticResource SettingRow}">
@@ -2798,6 +2809,7 @@
                     </StackPanel>
                     <StackPanel x:Name="QrToolPanel" Visibility="Collapsed">
                         <TextBlock Text="Scan results" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Scan results"/>
+                        <TextBlock Text="What is shown after a QR or barcode scan." Services:LocalizationService.SourceText="What is shown after a QR or barcode scan." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <Grid x:Name="AutoCopyScanRow" Style="{StaticResource SettingRow}">
@@ -2844,6 +2856,7 @@
                     </StackPanel>
                     <StackPanel x:Name="RulerToolPanel" Visibility="Collapsed">
                         <TextBlock Services:LocalizationService.SourceText="Behavior" Text="Behavior" Style="{StaticResource SectionLabel}"/>
+                        <TextBlock Text="How this tool behaves while you use it." Services:LocalizationService.SourceText="How this tool behaves while you use it." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <!-- Capture all screens -->
@@ -2932,6 +2945,7 @@
                     </StackPanel>
                     <StackPanel x:Name="ZoomToolPanel" Visibility="Collapsed">
                         <TextBlock Text="Magnification" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Magnification"/>
+                        <TextBlock Text="Zoom level and lens behavior." Services:LocalizationService.SourceText="Zoom level and lens behavior." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                         <Border Style="{StaticResource Card}">
                             <StackPanel>
                                 <Grid Style="{StaticResource SettingRow}">
@@ -2997,6 +3011,7 @@
                     <TextBlock x:Name="ToolsPreferenceStatusText" Style="{StaticResource SettingsStatusText}" Visibility="Collapsed"
                                AutomationProperties.Name="Tool preference status" AutomationProperties.LiveSetting="Polite" Margin="0,0,0,10"/>
                     <TextBlock x:Name="ToolHistoryLabel" Text="Tool history" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Tool history"/>
+                    <TextBlock Text="Keep recent tool results for reuse." Services:LocalizationService.SourceText="Keep recent tool results for reuse." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="ToolHistoryCard" Style="{StaticResource Card}">
                         <StackPanel>
                         <Grid x:Name="ToolHistoryRow" Style="{StaticResource SettingRow}">
@@ -3045,6 +3060,7 @@
             <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Interface" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Language, theme, and accent color." Services:LocalizationService.SourceText="Language, theme, and accent color." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Interface Language -->
@@ -3251,6 +3267,7 @@
 
                     <TextBlock Text="Saving" Style="{StaticResource SectionLabel}" Margin="4,18,0,9"
                                Services:LocalizationService.SourceText="Saving"/>
+                    <TextBlock Text="Where and how captures are saved." Services:LocalizationService.SourceText="Where and how captures are saved." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
 
                     <Border x:Name="SavingSettingsCard" Style="{StaticResource Card}">
                         <StackPanel>
@@ -3407,6 +3424,7 @@
                     </Border>
 
                     <TextBlock Text="System" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Startup, tray, and background behavior." Services:LocalizationService.SourceText="Startup, tray, and background behavior." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -3552,6 +3570,7 @@
             <ScrollViewer x:Name="SoundsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Sounds" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Sound effects and their volume." Services:LocalizationService.SourceText="Sound effects and their volume." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <Grid Style="{StaticResource SettingRow}">
                             <Grid.ColumnDefinitions>
@@ -3595,6 +3614,7 @@
             <ScrollViewer x:Name="WidgetPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Floating Widget" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Edge widget visibility, position, and behavior." Services:LocalizationService.SourceText="Edge widget visibility, position, and behavior." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Show Widget CheckBox -->
@@ -3789,6 +3809,7 @@
                 <StackPanel>
                     <!-- 1) Visibility: master + which notification families can appear -->
                     <TextBlock Services:LocalizationService.SourceText="Visibility" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Which notifications are shown." Services:LocalizationService.SourceText="Which notifications are shown." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -3906,6 +3927,7 @@
                     <!-- 2) Placement: where on screen + which monitor + test -->
                     <StackPanel x:Name="NotificationsPlacementSection">
                     <TextBlock Services:LocalizationService.SourceText="Placement" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="Where notifications appear on screen." Services:LocalizationService.SourceText="Where notifications appear on screen." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4034,6 +4056,7 @@
                     <!-- 3) Timing: how long things stay, fade, auto-pin -->
                     <StackPanel x:Name="NotificationsTimingSection">
                     <TextBlock Services:LocalizationService.SourceText="On-screen time" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="How long notifications stay visible." Services:LocalizationService.SourceText="How long notifications stay visible." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Legacy capture-preview toast duration (ToastDurationSeconds / PreviewBitmap).
@@ -4210,6 +4233,7 @@
             <ScrollViewer x:Name="EditorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Appearance" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="How the editor displays the image." Services:LocalizationService.SourceText="How the editor displays the image." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Auto-fit on open -->
@@ -4455,6 +4479,7 @@
                     </Border>
 
                     <TextBlock Text="Performance" Style="{StaticResource SectionLabel}" Margin="0,24,0,8"/>
+                    <TextBlock Text="Undo history and memory limits." Services:LocalizationService.SourceText="Undo history and memory limits." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Undo limit -->
@@ -4489,6 +4514,7 @@
                     </Border>
 
                     <TextBlock Text="Export" Style="{StaticResource SectionLabel}" Margin="0,24,0,8"/>
+                    <TextBlock Text="Default format and quality when exporting." Services:LocalizationService.SourceText="Default format and quality when exporting." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4518,6 +4544,7 @@
                     </Border>
 
                     <TextBlock Text="Dialogs" Style="{StaticResource SectionLabel}" Margin="0,24,0,8"/>
+                    <TextBlock Text="Manage dialogs that were dismissed." Services:LocalizationService.SourceText="Manage dialogs that were dismissed." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4548,6 +4575,7 @@
             <ScrollViewer x:Name="HistoryPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Storage &amp; Retention" Style="{StaticResource SectionLabel}"/>
+                    <TextBlock Text="Where captures are stored and for how long." Services:LocalizationService.SourceText="Where captures are stored and for how long." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4673,6 +4701,7 @@
                     </Border>
 
                     <TextBlock Text="Interaction" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="Clicks, previews, and thumbnail behavior." Services:LocalizationService.SourceText="Clicks, previews, and thumbnail behavior." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4711,6 +4740,7 @@
                     </Border>
 
                     <TextBlock Text="Search" Style="{StaticResource SectionLabel}" Margin="4,16,0,9"/>
+                    <TextBlock Text="Search bar and filtering options." Services:LocalizationService.SourceText="Search bar and filtering options." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="GeneralImageSearchSettingsCard" Style="{StaticResource Card}">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -4821,6 +4851,7 @@
                     <StackPanel x:Name="UploadSectionGeneral">
                     <TextBlock Text="Share defaults" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"
                                Services:LocalizationService.SourceText="Share defaults"/>
+                    <TextBlock Text="Default destination used when sharing." Services:LocalizationService.SourceText="Default destination used when sharing." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource UploadCard}">
                         <StackPanel>
                             <Grid Style="{StaticResource UploadSettingRow}">
@@ -5772,6 +5803,7 @@
             <ScrollViewer x:Name="BackupDataPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
                 <StackPanel>
                     <TextBlock Text="Automatic backups" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Automatic backups"/>
+                    <TextBlock Text="Schedule and retention of automatic backups." Services:LocalizationService.SourceText="Schedule and retention of automatic backups." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="AutomaticBackupsCard" Style="{StaticResource Card}" Grid.IsSharedSizeScope="True">
                         <StackPanel>
                             <Grid Style="{StaticResource SettingRow}">
@@ -5875,6 +5907,7 @@
                         </StackPanel>
                     </Border>
                     <TextBlock x:Name="ManualBackupTitle" Text="Manual backup" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Manual backup"/>
+                    <TextBlock Text="Create or restore a backup by hand." Services:LocalizationService.SourceText="Create or restore a backup by hand." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="ManualBackupCard" Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Export settings -->
@@ -5930,6 +5963,7 @@
                     </Border>
                     <TextBlock Text="Data &amp; Storage" Style="{StaticResource SectionLabel}"
                                Services:LocalizationService.SourceText="Data &amp; Storage"/>
+                    <TextBlock Text="Size and location of the data CyberSnap keeps." Services:LocalizationService.SourceText="Size and location of the data CyberSnap keeps." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
                             <!-- Open data folder -->
