@@ -513,7 +513,7 @@ public partial class AboutWindow : Window
 
     private void ResetFooterVisuals()
     {
-        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ThemeMutedBrush");
+        AboutFooterCopyright.SetResourceReference(System.Windows.Controls.Control.ForegroundProperty, "ThemeTextSecondaryBrush");
         AboutFooterWebsiteBtn.Background = System.Windows.Media.Brushes.Transparent;
         AboutFooterGithubBtn.Background = System.Windows.Media.Brushes.Transparent;
         AboutFooterIssuesBtn.Background = System.Windows.Media.Brushes.Transparent;

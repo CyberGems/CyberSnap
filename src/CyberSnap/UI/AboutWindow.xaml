@@ -5,8 +5,8 @@
         xmlns:sys="clr-namespace:System;assembly=mscorlib"
         xmlns:Services="clr-namespace:CyberSnap.Services"
         Title="CyberSnap · About"
-        Height="680" Width="740"
-        MinHeight="480" MinWidth="600"
+        Width="740" SizeToContent="Height" MaxHeight="820"
+        MinHeight="420" MinWidth="600"
         ResizeMode="CanResize"
         WindowStartupLocation="Manual"
         Background="Transparent"
@@ -198,9 +198,9 @@
 
         <!-- CheckBoxes here use the global pill toggle from App.xaml. -->
         <Style x:Key="SuiteAppButton" TargetType="Button">
-            <Setter Property="Width" Value="48"/>
-            <Setter Property="Height" Value="48"/>
-            <Setter Property="Margin" Value="5,0"/>
+            <Setter Property="Width" Value="40"/>
+            <Setter Property="Height" Value="40"/>
+            <Setter Property="Margin" Value="4,0"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Background" Value="Transparent"/>
@@ -278,7 +278,7 @@
             <Setter Property="FontSize" Value="10"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeMutedBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
             <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
@@ -315,41 +315,41 @@
                                   CloseRequested="TitleBar_CloseRequested"/>
 
         <ScrollViewer x:Name="AboutScrollViewer" Grid.Row="1" VerticalScrollBarVisibility="Auto"
-                      HorizontalScrollBarVisibility="Disabled" Padding="18,12,18,18">
+                      HorizontalScrollBarVisibility="Disabled" Padding="14,10,14,12">
             <StackPanel>
-                <Border x:Name="AboutIntroCard" Margin="0,4,0,18"
+                <Border x:Name="AboutIntroCard" Margin="0,2,0,12"
                         Background="{DynamicResource ThemeCardBrush}"
                         BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                        BorderThickness="1" CornerRadius="12" Padding="18,16">
+                        BorderThickness="1" CornerRadius="10" Padding="14,12">
                     <StackPanel>
                         <Grid>
                             <Grid.ColumnDefinitions>
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Image x:Name="AboutLogoImage" Width="56" Height="56" Stretch="Uniform"
+                            <Image x:Name="AboutLogoImage" Width="44" Height="44" Stretch="Uniform"
                                    VerticalAlignment="Center"
                                    Source="pack://application:,,,/Assets/CyberSnap_square.png"
                                    RenderOptions.BitmapScalingMode="HighQuality"/>
-                            <WrapPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                <TextBlock FontSize="28" FontWeight="Bold" FontFamily="Segoe UI Variable Display" VerticalAlignment="Center">
+                            <WrapPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
+                                <TextBlock FontSize="23" FontWeight="Bold" FontFamily="Segoe UI Variable Display" VerticalAlignment="Center">
                                     <Run Text="Cyber" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/><Run Text="Snap" Foreground="#6ACBDC"/>
                                 </TextBlock>
-                                <Border Margin="12,0,0,0" Padding="8,3" CornerRadius="8" VerticalAlignment="Center"
+                                <Border Margin="10,0,0,0" Padding="7,2" CornerRadius="7" VerticalAlignment="Center"
                                         Background="{DynamicResource ThemeTabHoverBrush}"
                                         BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1">
-                                    <TextBlock x:Name="AboutVersionText" FontSize="12.5" FontWeight="SemiBold"
+                                    <TextBlock x:Name="AboutVersionText" FontSize="11.5" FontWeight="SemiBold"
                                                Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                                 </Border>
                             </WrapPanel>
                         </Grid>
                         <TextBlock x:Name="AboutDescriptionText"
-                                       Margin="0,12,0,0"
-                                       FontSize="13"
+                                       Margin="0,8,0,0"
+                                       FontSize="12"
                                        FontFamily="Segoe UI Variable Text"
                                        Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                                        Opacity="0.78"
-                                       LineHeight="20"
+                                       LineHeight="17"
                                        LineStackingStrategy="BlockLineHeight"
                                        TextWrapping="Wrap"
                                        TextOptions.TextFormattingMode="Display"
@@ -357,7 +357,7 @@
                     </StackPanel>
                 </Border>
 
-                <TextBlock x:Name="AboutUpdatesSectionLabel" Text="Updates &amp; Maintenance" Style="{StaticResource SectionLabel}" Margin="0,0,0,6" Services:LocalizationService.SourceText="Updates &amp; Maintenance"/>
+                <TextBlock x:Name="AboutUpdatesSectionLabel" Text="Updates &amp; Maintenance" Style="{StaticResource SectionLabel}" Margin="0,0,0,4" Services:LocalizationService.SourceText="Updates &amp; Maintenance"/>
                 <Border x:Name="AboutUpdatesCard" Style="{StaticResource Card}">
                     <StackPanel>
                         <Grid x:Name="UpdateHeader">
@@ -373,7 +373,7 @@
                                 <TextBlock x:Name="AboutUpdateTitle" Text="Check for updates" Style="{StaticResource SettingTitle}" TextWrapping="Wrap" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for updates"/>
                                 <TextBlock x:Name="AboutUpdateDesc" Text="Check for the latest version" Style="{StaticResource SettingDescription}" AutomationProperties.LiveSetting="Polite" Services:LocalizationService.SourceText="Check for the latest version"/>
                             </StackPanel>
-                            <Button x:Name="UpdateBtn" Grid.Column="2" Content="Check Now" MinWidth="108" Height="32" MinHeight="32"
+                            <Button x:Name="UpdateBtn" Grid.Column="2" Content="Check Now" MinWidth="96" Height="32" MinHeight="32"
                                     Services:LocalizationService.SourceContent="Check Now"
                                     VerticalAlignment="Center" Click="UpdateCheckButton_Click" Cursor="Hand"
                                     AutomationProperties.Name="Check for Updates"/>
@@ -382,14 +382,14 @@
                     </StackPanel>
                 </Border>
 
-                <StackPanel x:Name="SuiteSection" Margin="0,16,0,0">
-                    <TextBlock x:Name="SuiteSectionLabel" Text="More apps from CyberGems" Style="{StaticResource SectionLabel}" Margin="0,0,0,6"
+                <StackPanel x:Name="SuiteSection" Margin="0,12,0,0">
+                    <TextBlock x:Name="SuiteSectionLabel" Text="More apps from CyberGems" Style="{StaticResource SectionLabel}" Margin="0,0,0,4"
                                Services:LocalizationService.SourceText="More apps from CyberGems"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
                             <StackPanel x:Name="SuiteAppsHost" Orientation="Horizontal" VerticalAlignment="Center"/>
-                            <Button x:Name="SuiteMoreBtn" Content="See more..." Margin="14,0,0,0" MinWidth="96" Height="36"
-                                    Padding="14,0" Cursor="Hand"
+                            <Button x:Name="SuiteMoreBtn" Content="See more..." Margin="12,0,0,0" MinWidth="88" Height="30"
+                                    Padding="12,0" Cursor="Hand"
                                     Services:LocalizationService.SourceContent="See more..."
                                     ToolTip="Visit CyberGems website"
                                     Services:LocalizationService.SourceToolTip="Visit CyberGems website"
@@ -405,8 +405,8 @@
         <Border Grid.Row="2"
                 BorderBrush="{DynamicResource ThemeSeparatorBrush}"
                 BorderThickness="0,1,0,0"
-                Padding="18,10"
-                Background="{DynamicResource ThemeTabHoverBrush}">
+                Padding="14,8"
+                Background="{DynamicResource ThemeCardBrush}">
             <Grid>
                 <Grid.ColumnDefinitions>
                     <ColumnDefinition Width="*"/>
