@@ -14,7 +14,7 @@ internal static partial class Program
     /// painted on (composited through transparent layers). Disabled controls are
     /// skipped: WCAG exempts them, and their dimmed ink is intentional.
     /// </summary>
-    private static void CheckDialogThemeContrast(SettingsService settings, string? renderDirectory)
+    private static void CheckDialogThemeContrast(SettingsService settings, string temp, string? renderDirectory)
     {
         try
         {
@@ -34,6 +34,8 @@ internal static partial class Program
                     $"OCR result window ({mode})", renderDirectory, $"ocr-result-{mode}.png");
                 WalkAndRender(QrResultWindow.ShowResult("https://cybergems.example", ZXing.BarcodeFormat.QR_CODE, settings),
                     $"QR result window ({mode})", renderDirectory, $"qr-result-{mode}.png");
+                WalkAndRender(CreateVideoTrimmer(temp), $"video trimmer ({mode})", renderDirectory, $"video-trimmer-{mode}.png");
+                WalkAndRender(CreateCaptureWidget(settings), $"capture widget ({mode})", renderDirectory, $"capture-widget-{mode}.png");
             }
         }
         finally
@@ -47,6 +49,14 @@ internal static partial class Program
     {
         try
         {
+            // Let fade-in animations finish so opacity is the settled value,
+            // not a frame in the middle of a transition.
+            for (var frame = 0; frame < 12; frame++)
+            {
+                Thread.Sleep(60);
+                Pump();
+            }
+
             // Render first: the capture is also the evidence when the check fails.
             Render(window, renderDirectory, fileName);
             AssertTextContrast(window, context);
@@ -64,6 +74,34 @@ internal static partial class Program
         window.Show();
         Pump();
         return window;
+    }
+
+    private static Window CreateVideoTrimmer(string temp)
+    {
+        var gifPath = System.IO.Path.Combine(temp, "contrast-trimmer.gif");
+        using (var poster = new System.Drawing.Bitmap(120, 80))
+            poster.Save(gifPath, System.Drawing.Imaging.ImageFormat.Gif);
+
+        // Its own settings: animations would leave overlay elements at a
+        // half-faded opacity, which measures the animation, not the design.
+        var settings = new SettingsService(System.IO.Path.Combine(temp, "contrast-trimmer-settings.json"));
+        settings.Settings.InterfaceLanguage = "en";
+        settings.Settings.DisableAnimations = true;
+        settings.Save();
+        settings.FlushPendingWrites();
+
+        var trimmer = new VideoTrimmerWindow(gifPath, settings, posterFrame: null, ephemeral: true);
+        trimmer.Show();
+        Pump();
+        return trimmer;
+    }
+
+    private static Window CreateCaptureWidget(SettingsService settings)
+    {
+        var widget = new CaptureWidgetWindow(settings) { IsHitTestVisible = false };
+        widget.Show();
+        Pump();
+        return widget;
     }
 
     private static Window CreateUpdateNotice()
@@ -126,16 +164,18 @@ internal static partial class Program
                                           !string.IsNullOrWhiteSpace(text.Text) &&
                                           text.Foreground is SolidColorBrush ink:
                     if (TryGetBoundsInWindow(text, window, out _) &&
-                        EffectiveBackground(text, backdrop) is { } textBackground)
-                        AssertInk(context, text.Text, ink.Color, textBackground);
+                        EffectiveBackground(text, backdrop) is { } textBackground &&
+                        EffectiveOpacity(text) is { } textOpacity)
+                        AssertInk(context, text.Text, ink.Color, textBackground, textOpacity);
                     break;
 
                 case Button button when button.IsVisible && button.IsEnabled &&
                                          button.Content is string label &&
                                          button.Foreground is SolidColorBrush buttonInk:
                     if (TryGetBoundsInWindow(button, window, out _) &&
-                        EffectiveBackground(button, backdrop) is { } buttonBackground)
-                        AssertInk(context, label, buttonInk.Color, buttonBackground);
+                        EffectiveBackground(button, backdrop) is { } buttonBackground &&
+                        EffectiveOpacity(button) is { } buttonOpacity)
+                        AssertInk(context, label, buttonInk.Color, buttonBackground, buttonOpacity);
                     break;
             }
         }
@@ -164,12 +204,33 @@ internal static partial class Program
                bounds.Left < window.ActualWidth && bounds.Top < window.ActualHeight;
     }
 
-    private static void AssertInk(string context, string text, Color ink, Color background)
+    private static void AssertInk(string context, string text, Color ink, Color background, double opacity)
     {
-        var rendered = Composite(ink, background);
+        // Opacity fades the ink toward the background, so it has to be part of
+        // the measurement: a color that passes at full strength can fail at 0.7.
+        var faded = Color.FromArgb((byte)Math.Round(ink.A * opacity), ink.R, ink.G, ink.B);
+        var rendered = Composite(faded, background);
         var ratio = ContrastRatio(rendered, background);
         var label = text.Length > 40 ? text[..40] + "..." : text;
-        Assert(ratio >= 4.5, $"{context}: '{label}' contrast is {ratio:F2}:1 (minimum 4.5:1, ink {ink}, background {background})");
+        Assert(ratio >= 4.5, $"{context}: '{label}' contrast is {ratio:F2}:1 (minimum 4.5:1, ink {ink} at {opacity:F2}, background {background})");
+    }
+
+    /// <summary>
+    /// Opacity an element is painted with, including every ancestor's. Null
+    /// when the element is invisible or its opacity is being animated: a
+    /// half-faded overlay measures the animation, not the design.
+    /// </summary>
+    private static double? EffectiveOpacity(DependencyObject element)
+    {
+        var opacity = 1.0;
+        DependencyObject? current = element;
+        while (current is not null)
+        {
+            if (current is UIElement ui)
+                opacity *= ui.Opacity;
+            current = VisualTreeHelper.GetParent(current);
+        }
+        return opacity < 0.05 ? null : opacity;
     }
 
     private static IEnumerable<DependencyObject> AllVisualDescendants(DependencyObject root)

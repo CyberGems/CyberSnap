@@ -350,7 +350,7 @@ internal static partial class Program
             }
             if (args.Contains("--theme-contrast-only"))
             {
-                CheckThemeInkContrast(settings, args.FirstOrDefault(a => !a.StartsWith("--")));
+                CheckThemeInkContrast(settings, temp, args.FirstOrDefault(a => !a.StartsWith("--")));
                 Console.WriteLine($"PASS: {_checks} theme ink contrast checks.");
                 return 0;
             }

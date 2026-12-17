@@ -44,7 +44,9 @@ public sealed class HotkeyBadge : Border
         VerticalAlignment = VerticalAlignment.Center;
         IsHitTestVisible = false;
         SnapsToDevicePixels = true;
-        Opacity = 0.9;
+        // Full opacity: the badge ink is the secondary text colour, which at 0.9
+        // measured 4.26:1 on the light face, under the 4.5:1 text minimum.
+        Opacity = 1;
         SetResourceReference(BackgroundProperty, "HotkeyBadgeBackgroundBrush");
         SetResourceReference(BorderBrushProperty, "HotkeyBadgeBorderBrush");
         Rebuild();
