@@ -237,10 +237,18 @@ public partial class AboutWindow : Window
     {
         var upToDate = !_checkingForUpdates &&
             _lastUpdateResult is { ErrorKey: null } result && !result.IsUpdateAvailable;
+        var hasError = !_checkingForUpdates && _lastUpdateResult?.ErrorKey is not null;
         AboutUpdateTitle.Text = upToDate
             ? LocalizationService.Translate("CyberSnap is up to date")
             : LocalizationService.Translate("Check for updates");
-        AboutUpdateTitle.FontWeight = upToDate ? FontWeights.SemiBold : FontWeights.Normal;
+        AboutUpdateTitle.FontWeight = FontWeights.SemiBold;
+
+        // The status glyph carries the state, so "up to date" reads at a glance:
+        // a check when current, the download arrow while a release is available,
+        // an error mark when the check failed.
+        AboutUpdateIcon.Text = upToDate ? "\uE73E" : hasError ? "\uE783" : "\uE896";
+        AboutUpdateIcon.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty,
+            upToDate ? "ThemeSuccessBrush" : hasError ? "ThemeDangerBrush" : "ThemeAccentBrush");
         AboutUpdateDesc.Text = _checkingForUpdates
             ? LocalizationService.Translate("Checking for updates...")
             : upToDate
