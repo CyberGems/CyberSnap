@@ -3362,5 +3362,17 @@
   "Hidden tools:": "Ferramentas ocultas:",
   "Restore hidden buttons": "Restaurar botões ocultos",
   "Keep at least one capture button enabled.": "Pelo menos um botão de captura deve permanecer ativo.",
-  "{0} button · Always visible": "Botão {0} · Sempre visível"
+  "{0} button · Always visible": "Botão {0} · Sempre visível",
+  "Language, theme, saving options, and system behavior.": "Idioma, tema, opções de salvamento e comportamento do sistema.",
+  "Selection, capture behavior, image output, and scrolling capture.": "Seleção, comportamento de captura, saída de imagem e captura com rolagem.",
+  "Recording format, audio, and GIF options.": "Formato de gravação, áudio e opções de GIF.",
+  "OCR, color picker, QR codes, ruler, zoom, and pin.": "OCR, seletor de cores, códigos QR, régua, zoom e fixar.",
+  "Placement and on-screen time for notifications.": "Posição e duração dos avisos na tela.",
+  "Sound effects for captures, errors, and actions.": "Efeitos sonoros para capturas, erros e ações.",
+  "Global shortcuts and annotation shortcuts.": "Atalhos globais e atalhos de anotação.",
+  "Position, size, and behavior of the floating widget.": "Posição, tamanho e comportamento do widget flutuante.",
+  "Annotation appearance, performance, export, and dialogs.": "Aparência das anotações, desempenho, exportação e diálogos.",
+  "Storage, retention, interaction, and search.": "Armazenamento, retenção, interação e pesquisa.",
+  "Share defaults and upload destinations.": "Padrões de compartilhamento e destinos de upload.",
+  "Automatic and manual backups, storage, and recovery.": "Backups automáticos e manuais, armazenamento e recuperação."
 }

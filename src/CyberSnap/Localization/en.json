@@ -3362,5 +3362,17 @@
   "Hidden tools:": "Hidden tools:",
   "Restore hidden buttons": "Restore hidden buttons",
   "Keep at least one capture button enabled.": "Keep at least one capture button enabled.",
-  "{0} button · Always visible": "{0} button · Always visible"
+  "{0} button · Always visible": "{0} button · Always visible",
+  "Language, theme, saving options, and system behavior.": "Language, theme, saving options, and system behavior.",
+  "Selection, capture behavior, image output, and scrolling capture.": "Selection, capture behavior, image output, and scrolling capture.",
+  "Recording format, audio, and GIF options.": "Recording format, audio, and GIF options.",
+  "OCR, color picker, QR codes, ruler, zoom, and pin.": "OCR, color picker, QR codes, ruler, zoom, and pin.",
+  "Placement and on-screen time for notifications.": "Placement and on-screen time for notifications.",
+  "Sound effects for captures, errors, and actions.": "Sound effects for captures, errors, and actions.",
+  "Global shortcuts and annotation shortcuts.": "Global shortcuts and annotation shortcuts.",
+  "Position, size, and behavior of the floating widget.": "Position, size, and behavior of the floating widget.",
+  "Annotation appearance, performance, export, and dialogs.": "Annotation appearance, performance, export, and dialogs.",
+  "Storage, retention, interaction, and search.": "Storage, retention, interaction, and search.",
+  "Share defaults and upload destinations.": "Share defaults and upload destinations.",
+  "Automatic and manual backups, storage, and recovery.": "Automatic and manual backups, storage, and recovery."
 }

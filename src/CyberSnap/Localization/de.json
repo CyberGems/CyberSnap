@@ -3362,5 +3362,17 @@
   "Hidden tools:": "Ausgeblendete Werkzeuge:",
   "Restore hidden buttons": "Ausgeblendete Schaltflächen wiederherstellen",
   "Keep at least one capture button enabled.": "Mindestens eine Aufnahmeschaltfläche muss aktiv bleiben.",
-  "{0} button · Always visible": "Schaltfläche {0} · Immer sichtbar"
+  "{0} button · Always visible": "Schaltfläche {0} · Immer sichtbar",
+  "Language, theme, saving options, and system behavior.": "Sprache, Design, Speicheroptionen und Systemverhalten.",
+  "Selection, capture behavior, image output, and scrolling capture.": "Auswahl, Aufnahmeverhalten, Bildausgabe und Scroll-Aufnahme.",
+  "Recording format, audio, and GIF options.": "Aufnahmeformat, Audio und GIF-Optionen.",
+  "OCR, color picker, QR codes, ruler, zoom, and pin.": "OCR, Farbpipette, QR-Codes, Lineal, Zoom und Anheften.",
+  "Placement and on-screen time for notifications.": "Position und Anzeigedauer der Bildschirmhinweise.",
+  "Sound effects for captures, errors, and actions.": "Soundeffekte für Aufnahmen, Fehler und Aktionen.",
+  "Global shortcuts and annotation shortcuts.": "Globale Tastenkürzel und Anmerkungs-Kürzel.",
+  "Position, size, and behavior of the floating widget.": "Position, Größe und Verhalten des schwebenden Widgets.",
+  "Annotation appearance, performance, export, and dialogs.": "Aussehen der Anmerkungen, Leistung, Export und Dialoge.",
+  "Storage, retention, interaction, and search.": "Speicher, Aufbewahrung, Bedienung und Suche.",
+  "Share defaults and upload destinations.": "Teilen-Standardwerte und Upload-Ziele.",
+  "Automatic and manual backups, storage, and recovery.": "Automatische und manuelle Sicherungen, Speicher und Wiederherstellung."
 }
