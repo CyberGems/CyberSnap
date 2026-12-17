@@ -27,27 +27,13 @@ internal static class TrayOverflowText
 
         target.Text = string.Empty;
         target.Inlines.Clear();
-        target.Inlines.Add(new Run(prefix));
+        // The anchor text stays a Run: inside the UI container it sat on the
+        // container's baseline instead of the line's and looked misaligned.
+        target.Inlines.Add(new Run(prefix + anchorText));
 
-        var label = new TextBlock
+        target.Inlines.Add(new InlineUIContainer(CreateIndicator())
         {
-            Text = anchorText,
-            FontFamily = target.FontFamily,
-            FontSize = target.FontSize,
-            Foreground = target.Foreground,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        var noWrapGroup = new StackPanel
-        {
-            Orientation = System.Windows.Controls.Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        noWrapGroup.Children.Add(label);
-        noWrapGroup.Children.Add(CreateIndicator());
-
-        target.Inlines.Add(new InlineUIContainer(noWrapGroup)
-        {
-            BaselineAlignment = BaselineAlignment.Baseline,
+            BaselineAlignment = BaselineAlignment.Center,
         });
         target.Inlines.Add(new Run(after));
     }

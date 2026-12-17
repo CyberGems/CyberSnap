@@ -554,6 +554,9 @@ public partial class TrayContextMenuWindow : Window
             helpItems.Children.Add(HelpAction("Star on GitHub", "star", () => _ = GitHubStarService.StarAsync()));
             helpItems.Children.Add(Divider());
             helpItems.Children.Add(HelpAction("Documentation & Wiki", "question", () => WikiLinks.Open(WikiLinks.HomePage)));
+            helpItems.Children.Add(HelpAction("CyberGems Website...", "home", () => WikiLinks.OpenUrl(WikiLinks.HomepageUrl)));
+            helpItems.Children.Add(HelpAction("Check for Updates...", "redo", () => (System.Windows.Application.Current as App)?.ShowAboutAndCheckForUpdates()));
+            helpItems.Children.Add(HelpAction("Pin icon to taskbar...", "pin", () => (System.Windows.Application.Current as App)?.ShowTrayPinTip()));
             helpItems.Children.Add(HelpAction("About", "info", () => (System.Windows.Application.Current as App)?.ShowAbout()));
             var helpLabel = new TextBlock { Text = T("Help"), VerticalAlignment = VerticalAlignment.Center };
             var helpContent = new DockPanel();

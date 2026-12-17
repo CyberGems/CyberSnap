@@ -1318,6 +1318,13 @@ public partial class CaptureWidgetWindow : Window
                 ((App)System.Windows.Application.Current).ShowAboutAndCheckForUpdates();
             };
 
+            var pinTipItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Pin icon to taskbar..."), iconId: "pin");
+            pinTipItem.Click += (s, ev) =>
+            {
+                CollapseWidget();
+                ((App)System.Windows.Application.Current).ShowTrayPinTip();
+            };
+
             var aboutItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("About CyberSnap"), iconId: "info");
             aboutItem.Click += (s, ev) =>
             {
@@ -1328,6 +1335,7 @@ public partial class CaptureWidgetWindow : Window
             helpSubmenu.DropDownItems.Add(wikiItem);
             helpSubmenu.DropDownItems.Add(homepageItem);
             helpSubmenu.DropDownItems.Add(updatesItem);
+            helpSubmenu.DropDownItems.Add(pinTipItem);
             helpSubmenu.DropDownItems.Add(aboutItem);
         });
         menu.Items.Add(helpSubmenu);

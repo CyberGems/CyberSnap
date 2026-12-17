@@ -284,8 +284,22 @@ public partial class App
     {
         if (_settingsService is null || _settingsService.Settings.HasSeenTrayPinTip || _trayIcon is null)
             return;
-        if (_trayPinTipWindow is { IsVisible: true })
+        ShowTrayPinTip();
+    }
+
+    /// <summary>
+    /// Opens the tray pin tip on demand, from the Help menu of the tray and the
+    /// widget. The one-time tip on startup goes through the same path.
+    /// </summary>
+    internal void ShowTrayPinTip()
+    {
+        if (_settingsService is null || _trayIcon is null)
             return;
+        if (_trayPinTipWindow is { IsVisible: true })
+        {
+            _trayPinTipWindow.Activate();
+            return;
+        }
 
         try
         {
