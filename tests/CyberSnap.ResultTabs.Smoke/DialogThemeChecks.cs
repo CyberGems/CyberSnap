@@ -36,6 +36,7 @@ internal static partial class Program
                     $"QR result window ({mode})", renderDirectory, $"qr-result-{mode}.png");
                 WalkAndRender(CreateVideoTrimmer(temp), $"video trimmer ({mode})", renderDirectory, $"video-trimmer-{mode}.png");
                 WalkAndRender(CreateCaptureWidget(settings), $"capture widget ({mode})", renderDirectory, $"capture-widget-{mode}.png");
+                WalkAndRender(CreateAboutWindow(settings), $"about window ({mode})", renderDirectory, $"about-{mode}.png");
             }
         }
         finally
@@ -94,6 +95,14 @@ internal static partial class Program
         trimmer.Show();
         Pump();
         return trimmer;
+    }
+
+    private static Window CreateAboutWindow(SettingsService settings)
+    {
+        var window = new AboutWindow(settings);
+        window.Show();
+        Pump();
+        return window;
     }
 
     private static Window CreateCaptureWidget(SettingsService settings)
