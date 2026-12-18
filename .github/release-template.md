@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-A patch release that fixes uploads and the preview background. Settings stop storing two upload options that no control could change, FTP now looks for a free name instead of overwriting the same file, and a chosen preview color stays after you accept it.
+Settings is easier to scan, the tray Help menu opens on hover with the pin-to-tray tip, and the About, OCR and QR windows are more compact. New app and window icons, keyboard and theme fixes, and language changes now apply everywhere.
 <!-- changelog-summary:end -->
 
 > **New to CyberSnap?** An all-in-one Windows capture suite with area, window and scrolling captures, MP4 and GIF recording, an editor, OCR and QR reading, and a searchable gallery.
@@ -18,16 +18,23 @@ A patch release that fixes uploads and the preview background. Settings stop sto
 
 ### ✨ Key Features & Highlights
 
-- **Settings keep only what you can change.** Two upload options that no control could change are gone. Existing profiles keep working, and uploads always overwrite unless “Unique name if file exists” is on.
-- **FTP no longer overwrites the same file.** With “Unique name if file exists” on, FTP now looks for a free name instead of writing `name-1` again and again.
-- **Your preview background stays.** After you pick a color and accept it, the checkerboard no longer comes back. Another settings instance saved at the same time and replaced your choice.
+- **Settings that guide you.** Every settings page has a title with a short description, each section explains what it controls, and the header no longer overlaps the panels.
+- **A tray Help menu that feels native.** Help is a flyout with crisp, supersampled icons that opens on hover, and it now includes the pin-to-tray tip with corrected inline text and no icon highlight.
+- **Compact windows.** The About window is smaller with a prominent update status, and the OCR and QR result windows are more compact too.
+- **Fresh icons.** The app icon and every window icon were redrawn at multiple sizes, so they stay sharp at every display scale and look right on light backgrounds.
+- **Readable in every theme.** Toast glyphs stay legible in the light theme, the tray menu uses the theme danger ink, and the trimmer, settings and remaining windows follow the theme tokens with polished focus indicators and hover borders.
+- **Workable from the keyboard.** The color picker, title bar menus, theme cards, palette swatches, and result and footer controls are now buttons with accessible names and focus.
+- **More accents.** Accent tints now work on the Gray theme and include a Silver tint, and the near-duplicate teal was replaced by coral.
+- **Language changes apply everywhere.** Open windows, the setup wizard, and the capture overlay and toast menus refresh when you change the language.
+- **Sharper annotations at high DPI.** Overlay annotation bitmaps no longer zoom when the display scaling is not 100%.
+- **Small fixes.** Settings search always leads to a control, only the settings instance that saved shows the notification, the update shortcut is sized from its neighbours, the setup wizard window title is localized, and the uninstall entry has an explicit name.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Una versión de parche que corrige las subidas y el fondo de vista previa. Configuración deja de guardar dos ajustes de subida que ningún control podía cambiar, FTP busca un nombre libre en vez de sobrescribir el mismo archivo, y el color de vista previa elegido se mantiene al aceptarlo.
+Configuración es más fácil de recorrer, el menú Ayuda de la bandeja se abre al pasar el cursor e incluye el tip de anclar a la barra, y las ventanas Acerca de, OCR y QR son más compactas. Nuevos iconos de app y ventanas, arreglos de teclado y temas, y los cambios de idioma se aplican en todas partes.
 
 > **¿Nuevo en CyberSnap?** Una suite de captura todo en uno para Windows: capturas de área, ventana y página desplazable, grabación en MP4 y GIF, editor, OCR y lectura de códigos QR, y una galería con búsqueda por contenido.
 
@@ -35,9 +42,16 @@ Una versión de parche que corrige las subidas y el fondo de vista previa. Confi
 
 ### ✨ Novedades destacadas
 
-- **Configuración guarda solo lo que puedes cambiar.** Ya no existen dos ajustes de subida que ningún control podía cambiar. Los perfiles existentes siguen funcionando y las subidas siempre sobrescriben salvo que «Nombre único si el archivo existe» esté activo.
-- **FTP ya no sobrescribe el mismo archivo.** Con «Nombre único si el archivo existe» activo, FTP busca un nombre libre en vez de escribir `nombre-1` una y otra vez.
-- **Tu fondo de vista previa se mantiene.** Después de elegir un color y aceptarlo, el damero ya no vuelve. Otra instancia de ajustes guardaba a la vez y reemplazaba tu elección.
+- **Configuración que te guía.** Cada página tiene un título con una descripción breve, cada sección explica qué controla y la cabecera ya no se superpone a los paneles.
+- **Un menú Ayuda de bandeja que se siente nativo.** Ayuda es un flyout con iconos nítidos y supersampleados que se abre al pasar el cursor, e incluye el tip de anclar a la barra con el texto en línea corregido y sin resaltado del icono.
+- **Ventanas compactas.** Acerca de es más pequeña y su estado de actualización destaca, y las ventanas de resultado de OCR y QR también son más compactas.
+- **Iconos renovados.** El icono de la app y el de cada ventana se redibujaron en varios tamaños, para verse nítidos en cualquier escala y bien sobre fondos claros.
+- **Legible en todos los temas.** Los glifos de los avisos se leen en el tema claro, el menú de la bandeja usa la tinta de peligro del tema, y el recortador, Configuración y las demás ventanas siguen los tokens del tema con foco y bordes al pasar el cursor cuidados.
+- **Manejable con el teclado.** El selector de color, los menús de la barra de título, las tarjetas de tema, las muestras de paleta y los controles de resultado y pie son ahora botones con nombre accesible y foco.
+- **Más acentos.** Los tintes de acento funcionan en el tema Gris e incluyen Plateado, y el verde azulado casi duplicado se reemplazó por coral.
+- **Los cambios de idioma se aplican en todas partes.** Las ventanas abiertas, el asistente de configuración y los menús de la capa de captura y de los avisos se refrescan al cambiar el idioma.
+- **Anotaciones más nítidas en alta densidad.** Los mapas de bits de anotación de la capa ya no se amplían cuando la escala no es del 100%.
+- **Arreglos pequeños.** La búsqueda de Configuración siempre lleva a un control, solo la instancia que guardó muestra la notificación, el atajo de actualización se ajusta a sus vecinos, el título del asistente está traducido y la desinstalación tiene un nombre explícito.
 
 ### ℹ️ Antes de instalar
 

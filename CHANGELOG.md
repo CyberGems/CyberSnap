@@ -2,6 +2,38 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [1.29.0] - 2026-12-17
+
+### 🇺🇸 English
+
+- Settings pages now show a short description under each title, every section explains what it controls, and the header sits above the panels instead of overlapping them.
+- The tray Help menu is now a flyout with crisp, supersampled icons that opens on hover, and it includes the pin-to-tray tip, whose inline text was fixed and whose icon highlight was removed.
+- The About window is more compact and its update status is more prominent. The OCR and QR result windows are more compact too.
+- The app icon and every window icon were redrawn at multiple sizes, so they stay sharp at every display scale and look right on light backgrounds.
+- Toast glyphs stay readable in the light theme, the tray menu uses the theme danger ink, and the trimmer, settings and the remaining windows follow the theme tokens with polished focus indicators and hover borders.
+- The color picker, title bar menus, theme cards, palette swatches, and the result and footer controls are now keyboard-accessible buttons with accessible names.
+- Accent tints now work on the Gray theme and include a Silver tint, and the near-duplicate teal tint was replaced by coral.
+- Changing the language now refreshes every open window, the setup wizard, and the capture overlay and toast menus.
+- Overlay annotation bitmaps no longer zoom when the display scaling is not 100%.
+- Settings search now always leads to a control, and dead panel settings were removed.
+- Only the settings instance that saved shows the saved notification.
+- The update shortcut is sized from its neighbours and shows the version, the setup wizard has a localized window title, and the uninstall entry has an explicit display name.
+
+### 🇪🇸 Español
+
+- Las páginas de Configuración muestran ahora una descripción breve bajo cada título, cada sección explica qué controla y la cabecera se coloca encima de los paneles en vez de superponerse a ellos.
+- El menú Ayuda de la bandeja es ahora un flyout con iconos nítidos y supersampleados que se abre al pasar el cursor, e incluye el tip de anclar a la barra, cuyo texto en línea se corrigió y cuyo resaltado del icono se eliminó.
+- La ventana Acerca de es más compacta y su estado de actualización es más visible. Las ventanas de resultado de OCR y QR también son más compactas.
+- El icono de la app y el de cada ventana se redibujaron en varios tamaños, para que se vean nítidos en cualquier escala de pantalla y bien sobre fondos claros.
+- Los glifos de los avisos siguen siendo legibles en el tema claro, el menú de la bandeja usa la tinta de peligro del tema, y el recortador, Configuración y las demás ventanas siguen los tokens del tema con indicadores de foco y bordes al pasar el cursor cuidados.
+- El selector de color, los menús de la barra de título, las tarjetas de tema, las muestras de paleta y los controles de resultado y pie son ahora botones accesibles por teclado con nombres accesibles.
+- Los tintes de acento funcionan ahora en el tema Gris e incluyen el tinte Plateado, y el tinte verde azulado casi duplicado se reemplazó por coral.
+- Cambiar el idioma refresca ahora todas las ventanas abiertas, el asistente de configuración y los menús de la capa de captura y de los avisos.
+- Los mapas de bits de anotación de la capa ya no se amplían cuando la escala de pantalla no es del 100%.
+- La búsqueda de Configuración siempre lleva ahora a un control, y se eliminaron ajustes de panel sin uso.
+- Solo la instancia de Configuración que guardó muestra la notificación de guardado.
+- El atajo de actualización se dimensiona según sus vecinos y muestra la versión, el asistente de configuración tiene un título de ventana traducido y la entrada de desinstalación tiene un nombre visible explícito.
+
 ## [1.28.1] - 2026-12-11
 
 ### 🇺🇸 English
