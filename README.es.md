@@ -251,6 +251,19 @@ Consulta [¿Cómo se usa CyberSnap?](https://github.com/CyberGems/CyberSnap/wiki
 
 ## 🛠️ Stack tecnológico y arquitectura
 
+
+### Requisitos del sistema
+
+| Requisito | Mínimo |
+|---|---|
+| **Sistema operativo** | Windows 10 versión 2004 (compilación 19041) o posterior |
+| **Arquitectura** | x64 |
+| **Procesador** | Doble núcleo a 2 GHz o equivalente |
+| **Memoria** | 4 GB |
+| **Espacio en disco** | ~500 MB más espacio para capturas |
+| **Entorno de ejecución** | Runtime de escritorio .NET 10 incluido |
+| **Privilegios** | Usuario estándar |
+
 - **Plataforma:** Windows 10 (compilación 19041) o posterior. El instalador y el paquete portable publicados son x64.
 - **Framework:** .NET 10 + WPF (alto DPI PerMonitorV2). El instalador y el [zip portable](https://github.com/CyberGems/CyberSnap/releases/latest) incluyen el .NET Desktop Runtime necesario.
 - **Grabación:** FFmpeg 9.0.2 essentials (`ffmpeg.exe` y `ffprobe.exe`, con libx264), incluidos junto a la app con sus archivos de licencia y aviso. Ver [third-party/ffmpeg/README.md](third-party/ffmpeg/README.md).
