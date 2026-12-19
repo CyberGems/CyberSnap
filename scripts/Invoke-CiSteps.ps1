@@ -56,6 +56,7 @@ $project = 'tests/CyberSnap.ResultTabs.Smoke'
 # Keep these in the workflow's order so a local run reports in the same sequence as CI.
 $allSteps = @(
     @{ Name = 'onboarding';               Flag = '--onboarding-only' },
+    @{ Name = 'shortcuts';                Flag = '--shortcuts-only' },
     @{ Name = 'capture-tool-regressions'; Flag = '--capture-tool-regressions-only' },
     @{ Name = 'preview-outline';          Flag = '--preview-outline-only' },
     @{ Name = 'preview-margin';           Flag = '--preview-margin-only' },

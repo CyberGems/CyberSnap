@@ -83,6 +83,18 @@ public sealed partial class RegionOverlayForm
             }));
         };
         menu.Items.Add(guide);
+        var shortcuts = WindowsMenuRenderer.Item(LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu", iconSize: 24);
+        shortcuts.Name = "keyboard-shortcuts";
+        shortcuts.Click += (_, _) =>
+        {
+            menu.Close();
+            BeginInvoke((Action)(() =>
+            {
+                if (!IsDisposed && !Disposing && Visible)
+                    OpenShortcutsSheet();
+            }));
+        };
+        menu.Items.Add(shortcuts);
         WindowsMenuRenderer.NormalizeItemWidths(menu, 240, itemHeight: 46);
         return menu;
     }

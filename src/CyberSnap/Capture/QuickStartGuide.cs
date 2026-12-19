@@ -2,6 +2,7 @@ using System.Drawing;
 using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using CyberSnap.Helpers;
+using CyberSnap.Models;
 using CyberSnap.Services;
 
 namespace CyberSnap.Capture;
@@ -478,15 +479,8 @@ public sealed class QuickStartGuide : Form
             new TipDef("select", T("Annotation tools let you draw, add text, arrows, shapes, and more")),
         ];
 
-        _shortcuts =
-        [
-            new ShortcutDef("Enter", T("Confirm capture")),
-            new ShortcutDef("Esc", T("Cancel")),
-            new ShortcutDef("Ctrl+Z", T("Undo")),
-            new ShortcutDef("Ctrl+Y", T("Redo")),
-            new ShortcutDef("[ ]", T("Stroke width")),
-            new ShortcutDef("Del", T("Delete annotation")),
-        ];
+        _shortcuts = ShortcutsCatalog.GetGuideShortcuts(GuideMode.Capture, null)
+            .Select(s => new ShortcutDef(s.Keys, s.Label)).ToArray();
     }
 
     private void LoadConfirmationStrings(Func<string, string> T)
@@ -530,19 +524,8 @@ public sealed class QuickStartGuide : Form
                 : "Retry selects a new area. Cancel exits without creating an image."))
         ];
 
-        var shortcuts = new List<ShortcutDef>
-        {
-            new("Enter", T(pin ? "Pin to screen" : "Confirm capture")),
-            new("Esc", T(zoom ? "Return to Zoom" : "Cancel capture")),
-            new("R", T("Select a new area")),
-            new("Tab / Shift+Tab", T("Navigate controls")),
-            new(T("Space"), T("Activate focused control"))
-        };
-        if (context.CanAnnotate && context.AnnotationToolbarVisible)
-        {
-            shortcuts.Add(new("Ctrl+Z / Ctrl+Y", T("Undo / redo")));
-        }
-        _shortcuts = shortcuts.ToArray();
+        _shortcuts = ShortcutsCatalog.GetGuideShortcuts(GuideMode.Confirmation, context)
+            .Select(s => new ShortcutDef(s.Keys, s.Label)).ToArray();
     }
 
     private void LoadAnnotationStrings(Func<string, string> T)
@@ -567,15 +550,8 @@ public sealed class QuickStartGuide : Form
             new TipDef("more", T("Use the More menu for save, export, and view options")),
         ];
 
-        _shortcuts =
-        [
-            new ShortcutDef("F1–F12", T("Select tool")),
-            new ShortcutDef("Ctrl+Z", T("Undo")),
-            new ShortcutDef("Ctrl+Y", T("Redo")),
-            new ShortcutDef("Ctrl+S", T("Save")),
-            new ShortcutDef("Ctrl+C", T("Copy")),
-            new ShortcutDef("Del", T("Delete object")),
-        ];
+        _shortcuts = ShortcutsCatalog.GetGuideShortcuts(GuideMode.Annotation, null)
+            .Select(s => new ShortcutDef(s.Keys, s.Label)).ToArray();
     }
 
     private void LoadScrollingStrings(Func<string, string> T)
@@ -600,12 +576,8 @@ public sealed class QuickStartGuide : Form
             new TipDef("record", T("While Auto scrolls, don't touch the mouse or keyboard")),
         ];
 
-        _shortcuts =
-        [
-            new ShortcutDef("Enter", T("Start / Stop")),
-            new ShortcutDef("Space", T("Grab frame")),
-            new ShortcutDef("Esc", T("Cancel")),
-        ];
+        _shortcuts = ShortcutsCatalog.GetGuideShortcuts(GuideMode.Scrolling, null)
+            .Select(s => new ShortcutDef(s.Keys, s.Label)).ToArray();
     }
 
     private int MeasureConfirmationLayout(Graphics g, Size workingSize, bool horizontalTail)

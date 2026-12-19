@@ -37,6 +37,7 @@ internal static partial class Program
                 WalkAndRender(CreateVideoTrimmer(temp), $"video trimmer ({mode})", renderDirectory, $"video-trimmer-{mode}.png");
                 WalkAndRender(CreateCaptureWidget(settings), $"capture widget ({mode})", renderDirectory, $"capture-widget-{mode}.png");
                 WalkAndRender(CreateAboutWindow(settings), $"about window ({mode})", renderDirectory, $"about-{mode}.png");
+                WalkAndRender(CreateShortcutsWindow(settings), $"shortcuts window ({mode})", renderDirectory, $"shortcuts-theme-{mode}.png");
             }
         }
         finally
@@ -100,6 +101,14 @@ internal static partial class Program
     private static Window CreateAboutWindow(SettingsService settings)
     {
         var window = new AboutWindow(settings);
+        window.Show();
+        Pump();
+        return window;
+    }
+
+    private static Window CreateShortcutsWindow(SettingsService settings)
+    {
+        var window = new ShortcutsWindow(settings);
         window.Show();
         Pump();
         return window;

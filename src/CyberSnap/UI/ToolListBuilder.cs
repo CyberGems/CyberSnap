@@ -29,6 +29,30 @@ public static class ToolListBuilder
         ("_scrollCapture", "Scroll capture",      ToolGlyphs.ScrollCaptureGlyph),
     };
 
+    /// <summary>Global hotkey rows shared by Settings and the shortcuts sheet.</summary>
+    public static readonly (string id, string label, char icon)[] CaptureItems =
+    {
+        // Core Capture Modes
+        ("rect", "Area Capture", ToolDef.AllTools.First(t => t.Id == "rect").Icon),
+        ("center", "From Center", ToolDef.AllTools.First(t => t.Id == "center").Icon),
+        ("_fullscreen", "Fullscreen capture", ToolGlyphs.FullscreenGlyph),
+        ("_activeWindow", "Active window", ToolGlyphs.ActiveWindowGlyph),
+        ("_scrollCapture", "Scrolling Capture", ToolGlyphs.ScrollCaptureGlyph),
+        ("_repeatLastArea", "Repeat last area", ToolGlyphs.RepeatLastAreaGlyph),
+
+        // Video & Recording
+        ("record", "Screen Recorder (MP4)", ToolDef.AllTools.First(t => t.Id == "record").Icon),
+        ("recordGif", "Screen Recorder (GIF)", ToolDef.AllTools.First(t => t.Id == "recordGif").Icon),
+
+        // One optional global binding per tool, shared with the capture toolbar.
+        ("_standaloneOcr", "OCR", ToolDef.AllTools.First(t => t.Id == "ocr").Icon),
+        ("_standaloneColorPicker", "Color Picker", ToolDef.AllTools.First(t => t.Id == "picker").Icon),
+        ("_standaloneScan", "QR & Barcodes", ToolDef.AllTools.First(t => t.Id == "scan").Icon),
+        ("_standaloneRuler", "Ruler", ToolDef.AllTools.First(t => t.Id == "ruler").Icon),
+        ("_standaloneZoom", "Zoom", '\uE8A3'),
+        ("_standalonePin", "Pin to screen", '\uE718')
+    };
+
     private static readonly Dictionary<TextBox, bool> RecordingFlags = new();
     private static readonly Dictionary<TextBox, System.Windows.Threading.DispatcherTimer> BlockedDetectTimers = new();
 
@@ -458,28 +482,7 @@ public static class ToolListBuilder
             targetPanel.Children.Add(card);
         }
 
-        var captureItems = new System.Collections.Generic.List<(string id, string label, char icon)>
-        {
-            // Core Capture Modes
-            ("rect", "Area Capture", ToolDef.AllTools.First(t => t.Id == "rect").Icon),
-            ("center", "From Center", ToolDef.AllTools.First(t => t.Id == "center").Icon),
-            ("_fullscreen", "Fullscreen capture", ToolGlyphs.FullscreenGlyph),
-            ("_activeWindow", "Active window", ToolGlyphs.ActiveWindowGlyph),
-            ("_scrollCapture", "Scrolling Capture", ToolGlyphs.ScrollCaptureGlyph),
-            ("_repeatLastArea", "Repeat last area", ToolGlyphs.RepeatLastAreaGlyph),
-
-            // Video & Recording
-            ("record", "Screen Recorder (MP4)", ToolDef.AllTools.First(t => t.Id == "record").Icon),
-            ("recordGif", "Screen Recorder (GIF)", ToolDef.AllTools.First(t => t.Id == "recordGif").Icon),
-
-            // One optional global binding per tool, shared with the capture toolbar.
-            ("_standaloneOcr", "OCR", ToolDef.AllTools.First(t => t.Id == "ocr").Icon),
-            ("_standaloneColorPicker", "Color Picker", ToolDef.AllTools.First(t => t.Id == "picker").Icon),
-            ("_standaloneScan", "QR & Barcodes", ToolDef.AllTools.First(t => t.Id == "scan").Icon),
-            ("_standaloneRuler", "Ruler", ToolDef.AllTools.First(t => t.Id == "ruler").Icon),
-            ("_standaloneZoom", "Zoom", '\uE8A3'),
-            ("_standalonePin", "Pin to screen", '\uE718')
-        };
+        var captureItems = CaptureItems;
 
         (uint mod, uint key) GetCaptureHotkey(string id) => settingsService.Settings.GetToolHotkey(id);
         void SetCaptureHotkey(string id, uint mod, uint key) => settingsService.Settings.SetToolHotkey(id, mod, key);

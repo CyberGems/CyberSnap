@@ -31,6 +31,7 @@ public partial class TrayContextMenuWindow : Window
     private bool _panelMenuOpen;
     private System.Windows.Controls.Button? _panelMenuResetRow;
     private System.Windows.Controls.Primitives.Popup? _panelPopup;
+    private System.Windows.Controls.Primitives.Popup? _panelHelpPopup;
     private WpfToolTip? _activeTooltip;
     private FrameworkElement? _activeTooltipOwner;
 
@@ -588,6 +589,7 @@ public partial class TrayContextMenuWindow : Window
 
             helpItems.Children.Add(HelpAction("Star on GitHub", "star", () => _ = GitHubStarService.StarAsync()));
             helpItems.Children.Add(Divider());
+            helpItems.Children.Add(HelpAction("Keyboard shortcuts", "menu", () => (System.Windows.Application.Current as App)?.ShowShortcuts()));
             helpItems.Children.Add(HelpAction("Documentation & Wiki", "question", () => WikiLinks.Open(WikiLinks.HomePage)));
             helpItems.Children.Add(HelpAction("CyberGems Website...", "home", () => WikiLinks.OpenUrl(WikiLinks.HomepageUrl)));
             helpItems.Children.Add(HelpAction("Check for Updates...", "redo", () => (System.Windows.Application.Current as App)?.ShowAboutAndCheckForUpdates()));
@@ -604,6 +606,7 @@ public partial class TrayContextMenuWindow : Window
             helpRow.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
             System.Windows.Automation.AutomationProperties.SetName(helpRow, T("Help"));
             helpPopup.PlacementTarget = helpRow;
+            _panelHelpPopup = helpPopup;
 
             // Hover opens the flyout, like the widget's submenu: the pointer can
             // travel from the row into the popup, so the close is delayed and

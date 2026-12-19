@@ -2363,6 +2363,13 @@ public sealed partial class EditorForm : Form, IMessageFilter
         // Suite gesture for the title-bar More menu, matching the WPF chrome (Alt+M).
         if (keyData == (Keys.Alt | Keys.M)) { DismissVisibleHoverTooltips(); ShowBurgerMenuFromButton(); return true; }
 
+        // Local keyboard shortcuts sheet (Ctrl+/).
+        if (IsShortcutsSheetGesture(keyData))
+        {
+            ShowShortcutsSheet();
+            return true;
+        }
+
         // About uses Ctrl+F1 here: unlike the shared WPF title bars, the editor's bare
         // F-row belongs to its tools (F1 = Pick), so About cannot claim plain F1.
         if (keyData == (Keys.Control | Keys.F1)) { OpenEditorAbout(this, EventArgs.Empty); return true; }
@@ -2510,6 +2517,9 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool FocusedButtonUsesSpace => _zoomResetButton is { Focused: true } || _editorTitleButton is { Focused: true };
 
+    private static bool IsShortcutsSheetGesture(Keys keyData) =>
+        keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide);
+
     /// <summary>
     /// Shared editor shortcut routing for <see cref="ProcessKeyPreview"/> and
     /// <see cref="IMessageFilter.PreFilterMessage"/> (tooltip was blocking the first keypress).
@@ -2524,6 +2534,12 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         // About (Ctrl+F1), routed here as well so the gesture works before any tool hotkey runs.
         if (mod == Keys.Control && key is Keys.F1) { OpenEditorAbout(this, EventArgs.Empty); return true; }
+
+        if (IsShortcutsSheetGesture(key | mod))
+        {
+            ShowShortcutsSheet();
+            return true;
+        }
 
         if (mod == Keys.Control && key is Keys.N) { DoNewCanvas(); return true; }
         if (mod == Keys.Control && key is Keys.O) { DoOpen(); return true; }

@@ -2174,6 +2174,13 @@ public sealed partial class EditorForm
 
     private QuickStartGuide? _editorQuickStartGuide;
 
+    private void ShowShortcutsSheet()
+    {
+        DismissVisibleHoverTooltips();
+        if (System.Windows.Application.Current is CyberSnap.App app)
+            app.ShowShortcuts(ownerHandle: Handle);
+    }
+
     private void ShowEditorQuickStartGuide()
     {
         if (_editorQuickStartGuide != null && _editorQuickStartGuide.Visible)
@@ -2362,6 +2369,12 @@ public sealed partial class EditorForm
         starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
         helpSubmenu.DropDownItems.Add(starItem);
         helpSubmenu.DropDownItems.Add(new ToolStripSeparator());
+
+        var shortcutsItem = WindowsMenuRenderer.Item(
+            LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu");
+        shortcutsItem.ToolTipText = LocalizationService.Translate("Open the keyboard shortcuts sheet");
+        shortcutsItem.Click += (_, _) => ShowShortcutsSheet();
+        helpSubmenu.DropDownItems.Add(shortcutsItem);
 
         var quickStartItem = WindowsMenuRenderer.Item(
             LocalizationService.Translate("Editor Quick Start..."), iconId: "question");
