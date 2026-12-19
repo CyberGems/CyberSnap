@@ -187,7 +187,7 @@
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Border Width="34" Height="34" CornerRadius="9"
+                        <Border x:Name="HeaderIcon" Width="34" Height="34" CornerRadius="9"
                                 Background="{DynamicResource ThemeAccentSubtleBrush}"
                                 BorderBrush="{DynamicResource ThemeAccentBrush}"
                                 BorderThickness="1" VerticalAlignment="Top" Margin="0,1,12,0">

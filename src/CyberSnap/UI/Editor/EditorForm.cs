@@ -2364,7 +2364,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (keyData == (Keys.Alt | Keys.M)) { DismissVisibleHoverTooltips(); ShowBurgerMenuFromButton(); return true; }
 
         // Local keyboard shortcuts sheet (Ctrl+/).
-        if (keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide))
+        if (IsShortcutsSheetGesture(keyData))
         {
             ShowShortcutsSheet();
             return true;
@@ -2517,6 +2517,9 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool FocusedButtonUsesSpace => _zoomResetButton is { Focused: true } || _editorTitleButton is { Focused: true };
 
+    private static bool IsShortcutsSheetGesture(Keys keyData) =>
+        keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide);
+
     /// <summary>
     /// Shared editor shortcut routing for <see cref="ProcessKeyPreview"/> and
     /// <see cref="IMessageFilter.PreFilterMessage"/> (tooltip was blocking the first keypress).
@@ -2532,7 +2535,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         // About (Ctrl+F1), routed here as well so the gesture works before any tool hotkey runs.
         if (mod == Keys.Control && key is Keys.F1) { OpenEditorAbout(this, EventArgs.Empty); return true; }
 
-        if (mod == Keys.Control && key is (Keys.OemQuestion or Keys.Divide))
+        if (IsShortcutsSheetGesture(key | mod))
         {
             ShowShortcutsSheet();
             return true;

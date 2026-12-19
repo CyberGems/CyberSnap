@@ -147,6 +147,8 @@ public partial class ShortcutsWindow : Window
         LocalizationService.ApplyCurrentCulture(language);
         LocalizationService.ApplyTo(this, language);
         WindowTitles.ApplyTaskbar(this, WindowTitles.Shortcuts, language);
+        HeaderIcon.ToolTip = HotkeyToolTipContent.WithShortcut(
+            LocalizationService.Translate("Open the keyboard shortcuts sheet"), "Ctrl+/");
         AutomationProperties.SetName(SearchBox, LocalizationService.Translate("Search shortcuts..."));
         AutomationProperties.SetName(ClearSearchBtn, LocalizationService.Translate("Clear search"));
         AutomationProperties.SetName(CloseBtn, LocalizationService.Translate("Close"));
