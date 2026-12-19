@@ -33,7 +33,7 @@ internal sealed class ThemeCard : RadioButton
     // (132) and the narrow SetupWizard column (~104). Everything inside scales off it.
     private const double DefaultCardWidth = 132;
     private const double PreviewAspect = 70.0 / 108.0;   // height / width of the mini-window
-    private const double CardPadding = 9;                // metallic frame around the preview
+    private const double CardPadding = 5;                // metallic frame around the preview
 
     private double CardW => CardWidth;
     private double PreviewW => CardWidth - CardPadding * 2;
