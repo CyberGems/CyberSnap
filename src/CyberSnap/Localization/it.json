@@ -3408,5 +3408,22 @@
   "Default destination used when sharing.": "Destinazione predefinita durante la condivisione.",
   "Schedule and retention of automatic backups.": "Pianificazione e conservazione dei backup automatici.",
   "Create or restore a backup by hand.": "Crea o ripristina un backup manualmente.",
-  "Size and location of the data CyberSnap keeps.": "Dimensione e posizione dei dati conservati da CyberSnap."
+  "Size and location of the data CyberSnap keeps.": "Dimensione e posizione dei dati conservati da CyberSnap.",
+  "Welcome to CyberSnap": "Benvenuto in CyberSnap",
+  "Welcome": "Benvenuto",
+  "Main shortcut": "Scorciatoia principale",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Scatta schermate, annotale e usa gli strumenti OCR, QR, colore e zoom da un'unica finestra.",
+  "Choose your main shortcut and what happens after each capture.": "Scegli la scorciatoia principale e cosa succede dopo ogni cattura.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "CyberSnap resta nell'area di notifica. Fai clic con il pulsante destro sull'icona per aprire gli strumenti di cattura e le Impostazioni.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Sovrapposizioni, cartella di salvataggio, audio e tutte le altre scorciatoie si trovano nelle Impostazioni.",
+  "Press {0} to start a capture.": "Premi {0} per avviare una cattura.",
+  "Set your main shortcut in Settings > Hotkeys.": "Imposta la scorciatoia principale in Impostazioni > Tastiera.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "Non è stato possibile salvare le modifiche. Verifica che la cartella delle impostazioni sia scrivibile e riprova.",
+  "Step {0} of 3: {1}": "Passaggio {0} di 3: {1}",
+  "Current step": "Passaggio attuale",
+  "Skip": "Salta",
+  "Get started": "Inizia",
+  "Assign Print Screen (PrtSc)": "Assegna Stampa schermo (PrtSc)",
+  "Welcome guide": "Guida di benvenuto",
+  "Show welcome guide": "Mostra guida di benvenuto"
 }

@@ -3408,5 +3408,22 @@
   "Default destination used when sharing.": "Destination par défaut lors du partage.",
   "Schedule and retention of automatic backups.": "Planification et conservation des sauvegardes automatiques.",
   "Create or restore a backup by hand.": "Créer ou restaurer une sauvegarde manuellement.",
-  "Size and location of the data CyberSnap keeps.": "Taille et emplacement des données conservées par CyberSnap."
+  "Size and location of the data CyberSnap keeps.": "Taille et emplacement des données conservées par CyberSnap.",
+  "Welcome to CyberSnap": "Bienvenue dans CyberSnap",
+  "Welcome": "Bienvenue",
+  "Main shortcut": "Raccourci principal",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Prenez des captures, annotez-les et utilisez les outils OCR, QR, couleur et zoom depuis une seule fenêtre.",
+  "Choose your main shortcut and what happens after each capture.": "Choisissez votre raccourci principal et ce qui se passe après chaque capture.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "CyberSnap reste dans la zone de notification. Cliquez avec le bouton droit sur son icône pour accéder aux outils de capture et aux Paramètres.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Les incrustations, le dossier d'enregistrement, le son et tous les autres raccourcis se trouvent dans les Paramètres.",
+  "Press {0} to start a capture.": "Appuyez sur {0} pour lancer une capture.",
+  "Set your main shortcut in Settings > Hotkeys.": "Définissez votre raccourci principal dans Paramètres > Clavier.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "Vos modifications n'ont pas pu être enregistrées. Vérifiez que le dossier des paramètres est accessible en écriture, puis réessayez.",
+  "Step {0} of 3: {1}": "Étape {0} sur 3 : {1}",
+  "Current step": "Étape actuelle",
+  "Skip": "Passer",
+  "Get started": "Commencer",
+  "Assign Print Screen (PrtSc)": "Attribuer Impr. écran (PrtSc)",
+  "Welcome guide": "Guide de bienvenue",
+  "Show welcome guide": "Afficher le guide de bienvenue"
 }

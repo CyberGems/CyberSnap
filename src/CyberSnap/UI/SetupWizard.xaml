@@ -3,74 +3,79 @@
         xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
         xmlns:controls="clr-namespace:CyberSnap.UI.Controls"
         xmlns:Services="clr-namespace:CyberSnap.Services"
-        Title="Setup wizard"
+        Title="CyberSnap"
+        Width="600" Height="600"
+        MinHeight="430"
         WindowStyle="None" AllowsTransparency="True" Background="Transparent"
-        WindowStartupLocation="CenterScreen" ResizeMode="NoResize"
-        Width="840" Height="600" Topmost="True" UseLayoutRounding="True"
+        WindowStartupLocation="Manual" ResizeMode="NoResize"
+        ShowInTaskbar="False" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Text"
+        Foreground="{DynamicResource ThemeTextPrimaryBrush}"
         SourceInitialized="OnSourceInit"
-        MouseLeftButtonDown="Window_MouseDown">
+        Loaded="Window_Loaded"
+        PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="WizBg" Color="#1F1F1F"/>
-        <SolidColorBrush x:Key="WizCardBg" Color="#2D2D2D"/>
-        <SolidColorBrush x:Key="WizFg" Color="#F0F0F0"/>
-        <SolidColorBrush x:Key="WizFgMuted" Color="#99F0F0F0"/>
-        <SolidColorBrush x:Key="WizBorder" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="WizInputBg" Color="#1E1E1E"/>
-        <SolidColorBrush x:Key="WizAccent" Color="#00FFFF"/>
-        <SolidColorBrush x:Key="WizBtnPrimaryBg" Color="#00FFFF"/>
-        <SolidColorBrush x:Key="WizBtnPrimaryHoverBg" Color="#66FFFF"/>
-        <SolidColorBrush x:Key="WizBtnPrimaryFg" Color="#0B0E16"/>
-        <SolidColorBrush x:Key="WizBtnSecondaryBg" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="WizBtnSecondaryFg" Color="#CCF0F0F0"/>
-        <Color x:Key="WizShadowColor">#80000000</Color>
-        <SolidColorBrush x:Key="WizPanelShadow" Color="#40000000"/>
-        <Color x:Key="WizAccentGlowColor">#00FFFF</Color>
-        <Color x:Key="WizSidebarTopColor">#16191E</Color>
-        <Color x:Key="WizSidebarBottomColor">#121417</Color>
-
-        <Style x:Key="WizBtn" TargetType="Button" BasedOn="{StaticResource ChromeButtonBase}">
-            <Setter Property="Padding" Value="22,10"/>
+        <Style x:Key="OnbPrimaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ThemeAccentBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeAccentForegroundBrush}"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12.5"/>
+            <Setter Property="MinHeight" Value="34"/>
+            <Setter Property="Padding" Value="16,6"/>
+            <Setter Property="BorderThickness" Value="0"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="MinWidth" Value="100"/>
-            <Setter Property="MinHeight" Value="38"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
         </Style>
 
-        <!-- Accent primary action button with soft glow -->
-        <Style x:Key="WizBtnPrimary" TargetType="Button">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
-            <Setter Property="FontSize" Value="12.5"/>
+        <Style x:Key="OnbSecondaryButton" TargetType="Button">
+            <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="MinWidth" Value="118"/>
-            <Setter Property="MinHeight" Value="38"/>
-            <Setter Property="Padding" Value="24,9"/>
-            <Setter Property="Foreground" Value="{DynamicResource WizBtnPrimaryFg}"/>
-            <Setter Property="Background" Value="{DynamicResource WizBtnPrimaryBg}"/>
-            <Setter Property="RenderTransformOrigin" Value="0.5,0.5"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="32"/>
+            <Setter Property="Padding" Value="12,5"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd" Background="{TemplateBinding Background}"
-                                CornerRadius="8" Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <Border.Effect>
-                                <DropShadowEffect BlurRadius="18" ShadowDepth="0" Opacity="0.35"
-                                                  Color="{DynamicResource WizAccentGlowColor}"/>
-                            </Border.Effect>
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource WizBtnPrimaryHoverBg}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeHoverBorderBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter Property="RenderTransform">
-                                    <Setter.Value>
-                                        <ScaleTransform ScaleX="0.97" ScaleY="0.97"/>
-                                    </Setter.Value>
-                                </Setter>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -81,36 +86,30 @@
             </Setter>
         </Style>
 
-        <Style x:Key="WizBtnSecondary" TargetType="Button" BasedOn="{StaticResource WizBtn}">
-            <Setter Property="Background" Value="{DynamicResource WizBtnSecondaryBg}"/>
-            <Setter Property="Foreground" Value="{DynamicResource WizBtnSecondaryFg}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource WizBorder}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <Style x:Key="WizBtnClose" TargetType="Button" BasedOn="{StaticResource WizBtnSecondary}">
+        <Style x:Key="OnbGhostButton" TargetType="Button">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
+            <Setter Property="BorderThickness" Value="0"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="MinHeight" Value="30"/>
+            <Setter Property="Padding" Value="9,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                BorderBrush="{TemplateBinding BorderBrush}"
-                                BorderThickness="{TemplateBinding BorderThickness}"
-                                CornerRadius="4"
-                                Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}" CornerRadius="7"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ChromeDangerButtonBackground}"/>
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ChromeDangerButtonBorderBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.85"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
+                                <Setter TargetName="Bd" Property="Opacity" Value="0.8"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
@@ -118,62 +117,31 @@
             </Setter>
         </Style>
 
-        <Style x:Key="WizRow" TargetType="Border">
-            <Setter Property="Background" Value="{DynamicResource ThemeCardBrush}"/>
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="14,9"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-        </Style>
-
-        <!-- Wizard toggles reuse the global pill toggle from App.xaml (same
-             CyberClock language + check). Only the right alignment stays local. -->
-        <Style x:Key="WizCheckBox" TargetType="CheckBox" BasedOn="{StaticResource {x:Type CheckBox}}">
-            <Setter Property="HorizontalAlignment" Value="Right"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <!-- Clean circular radio: full-stroke ring + accent dot, replaces the
-             Aero2 default whose glossy arc reads as a crescent on dark cards -->
-        <Style x:Key="WizRadio" TargetType="RadioButton">
-            <Setter Property="Foreground" Value="{DynamicResource WizFg}"/>
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+        <Style x:Key="OnbOptionCardRadio" TargetType="RadioButton">
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
             <Setter Property="Cursor" Value="Hand"/>
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
+            <Setter Property="Padding" Value="6,8"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="RadioButton">
-                        <StackPanel Orientation="Horizontal" Background="Transparent"
-                                    SnapsToDevicePixels="True">
-                            <Grid Width="18" Height="18" VerticalAlignment="Center">
-                                <Ellipse x:Name="Ring"
-                                         Width="18" Height="18"
-                                         Stroke="{DynamicResource ThemeTextSecondaryBrush}"
-                                         StrokeThickness="1.5"
-                                         Fill="Transparent"/>
-                                <Ellipse x:Name="Dot"
-                                         Width="8" Height="8"
-                                         Fill="{DynamicResource WizAccent}"
-                                         Opacity="0"/>
-                            </Grid>
-                            <ContentPresenter Margin="8,0,0,0"
-                                              VerticalAlignment="Center"
-                                              RecognizesAccessKey="True"/>
-                        </StackPanel>
+                        <Border x:Name="CardBorder"
+                                Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                BorderThickness="1" CornerRadius="8"
+                                Padding="{TemplateBinding Padding}" SnapsToDevicePixels="True">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource WizAccent}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource ThemeHoverBorderBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource WizAccent}"/>
-                                <Setter TargetName="Dot" Property="Opacity" Value="1"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocused" Value="True">
-                                <Setter TargetName="Ring" Property="Stroke" Value="{DynamicResource WizFg}"/>
+                                <Setter TargetName="CardBorder" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter TargetName="CardBorder" Property="Background" Value="{DynamicResource ThemeTabActiveBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter Property="Opacity" Value="0.45"/>
@@ -183,894 +151,366 @@
                 </Setter.Value>
             </Setter>
         </Style>
-
-        <Style x:Key="WizComboBox" TargetType="ComboBox">
-            <Setter Property="MinHeight" Value="32"/>
-            <Setter Property="Padding" Value="10,6"/>
-            <Setter Property="FontSize" Value="12"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-            <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="ScrollViewer.CanContentScroll" Value="True"/>
-            <Setter Property="MaxDropDownHeight" Value="280"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBox">
-                        <Grid SnapsToDevicePixels="True">
-                            <ToggleButton x:Name="ToggleSite"
-                                          Background="Transparent"
-                                          BorderThickness="0"
-                                          Focusable="False"
-                                          IsChecked="{Binding IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
-                                          ClickMode="Press">
-                                <ToggleButton.Template>
-                                    <ControlTemplate TargetType="ToggleButton">
-                                        <ContentPresenter/>
-                                    </ControlTemplate>
-                                </ToggleButton.Template>
-                                <Border x:Name="Bd"
-                                        MinHeight="{TemplateBinding MinHeight}"
-                                        Background="{TemplateBinding Background}"
-                                        BorderBrush="{TemplateBinding BorderBrush}"
-                                        BorderThickness="{TemplateBinding BorderThickness}"
-                                        CornerRadius="3"
-                                        Padding="{TemplateBinding Padding}">
-                                    <Grid>
-                                        <Grid.ColumnDefinitions>
-                                            <ColumnDefinition Width="*"/>
-                                            <ColumnDefinition Width="18"/>
-                                        </Grid.ColumnDefinitions>
-                                        <ContentPresenter x:Name="ContentSite"
-                                                          Content="{TemplateBinding SelectionBoxItem}"
-                                                          ContentTemplate="{TemplateBinding SelectionBoxItemTemplate}"
-                                                          ContentStringFormat="{TemplateBinding SelectionBoxItemStringFormat}"
-                                                          IsHitTestVisible="False"
-                                                          Margin="0,0,6,0"
-                                                          RecognizesAccessKey="True"
-                                                          TextBlock.Foreground="{Binding Foreground, RelativeSource={RelativeSource AncestorType=ComboBox}}"
-                                                          VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                                        <Path Grid.Column="1"
-                                              Width="8"
-                                              Height="4"
-                                              HorizontalAlignment="Center"
-                                              VerticalAlignment="Center"
-                                              Data="M 0 0 L 4 4 L 8 0 Z"
-                                              Fill="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                    </Grid>
-                                </Border>
-                            </ToggleButton>
-                            <Popup x:Name="PART_Popup"
-                                   AllowsTransparency="True"
-                                   Focusable="False"
-                                   IsOpen="{TemplateBinding IsDropDownOpen}"
-                                   Placement="Bottom"
-                                   PopupAnimation="Fade">
-                                <Border MinWidth="{Binding ActualWidth, RelativeSource={RelativeSource TemplatedParent}}"
-                                        MaxHeight="{TemplateBinding MaxDropDownHeight}"
-                                        Margin="0,4,0,0"
-                                        Background="{DynamicResource ThemeCardBrush}"
-                                        BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                                        BorderThickness="1"
-                                        CornerRadius="6"
-                                        SnapsToDevicePixels="True">
-                                    <ScrollViewer Padding="4"
-                                                  CanContentScroll="{TemplateBinding ScrollViewer.CanContentScroll}"
-                                                  HorizontalScrollBarVisibility="Disabled"
-                                                  VerticalScrollBarVisibility="Auto">
-                                        <ItemsPresenter KeyboardNavigation.DirectionalNavigation="Contained"/>
-                                    </ScrollViewer>
-                                </Border>
-                            </Popup>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeHoverBorderBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style x:Key="WizComboBoxItem" TargetType="ComboBoxItem">
-            <Setter Property="MinHeight" Value="28"/>
-            <Setter Property="Padding" Value="9,5"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="HorizontalContentAlignment" Value="Stretch"/>
-            <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="ComboBoxItem">
-                        <Border x:Name="Bd"
-                                Background="{TemplateBinding Background}"
-                                CornerRadius="4"
-                                Padding="{TemplateBinding Padding}"
-                                SnapsToDevicePixels="True">
-                            <ContentPresenter HorizontalAlignment="{TemplateBinding HorizontalContentAlignment}"
-                                              RecognizesAccessKey="True"
-                                              VerticalAlignment="{TemplateBinding VerticalContentAlignment}"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsHighlighted" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabActiveBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsSelected" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
-                            </Trigger>
-                            <Trigger Property="IsEnabled" Value="False">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.4"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-        </Style>
-
-        <Style TargetType="ScrollViewer">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Focusable" Value="False"/>
-        </Style>
-
-        <Style x:Key="WizScrollThumbStyle" TargetType="{x:Type Thumb}">
-            <Setter Property="OverridesDefaultStyle" Value="True"/>
-            <Setter Property="Focusable" Value="False"/>
-            <Setter Property="Opacity" Value="0.35"/>
-            <Setter Property="Margin" Value="0,2,8,2"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type Thumb}">
-                        <Border CornerRadius="3" Background="{DynamicResource ThemeTextSecondaryBrush}" Margin="{TemplateBinding Margin}"/>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="1"/>
-                </Trigger>
-                <Trigger Property="IsDragging" Value="True">
-                    <Setter Property="Opacity" Value="1"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style x:Key="WizScrollBarStyle" TargetType="{x:Type ScrollBar}">
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="Opacity" Value="0.5"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="{x:Type ScrollBar}">
-                        <Grid Background="Transparent">
-                            <Track x:Name="PART_Track" Orientation="{TemplateBinding Orientation}"
-                                   IsDirectionReversed="True" Margin="0,6,0,6">
-                                <Track.DecreaseRepeatButton>
-                                    <RepeatButton x:Name="DecreaseButton" Command="ScrollBar.PageUpCommand" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
-                                </Track.DecreaseRepeatButton>
-                                <Track.Thumb>
-                                    <Thumb x:Name="ScrollThumb" Style="{StaticResource WizScrollThumbStyle}"/>
-                                </Track.Thumb>
-                                <Track.IncreaseRepeatButton>
-                                    <RepeatButton x:Name="IncreaseButton" Command="ScrollBar.PageDownCommand" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
-                                </Track.IncreaseRepeatButton>
-                            </Track>
-                        </Grid>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="Orientation" Value="Horizontal">
-                                <Setter TargetName="PART_Track" Property="IsDirectionReversed" Value="False"/>
-                                <Setter TargetName="PART_Track" Property="Margin" Value="6,0,6,0"/>
-                                <Setter TargetName="DecreaseButton" Property="Command" Value="{x:Static ScrollBar.PageLeftCommand}"/>
-                                <Setter TargetName="IncreaseButton" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}"/>
-                                <Setter TargetName="ScrollThumb" Property="Margin" Value="2,0,2,8"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
-            <Style.Triggers>
-                <Trigger Property="Orientation" Value="Vertical">
-                    <Setter Property="Width" Value="12"/>
-                </Trigger>
-                <Trigger Property="Orientation" Value="Horizontal">
-                    <Setter Property="Height" Value="12"/>
-                </Trigger>
-                <Trigger Property="IsMouseOver" Value="True">
-                    <Setter Property="Opacity" Value="1"/>
-                </Trigger>
-            </Style.Triggers>
-        </Style>
-
-        <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource WizScrollBarStyle}"/>
-
-        <!-- Styles required by ToolListBuilder for the hotkeys panel -->
-        <Style x:Key="SectionLabel" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontWeight" Value="SemiBold"/>
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
-            <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
-            <Setter Property="Margin" Value="4,16,0,9"/>
-        </Style>
-
-        <Style x:Key="SettingTitle" TargetType="TextBlock">
-            <Setter Property="FontSize" Value="13"/>
-            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
-            <Setter Property="Foreground" Value="{DynamicResource WizFg}"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="Card" TargetType="Border">
-            <Setter Property="CornerRadius" Value="4"/>
-            <Setter Property="Padding" Value="14,9"/>
-            <Setter Property="Margin" Value="0,0,0,8"/>
-            <Setter Property="Background" Value="{DynamicResource ThemeCardBrush}"/>
-            <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
-            <Setter Property="BorderThickness" Value="1"/>
-        </Style>
-
-        <Style x:Key="SettingIconFrame" TargetType="Border">
-            <Setter Property="Width" Value="28"/>
-            <Setter Property="Height" Value="28"/>
-            <Setter Property="CornerRadius" Value="0"/>
-            <Setter Property="Background" Value="Transparent"/>
-            <Setter Property="BorderBrush" Value="Transparent"/>
-            <Setter Property="BorderThickness" Value="0"/>
-            <Setter Property="Margin" Value="0,0,10,0"/>
-            <Setter Property="VerticalAlignment" Value="Center"/>
-        </Style>
-
-        <Style x:Key="CompactItemCard" TargetType="Border" BasedOn="{StaticResource Card}">
-            <Setter Property="Padding" Value="11,8"/>
-            <Setter Property="Margin" Value="0,0,0,6"/>
-            <Setter Property="SnapsToDevicePixels" Value="True"/>
-        </Style>
-
-        <Style x:Key="CompactItemIconFrame" TargetType="Border" BasedOn="{StaticResource SettingIconFrame}">
-            <Setter Property="Width" Value="26"/>
-            <Setter Property="Height" Value="26"/>
-        </Style>
     </Window.Resources>
 
-    <Border Margin="16" Background="Transparent">
-    <Grid Margin="0,0,10,0">
-        <Border CornerRadius="0,14,14,0"
-                Background="{DynamicResource WizPanelShadow}"
-                Margin="5,8,0,0"
-                IsHitTestVisible="False"
-                SnapsToDevicePixels="True"/>
-        <Border x:Name="WizardShell" CornerRadius="0,14,14,0" ClipToBounds="True" SnapsToDevicePixels="True"
-                BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1">
-    <Grid ClipToBounds="True">
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="270"/>
-            <ColumnDefinition Width="*"/>
-        </Grid.ColumnDefinitions>
-
-        <!-- ===================== HERO SIDEBAR (square left edge) ===================== -->
-        <Grid Grid.Column="0" x:Name="SidebarRoot" Panel.ZIndex="2" Margin="0,0,-2,0">
-            <Grid.Background>
-                <LinearGradientBrush StartPoint="0,0" EndPoint="0.5,1">
-                    <GradientStop Color="{DynamicResource WizSidebarTopColor}" Offset="0"/>
-                    <GradientStop Color="{DynamicResource WizSidebarBottomColor}" Offset="1"/>
-                </LinearGradientBrush>
-            </Grid.Background>
-
-            <!-- Flat, sober sidebar: no accent glow, the active step dot carries the accent. -->
-
-            <Grid Margin="28,36,26,26">
+    <Border Margin="12" CornerRadius="14">
+        <Border.Effect>
+            <DropShadowEffect Color="Black" Opacity="0.4" BlurRadius="16" ShadowDepth="2"/>
+        </Border.Effect>
+        <Border x:Name="OuterBorder" CornerRadius="14" ClipToBounds="True"
+                Background="{DynamicResource ThemeBgPrimaryBrush}"
+                BorderBrush="{DynamicResource ThemeWindowBorderBrush}" BorderThickness="1"
+                SnapsToDevicePixels="True">
+            <Grid>
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
                     <RowDefinition Height="*"/>
                     <RowDefinition Height="Auto"/>
                 </Grid.RowDefinitions>
 
-                <StackPanel Grid.Row="0">
-                    <Image Source="pack://application:,,,/Assets/CyberSnap_square.png"
-                           Width="54" Height="54" HorizontalAlignment="Left"
-                           RenderOptions.BitmapScalingMode="HighQuality"/>
-                    <TextBlock Text="CyberSnap" FontSize="22" FontWeight="SemiBold"
-                               FontFamily="Segoe UI Variable Display"
-                               Foreground="{DynamicResource WizFg}" Margin="0,14,0,0"/>
-                    <TextBlock Text="Let's get you set up" FontSize="12.5"
-                               FontFamily="Segoe UI Variable Text"
-                               Foreground="{DynamicResource WizFgMuted}" Margin="0,3,0,0"
-                               Services:LocalizationService.SourceText="Let's get you set up"/>
-                </StackPanel>
-
-                <!-- Numbered stepper -->
-                <StackPanel Grid.Row="1" x:Name="StepList" VerticalAlignment="Center">
-                    <Grid x:Name="StepRow1" Margin="0,0,0,20" Background="Transparent"
-                          Cursor="Hand" Tag="1"
-                          MouseLeftButtonDown="StepDot_MouseDown"
-                          MouseLeftButtonUp="StepDot_Click">
+                <Border x:Name="HeaderBorder" Grid.Row="0" Background="{DynamicResource ThemeBgSecondaryBrush}"
+                        BorderBrush="{DynamicResource ThemeSeparatorBrush}" BorderThickness="0,0,0,1"
+                        CornerRadius="13,13,0,0" Padding="16,10"
+                        MouseLeftButtonDown="Header_MouseLeftButtonDown">
+                    <Grid>
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border x:Name="StepDot1" Width="30" Height="30" CornerRadius="15"
-                                BorderThickness="1.5" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepNum1" Text="1" FontSize="13" FontWeight="SemiBold"
-                                       FontFamily="Segoe UI Variable Text"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepLabel1" Text="Appearance" FontSize="14"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Services:LocalizationService.SourceText="Appearance"/>
-                            <TextBlock x:Name="StepSub1" TextWrapping="Wrap" Text="Language and visual theme" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
-                                       Services:LocalizationService.SourceText="Language and visual theme"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid x:Name="StepRow2" Margin="0,0,0,20" Background="Transparent"
-                          Cursor="Hand" Tag="2"
-                          MouseLeftButtonDown="StepDot_MouseDown"
-                          MouseLeftButtonUp="StepDot_Click">
-                        <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
                         </Grid.ColumnDefinitions>
-                        <Border x:Name="StepDot2" Width="30" Height="30" CornerRadius="15"
-                                BorderThickness="1.5" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepNum2" Text="2" FontSize="13" FontWeight="SemiBold"
-                                       FontFamily="Segoe UI Variable Text"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepLabel2" Text="Capture" FontSize="14"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Services:LocalizationService.SourceText="Capture"/>
-                            <TextBlock x:Name="StepSub2" TextWrapping="Wrap" Text="Behavior and overlays" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
-                                       Services:LocalizationService.SourceText="Behavior and overlays"/>
+
+                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                            <Image x:Name="BrandIcon" Width="20" Height="20" Margin="0,0,8,0"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock x:Name="BrandNameText" FontSize="13.5" FontWeight="Bold"
+                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                       VerticalAlignment="Center"/>
                         </StackPanel>
-                    </Grid>
 
-                    <Grid x:Name="StepRow3" Margin="0,0,0,20" Background="Transparent"
-                          Cursor="Hand" Tag="3"
-                          MouseLeftButtonDown="StepDot_MouseDown"
-                          MouseLeftButtonUp="StepDot_Click">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border x:Name="StepDot3" Width="30" Height="30" CornerRadius="15"
-                                BorderThickness="1.5" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepNum3" Text="3" FontSize="13" FontWeight="SemiBold"
-                                       FontFamily="Segoe UI Variable Text"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepLabel3" Text="Saving" FontSize="14"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Services:LocalizationService.SourceText="Saving"/>
-                            <TextBlock x:Name="StepSub3" TextWrapping="Wrap" Text="After capture and files" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
-                                       Services:LocalizationService.SourceText="After capture and files"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid x:Name="StepRow4" Margin="0,0,0,20" Background="Transparent"
-                          Cursor="Hand" Tag="4"
-                          MouseLeftButtonDown="StepDot_MouseDown"
-                          MouseLeftButtonUp="StepDot_Click">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border x:Name="StepDot4" Width="30" Height="30" CornerRadius="15"
-                                BorderThickness="1.5" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepNum4" Text="4" FontSize="13" FontWeight="SemiBold"
-                                       FontFamily="Segoe UI Variable Text"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepLabel4" Text="Hotkeys" FontSize="14"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Services:LocalizationService.SourceText="Hotkeys"/>
-                            <TextBlock x:Name="StepSub4" TextWrapping="Wrap" Text="Your shortcuts" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
-                                       Services:LocalizationService.SourceText="Your shortcuts"/>
-                        </StackPanel>
-                    </Grid>
-
-                    <Grid x:Name="StepRow5" Background="Transparent"
-                          Cursor="Hand" Tag="5"
-                          MouseLeftButtonDown="StepDot_MouseDown"
-                          MouseLeftButtonUp="StepDot_Click">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="Auto"/>
-                            <ColumnDefinition Width="*"/>
-                        </Grid.ColumnDefinitions>
-                        <Border x:Name="StepDot5" Width="30" Height="30" CornerRadius="15"
-                                BorderThickness="1.5" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepNum5" Text="5" FontSize="13" FontWeight="SemiBold"
-                                       FontFamily="Segoe UI Variable Text"
-                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                        </Border>
-                        <StackPanel Grid.Column="1" Margin="14,0,0,0" VerticalAlignment="Center">
-                            <TextBlock x:Name="StepLabel5" Text="Ready" FontSize="14"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Services:LocalizationService.SourceText="Ready"/>
-                            <TextBlock x:Name="StepSub5" TextWrapping="Wrap" Text="Finish up" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text" Margin="0,1,0,0"
-                                       Services:LocalizationService.SourceText="Finish up"/>
-                        </StackPanel>
-                    </Grid>
-                </StackPanel>
-
-                <TextBlock Grid.Row="2" Text="You can change everything later in Settings."
-                           FontSize="11" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap"
-                           Foreground="{DynamicResource WizFgMuted}" Opacity="0.7"
-                           Services:LocalizationService.SourceText="You can change everything later in Settings."/>
-            </Grid>
-        </Grid>
-
-        <!-- ===================== CONTENT (rounded right edge) ===================== -->
-        <Border Grid.Column="1" x:Name="WizardBorder" Panel.ZIndex="1"
-                Background="{DynamicResource WizBg}" CornerRadius="0,14,14,0" 
-                ClipToBounds="True" SnapsToDevicePixels="True">
-        <Grid>
-            <Grid.RowDefinitions>
-                <RowDefinition Height="*"/>
-                <RowDefinition Height="Auto"/>
-            </Grid.RowDefinitions>
-
-            <StackPanel Orientation="Horizontal" Margin="0,12,12,0"
-                        HorizontalAlignment="Right" VerticalAlignment="Top"
-                        Panel.ZIndex="10">
-                <Button Content="X"
-                        Width="32" Height="32" MinWidth="32"
-                        Padding="0"
-                        FontSize="15"
-                        Style="{StaticResource WizBtnClose}"
-                        ToolTip="Accept defaults and close the Setup Wizard"
-                        Services:LocalizationService.SourceToolTip="Accept defaults and close the Setup Wizard"
-                        Click="Skip_Click"/>
-            </StackPanel>
-
-            <Grid x:Name="Page0" Grid.Row="0" Margin="40,52,40,0" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
-                    <StackPanel>
-                        <TextBlock Text="Appearance" FontSize="24" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Display"
-                                   Foreground="{DynamicResource WizFg}"
-                                   Services:LocalizationService.SourceText="Appearance"/>
-                        <TextBlock Text="Customize the language and visual appearance of the application"
-                                   FontSize="13" FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFgMuted}" Margin="0,4,0,20"
-                                   Services:LocalizationService.SourceText="Customize the language and visual appearance of the application"/>
-
-                        <TextBlock Text="Interface language" FontSize="13" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFg}" Margin="0,0,0,8"
-                                   Services:LocalizationService.SourceText="Interface language"/>
-
-                        <Border Style="{StaticResource WizRow}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Language" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Language"/>
-                                <ComboBox x:Name="WizLanguageCombo" Grid.Column="1"
-                                          MinWidth="200" Height="32"
-                                          Style="{StaticResource WizComboBox}"
-                                          ItemContainerStyle="{StaticResource WizComboBoxItem}"
-                                           VerticalContentAlignment="Center" FontSize="12"
-                                           ToolTip="Language"
-                                           Services:LocalizationService.SourceToolTip="Language"
-                                           SelectionChanged="Language_SelectionChanged"/>
-                            </Grid>
-                        </Border>
-
-                        <TextBlock Text="Theme" FontSize="13" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFg}" Margin="0,14,0,8"
-                                   Services:LocalizationService.SourceText="Theme"/>
-
-                        <Border Style="{StaticResource WizRow}" Padding="14,14">
-                            <StackPanel Orientation="Horizontal">
-                                <controls:ThemeCard x:Name="WizThemeDarkRadio"
-                                             Caption="CyberSnap" ThemeMode="Dark" CardWidth="90"
-                                             GroupName="WizTheme" Margin="0,0,10,0"
-                                             AutomationProperties.Name="CyberSnap theme"
-                                             ToolTip="Always use the signature CyberSnap theme."
-                                             Services:LocalizationService.SourceToolTip="Always use the signature CyberSnap theme."
-                                             Checked="ThemeRadio_Changed"/>
-                                <controls:ThemeCard x:Name="WizThemeGrayscaleRadio"
-                                             Caption="Gray" ThemeMode="Grayscale" CardWidth="90"
-                                             GroupName="WizTheme" Margin="0,0,10,0"
-                                             AutomationProperties.Name="Gray"
-                                             ToolTip="Sober, monochrome dark theme."
-                                             Services:LocalizationService.SourceToolTip="Sober, monochrome dark theme."
-                                             Checked="ThemeRadio_Changed"/>
-                                <controls:ThemeCard x:Name="WizThemeLightRadio"
-                                             Caption="Light" ThemeMode="Light" CardWidth="90"
-                                             GroupName="WizTheme" Margin="0,0,10,0"
-                                             AutomationProperties.Name="Light theme"
-                                             ToolTip="Always use the light theme."
-                                             Services:LocalizationService.SourceToolTip="Always use the light theme."
-                                             Checked="ThemeRadio_Changed"/>
-                                <controls:ThemeCard x:Name="WizThemeAutoRadio"
-                                             Caption="System" ThemeMode="System" CardWidth="90"
-                                             GroupName="WizTheme"
-                                             AutomationProperties.Name="System theme"
-                                             ToolTip="Follows Windows: CyberSnap when dark, Light when light."
-                                             Services:LocalizationService.SourceToolTip="Follows Windows: CyberSnap when dark, Light when light."
-                                             Checked="ThemeRadio_Changed"/>
+                        <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Border x:Name="StepDot0" Width="18" Height="7" CornerRadius="3.5"
+                                        Background="{DynamicResource ThemeAccentBrush}" Margin="0,0,5,0"
+                                        VerticalAlignment="Center"/>
+                                <TextBlock x:Name="StepLabel0" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                           VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
                             </StackPanel>
-                        </Border>
-
-                        <TextBlock Text="Accent tint" FontSize="13" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFg}" Margin="0,14,0,8"
-                                   Services:LocalizationService.SourceText="Accent tint"/>
-
-                        <Border Style="{StaticResource WizRow}" Padding="14,14">
-                            <StackPanel x:Name="WizTintSwatchHost" Orientation="Horizontal"
-                                        AutomationProperties.Name="Accent tint"
-                                        Services:LocalizationService.SourceAutomationName="Accent tint"/>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-
-            <Grid x:Name="Page1" Grid.Row="0" Margin="40,52,40,0" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
-                    <StackPanel>
-                        <TextBlock Text="Capture" FontSize="24" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Display"
-                                   Foreground="{DynamicResource WizFg}"
-                                   Services:LocalizationService.SourceText="Capture"/>
-                        <TextBlock Text="Behavior and overlays during capture" FontSize="13"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFgMuted}" Margin="0,4,0,18"
-                                   Services:LocalizationService.SourceText="Behavior and overlays during capture"/>
-
-                        <Border Style="{StaticResource WizRow}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Show pixel magnifier near cursor" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Show pixel magnifier near cursor"/>
-                                <CheckBox x:Name="WizCaptureMagnifierCheck" Grid.Column="1" Content=""
-                                          Style="{StaticResource WizCheckBox}"/>
-                            </Grid>
-                        </Border>
-                        <Border Style="{StaticResource WizRow}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Enable sounds" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Enable sounds"/>
-                                <CheckBox x:Name="WizEnableSoundsCheck" Grid.Column="1" Content=""
-                                          Style="{StaticResource WizCheckBox}"/>
-                            </Grid>
-                        </Border>
-                        <Border Style="{StaticResource WizRow}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Show capture widget" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Show capture widget"/>
-                                <CheckBox x:Name="WizCaptureWidgetCheck" Grid.Column="1" Content=""
-                                          Style="{StaticResource WizCheckBox}"/>
-                            </Grid>
-                        </Border>
-                        <Border Style="{StaticResource WizRow}">
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <TextBlock Text="Show crosshair guides" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Show crosshair guides"/>
-                                <CheckBox x:Name="WizCrosshairCheck" Grid.Column="1" Content=""
-                                          Style="{StaticResource WizCheckBox}"/>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-
-            <Grid x:Name="Page2" Grid.Row="0" Margin="40,52,40,0" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
-                    <StackPanel>
-                        <TextBlock Text="Saving" FontSize="24" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Display"
-                                   Foreground="{DynamicResource WizFg}"
-                                   Services:LocalizationService.SourceText="Saving"/>
-                        <TextBlock Text="Choose what happens when a capture finishes" FontSize="13"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFgMuted}" Margin="0,4,0,18"
-                                   Services:LocalizationService.SourceText="Choose what happens when a capture finishes"/>
-
-                        <Border Style="{StaticResource WizRow}" Padding="14,16" Margin="0,0,0,12">
-                            <StackPanel>
-                                <TextBlock Text="After capture" FontSize="13" FontWeight="SemiBold"
-                                           Foreground="{DynamicResource WizFg}"
-                                           Margin="0,0,0,4"
-                                           Services:LocalizationService.SourceText="After capture"/>
-                                <TextBlock Text="Pick a preset. Fine tuning stays available later in Configuration."
-                                           FontSize="11" Foreground="{DynamicResource WizFgMuted}"
-                                           Margin="0,0,0,12" TextWrapping="Wrap" Opacity="0.9"
-                                           Services:LocalizationService.SourceText="Pick a preset. Fine tuning stays available later in Configuration."/>
-                                <controls:AfterCapturePresetSelector x:Name="WizAfterCapturePresetSelector"
-                                                                     CardsOrientation="Vertical"
-                                                                     CompactText="True"/>
-                                <!-- Readout, not a button: borderless with an accent rail. -->
-                                <Grid Margin="2,4,0,0">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    <Border Grid.Column="0" Width="3" CornerRadius="2"
-                                            Background="{DynamicResource WizAccent}"
-                                            Margin="2,3,10,3" Opacity="0.85"/>
-                                    <StackPanel Grid.Column="1">
-                                        <TextBlock Text="Resulting actions" FontSize="11" FontWeight="SemiBold"
-                                                   FontFamily="Segoe UI Variable Text"
-                                                   Foreground="{DynamicResource WizFgMuted}" Opacity="0.85"
-                                                   Margin="0,0,0,2"
-                                                   Services:LocalizationService.SourceText="Resulting actions"/>
-                                        <TextBlock x:Name="WizOutcomeSummaryText" FontSize="12.5"
-                                                   FontFamily="Segoe UI Variable Text"
-                                                   Foreground="{DynamicResource WizFg}"
-                                                   TextWrapping="Wrap" LineHeight="19"/>
-                                    </StackPanel>
-                                </Grid>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,10,0">
+                                <Border x:Name="StepDot1" Width="7" Height="7" CornerRadius="3.5"
+                                        Background="{DynamicResource ThemeInputBorderBrush}" Margin="0,0,5,0"
+                                        VerticalAlignment="Center"/>
+                                <TextBlock x:Name="StepLabel1" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                           VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
                             </StackPanel>
-                        </Border>
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <Border x:Name="StepDot2" Width="7" Height="7" CornerRadius="3.5"
+                                        Background="{DynamicResource ThemeInputBorderBrush}" Margin="0,0,5,0"
+                                        VerticalAlignment="Center"/>
+                                <TextBlock x:Name="StepLabel2" FontSize="11.5" FontWeight="SemiBold"
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                           VerticalAlignment="Center" AutomationProperties.LiveSetting="Polite"/>
+                            </StackPanel>
+                        </StackPanel>
 
-                        <Border Style="{StaticResource WizRow}">
+                        <Button x:Name="CloseBtn" Grid.Column="2" Width="26" MinHeight="26" Padding="0"
+                                Style="{StaticResource OnbGhostButton}" Click="CloseBtn_Click"
+                                AutomationProperties.AcceleratorKey="Esc">
+                            <Path Data="M 2 2 L 10 10 M 2 10 L 10 2"
+                                  Stroke="{DynamicResource ThemeTextSecondaryBrush}" StrokeThickness="1.5"
+                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                  Width="10" Height="10" Stretch="Uniform"/>
+                        </Button>
+                    </Grid>
+                </Border>
+
+                <ScrollViewer x:Name="StepBodyScrollViewer" Grid.Row="1"
+                              VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled"
+                              Focusable="False">
+                    <StackPanel Margin="20,14,20,14">
+                        <Border x:Name="SaveErrorBanner" Visibility="Collapsed" CornerRadius="9"
+                                Background="{DynamicResource ThemeDangerSubtleBrush}"
+                                BorderBrush="{DynamicResource ThemeDangerBorderBrush}"
+                                BorderThickness="1" Padding="12,9" Margin="0,0,0,12">
                             <Grid>
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="*"/>
                                     <ColumnDefinition Width="Auto"/>
                                 </Grid.ColumnDefinitions>
-                                <TextBlock Text="Save screenshots to file" FontSize="13"
-                                           Foreground="{DynamicResource WizFg}" VerticalAlignment="Center"
-                                           Services:LocalizationService.SourceText="Save screenshots to file"/>
-                                <CheckBox x:Name="WizSaveToFileCheck" Grid.Column="1" Content=""
-                                          Style="{StaticResource WizCheckBox}"
-                                          Checked="WizSaveToFile_Changed" Unchecked="WizSaveToFile_Changed"/>
-                            </Grid>
-                        </Border>
-                        <Border x:Name="WizSaveDirRow" Style="{StaticResource WizRow}">
-                            <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="*"/><ColumnDefinition Width="Auto"/></Grid.ColumnDefinitions>
-                                <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Save directory" FontSize="13" Foreground="{DynamicResource WizFg}"
-                                               Services:LocalizationService.SourceText="Save directory"/>
-                                    <TextBlock x:Name="WizSaveDirText" Text="" FontSize="11"
-                                               Foreground="{DynamicResource WizFgMuted}" Margin="0,2,0,0" TextTrimming="CharacterEllipsis" MaxWidth="320"/>
-                                    <TextBlock x:Name="WizSaveDirDisabledHint" Text="Files won't be saved to disk."
-                                               FontSize="11" Foreground="{DynamicResource WizFgMuted}"
-                                               Margin="0,2,0,0" TextWrapping="Wrap" Visibility="Collapsed" Opacity="0.85"
-                                               Services:LocalizationService.SourceText="Files won't be saved to disk."/>
-                                </StackPanel>
-                                <Button x:Name="WizBrowseSaveDirBtn" Grid.Column="1" Content="Browse" Style="{StaticResource WizBtnSecondary}"
-                                        Services:LocalizationService.SourceText="Browse"
-                                        Padding="12,6" MinWidth="0" MinHeight="0" FontSize="11" Click="BrowseSaveDir_Click"/>
-                            </Grid>
-                        </Border>
-                    </StackPanel>
-                </ScrollViewer>
-            </Grid>
-
-            <Grid x:Name="Page3" Grid.Row="0" Margin="40,52,40,0" Visibility="Collapsed">
-                <ScrollViewer VerticalScrollBarVisibility="Auto" Padding="0,0,14,0">
-                    <StackPanel>
-                        <TextBlock Services:LocalizationService.SourceText="Configure your main shortcut" FontSize="24" FontWeight="SemiBold"
-                                   FontFamily="Segoe UI Variable Display"
-                                   Foreground="{DynamicResource WizFg}"/>
-                        <TextBlock Services:LocalizationService.SourceText="Define the primary shortcut used to start a capture" FontSize="13"
-                                   FontFamily="Segoe UI Variable Text"
-                                   Foreground="{DynamicResource WizFgMuted}" Margin="0,4,0,12"/>
-
-                        <!-- Large Modern Area Capture Card -->
-                        <Border x:Name="WizMainHotkeyCard" CornerRadius="8" Padding="20,24" Margin="0,0,0,12"
-                                Background="{DynamicResource ThemeCardBrush}"
-                                BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                                BorderThickness="1">
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-
-                                <!-- Header Area: Icon + Labels -->
-                                <Grid Grid.Row="0" Margin="0,0,0,22">
-                                    <Grid.ColumnDefinitions>
-                                        <ColumnDefinition Width="Auto"/>
-                                        <ColumnDefinition Width="*"/>
-                                    </Grid.ColumnDefinitions>
-                                    
-                                    <!-- Decorative Icon Container -->
-                                    <Grid Width="44" Height="44" VerticalAlignment="Center">
-                                        <Border CornerRadius="22" Background="{DynamicResource ThemeAccentBrush}" Opacity="0.15"/>
-                                        <Canvas Width="20" Height="20" HorizontalAlignment="Center" VerticalAlignment="Center">
-                                            <Path Data="M4.5 3C3.67 3 3 3.67 3 4.5v2a.5.5 0 0 1-1 0v-2A2.5 2.5 0 0 1 4.5 2h2a.5.5 0 0 1 0 1h-2Zm0 14A1.5 1.5 0 0 1 3 15.5v-2a.5.5 0 0 0-1 0v2A2.5 2.5 0 0 0 4.5 18h2a.5.5 0 0 0 0-1h-2ZM17 4.5c0-.83-.67-1.5-1.5-1.5h-2a.5.5 0 0 1 0-1h2A2.5 2.5 0 0 1 18 4.5v2a.5.5 0 0 1-1 0v-2ZM15.5 17c.83 0 1.5-.67 1.5-1.5v-2a.5.5 0 0 1 1 0v2a2.5 2.5 0 0 1-2.5 2.5h-2a.5.5 0 0 1 0-1h2ZM10 6.5a3.5 3.5 0 1 1 0 7 3.5 3.5 0 0 1 0-7Z"
-                                                  Fill="{DynamicResource WizAccent}"/>
-                                        </Canvas>
-                                    </Grid>
-
-                                    <StackPanel Grid.Column="1" Margin="16,0,0,0" VerticalAlignment="Center">
-                                        <TextBlock Services:LocalizationService.SourceText="Area Capture" FontSize="16" FontWeight="SemiBold"
-                                                   Foreground="{DynamicResource WizFg}"/>
-                                        <TextBlock Services:LocalizationService.SourceText="The main shortcut to start a screenshot selection" FontSize="12.5"
-                                                   Foreground="{DynamicResource WizFgMuted}" Margin="0,4,0,0" TextWrapping="Wrap"/>
-                                    </StackPanel>
-                                </Grid>
-
-                                <!-- Input Controls Row -->
-                                <StackPanel Grid.Row="1" Orientation="Horizontal" HorizontalAlignment="Center">
-                                    <TextBox x:Name="WizHotkeyTextBox" Style="{StaticResource HotkeyBox}"
-                                             Height="40" MinHeight="40" Width="170" MinWidth="170" FontSize="13"
-                                             TextAlignment="Center" VerticalContentAlignment="Center"/>
-
-                                    <!-- Quick Assign Print Screen Button -->
-                                    <Button x:Name="WizPrtScBtn" Content="PrtSc" Style="{StaticResource ClearBtn}"
-                                            Width="56" MinWidth="56" Height="40" MinHeight="40" Margin="8,0,0,0" FontSize="12"
-                                            Services:LocalizationService.SourceToolTip="Assign Print Screen (PrtSc) as the capture shortcut, replacing the default — works only if no other app is already using that key."
-                                            Click="WizPrtScBtn_Click"/>
-
-                                    <!-- Restore Default Button (↺) -->
-                                    <Button x:Name="WizRestoreBtn" Content="↺" Style="{StaticResource ClearBtn}"
-                                            Width="40" MinWidth="40" Height="40" MinHeight="40" Margin="8,0,0,0" FontSize="14" FontWeight="Bold"
-                                            Services:LocalizationService.SourceToolTip="Restore default shortcut"
-                                            Click="WizRestoreBtn_Click"/>
-
-                                    <!-- Clear Shortcut Button (×) -->
-                                    <Button x:Name="WizClearBtn" Content="×" Style="{StaticResource ClearBtn}"
-                                            Width="40" MinWidth="40" Height="40" MinHeight="40" Margin="8,0,0,0" FontSize="15"
-                                            Services:LocalizationService.SourceToolTip="Clear shortcut"
-                                            Click="WizClearBtn_Click"/>
-                                </StackPanel>
-                            </Grid>
-                        </Border>
-                        
-                        <!-- PrtSc occupant banner: title/desc name the real occupant
-                             (Snipping Tool vs known interceptors vs unknown owner),
-                             same as Configuration -> Hotkeys. -->
-                        <Border x:Name="WizPrtScWarnBanner" CornerRadius="8" Padding="20,16" Margin="0,0,0,12"
-                                Background="{DynamicResource ThemeCardBrush}" BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1" Visibility="Visible">
-                            <StackPanel>
-                            <Grid>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-
-                                <!-- Info Icon matching style and color of footer -->
-                                <TextBlock Grid.Column="0" Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="14" Foreground="{DynamicResource WizAccent}"
-                                           VerticalAlignment="Top" Margin="0,2,12,0"/>
-
-                                <TextBlock x:Name="WizPrtScBannerTitle" Grid.Column="1" VerticalAlignment="Center"
-                                           Text="How to unbind Snipping Tool from the PrtSc key?"
-                                           Services:LocalizationService.SourceText="How to unbind Snipping Tool from the PrtSc key?"
-                                           FontWeight="SemiBold" FontSize="13" Foreground="{DynamicResource WizFg}" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap"/>
-
-                                <Button Grid.Column="2" VerticalAlignment="Top" HorizontalAlignment="Right"
-                                        Width="24" Height="24" Content="×" FontSize="20"
-                                        Foreground="{DynamicResource WizFg}" Opacity="0.55" Cursor="Hand"
-                                        Click="CloseWizPrtScWarnBanner_Click" ToolTip="Hide"
-                                        Services:LocalizationService.SourceToolTip="Hide" Margin="8,0,0,0">
-                                    <Button.Style>
-                                        <Style TargetType="Button">
-                                            <Setter Property="Template">
-                                                <Setter.Value>
-                                                    <ControlTemplate TargetType="Button">
-                                                        <Border Background="Transparent">
-                                                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                                        </Border>
-                                                    </ControlTemplate>
-                                                </Setter.Value>
-                                            </Setter>
-                                            <Style.Triggers>
-                                                <Trigger Property="IsMouseOver" Value="True">
-                                                    <Setter Property="Opacity" Value="1"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </Button.Style>
+                                <TextBlock x:Name="SaveErrorText" FontSize="12" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ThemeDangerBrush}"
+                                           VerticalAlignment="Center" Margin="0,0,10,0"
+                                           AutomationProperties.LiveSetting="Assertive"/>
+                                <Button x:Name="RetrySaveBtn" Grid.Column="1" Style="{StaticResource OnbSecondaryButton}"
+                                        Click="RetrySave_Click">
+                                    <TextBlock x:Name="RetrySaveText" VerticalAlignment="Center"/>
                                 </Button>
                             </Grid>
-
-                            <StackPanel Margin="26,8,0,0">
-                                <TextBlock x:Name="WizPrtScBannerDesc" Text="Open Windows Settings > Accessibility > Keyboard and turn off the option that opens Snipping Tool with Print Screen."
-                                           Services:LocalizationService.SourceText="Open Windows Settings > Accessibility > Keyboard and turn off the option that opens Snipping Tool with Print Screen."
-                                           FontSize="11.5" Foreground="{DynamicResource WizFgMuted}" FontFamily="Segoe UI Variable Text" TextWrapping="Wrap" Margin="0,0,0,10" Opacity="0.9"/>
-                                <Button x:Name="WizOpenWinSettingsBtn" Content="Open Windows Settings"
-                                        Services:LocalizationService.SourceText="Open Windows Settings" Style="{StaticResource WizBtnSecondary}"
-                                        HorizontalAlignment="Left" Padding="12,5" Height="28" MinHeight="28" FontSize="11"
-                                        Cursor="Hand" Click="WizOpenWinSettingsBtn_Click"/>
-                            </StackPanel>
-                            </StackPanel>
                         </Border>
 
-                        <StackPanel x:Name="WizAnnotationPanelHotkeys"/>
+                        <!-- Step 1: Welcome, language, theme and accent tint -->
+                        <StackPanel x:Name="Step0Panel">
+                            <Image x:Name="HeroIcon" Width="40" Height="40" Margin="0,2,0,8"
+                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <TextBlock x:Name="Step1TitleText" FontSize="20" FontWeight="Bold"
+                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                       Focusable="True" KeyboardNavigation.IsTabStop="False"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Name="Step1SubText" FontSize="12.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                       Margin="0,4,0,12"/>
+
+                            <TextBlock x:Name="LangHeaderText" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <UniformGrid x:Name="WizLanguageCardsHost" Columns="6" Margin="0,0,0,10"/>
+
+                            <TextBlock x:Name="ThemeHeaderText" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <Border CornerRadius="9" Background="{DynamicResource ThemeCardBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                    Padding="8,8" Margin="0,0,0,10">
+                                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                                    <controls:ThemeCard x:Name="WizThemeDarkRadio" ThemeMode="Dark" Caption="CyberSnap"
+                                                        CardWidth="100" GroupName="WizTheme" Margin="4,0"
+                                                        AutomationProperties.Name="CyberSnap"
+                                                        Services:LocalizationService.SourceAutomationName="CyberSnap"
+                                                        ToolTip="Always use the signature CyberSnap theme."
+                                                        Services:LocalizationService.SourceToolTip="Always use the signature CyberSnap theme."
+                                                        Checked="ThemeRadio_Changed"/>
+                                    <controls:ThemeCard x:Name="WizThemeGrayscaleRadio" ThemeMode="Grayscale" Caption="Gray"
+                                                        CardWidth="100" GroupName="WizTheme" Margin="4,0"
+                                                        AutomationProperties.Name="Gray"
+                                                        Services:LocalizationService.SourceAutomationName="Gray"
+                                                        ToolTip="Sober, monochrome dark theme."
+                                                        Services:LocalizationService.SourceToolTip="Sober, monochrome dark theme."
+                                                        Checked="ThemeRadio_Changed"/>
+                                    <controls:ThemeCard x:Name="WizThemeLightRadio" ThemeMode="Light" Caption="Light"
+                                                        CardWidth="100" GroupName="WizTheme" Margin="4,0"
+                                                        AutomationProperties.Name="Light theme"
+                                                        Services:LocalizationService.SourceAutomationName="Light theme"
+                                                        ToolTip="Always use the light theme."
+                                                        Services:LocalizationService.SourceToolTip="Always use the light theme."
+                                                        Checked="ThemeRadio_Changed"/>
+                                    <controls:ThemeCard x:Name="WizThemeAutoRadio" ThemeMode="System" Caption="System"
+                                                        CardWidth="100" GroupName="WizTheme" Margin="4,0"
+                                                        AutomationProperties.Name="System theme"
+                                                        Services:LocalizationService.SourceAutomationName="System theme"
+                                                        ToolTip="Follows Windows: CyberSnap when dark, Light when light."
+                                                        Services:LocalizationService.SourceToolTip="Follows Windows: CyberSnap when dark, Light when light."
+                                                        Checked="ThemeRadio_Changed"/>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="TintHeaderText" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <Border CornerRadius="9" Background="{DynamicResource ThemeCardBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                    Padding="10,7">
+                                <StackPanel x:Name="WizTintSwatchHost" Orientation="Horizontal"
+                                            HorizontalAlignment="Center"/>
+                            </Border>
+                            <TextBlock x:Name="Step1HintText" FontSize="11.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                       Margin="0,12,0,0"/>
+                        </StackPanel>
+
+                        <!-- Step 2: Shortcut and after-capture behavior -->
+                        <StackPanel x:Name="Step1Panel" Visibility="Collapsed">
+                            <TextBlock x:Name="Step2TitleText" FontSize="20" FontWeight="Bold"
+                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                       Focusable="True" KeyboardNavigation.IsTabStop="False"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Name="Step2SubText" FontSize="12.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                       Margin="0,4,0,12"/>
+
+                            <TextBlock x:Name="ShortcutHeaderText" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <Border CornerRadius="9" Background="{DynamicResource ThemeCardBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                    Padding="12,10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <TextBlock x:Name="HotkeyTitleText" FontSize="13" FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                            <TextBlock x:Name="HotkeyDescText" FontSize="11.5" TextWrapping="Wrap"
+                                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                                       Margin="0,2,0,0"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <TextBox x:Name="WizHotkeyTextBox" Style="{StaticResource HotkeyBox}"
+                                                     Width="124" MinWidth="124" Height="36" MinHeight="36" FontSize="12"/>
+                                            <Button x:Name="WizPrtScBtn" Content="PrtSc" Style="{StaticResource ClearBtn}"
+                                                    Width="50" MinWidth="50" Height="36" MinHeight="36" Margin="6,0,0,0"
+                                                    FontSize="11" Click="WizPrtScBtn_Click"/>
+                                            <Button x:Name="WizRestoreBtn" Content="&#x21BA;" Style="{StaticResource ClearBtn}"
+                                                    Width="36" MinWidth="36" Height="36" MinHeight="36" Margin="6,0,0,0"
+                                                    FontSize="13" Click="WizRestoreBtn_Click"/>
+                                            <Button x:Name="WizClearBtn" Content="&#x00D7;" Style="{StaticResource ClearBtn}"
+                                                    Width="36" MinWidth="36" Height="36" MinHeight="36" Margin="6,0,0,0"
+                                                    FontSize="14" Click="WizClearBtn_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <TextBlock x:Name="WizHotkeysHintText" FontSize="11" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                               Margin="0,8,0,0"/>
+                                </StackPanel>
+                            </Border>
+
+                            <Border x:Name="WizPrtScWarnBanner" CornerRadius="9"
+                                    Background="{DynamicResource ThemeWarningSurfaceBrush}"
+                                    BorderBrush="{DynamicResource ThemeWarningBorderBrush}"
+                                    BorderThickness="1" Padding="12,9" Margin="0,0,0,10"
+                                    Visibility="Collapsed">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <TextBlock Text="&#xE946;" FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                                   FontSize="13" Foreground="{DynamicResource ThemeWarningInkBrush}"
+                                                   VerticalAlignment="Top" Margin="0,2,8,0"/>
+                                        <TextBlock x:Name="WizPrtScBannerTitle" Grid.Column="1" FontSize="12"
+                                                   FontWeight="SemiBold" TextWrapping="Wrap"
+                                                   Foreground="{DynamicResource ThemeWarningTextBrush}"
+                                                   VerticalAlignment="Center"/>
+                                        <Button x:Name="WizPrtScBannerCloseBtn" Grid.Column="2"
+                                                Style="{StaticResource OnbGhostButton}" MinHeight="24"
+                                                Padding="6,1" Content="&#x00D7;" Click="CloseWizPrtScWarnBanner_Click"
+                                                Foreground="{DynamicResource ThemeWarningTextBrush}"/>
+                                    </Grid>
+                                    <TextBlock x:Name="WizPrtScBannerDesc" FontSize="11.5" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource ThemeWarningTextBrush}"
+                                               Margin="0,4,0,6"/>
+                                    <Button x:Name="WizOpenWinSettingsBtn" Style="{StaticResource OnbSecondaryButton}"
+                                            HorizontalAlignment="Left" Click="WizOpenWinSettingsBtn_Click"
+                                            Visibility="Collapsed">
+                                        <TextBlock x:Name="WizOpenWinSettingsText"/>
+                                    </Button>
+                                </StackPanel>
+                            </Border>
+
+                            <TextBlock x:Name="AfterCaptureHeaderText" FontSize="11.5" FontWeight="SemiBold"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Margin="0,0,0,6"/>
+                            <Border CornerRadius="9" Background="{DynamicResource ThemeCardBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                    Padding="12,10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <controls:AfterCapturePresetSelector x:Name="WizAfterCapturePresetSelector"
+                                                                         CardsOrientation="Vertical"
+                                                                         CompactText="True"/>
+                                    <TextBlock x:Name="ResultingHeaderText" FontSize="10.5" FontWeight="SemiBold"
+                                               Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                               Margin="0,2,0,3"/>
+                                    <TextBlock x:Name="WizOutcomeSummaryText" FontSize="11.5" TextWrapping="Wrap"
+                                               Foreground="{DynamicResource ThemeAccentBrush}"
+                                               Margin="0,0,0,8"/>
+                                    <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                            BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                            BorderThickness="1" CornerRadius="7" Padding="10,7">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock x:Name="WizSaveToFileLabel" FontSize="12.5"
+                                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                                       VerticalAlignment="Center"/>
+                                            <CheckBox x:Name="WizSaveToFileCheck" Grid.Column="1"
+                                                      AutomationProperties.LabeledBy="{Binding ElementName=WizSaveToFileLabel}"
+                                                      VerticalAlignment="Center"
+                                                      Checked="WizSaveToFile_Changed"
+                                                      Unchecked="WizSaveToFile_Changed"/>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+
+                        <!-- Step 3: Ready -->
+                        <StackPanel x:Name="Step2Panel" Visibility="Collapsed">
+                            <Border Width="46" Height="46" CornerRadius="23" HorizontalAlignment="Center"
+                                    Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                    BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
+                                    Margin="0,2,0,10">
+                                <Path Data="M 18 6 L 8.5 16 L 4 11.5"
+                                      Stroke="{DynamicResource ThemeAccentBrush}" StrokeThickness="2.4"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      Width="22" Height="22" Stretch="Uniform"/>
+                            </Border>
+                            <TextBlock x:Name="Step3TitleText" FontSize="20" FontWeight="Bold"
+                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                       HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap"
+                                       Focusable="True" KeyboardNavigation.IsTabStop="False"
+                                       AutomationProperties.LiveSetting="Polite"/>
+                            <TextBlock x:Name="Step3SubText" FontSize="12.5" TextWrapping="Wrap"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                       HorizontalAlignment="Center" TextAlignment="Center"
+                                       Margin="0,4,0,14"/>
+
+                            <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                    BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,8">
+                                <TextBlock x:Name="TipShortcutText" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Border>
+                            <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                    BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,8">
+                                <TextBlock x:Name="TipTrayText" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Border>
+                            <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                    BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,12">
+                                <TextBlock x:Name="TipSettingsText" FontSize="12.5" TextWrapping="Wrap"
+                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Border>
+
+                            <Button x:Name="OpenSettingsBtn" Style="{StaticResource OnbSecondaryButton}"
+                                    HorizontalAlignment="Center" Click="OpenSettings_Click">
+                                <TextBlock x:Name="OpenSettingsText"/>
+                            </Button>
+                        </StackPanel>
                     </StackPanel>
                 </ScrollViewer>
+
+                <Border x:Name="FooterBorder" Grid.Row="2" Background="{DynamicResource ThemeBgSecondaryBrush}"
+                        BorderBrush="{DynamicResource ThemeSeparatorBrush}" BorderThickness="0,1,0,0"
+                        CornerRadius="0,0,13,13" Padding="16,10">
+                    <Grid>
+                        <Button x:Name="SkipBtn" HorizontalAlignment="Left"
+                                Style="{StaticResource OnbGhostButton}" Click="Skip_Click">
+                            <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="SkipTextLbl" VerticalAlignment="Center"/>
+                                <controls:HotkeyBadge Kind="Escape" Margin="7,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                            <Button x:Name="BackBtn" Margin="0,0,8,0"
+                                    Style="{StaticResource OnbSecondaryButton}" Click="Back_Click">
+                                <TextBlock x:Name="BackTextLbl"/>
+                            </Button>
+                            <Button x:Name="NextBtn" Style="{StaticResource OnbPrimaryButton}"
+                                    Click="Next_Click">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <TextBlock x:Name="NextTextLbl" VerticalAlignment="Center"/>
+                                    <controls:HotkeyBadge Kind="Enter" Margin="8,0,0,0"/>
+                                </StackPanel>
+                            </Button>
+                        </StackPanel>
+                    </Grid>
+                </Border>
             </Grid>
-
-            <Grid x:Name="Page4" Grid.Row="0" Margin="40,32,40,0" Visibility="Collapsed">
-                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
-                    <Border Width="72" Height="72" CornerRadius="36" HorizontalAlignment="Center"
-                            Background="{DynamicResource WizBtnSecondaryBg}"
-                            BorderBrush="{DynamicResource WizAccent}" BorderThickness="1.5">
-                        <TextBlock Text="&#x2713;" FontSize="34" FontWeight="Bold"
-                                   Foreground="{DynamicResource WizAccent}"
-                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                    </Border>
-                    <TextBlock Text="You're all set!" FontSize="26" FontWeight="SemiBold"
-                               FontFamily="Segoe UI Variable Display"
-                               Foreground="{DynamicResource WizFg}" HorizontalAlignment="Center"
-                               Margin="0,20,0,0"
-                               Services:LocalizationService.SourceText="You're all set!"/>
-                    <TextBlock FontSize="13" FontFamily="Segoe UI Variable Text" TextAlignment="Center"
-                               Foreground="{DynamicResource WizFgMuted}" HorizontalAlignment="Center"
-                               Margin="0,12,0,0" LineHeight="22"
-                               Text="Close this wizard to start using CyberSnap."
-                               Services:LocalizationService.SourceText="Close this wizard to start using CyberSnap."/>
-                    <TextBlock FontSize="13" FontFamily="Segoe UI Variable Text" TextAlignment="Center"
-                               Foreground="{DynamicResource WizFgMuted}" HorizontalAlignment="Center"
-                               LineHeight="22"
-                               Text="Your hotkeys and tray icon will be ready once you close this window."
-                               Services:LocalizationService.SourceText="Your hotkeys and tray icon will be ready once you close this window."/>
-
-                    <Button Content="Open Settings" Style="{StaticResource WizBtnSecondary}"
-                            Services:LocalizationService.SourceText="Open Settings"
-                            HorizontalAlignment="Center" Margin="0,24,0,0"
-                            Click="OpenSettings_Click"/>
-                </StackPanel>
-            </Grid>
-
-            <Border Grid.Row="1" Padding="40,14,40,22">
-                <Grid>
-                    <Grid.ColumnDefinitions>
-                        <ColumnDefinition Width="Auto"/>
-                        <ColumnDefinition Width="*"/>
-                    </Grid.ColumnDefinitions>
-                    <Button x:Name="SkipBtn" Content="Skip setup" Style="{StaticResource WizBtnSecondary}"
-                            Services:LocalizationService.SourceText="Skip setup"
-                            ToolTip="Accept defaults and close the Setup Wizard"
-                            Services:LocalizationService.SourceToolTip="Accept defaults and close the Setup Wizard"
-                            Click="Skip_Click" HorizontalAlignment="Left" VerticalAlignment="Center"/>
-                    <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button x:Name="BackBtn" Content="Back" Style="{StaticResource WizBtnSecondary}"
-                                Services:LocalizationService.SourceText="Back"
-                                Click="Back_Click" Visibility="Collapsed" Margin="0,0,8,0"/>
-                        <Button x:Name="NextBtn" Content="Next" Style="{StaticResource WizBtnPrimary}"
-                                Click="Next_Click"/>
-                    </StackPanel>
-                </Grid>
-            </Border>
-        </Grid>
         </Border>
-    </Grid>
-        </Border>
-    </Grid>
     </Border>
 </Window>

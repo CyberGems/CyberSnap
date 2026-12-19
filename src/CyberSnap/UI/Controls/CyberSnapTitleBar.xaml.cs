@@ -497,12 +497,12 @@ public partial class CyberSnapTitleBar : UserControl
 
             menu.Items.Add(new Separator());
 
-            // Setup wizard
+            // Welcome guide
             var wizardItem = new MenuItem
             {
-                Header = WithEllipsis(LocalizationService.Translate("Setup wizard")),
+                Header = WithEllipsis(LocalizationService.Translate("Welcome guide")),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("gear"),
-                ToolTip = LocalizationService.Translate("Re-run the setup wizard")
+                ToolTip = LocalizationService.Translate("Review language, theme, capture options, and hotkeys from the first-launch walkthrough.")
             };
             wizardItem.Click += (_, _) =>
             {

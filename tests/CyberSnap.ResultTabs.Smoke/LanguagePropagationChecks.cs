@@ -41,14 +41,16 @@ internal static partial class Program
                 try
                 {
                     wizard.Show(); Pump();
-                    var combo = Element<ComboBox>(wizard, "WizLanguageCombo");
-                    var english = combo.Items.OfType<ComboBoxItem>().First(item => (string?)item.Tag == "en");
-                    var spanish = combo.Items.OfType<ComboBoxItem>().First(item => (string?)item.Tag == "es");
+                    var cards = Element<System.Windows.Controls.Primitives.UniformGrid>(wizard, "WizLanguageCardsHost")
+                        .Children.OfType<System.Windows.Controls.RadioButton>()
+                        .ToDictionary(card => (string)card.Tag!);
+                    var english = cards["en"];
+                    var spanish = cards["es"];
 
-                    combo.SelectedItem = spanish; Pump();
+                    spanish.IsChecked = true; Pump();
                     Assert(changes == 1, "a wizard language change reaches the app-wide handler");
 
-                    combo.SelectedItem = english; Pump();
+                    english.IsChecked = true; Pump();
                     Assert(changes == 2, "restoring the language notifies again");
                 }
                 finally

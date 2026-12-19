@@ -3536,5 +3536,22 @@
   "Default destination used when sharing.": "Destino predeterminado al compartir.",
   "Schedule and retention of automatic backups.": "Programación y retención de las copias automáticas.",
   "Create or restore a backup by hand.": "Crea o restaura una copia de seguridad a mano.",
-  "Size and location of the data CyberSnap keeps.": "Tamaño y ubicación de los datos que guarda CyberSnap."
+  "Size and location of the data CyberSnap keeps.": "Tamaño y ubicación de los datos que guarda CyberSnap.",
+  "Welcome to CyberSnap": "Te damos la bienvenida a CyberSnap",
+  "Welcome": "Bienvenida",
+  "Main shortcut": "Atajo principal",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Haz capturas, anótalas y usa herramientas de OCR, QR, color y zoom desde una sola ventana.",
+  "Choose your main shortcut and what happens after each capture.": "Elige tu atajo principal y qué ocurre después de cada captura.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "CyberSnap permanece en la bandeja del sistema. Haz clic derecho en su icono para acceder a las herramientas de captura y a Ajustes.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Las superposiciones, la carpeta de guardado, el sonido y el resto de atajos están en Ajustes.",
+  "Press {0} to start a capture.": "Pulsa {0} para iniciar una captura.",
+  "Set your main shortcut in Settings > Hotkeys.": "Define tu atajo principal en Ajustes > Teclado.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "No se pudieron guardar los cambios. Comprueba que la carpeta de ajustes se pueda escribir y vuelve a intentarlo.",
+  "Step {0} of 3: {1}": "Paso {0} de 3: {1}",
+  "Current step": "Paso actual",
+  "Skip": "Omitir",
+  "Get started": "Empezar",
+  "Assign Print Screen (PrtSc)": "Asignar Impr Pant (PrtSc)",
+  "Welcome guide": "Guía de bienvenida",
+  "Show welcome guide": "Mostrar guía de bienvenida"
 }

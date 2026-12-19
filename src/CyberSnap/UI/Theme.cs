@@ -172,6 +172,8 @@ public static class Theme
         resources["ChromeDangerButtonHoverBorderBrush"] = Brush(IsDark ? C(239, 98, 87) : C(185, 28, 28));
         resources["ChromeDangerButtonHoverForeground"] = Brush(IsDark ? C(255, 154, 146) : C(153, 27, 27));
         resources["ThemeTextPrimaryBrush"] = Brush(TextPrimary);
+        resources["ThemeBgPrimaryBrush"] = Brush(BgPrimary);
+        resources["ThemeBgSecondaryBrush"] = Brush(BgSecondary);
         resources["ThemeTextSecondaryBrush"] = Brush(TextSecondary);
         resources["ThemeMutedBrush"] = Brush(TextMuted);
         resources["ThemeCardBrush"] = Brush(BgCard);

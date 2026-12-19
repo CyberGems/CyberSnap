@@ -118,7 +118,6 @@ public partial class AfterCapturePresetSelector : UserControl
             FontFamily = new WpfFontFamily("Segoe UI Variable Text"),
             Foreground = TryBrush("ThemeTextSecondaryBrush", MediaColor(0xCC, 0xB0, 0xB8, 0xC0)),
             TextWrapping = TextWrapping.Wrap,
-            Opacity = 0.9,
             Margin = new Thickness(0, 4, 0, 0),
             IsHitTestVisible = false
         };
@@ -213,7 +212,6 @@ public partial class AfterCapturePresetSelector : UserControl
                 FontSize = 11.5,
                 VerticalAlignment = VerticalAlignment.Center,
                 Foreground = TryBrush("ThemeTextPrimaryBrush", MediaColor(0xEE, 0xE8, 0xEC, 0xF0)),
-                Opacity = 0.78,
                 IsHitTestVisible = false
             }
         };

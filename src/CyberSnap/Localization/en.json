@@ -3408,5 +3408,22 @@
   "Default destination used when sharing.": "Default destination used when sharing.",
   "Schedule and retention of automatic backups.": "Schedule and retention of automatic backups.",
   "Create or restore a backup by hand.": "Create or restore a backup by hand.",
-  "Size and location of the data CyberSnap keeps.": "Size and location of the data CyberSnap keeps."
+  "Size and location of the data CyberSnap keeps.": "Size and location of the data CyberSnap keeps.",
+  "Welcome to CyberSnap": "Welcome to CyberSnap",
+  "Welcome": "Welcome",
+  "Main shortcut": "Main shortcut",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.",
+  "Choose your main shortcut and what happens after each capture.": "Choose your main shortcut and what happens after each capture.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Overlays, saving folder, sound, and every other shortcut live in Settings.",
+  "Press {0} to start a capture.": "Press {0} to start a capture.",
+  "Set your main shortcut in Settings > Hotkeys.": "Set your main shortcut in Settings > Hotkeys.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "Your changes could not be saved. Check that the settings folder is writable, then try again.",
+  "Step {0} of 3: {1}": "Step {0} of 3: {1}",
+  "Current step": "Current step",
+  "Skip": "Skip",
+  "Get started": "Get started",
+  "Assign Print Screen (PrtSc)": "Assign Print Screen (PrtSc)",
+  "Welcome guide": "Welcome guide",
+  "Show welcome guide": "Show welcome guide"
 }

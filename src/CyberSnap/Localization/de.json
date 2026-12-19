@@ -3408,5 +3408,22 @@
   "Default destination used when sharing.": "Standardziel beim Teilen.",
   "Schedule and retention of automatic backups.": "Zeitplan und Aufbewahrung automatischer Sicherungen.",
   "Create or restore a backup by hand.": "Eine Sicherung manuell erstellen oder wiederherstellen.",
-  "Size and location of the data CyberSnap keeps.": "Größe und Speicherort der Daten von CyberSnap."
+  "Size and location of the data CyberSnap keeps.": "Größe und Speicherort der Daten von CyberSnap.",
+  "Welcome to CyberSnap": "Willkommen bei CyberSnap",
+  "Welcome": "Willkommen",
+  "Main shortcut": "Haupttastenkürzel",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Erstelle Screenshots, annotiere sie und nutze OCR-, QR-, Farb- und Zoom-Werkzeuge in einem Fenster.",
+  "Choose your main shortcut and what happens after each capture.": "Wähle dein Haupttastenkürzel und was nach jeder Aufnahme passiert.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "CyberSnap bleibt im Systemtray. Klicke mit der rechten Maustaste auf das Symbol, um Aufnahmewerkzeuge und Einstellungen zu öffnen.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Overlays, Speicherordner, Ton und alle weiteren Tastenkürzel findest du in den Einstellungen.",
+  "Press {0} to start a capture.": "Drücke {0}, um eine Aufnahme zu starten.",
+  "Set your main shortcut in Settings > Hotkeys.": "Lege dein Haupttastenkürzel in Einstellungen > Tastatur fest.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "Deine Änderungen konnten nicht gespeichert werden. Prüfe, ob der Einstellungsordner beschreibbar ist, und versuche es erneut.",
+  "Step {0} of 3: {1}": "Schritt {0} von 3: {1}",
+  "Current step": "Aktueller Schritt",
+  "Skip": "Überspringen",
+  "Get started": "Loslegen",
+  "Assign Print Screen (PrtSc)": "Druck (PrtSc) zuweisen",
+  "Welcome guide": "Willkommensleitfaden",
+  "Show welcome guide": "Willkommensleitfaden anzeigen"
 }
