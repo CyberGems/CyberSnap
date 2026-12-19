@@ -470,7 +470,7 @@ public partial class SettingsWindow
 
                     var categoryLabel = new TextBlock
                     {
-                        Text = categoryText.ToUpperInvariant(),
+                        Text = categoryText,
                         FontSize = 9.5,
                         FontWeight = FontWeights.Bold,
                         Foreground = (System.Windows.Media.Brush)FindResource("ThemeAccentBrush"),
