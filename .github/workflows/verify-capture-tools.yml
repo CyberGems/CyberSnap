@@ -25,6 +25,8 @@ on:
       - 'src/CyberSnap/Capture/StandaloneZoomForm.cs'
       - 'src/CyberSnap/Capture/ZoomHelpPanel.cs'
       - 'src/CyberSnap/Capture/QuickStartGuide.cs'
+      - 'src/CyberSnap/Models/ShortcutsCatalog.cs'
+      - 'src/CyberSnap/UI/ShortcutsWindow*'
       - 'src/CyberSnap/Capture/ZoomRenderer.cs'
       - 'src/CyberSnap/Capture/ZoomCaptureRequest.cs'
       - 'src/CyberSnap/Capture/RegionOverlayForm*.cs'
@@ -82,6 +84,8 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --setup-language-only
       - name: Check onboarding layout, keyboard, persistence, replay and accessibility
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --onboarding-only
+      - name: Check keyboard shortcuts sheet, search and shared Quick Start definitions
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --shortcuts-only
       - name: Check preview backgrounds, hotkey scopes, confirmation, Pin formats and Zoom help
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --capture-tool-regressions-only
       - name: Check outline output through real preview completion

@@ -79,6 +79,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} settings sidebar search checks.");
                 return 0;
             }
+            if (args.Contains("--shortcuts-only"))
+            {
+                CheckShortcuts(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} keyboard shortcuts sheet checks.");
+                return 0;
+            }
             if (args.Contains("--accent-tint-only"))
             {
                 CheckAccentTint(temp, args.FirstOrDefault(a => !a.StartsWith("--")));

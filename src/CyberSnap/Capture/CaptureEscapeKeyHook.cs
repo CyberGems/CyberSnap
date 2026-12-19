@@ -17,6 +17,14 @@ internal sealed class CaptureEscapeKeyHook : IDisposable
     private int _posted;
     private int _spaceHeld;
     private int _enterHeld;
+    private int _suspended;
+
+    /// <summary>Lets the shortcuts sheet own Escape while it is modal over the overlay.</summary>
+    public bool Suspended
+    {
+        get => Volatile.Read(ref _suspended) != 0;
+        set => Volatile.Write(ref _suspended, value ? 1 : 0);
+    }
 
     private CaptureEscapeKeyHook(
         Control target,
@@ -84,7 +92,7 @@ internal sealed class CaptureEscapeKeyHook : IDisposable
 
     private IntPtr HookProc(int nCode, IntPtr wParam, IntPtr lParam)
     {
-        if (nCode >= 0)
+        if (nCode >= 0 && !Suspended)
         {
             int msg = (int)wParam;
             bool isDown = msg == User32.WM_KEYDOWN || msg == User32.WM_SYSKEYDOWN;

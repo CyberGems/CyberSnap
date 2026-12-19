@@ -16,6 +16,7 @@ public static class WindowTitles
     internal const string AboutTooltip = "Title About tooltip";
     public const string Achievements = "CyberSnap · Achievements";
     public const string Preview = "CyberSnap · Capture Preview";
+    public const string Shortcuts = "CyberSnap · Keyboard shortcuts";
 
     public static string Taskbar(string key, string? languageCode = null) =>
         languageCode != null

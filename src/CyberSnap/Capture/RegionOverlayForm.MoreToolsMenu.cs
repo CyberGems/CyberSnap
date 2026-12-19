@@ -23,6 +23,53 @@ public sealed partial class RegionOverlayForm
 
     private void ShowQuickStartGuide() => ShowQuickStartGuideAt(GetQuickStartAnchorLocal());
 
+    /// <summary>Opens the modal shortcuts sheet above the topmost capture overlay.</summary>
+    private void OpenShortcutsSheet()
+    {
+        if (IsDisposed || Disposing || !Visible)
+            return;
+
+        DismissQuickStartGuide();
+        HideToolbarTooltip();
+        if (_toolbarContextMenu is { Visible: true })
+            _toolbarContextMenu.Close();
+        if (_confirmContextMenu is { Visible: true })
+            _confirmContextMenu.Close();
+
+        bool previousAllowDeactivation = _allowDeactivation;
+        bool previousConfirmOpen = _overlayConfirmOpen;
+        _allowDeactivation = true;
+        _overlayConfirmOpen = true;
+
+        var hook = _escapeHook;
+        bool hookSuspended = false;
+        void Restore()
+        {
+            if (hook is not null && hookSuspended)
+                hook.Suspended = false;
+            _overlayConfirmOpen = previousConfirmOpen;
+            _allowDeactivation = previousAllowDeactivation;
+            if (!IsDisposed && !Disposing && Visible && !_allowDeactivation)
+            {
+                try { Activate(); Focus(); } catch { }
+            }
+        }
+
+        if (hook is not null)
+        {
+            hook.Suspended = true;
+            hookSuspended = true;
+        }
+
+        if (System.Windows.Application.Current is not App app)
+        {
+            Restore();
+            return;
+        }
+        try { app.ShowShortcuts(ownerHandle: Handle, closed: Restore); }
+        catch { Restore(); }
+    }
+
     private void ShowQuickStartGuideAt(Rectangle anchorLocal)
     {
         if (_quickStartGuide != null && _quickStartGuide.Visible)
@@ -372,6 +419,15 @@ public sealed partial class RegionOverlayForm
             }));
         };
         menu.Items.Add(guideItem);
+
+        var shortcutsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu", iconSize: 24);
+        shortcutsItem.Name = "keyboard-shortcuts";
+        shortcutsItem.Click += (s, e) =>
+        {
+            _toolbarContextMenu?.Close();
+            BeginInvoke(new Action(OpenShortcutsSheet));
+        };
+        menu.Items.Add(shortcutsItem);
 
         WindowsMenuRenderer.NormalizeItemWidths(menu, 200, itemHeight: 46);
 

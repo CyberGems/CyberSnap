@@ -141,6 +141,14 @@ public partial class CyberSnapTitleBar : UserControl
             OpenTitleAbout();
             e.Handled = true;
         }
+
+        bool shortcuts = Keyboard.Modifiers == ModifierKeys.Control
+            && e.Key is Key.OemQuestion or Key.Divide;
+        if (shortcuts)
+        {
+            (Application.Current as App)?.ShowShortcuts(OwnerWindow);
+            e.Handled = true;
+        }
     }
 
     /// <summary>Opens or closes whichever More menu this title bar hosts (burger or History's).</summary>

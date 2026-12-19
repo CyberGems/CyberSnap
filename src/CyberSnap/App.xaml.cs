@@ -31,6 +31,8 @@ public partial class App : Application
     private TrayPinTipWindow? _trayPinTipWindow;
     private SettingsWindow? _settingsWindow;
     private AboutWindow? _aboutWindow;
+    private ShortcutsWindow? _shortcutsWindow;
+    private readonly List<Action> _shortcutsClosedCallbacks = new();
     private AchievementsWindow? _achievementsWindow;
     private CaptureWidgetWindow? _widgetWindow;
     /// <summary>Currently open capture-preview dialog. One window can stack multiple
@@ -47,6 +49,7 @@ public partial class App : Application
     private int _historyIndexRefreshScheduled;
     private int _settingsWindowOpening;
     private int _aboutWindowOpening;
+    private int _shortcutsWindowOpening;
     private int _achievementsWindowOpening;
     private int _settingsHiddenForCapture;
     private int _idleTrimInProgress;

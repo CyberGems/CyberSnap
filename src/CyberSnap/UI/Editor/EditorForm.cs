@@ -2363,6 +2363,13 @@ public sealed partial class EditorForm : Form, IMessageFilter
         // Suite gesture for the title-bar More menu, matching the WPF chrome (Alt+M).
         if (keyData == (Keys.Alt | Keys.M)) { DismissVisibleHoverTooltips(); ShowBurgerMenuFromButton(); return true; }
 
+        // Local keyboard shortcuts sheet (Ctrl+/).
+        if (keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide))
+        {
+            ShowShortcutsSheet();
+            return true;
+        }
+
         // About uses Ctrl+F1 here: unlike the shared WPF title bars, the editor's bare
         // F-row belongs to its tools (F1 = Pick), so About cannot claim plain F1.
         if (keyData == (Keys.Control | Keys.F1)) { OpenEditorAbout(this, EventArgs.Empty); return true; }
@@ -2524,6 +2531,12 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         // About (Ctrl+F1), routed here as well so the gesture works before any tool hotkey runs.
         if (mod == Keys.Control && key is Keys.F1) { OpenEditorAbout(this, EventArgs.Empty); return true; }
+
+        if (mod == Keys.Control && key is (Keys.OemQuestion or Keys.Divide))
+        {
+            ShowShortcutsSheet();
+            return true;
+        }
 
         if (mod == Keys.Control && key is Keys.N) { DoNewCanvas(); return true; }
         if (mod == Keys.Control && key is Keys.O) { DoOpen(); return true; }

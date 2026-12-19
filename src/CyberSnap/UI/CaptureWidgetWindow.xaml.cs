@@ -1298,6 +1298,14 @@ public partial class CaptureWidgetWindow : Window
             starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
             helpSubmenu.DropDownItems.Add(starItem);
             helpSubmenu.DropDownItems.Add(new System.Windows.Forms.ToolStripSeparator());
+            var shortcutsItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu");
+            shortcutsItem.Click += (s, ev) =>
+            {
+                CollapseWidget();
+                ((App)System.Windows.Application.Current).ShowShortcuts(this);
+            };
+            helpSubmenu.DropDownItems.Add(shortcutsItem);
+
             var wikiItem = Helpers.WindowsMenuRenderer.Item("Widget guide", iconId: "question");
             wikiItem.Click += (s, ev) =>
             {
