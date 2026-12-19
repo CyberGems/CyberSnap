@@ -1298,7 +1298,7 @@
                             </StackPanel.RenderTransform>
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center"
                                      Fill="{DynamicResource ThemeSuccessBrush}" Margin="0,0,7,0"/>
-                            <TextBlock x:Name="SettingsSavedPillText" Text="SAVED"
+                            <TextBlock x:Name="SettingsSavedPillText" Text="Saved"
                                        FontSize="10" FontWeight="Bold"
                                        FontFamily="Segoe UI Variable Text"
                                        VerticalAlignment="Center"
@@ -1309,7 +1309,7 @@
                             Click="SettingsCloseButton_Click"
                             AutomationProperties.Name="Close settings">
                         <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="SettingsCloseButtonText" Text="CLOSE" VerticalAlignment="Center"/>
+                            <TextBlock x:Name="SettingsCloseButtonText" Text="Close" VerticalAlignment="Center"/>
                             <controls:HotkeyBadge Kind="Escape" Margin="8,0,0,0" VerticalAlignment="Center"/>
                         </StackPanel>
                     </Button>
@@ -2589,7 +2589,7 @@
                                                 <Border x:Name="MyMemoryDefaultBadge" VerticalAlignment="Center" Margin="8,0,0,0"
                                                         Background="{DynamicResource ThemeAccentBrush}"
                                                         CornerRadius="4" Padding="8,3">
-                                                    <TextBlock Text="DEFAULT" FontSize="9" FontWeight="SemiBold"
+                                                    <TextBlock Text="Default" FontSize="9" FontWeight="SemiBold"
                                                                Foreground="{DynamicResource ThemeBackgroundBrush}"/>
                                                 </Border>
                                             </StackPanel>

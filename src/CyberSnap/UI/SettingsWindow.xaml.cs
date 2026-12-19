@@ -1386,11 +1386,10 @@ public partial class SettingsWindow : Window
 
     private void RefreshSavedFooterLocalization()
     {
-        // Uppercase like the suite's other settings sidebars (GUARDADO / SAVED).
         if (SettingsSavedPillText != null)
-            SettingsSavedPillText.Text = LocalizationService.Translate("Saved").ToUpperInvariant();
+            SettingsSavedPillText.Text = LocalizationService.Translate("Saved");
         if (SettingsCloseButtonText != null)
-            SettingsCloseButtonText.Text = LocalizationService.Translate("Close").ToUpperInvariant();
+            SettingsCloseButtonText.Text = LocalizationService.Translate("Close");
     }
 
     private void SettingsCloseButton_Click(object sender, RoutedEventArgs e) => Close();
