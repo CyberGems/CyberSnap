@@ -966,6 +966,9 @@ public partial class SettingsWindow
             "showsuiterecommendations"  => ShowSuiteRecommendationsCheck,
             "cybergemssuite"            => SuiteSuggestionsRow,
             "pintrayicon"               => TrayPinRow,
+            "welcomeguide"              => SetupWizardRow,
+            "general.welcomeguide"      => SetupWizardRow,
+            "showwelcomeguide"          => OpenSetupWizardBtn,
             "setupwizard"               => SetupWizardRow,
             "aftercapture"              => AfterCaptureOutcomeEditor,
             // Clipboard preferences by result type.

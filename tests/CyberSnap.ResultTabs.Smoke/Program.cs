@@ -91,6 +91,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} setup wizard language checks.");
                 return 0;
             }
+            if (args.Contains("--onboarding-only"))
+            {
+                CheckOnboarding(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} onboarding checks.");
+                return 0;
+            }
             if (args.Contains("--editor-dpi-only"))
             {
                 CheckEditorDpi(args.FirstOrDefault(a => !a.StartsWith("--")));

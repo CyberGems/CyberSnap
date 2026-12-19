@@ -492,6 +492,28 @@ public sealed class SettingsService : IDisposable
 
     public void Save() => Save(achievementProgressChanged: false);
 
+    /// <summary>
+    /// Writes pending settings synchronously and reports whether the file reached
+    /// disk. First-run onboarding uses this to keep its surface open and offer a
+    /// retry when a write fails instead of assuming the debounced Save succeeded.
+    /// </summary>
+    public bool TrySaveNow()
+    {
+        try
+        {
+            Save();
+            lock (_gate)
+                FlushPendingWrites_NoLock();
+            return !_settingsDirty;
+        }
+        catch (Exception ex)
+        {
+            AppDiagnostics.LogError("settings.save-now", ex);
+            NotifySaveFailed(ex.Message);
+            return false;
+        }
+    }
+
     internal void SaveAchievementProgress() => Save(achievementProgressChanged: true);
 
     internal void ResetAchievementProgress(DateOnly startDate)

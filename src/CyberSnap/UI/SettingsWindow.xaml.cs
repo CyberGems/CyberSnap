@@ -1265,7 +1265,7 @@ public partial class SettingsWindow : Window
     {
         var wizard = CreateSetupWizard();
         wizard.Owner = this;
-        wizard.ShowDialog();
+        ModalBackdrop.ShowModal(wizard);
 
         // Reload all settings panels so any changes made in the wizard are reflected live
         LoadSettings();

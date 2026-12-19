@@ -3408,5 +3408,22 @@
   "Default destination used when sharing.": "Destino padrão ao compartilhar.",
   "Schedule and retention of automatic backups.": "Agendamento e retenção dos backups automáticos.",
   "Create or restore a backup by hand.": "Cria ou restaura um backup manualmente.",
-  "Size and location of the data CyberSnap keeps.": "Tamanho e local dos dados mantidos pelo CyberSnap."
+  "Size and location of the data CyberSnap keeps.": "Tamanho e local dos dados mantidos pelo CyberSnap.",
+  "Welcome to CyberSnap": "Bem-vindo ao CyberSnap",
+  "Welcome": "Boas-vindas",
+  "Main shortcut": "Atalho principal",
+  "Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.": "Faça capturas, anote-as e use ferramentas de OCR, QR, cor e zoom em uma única janela.",
+  "Choose your main shortcut and what happens after each capture.": "Escolha seu atalho principal e o que acontece após cada captura.",
+  "CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.": "O CyberSnap fica na área de notificação. Clique com o botão direito no ícone para acessar as ferramentas de captura e as Configurações.",
+  "Overlays, saving folder, sound, and every other shortcut live in Settings.": "Sobreposições, pasta de salvamento, som e todos os outros atalhos ficam nas Configurações.",
+  "Press {0} to start a capture.": "Pressione {0} para iniciar uma captura.",
+  "Set your main shortcut in Settings > Hotkeys.": "Defina seu atalho principal em Configurações > Teclado.",
+  "Your changes could not be saved. Check that the settings folder is writable, then try again.": "Não foi possível salvar suas alterações. Verifique se a pasta de configurações é gravável e tente novamente.",
+  "Step {0} of 3: {1}": "Etapa {0} de 3: {1}",
+  "Current step": "Etapa atual",
+  "Skip": "Pular",
+  "Get started": "Começar",
+  "Assign Print Screen (PrtSc)": "Atribuir Print Screen (PrtSc)",
+  "Welcome guide": "Guia de boas-vindas",
+  "Show welcome guide": "Mostrar guia de boas-vindas"
 }
