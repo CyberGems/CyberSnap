@@ -18,16 +18,16 @@ Settings is easier to scan, the tray Help menu opens on hover with the pin-to-tr
 
 ### ✨ Key Features & Highlights
 
-- **Settings that guide you.** Every settings page has a title with a short description, each section explains what it controls, and the header no longer overlaps the panels.
-- **A tray Help menu that feels native.** Help is a flyout with crisp, supersampled icons that opens on hover, and it now includes the pin-to-tray tip with corrected inline text and no icon highlight.
-- **Compact windows.** The About window is smaller with a prominent update status, and the OCR and QR result windows are more compact too.
-- **Fresh icons.** The app icon and every window icon were redrawn at multiple sizes, so they stay sharp at every display scale and look right on light backgrounds.
-- **Readable in every theme.** Toast glyphs stay legible in the light theme, the tray menu uses the theme danger ink, and the trimmer, settings and remaining windows follow the theme tokens with polished focus indicators and hover borders.
-- **Workable from the keyboard.** The color picker, title bar menus, theme cards, palette swatches, and result and footer controls are now buttons with accessible names and focus.
-- **More accents.** Accent tints now work on the Gray theme and include a Silver tint, and the near-duplicate teal was replaced by coral.
-- **Language changes apply everywhere.** Open windows, the setup wizard, and the capture overlay and toast menus refresh when you change the language.
-- **Sharper annotations at high DPI.** Overlay annotation bitmaps no longer zoom when the display scaling is not 100%.
-- **Small fixes.** Settings search always leads to a control, only the settings instance that saved shows the notification, the update shortcut is sized from its neighbours, the setup wizard window title is localized, and the uninstall entry has an explicit name.
+- ⚙️ **Settings that guide you.** Every settings page has a title with a short description, each section explains what it controls, and the header no longer overlaps the panels.
+- 🖱️ **A tray Help menu that feels native.** Help is a flyout with crisp, supersampled icons that opens on hover, and it now includes the pin-to-tray tip with corrected inline text and no icon highlight.
+- 🪟 **Compact windows.** The About window is smaller with a prominent update status, and the OCR and QR result windows are more compact too.
+- 🖼️ **Fresh icons.** The app icon and every window icon were redrawn at multiple sizes, so they stay sharp at every display scale and look right on light backgrounds.
+- 🎨 **Readable in every theme.** Toast glyphs stay legible in the light theme, the tray menu uses the theme danger ink, and the trimmer, settings and remaining windows follow the theme tokens with polished focus indicators and hover borders.
+- ⌨️ **Workable from the keyboard.** The color picker, title bar menus, theme cards, palette swatches, and result and footer controls are now buttons with accessible names and focus.
+- 🪙 **More accents.** Accent tints now work on the Gray theme and include a Silver tint, and the near-duplicate teal was replaced by coral.
+- 🌍 **Language changes apply everywhere.** Open windows, the setup wizard, and the capture overlay and toast menus refresh when you change the language.
+- 🔍 **Sharper annotations at high DPI.** Overlay annotation bitmaps no longer zoom when the display scaling is not 100%.
+- 🧹 **Small fixes.** Settings search always leads to a control, only the settings instance that saved shows the notification, the update shortcut is sized from its neighbours, the setup wizard window title is localized, and the uninstall entry has an explicit name.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
@@ -42,16 +42,16 @@ Configuración es más fácil de recorrer, el menú Ayuda de la bandeja se abre 
 
 ### ✨ Novedades destacadas
 
-- **Configuración que te guía.** Cada página tiene un título con una descripción breve, cada sección explica qué controla y la cabecera ya no se superpone a los paneles.
-- **Un menú Ayuda de bandeja que se siente nativo.** Ayuda es un flyout con iconos nítidos y supersampleados que se abre al pasar el cursor, e incluye el tip de anclar a la barra con el texto en línea corregido y sin resaltado del icono.
-- **Ventanas compactas.** Acerca de es más pequeña y su estado de actualización destaca, y las ventanas de resultado de OCR y QR también son más compactas.
-- **Iconos renovados.** El icono de la app y el de cada ventana se redibujaron en varios tamaños, para verse nítidos en cualquier escala y bien sobre fondos claros.
-- **Legible en todos los temas.** Los glifos de los avisos se leen en el tema claro, el menú de la bandeja usa la tinta de peligro del tema, y el recortador, Configuración y las demás ventanas siguen los tokens del tema con foco y bordes al pasar el cursor cuidados.
-- **Manejable con el teclado.** El selector de color, los menús de la barra de título, las tarjetas de tema, las muestras de paleta y los controles de resultado y pie son ahora botones con nombre accesible y foco.
-- **Más acentos.** Los tintes de acento funcionan en el tema Gris e incluyen Plateado, y el verde azulado casi duplicado se reemplazó por coral.
-- **Los cambios de idioma se aplican en todas partes.** Las ventanas abiertas, el asistente de configuración y los menús de la capa de captura y de los avisos se refrescan al cambiar el idioma.
-- **Anotaciones más nítidas en alta densidad.** Los mapas de bits de anotación de la capa ya no se amplían cuando la escala no es del 100%.
-- **Arreglos pequeños.** La búsqueda de Configuración siempre lleva a un control, solo la instancia que guardó muestra la notificación, el atajo de actualización se ajusta a sus vecinos, el título del asistente está traducido y la desinstalación tiene un nombre explícito.
+- ⚙️ **Configuración que te guía.** Cada página tiene un título con una descripción breve, cada sección explica qué controla y la cabecera ya no se superpone a los paneles.
+- 🖱️ **Un menú Ayuda de bandeja que se siente nativo.** Ayuda es un flyout con iconos nítidos y supersampleados que se abre al pasar el cursor, e incluye el tip de anclar a la barra con el texto en línea corregido y sin resaltado del icono.
+- 🪟 **Ventanas compactas.** Acerca de es más pequeña y su estado de actualización destaca, y las ventanas de resultado de OCR y QR también son más compactas.
+- 🖼️ **Iconos renovados.** El icono de la app y el de cada ventana se redibujaron en varios tamaños, para verse nítidos en cualquier escala y bien sobre fondos claros.
+- 🎨 **Legible en todos los temas.** Los glifos de los avisos se leen en el tema claro, el menú de la bandeja usa la tinta de peligro del tema, y el recortador, Configuración y las demás ventanas siguen los tokens del tema con foco y bordes al pasar el cursor cuidados.
+- ⌨️ **Manejable con el teclado.** El selector de color, los menús de la barra de título, las tarjetas de tema, las muestras de paleta y los controles de resultado y pie son ahora botones con nombre accesible y foco.
+- 🪙 **Más acentos.** Los tintes de acento funcionan en el tema Gris e incluyen Plateado, y el verde azulado casi duplicado se reemplazó por coral.
+- 🌍 **Los cambios de idioma se aplican en todas partes.** Las ventanas abiertas, el asistente de configuración y los menús de la capa de captura y de los avisos se refrescan al cambiar el idioma.
+- 🔍 **Anotaciones más nítidas en alta densidad.** Los mapas de bits de anotación de la capa ya no se amplían cuando la escala no es del 100%.
+- 🧹 **Arreglos pequeños.** La búsqueda de Configuración siempre lleva a un control, solo la instancia que guardó muestra la notificación, el atajo de actualización se ajusta a sus vecinos, el título del asistente está traducido y la desinstalación tiene un nombre explícito.
 
 ### ℹ️ Antes de instalar
 
