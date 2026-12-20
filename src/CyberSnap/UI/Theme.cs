@@ -59,6 +59,18 @@ public static class Theme
     public static Color AccentForeground => IsDark ? _tint.DarkInk : _tint.LightInk;
     public static Color AccentSubtle => WithAlpha(TintFace, IsGray ? (byte)22 : (byte)(IsDark ? 20 : 18));
     public static Color AccentHover => WithAlpha(TintFace, IsGray ? (byte)44 : (byte)(IsDark ? 40 : 28));
+    /// <summary>Opaque primary-button hover fill; the label ink stays readable on every tint.</summary>
+    public static Color AccentPrimaryHover => AccentPrimaryHoverFor(TintFace, IsDark);
+    /// <summary>Opaque primary-button pressed fill, one step past the hover state.</summary>
+    public static Color AccentPrimaryPressed => AccentPrimaryPressedFor(TintFace, IsDark);
+    internal static Color AccentPrimaryHoverFor(Color face, bool isDark) =>
+        Mix(face, isDark ? C(255, 255, 255) : C(0, 0, 0), isDark ? 0.16 : 0.14);
+    internal static Color AccentPrimaryPressedFor(Color face, bool isDark) =>
+        Mix(face, isDark ? C(255, 255, 255) : C(0, 0, 0), isDark ? 0.30 : 0.26);
+    private static Color Mix(Color from, Color to, double amount) => Color.FromRgb(
+        (byte)Math.Round(from.R + (to.R - from.R) * amount),
+        (byte)Math.Round(from.G + (to.G - from.G) * amount),
+        (byte)Math.Round(from.B + (to.B - from.B) * amount));
 
     /// <summary>Which tint the user picked.</summary>
     public static string TintId => _tint.Id;
@@ -193,6 +205,8 @@ public static class Theme
         resources["ThemeAccentButtonForegroundBrush"] = Brush(IsDark ? Accent : TextPrimary);
         resources["ThemeAccentSubtleBrush"] = Brush(AccentSubtle);
         resources["ThemeAccentHoverBrush"] = Brush(AccentHover);
+        resources["ThemeAccentPrimaryHoverBrush"] = Brush(AccentPrimaryHover);
+        resources["ThemeAccentPrimaryPressedBrush"] = Brush(AccentPrimaryPressed);
         resources["ThemeTooltipBackgroundBrush"] = Brush(IsDark ? C(20, 20, 20) : C(233, 236, 243));
         resources["ThemeTooltipBorderBrush"] = Brush(IsDark ? CA(255, 255, 255, 26) : CA(0, 0, 0, 16));
         resources["HotkeyBadgeBackgroundBrush"] = Brush(IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16));

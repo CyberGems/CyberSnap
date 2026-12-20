@@ -75,6 +75,7 @@ public partial class SetupWizard : Window
         _stepLabels = new[] { StepLabel0, StepLabel1, StepLabel2 };
 
         ApplyTheme();
+        InitializeReadyIcons();
         BuildLanguageCards();
         InitializeMainHotkey();
         WizAfterCapturePresetSelector.PresetSelected += WizPreset_Selected;
@@ -169,9 +170,9 @@ public partial class SetupWizard : Window
         WizLanguageCardsHost.Children.Clear();
         _languageCards.Clear();
         var style = (Style)FindResource("OnbOptionCardRadio");
-        var languages = LocalizationService.Languages
-            .Where(language => LocalizationService.HasInterfaceTranslations(language.Code))
-            .ToList();
+        var languages = OnboardingFlow.OrderLanguages(
+            LocalizationService.Languages
+                .Where(language => LocalizationService.HasInterfaceTranslations(language.Code)));
 
         for (int i = 0; i < languages.Count; i++)
         {
@@ -851,9 +852,12 @@ public partial class SetupWizard : Window
 
         Step3TitleText.Text = T("You're all set!");
         Step3SubText.Text = T("Close this wizard to start using CyberSnap.");
+        ReadyShortcutLabelText.Text = T("Main shortcut");
+        ReadyAfterCaptureLabelText.Text = T("After capture");
         TipTrayText.Text = T("CyberSnap stays in the system tray. Right-click its icon for capture tools and Settings.");
         TipSettingsText.Text = T("Overlays, saving folder, sound, and every other shortcut live in Settings.");
         RefreshStep3ShortcutTip();
+        RefreshReadySummary();
         OpenSettingsText.Text = T("Open Settings");
         AutomationProperties.SetName(OpenSettingsBtn, T("Open Settings"));
 
@@ -878,6 +882,29 @@ public partial class SetupWizard : Window
         RefreshWizOutcomeSummary();
         UpdateFooter();
         UpdateStepBadges();
+    }
+
+    private void InitializeReadyIcons()
+    {
+        ReadyShortcutIcon.Data = FluentIcons.GetGeometry("camera");
+        ReadyAfterCaptureIcon.Data = FluentIcons.GetGeometry("compose");
+        TipShortcutIcon.Data = FluentIcons.GetGeometry("captureRect");
+        TipTrayIcon.Data = FluentIcons.GetGeometry("pin");
+        TipSettingsIcon.Data = FluentIcons.GetGeometry("gear");
+    }
+
+    private void RefreshReadySummary()
+    {
+        if (ReadyShortcutValueText is null)
+            return;
+
+        var (mod, key) = _settingsService.Settings.GetToolHotkey("rect");
+        ReadyShortcutValueText.Text = mod == 0 && key == 0
+            ? LocalizationService.Translate("Not set")
+            : HotkeyFormatter.Format(mod, key);
+
+        var preset = AfterCaptureOutcomePresets.Match(_wizOutcome);
+        ReadyAfterCaptureValueText.Text = LocalizationService.Translate(AfterCaptureOutcomePresets.TitleKey(preset));
     }
 
     private void RefreshStep3ShortcutTip()
@@ -942,6 +969,11 @@ public partial class SetupWizard : Window
         _step = Math.Clamp(step, 0, TotalSteps - 1);
         for (int i = 0; i < _panels.Length; i++)
             _panels[i].Visibility = i == _step ? Visibility.Visible : Visibility.Collapsed;
+        if (_step == TotalSteps - 1)
+        {
+            RefreshStep3ShortcutTip();
+            RefreshReadySummary();
+        }
         StepBodyScrollViewer?.ScrollToTop();
         UpdateFooter();
         UpdateStepBadges();

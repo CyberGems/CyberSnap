@@ -68,6 +68,19 @@ public class OnboardingTests
     }
 
     [Fact]
+    public void LanguagePickerPutsEnglishAndSpanishFirst()
+    {
+        var ordered = OnboardingFlow.OrderLanguages(LocalizationService.Languages);
+        Assert.Equal(LocalizationService.Languages.Count, ordered.Count);
+        Assert.Equal("en", ordered[0].Code);
+        Assert.Equal("es", ordered[1].Code);
+        var expectedRest = LocalizationService.Languages
+            .Where(language => language.Code is not ("en" or "es"))
+            .Select(language => language.Code);
+        Assert.Equal(expectedRest, ordered.Skip(2).Select(language => language.Code));
+    }
+
+    [Fact]
     public void CompleteSetsTheFlagWhenTheSaveSucceeds()
     {
         var settings = new AppSettings();

@@ -5,9 +5,11 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
+using CyberSnap.UI.Controls;
 using RadioButton = System.Windows.Controls.RadioButton;
 using Button = System.Windows.Controls.Button;
 using CheckBox = System.Windows.Controls.CheckBox;
@@ -107,6 +109,7 @@ internal static partial class Program
             CheckOnboardingSaveFailureAndRetry(temp);
             CheckOnboardingReplayAndBackdrop(temp);
             CheckOnboardingWelcomeGuideSettings(temp);
+            CheckOnboardingReadyAndPresetAppearance(temp, renderDirectory);
             CheckOnboardingLayoutThemesAndLanguages(temp, renderDirectory);
         }
         finally
@@ -144,6 +147,13 @@ internal static partial class Program
             Assert(ys.Max() - ys.Min() < 0.6, "language cards sit in a single horizontal row");
             var xs = cards.Cast<Visual>().Select(card => PointInWizard(card, wizard).X).ToList();
             Assert(xs.Zip(xs.Skip(1), (a, b) => b > a).All(ok => ok), "language cards keep a stable left-to-right order");
+            var codes = cards.Select(card => card.Tag as string ?? string.Empty).ToList();
+            Assert(codes.Take(2).SequenceEqual(new[] { "en", "es" }),
+                "English and Spanish are the first two languages in the onboarding list");
+            Assert(codes.Skip(2).SequenceEqual(LocalizationService.Languages
+                    .Select(language => language.Code)
+                    .Where(code => code is not ("en" or "es"))),
+                "the remaining onboarding languages keep their established order");
 
             var allCheckBoxes = AllVisualDescendants(wizard).OfType<CheckBox>().ToList();
             var saveCheck = Element<CheckBox>(wizard, "WizSaveToFileCheck");
@@ -525,6 +535,134 @@ internal static partial class Program
         }
     }
 
+    private static void CheckOnboardingReadyAndPresetAppearance(string temp, string? renderDirectory)
+    {
+        using var settings = NewOnboardingSettings(temp, "onboarding-ready-preset.json", completed: false);
+        var wizard = OpenWizard(settings);
+        try
+        {
+            var selector = Element<AfterCapturePresetSelector>(wizard, "WizAfterCapturePresetSelector");
+            Call(wizard, "WizPreset_Selected", AfterCapturePreset.Intermediate);
+            Pump();
+            Call(wizard, "SetStep", 1, false);
+            wizard.UpdateLayout();
+            Pump();
+
+            var intermediateCard = AllVisualDescendants(selector).OfType<Border>()
+                .Single(border => border.Tag is AfterCapturePreset preset && preset == AfterCapturePreset.Intermediate);
+            Assert(AllVisualDescendants(intermediateCard).OfType<System.Windows.Shapes.Path>()
+                    .Any(path => path.Visibility == Visibility.Visible),
+                "the selected Intermediate preset shows a visible selection check");
+            Assert(AllVisualDescendants(selector).OfType<Border>()
+                    .Where(border => border.Tag is AfterCapturePreset preset && preset != AfterCapturePreset.Intermediate)
+                    .All(border => AllVisualDescendants(border).OfType<System.Windows.Shapes.Path>()
+                        .All(path => path.Visibility != Visibility.Visible)),
+                "unselected preset cards do not show the selection check");
+
+            var readyIcons = new[]
+                {
+                    "ReadyShortcutIcon", "ReadyAfterCaptureIcon",
+                    "TipShortcutIcon", "TipTrayIcon", "TipSettingsIcon"
+                }
+                .Select(name => Element<System.Windows.Shapes.Path>(wizard, name))
+                .ToList();
+            Assert(readyIcons.All(icon => icon.Data is not null),
+                "ready step shows illustrative icons in the summary and tips");
+            Assert(readyIcons.All(icon => icon.Fill is SolidColorBrush { Color.A: > 0 }),
+                "ready step icons are themed and visible");
+
+            ClickWizardButton(Element<Button>(wizard, "WizClearBtn"));
+            Call(wizard, "SetStep", 2, false);
+            wizard.UpdateLayout();
+            Pump();
+            Assert(Element<TextBlock>(wizard, "ReadyShortcutValueText").Text == LocalizationService.Translate("Not set") &&
+                   Element<TextBlock>(wizard, "TipShortcutText").Text ==
+                       LocalizationService.Translate("Set your main shortcut in Settings > Hotkeys."),
+                "ready summary and tip refresh from the current shortcut when entering the final step");
+
+            Call(wizard, "SetStep", 1, false);
+            Pump();
+            ClickWizardButton(Element<Button>(wizard, "WizRestoreBtn"));
+            Call(wizard, "SetStep", 2, false);
+            wizard.UpdateLayout();
+            Pump();
+            var (restoredMod, restoredKey) = settings.Settings.GetToolHotkey("rect");
+            var restoredLabel = HotkeyFormatter.Format(restoredMod, restoredKey);
+            Assert(Element<TextBlock>(wizard, "ReadyShortcutValueText").Text == restoredLabel &&
+                   Element<TextBlock>(wizard, "TipShortcutText").Text == string.Format(
+                       LocalizationService.Translate("Press {0} to start a capture."), restoredLabel),
+                "ready step shows the restored shortcut");
+            Assert(Element<TextBlock>(wizard, "ReadyAfterCaptureValueText").Text ==
+                       LocalizationService.Translate("Intermediate"),
+                "ready summary names the selected after-capture preset");
+
+            // The selector is built once in the wizard constructor; changing theme
+            // or tint afterwards must update the selected Intermediate card live.
+            Call(wizard, "SetStep", 1, false);
+            Pump();
+            var swatches = Element<StackPanel>(wizard, "WizTintSwatchHost").Children
+                .OfType<RadioButton>().ToList();
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
+            {
+                var themeRadio = mode == AppThemeMode.Dark
+                    ? Element<RadioButton>(wizard, "WizThemeDarkRadio")
+                    : mode == AppThemeMode.Grayscale
+                        ? Element<RadioButton>(wizard, "WizThemeGrayscaleRadio")
+                        : Element<RadioButton>(wizard, "WizThemeLightRadio");
+                themeRadio.IsChecked = true;
+                Pump();
+                foreach (var tint in Tints.All)
+                {
+                    var swatch = swatches.Single(candidate => candidate.Tag as string == tint.Id);
+                    swatch.IsChecked = true;
+                    wizard.UpdateLayout();
+                    Pump();
+                    Assert(Theme.TintId == tint.Id &&
+                           Theme.IsDark == (mode != AppThemeMode.Light) &&
+                           Theme.IsGray == (mode == AppThemeMode.Grayscale),
+                        $"wizard switches live to {mode}/{tint.Id}");
+
+                    Call(wizard, "SetStep", 2, false);
+                    wizard.UpdateLayout();
+                    Pump();
+                    var card = AllVisualDescendants(selector).OfType<Border>()
+                        .Single(border => border.Tag is AfterCapturePreset preset &&
+                                          preset == AfterCapturePreset.Intermediate);
+                    Assert(card.Background is SolidColorBrush background &&
+                           background.Color == Theme.TabActiveBg &&
+                           card.BorderBrush is SolidColorBrush border &&
+                           border.Color == Theme.Accent,
+                        $"selected Intermediate preset follows the live theme and tint ({mode}, {tint.Id})");
+                    var subtitle = AllVisualDescendants(card).OfType<TextBlock>()
+                        .Single(text => text.Text == LocalizationService.Translate("Save and preview"));
+                    Assert(subtitle.Foreground is SolidColorBrush subtitleInk &&
+                           subtitleInk.Color == Theme.Accent,
+                        $"selected Intermediate subtitle follows the live tint ({mode}, {tint.Id})");
+
+                    var hoverBrush = Application.Current.Resources["ThemeAccentPrimaryHoverBrush"] as SolidColorBrush;
+                    var pressedBrush = Application.Current.Resources["ThemeAccentPrimaryPressedBrush"] as SolidColorBrush;
+                    var nextInk = Element<Button>(wizard, "NextBtn").Foreground as SolidColorBrush;
+                    Assert(hoverBrush is not null && pressedBrush is not null && nextInk is not null &&
+                           hoverBrush.Color.A == 255 && pressedBrush.Color.A == 255 &&
+                           nextInk.Color == Theme.AccentForeground &&
+                           ContrastRatio(nextInk.Color, hoverBrush.Color) >= 4.5 &&
+                           ContrastRatio(nextInk.Color, pressedBrush.Color) >= 4.5,
+                        $"Next hover and pressed fills stay opaque and readable ({mode}, {tint.Id})");
+
+                    AssertTextContrast(wizard, $"onboarding live switch ({mode}, {tint.Id})");
+                    Render(wizard, renderDirectory, $"onboarding-preset-{mode}-{tint.Id}.png");
+                    Call(wizard, "SetStep", 1, false);
+                    Pump();
+                }
+            }
+        }
+        finally
+        {
+            wizard.Close();
+            Pump();
+        }
+    }
+
     private static void CheckOnboardingLayoutThemesAndLanguages(string temp, string? renderDirectory)
     {
         var themes = new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light };
@@ -582,6 +720,13 @@ internal static partial class Program
                             $"fixed header, scrolling body and footer stay aligned on step {step + 1} ({mode}, {language})");
                         Assert(Element<Button>(wizard, "NextBtn").ActualWidth > 0 && footerRight <= wizard.ActualWidth + 0.6,
                             $"primary action stays inside the shell on step {step + 1} ({mode}, {language})");
+                        if (step == 2)
+                        {
+                            var summary = Element<Border>(wizard, "ReadySummaryCard");
+                            var summaryRight = summary.TranslatePoint(new Point(summary.ActualWidth, 0), wizard).X;
+                            Assert(summary.ActualWidth > 20 && summaryRight <= wizard.ActualWidth + 0.6,
+                                $"ready summary card stays inside the shell ({mode}, {language})");
+                        }
 
                         if (language == "en")
                         {
@@ -627,6 +772,13 @@ internal static partial class Program
                                 .Where(button => button.Visibility == Visibility.Visible && button.IsVisible)
                                 .All(button => !string.IsNullOrWhiteSpace(AutomationProperties.GetName(button))),
                             "every visible onboarding button has an accessible name");
+                        Call(wizard, "SetStep", 2, false);
+                        wizard.UpdateLayout();
+                        Pump();
+                        Assert(Element<TextBlock>(wizard, "ReadyShortcutLabelText").Text == LocalizationService.Translate("Main shortcut") &&
+                               Element<TextBlock>(wizard, "ReadyAfterCaptureLabelText").Text == LocalizationService.Translate("After capture") &&
+                               Element<TextBlock>(wizard, "Step3TitleText").Text == LocalizationService.Translate("You're all set!"),
+                            "ready summary labels and heading are localized in Spanish");
                     }
                 }
                 finally
