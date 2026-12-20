@@ -129,13 +129,12 @@
         </Style>
 
         <Style x:Key="SheetScrollBarStyle" TargetType="{x:Type ScrollBar}">
-            <Setter Property="Width" Value="12"/>
             <Setter Property="Background" Value="Transparent"/>
             <Setter Property="Opacity" Value="0.5"/>
             <Setter Property="Template">
                 <Setter.Value>
                     <ControlTemplate TargetType="{x:Type ScrollBar}">
-                        <Grid Background="Transparent" Width="{TemplateBinding Width}">
+                        <Grid Background="Transparent">
                             <Track x:Name="PART_Track" IsDirectionReversed="True" Margin="0,6,0,6">
                                 <Track.DecreaseRepeatButton>
                                     <RepeatButton Command="ScrollBar.PageUpCommand" Background="Transparent" BorderThickness="0" Focusable="False" IsTabStop="False"/>
@@ -254,10 +253,10 @@
                     </Grid>
                 </Border>
 
-                <Grid Grid.Row="2" Margin="18,2,18,4">
+                <Grid Grid.Row="2" Margin="0,2,0,4">
                     <ScrollViewer x:Name="GroupsScroll" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                        <StackPanel x:Name="GroupsPanel" Margin="0,0,4,6"/>
+                        <StackPanel x:Name="GroupsPanel" Margin="18,0,10,6"/>
                     </ScrollViewer>
                     <TextBlock x:Name="EmptyText"
                                Text="No shortcuts match your search."
