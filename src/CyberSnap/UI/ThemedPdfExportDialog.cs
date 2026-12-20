@@ -172,7 +172,7 @@ internal sealed class ThemedPdfExportDialog : Window
             new WindowInteropHelper(dialog).Owner = ownerHandle;
             dialog.WindowStartupLocation = WindowStartupLocation.CenterOwner;
         }
-        if (dialog.ShowDialog() == true && dialog._confirmed)
+        if (ModalBackdrop.ShowModal(dialog, ownerHandle) == true && dialog._confirmed)
         {
             return dialog._options;
         }

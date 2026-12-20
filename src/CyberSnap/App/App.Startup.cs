@@ -131,7 +131,7 @@ public partial class App
         if (!_settingsService.Settings.HasCompletedSetup)
         {
             var wizard = new SetupWizard(_settingsService);
-            wizard.ShowDialog();
+            ModalBackdrop.ShowModal(wizard);
             openSettingsAfterWizard = wizard.Tag as string == "OpenSettings";
         }
 

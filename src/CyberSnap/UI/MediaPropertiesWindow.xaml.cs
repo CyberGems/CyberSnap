@@ -51,7 +51,7 @@ public partial class MediaPropertiesWindow : Window
         {
             Owner = owner
         };
-        window.ShowDialog();
+        ModalBackdrop.ShowModal(window);
     }
 
     private static string AppSettingsLanguage()
