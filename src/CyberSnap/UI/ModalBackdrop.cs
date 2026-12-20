@@ -1,4 +1,3 @@
-using System.ComponentModel;
 using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Controls;
@@ -141,11 +140,10 @@ internal static class ModalBackdrop
     }
 
     /// <summary>
-    /// Creates a plain layered Win32 window for a native owner. A WinForms Form was
-    /// used before, but its first presented frame is an unpainted white surface
-    /// under WS_EX_NOACTIVATE, which caused a visible near-white flash before the
-    /// modal appeared. Registering a black window class and setting the layered
-    /// alpha while the window is still hidden avoids that first white frame.
+    /// Creates a plain layered Win32 veil for a native owner. Unlike a WinForms
+    /// Form with Opacity, the shared layered window registers a black window class
+    /// and applies its alpha while hidden, so it never presents an unpainted white
+    /// first frame.
     /// </summary>
     internal static NativeOwnerBackdrop? CreateNativeBackdrop(IntPtr ownerHandle)
     {
@@ -162,9 +160,7 @@ internal static class ModalBackdrop
         private readonly System.Windows.Forms.Control? _ownerControl;
         private readonly System.Windows.Forms.Timer _syncTimer;
         private readonly EventHandler _ownerChanged;
-        private readonly IntPtr _handle;
-        private readonly bool _ownerTopMost;
-        private double _opacity;
+        private readonly NativeLayeredWindow _window;
         private System.Drawing.Rectangle _bounds;
         private bool _cleanedUp;
         private bool _closed;
@@ -173,29 +169,11 @@ internal static class ModalBackdrop
         {
             _ownerHandle = ownerHandle;
             _ownerControl = System.Windows.Forms.Control.FromHandle(ownerHandle);
-            _ownerTopMost = (User32.GetWindowLongA(ownerHandle, User32.GWL_EXSTYLE) & User32.WS_EX_TOPMOST) != 0;
-            _opacity = DimAlpha;
+            bool ownerTopMost = (User32.GetWindowLongA(ownerHandle, User32.GWL_EXSTYLE) & User32.WS_EX_TOPMOST) != 0;
             _bounds = ComputeBounds(ownerHandle);
             _ownerChanged = (_, _) => SyncBounds();
 
-            EnsureNativeWindowClass();
-            _handle = CreateWindowExW(
-                User32.WS_EX_LAYERED | User32.WS_EX_NOACTIVATE | User32.WS_EX_TOOLWINDOW | User32.WS_EX_TRANSPARENT,
-                NativeVeilClassName,
-                string.Empty,
-                WsPopup,
-                _bounds.X,
-                _bounds.Y,
-                _bounds.Width,
-                _bounds.Height,
-                ownerHandle,
-                IntPtr.Zero,
-                Kernel32.GetModuleHandle(null),
-                IntPtr.Zero);
-            if (_handle == IntPtr.Zero)
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Modal backdrop window could not be created.");
-
-            ApplyOpacity();
+            _window = new NativeLayeredWindow(ownerHandle, _bounds, DimAlpha, ownerTopMost, clickThrough: true);
 
             if (_ownerControl is not null)
             {
@@ -212,10 +190,10 @@ internal static class ModalBackdrop
             _syncTimer.Tick += _ownerChanged;
         }
 
-        internal IntPtr Handle => _handle;
-        internal bool IsDisposed => _closed;
+        internal IntPtr Handle => _window.Handle;
+        internal bool IsDisposed => _closed || _window.IsDisposed;
         internal bool ShowInTaskbar => false;
-        internal bool Visible => !_closed && _handle != IntPtr.Zero && User32.IsWindow(_handle) && User32.IsWindowVisible(_handle);
+        internal bool Visible => !_closed && _window.Visible;
         internal int Left => _bounds.X;
         internal int Top => _bounds.Y;
         internal int Width => _bounds.Width;
@@ -223,32 +201,17 @@ internal static class ModalBackdrop
 
         internal double Opacity
         {
-            get => _opacity;
-            set
-            {
-                double clamped = Math.Clamp(value, 0, 1);
-                if (Math.Abs(_opacity - clamped) < 0.0001)
-                    return;
-                _opacity = clamped;
-                if (!_closed && _handle != IntPtr.Zero && User32.IsWindow(_handle))
-                    ApplyOpacity();
-            }
+            get => _window.Opacity;
+            set => _window.Opacity = value;
         }
 
         internal void Show()
         {
-            if (_closed || _handle == IntPtr.Zero)
+            if (_closed)
                 return;
-
             SyncBounds();
-            User32.ShowWindow(_handle, User32.SW_SHOWNOACTIVATE);
-            if (_ownerTopMost)
-                User32.SetWindowPos(_handle, User32.HWND_TOPMOST, 0, 0, 0, 0,
-                    User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE);
-            else
-                User32.SetWindowPos(_handle, IntPtr.Zero, 0, 0, 0, 0,
-                    User32.SWP_NOMOVE | User32.SWP_NOSIZE | User32.SWP_NOACTIVATE | User32.SWP_NOZORDER);
-            try { Dwm.TrySetWindowCornerPreference(_handle, Dwm.DWMWCP_DONOTROUND); } catch { }
+            _window.Show();
+            try { Dwm.TrySetWindowCornerPreference(_window.Handle, Dwm.DWMWCP_DONOTROUND); } catch { }
             _syncTimer.Start();
         }
 
@@ -258,25 +221,10 @@ internal static class ModalBackdrop
                 return;
             _closed = true;
             CleanupOwnerTracking();
-            try
-            {
-                if (_handle != IntPtr.Zero && User32.IsWindow(_handle))
-                    User32.DestroyWindow(_handle);
-            }
-            catch (Exception ex)
-            {
-                AppDiagnostics.LogWarning("modal.backdrop.close", ex.Message, ex);
-            }
+            _window.Close();
         }
 
         public void Dispose() => Close();
-
-        private void ApplyOpacity()
-        {
-            byte alpha = (byte)Math.Round(_opacity * 255);
-            if (!SetLayeredWindowAttributes(_handle, 0, alpha, LwaAlpha))
-                throw new Win32Exception(Marshal.GetLastWin32Error(), "Modal backdrop opacity could not be applied.");
-        }
 
         private void CleanupOwnerTracking()
         {
@@ -297,7 +245,7 @@ internal static class ModalBackdrop
 
         private void SyncBounds()
         {
-            if (_closed || _handle == IntPtr.Zero || !User32.IsWindow(_handle))
+            if (_closed || _window.IsDisposed)
                 return;
             if (!User32.IsWindowVisible(_ownerHandle) || User32.IsIconic(_ownerHandle))
                 return;
@@ -307,8 +255,7 @@ internal static class ModalBackdrop
                 return;
 
             _bounds = bounds;
-            User32.SetWindowPos(_handle, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height,
-                User32.SWP_NOZORDER | User32.SWP_NOACTIVATE | User32.SWP_NOOWNERZORDER);
+            _window.Bounds = bounds;
         }
 
         private static System.Drawing.Rectangle ComputeBounds(IntPtr ownerHandle)
@@ -324,96 +271,10 @@ internal static class ModalBackdrop
     private const int GwlExStyle = -20;
     private const int WsExNoActivate = 0x08000000;
     private const int WsExToolWindow = 0x00000080;
-    private const int WsPopup = unchecked((int)0x80000000);
-    private const uint LwaAlpha = 0x02;
-    private const int CsHRedraw = 0x0002;
-    private const int CsVRedraw = 0x0001;
-    private const int BlackBrushStockObject = 4;
-    private const int ErrorClassAlreadyExists = 1410;
-    private const string NativeVeilClassName = "CyberSnap.ModalBackdrop.NativeVeil";
-
-    private static readonly object NativeClassSync = new();
-    private static bool _nativeClassRegistered;
-    private static WndProcDelegate? _nativeWndProc;
-
-    [UnmanagedFunctionPointer(CallingConvention.StdCall)]
-    private delegate IntPtr WndProcDelegate(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
-
-    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
-    private struct WndClassEx
-    {
-        public int cbSize;
-        public uint style;
-        public WndProcDelegate lpfnWndProc;
-        public int cbClsExtra;
-        public int cbWndExtra;
-        public IntPtr hInstance;
-        public IntPtr hIcon;
-        public IntPtr hCursor;
-        public IntPtr hbrBackground;
-        public string? lpszMenuName;
-        public string lpszClassName;
-        public IntPtr hIconSm;
-    }
-
-    private static void EnsureNativeWindowClass()
-    {
-        lock (NativeClassSync)
-        {
-            if (_nativeClassRegistered)
-                return;
-
-            _nativeWndProc = DefWindowProcW;
-            var windowClass = new WndClassEx
-            {
-                cbSize = Marshal.SizeOf<WndClassEx>(),
-                style = CsHRedraw | CsVRedraw,
-                lpfnWndProc = _nativeWndProc,
-                hInstance = Kernel32.GetModuleHandle(null),
-                hbrBackground = GetStockObject(BlackBrushStockObject),
-                lpszClassName = NativeVeilClassName
-            };
-            if (RegisterClassExW(ref windowClass) == 0)
-            {
-                int error = Marshal.GetLastWin32Error();
-                if (error != ErrorClassAlreadyExists)
-                    throw new Win32Exception(error, "Modal backdrop window class could not be registered.");
-            }
-            _nativeClassRegistered = true;
-        }
-    }
 
     [DllImport("user32.dll", EntryPoint = "GetWindowLong")]
     private static extern int GetWindowLong(IntPtr hWnd, int nIndex);
 
     [DllImport("user32.dll", EntryPoint = "SetWindowLong")]
     private static extern int SetWindowLong(IntPtr hWnd, int nIndex, int dwNewLong);
-
-    [DllImport("user32.dll", SetLastError = true)]
-    [return: MarshalAs(UnmanagedType.Bool)]
-    private static extern bool SetLayeredWindowAttributes(IntPtr hWnd, uint crKey, byte bAlpha, uint dwFlags);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern ushort RegisterClassExW(ref WndClassEx lpwcx);
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode, SetLastError = true)]
-    private static extern IntPtr CreateWindowExW(
-        int dwExStyle,
-        string lpClassName,
-        string lpWindowName,
-        int dwStyle,
-        int x,
-        int y,
-        int nWidth,
-        int nHeight,
-        IntPtr hWndParent,
-        IntPtr hMenu,
-        IntPtr hInstance,
-        IntPtr lpParam);
-
-    [DllImport("user32.dll")]
-    private static extern IntPtr DefWindowProcW(IntPtr hWnd, uint msg, IntPtr wParam, IntPtr lParam);
-
-    [DllImport("gdi32.dll")]
-    private static extern IntPtr GetStockObject(int i);
 }

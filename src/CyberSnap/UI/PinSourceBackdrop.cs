@@ -1,63 +1,63 @@
-using System.Drawing;
-using System.Windows.Forms;
 using CyberSnap.Capture;
 using CyberSnap.Native;
 
 namespace CyberSnap.UI;
 
-/// <summary>A temporary desktop veil behind the Pin source chooser, in physical pixels.</summary>
-internal sealed class PinSourceBackdrop : Form
+/// <summary>
+/// Temporary desktop veil behind the Pin source chooser, in physical pixels.
+/// It uses the shared layered Win32 window so the veil never flashes an
+/// unpainted white frame before the chooser appears.
+/// </summary>
+internal sealed class PinSourceBackdrop : IDisposable
 {
+    private const double VeilOpacity = 0.40;
+    private readonly NativeLayeredWindow _window;
+
     internal PinSourceBackdrop()
     {
-        AutoScaleMode = AutoScaleMode.None;
-        FormBorderStyle = FormBorderStyle.None;
-        StartPosition = FormStartPosition.Manual;
-        ShowInTaskbar = false;
-        TopMost = true;
-        BackColor = Color.Black;
-        Opacity = 0.40;
-        Bounds = ScreenCapture.GetVirtualScreenBounds();
+        var bounds = ScreenCapture.GetVirtualScreenBounds();
+        _window = new NativeLayeredWindow(IntPtr.Zero, bounds, VeilOpacity, topMost: true, clickThrough: false);
+        _window.MouseDown += (_, _) => MouseDown?.Invoke(this, EventArgs.Empty);
+        try { Dwm.TrySetWindowCornerPreference(_window.Handle, Dwm.DWMWCP_DONOTROUND); } catch { }
+        CaptureWindowExclusion.Apply(_window.Handle);
     }
 
-    protected override bool ShowWithoutActivation => true;
+    internal event EventHandler? MouseDown;
 
-    protected override CreateParams CreateParams
+    internal IntPtr Handle => _window.Handle;
+    internal bool IsDisposed => _window.IsDisposed;
+    internal double Opacity => _window.Opacity;
+
+    internal bool Visible
     {
-        get
+        get => _window.Visible;
+        set
         {
-            var parameters = base.CreateParams;
-            parameters.ExStyle |= User32.WS_EX_TOOLWINDOW | 0x08000000; // WS_EX_NOACTIVATE
-            return parameters;
+            if (value)
+                Show();
+            else
+                _window.Hide();
         }
     }
 
-    protected override void OnHandleCreated(EventArgs e)
+    internal void Show()
     {
-        base.OnHandleCreated(e);
-        Dwm.TrySetWindowCornerPreference(Handle, Dwm.DWMWCP_DONOTROUND);
-        CaptureWindowExclusion.Apply(this);
-    }
-
-    protected override void OnShown(EventArgs e)
-    {
-        base.OnShown(e);
-        // WinForms can adopt a different DPI while creating the HWND. Restore exact
-        // virtual-desktop coverage without scaling the veil or taking focus.
+        if (_window.IsDisposed)
+            return;
         var bounds = ScreenCapture.GetVirtualScreenBounds();
-        User32.SetWindowPos(Handle, IntPtr.Zero, bounds.X, bounds.Y, bounds.Width, bounds.Height,
-            User32.SWP_NOZORDER | User32.SWP_NOACTIVATE);
+        _window.Bounds = bounds;
+        _window.Show();
     }
 
-    protected override void OnDpiChanged(DpiChangedEventArgs e)
+    internal void Close()
     {
-        e.Cancel = true;
-        base.OnDpiChanged(e);
+        CaptureWindowExclusion.Unregister(_window.Handle);
+        _window.Close();
     }
 
-    protected override void OnHandleDestroyed(EventArgs e)
+    public void Dispose()
     {
-        CaptureWindowExclusion.Unregister(Handle);
-        base.OnHandleDestroyed(e);
+        CaptureWindowExclusion.Unregister(_window.Handle);
+        _window.Dispose();
     }
 }

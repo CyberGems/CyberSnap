@@ -68,7 +68,7 @@ internal static partial class Program
                     // rather than only moving a window created on the primary.
                     chooser.Left = (work.Left + 100) / dpi.X;
                     chooser.Top = (work.Top + 100) / dpi.Y;
-                    Forms.Form? backdrop = null;
+                    PinSourceBackdrop? backdrop = null;
                     IntPtr handle = IntPtr.Zero, backdropHandle = IntPtr.Zero;
                     try
                     {
@@ -82,7 +82,7 @@ internal static partial class Program
                         }
                         Pump();
                         handle = new WindowInteropHelper(chooser).Handle;
-                        backdrop = (Forms.Form)Field(chooser, "_backdrop"); backdropHandle = backdrop.Handle;
+                        backdrop = (PinSourceBackdrop)Field(chooser, "_backdrop"); backdropHandle = backdrop.Handle;
                         Assert(GetWindowRect(handle, out var rectangle), "Pin chooser has a native HWND rectangle");
                         var bounds = rectangle.Rectangle;
                         var region = CreateRectRgn(0, 0, 0, 0);
@@ -203,8 +203,7 @@ internal static partial class Program
                         Assert(PinChooserExcluded(handle) && PinChooserExcluded(backdropHandle),
                             "the chooser and veil are both excluded from captures");
 
-                        var buttons = VisualDescendants(chooser).OfType<Button>()
-                            .Where(button => !string.IsNullOrEmpty(AutomationProperties.GetName(button))).ToArray();
+                        var buttons = PinSourceButtons(chooser);
                         Assert(buttons.Length == 3, "all three image sources remain accessible and localized");
                         var last = buttons.Last();
                         var sourceEdge = last.PointToScreen(new System.Windows.Point(last.ActualWidth, last.ActualHeight));
@@ -250,6 +249,19 @@ internal static partial class Program
         }
     }
 
+    private static Button[] PinSourceButtons(PinSourceWindow chooser)
+    {
+        var sourceNames = new[]
+        {
+            LocalizationService.Translate("Select region..."),
+            LocalizationService.Translate("From clipboard"),
+            LocalizationService.Translate("Select image...")
+        }.ToHashSet();
+        return VisualDescendants(chooser).OfType<Button>()
+            .Where(button => sourceNames.Contains(AutomationProperties.GetName(button)))
+            .ToArray();
+    }
+
     private static PinSourceWindow CreatePinChooserForTest(Func<bool> clipboardContainsImage)
         => (PinSourceWindow)Activator.CreateInstance(typeof(PinSourceWindow),
             BindingFlags.Instance | BindingFlags.NonPublic, null, [clipboardContainsImage], null)!;
@@ -282,8 +294,9 @@ internal static partial class Program
                     button.ApplyTemplate();
                     var border = (Border)button.Template.FindName("Bd", button);
                     Assert(border.Opacity == .45, "the unavailable clipboard source uses the shared disabled appearance");
-                    Assert(VisualDescendants(chooser).OfType<Button>().Count(candidate => candidate.IsEnabled
-                        && !string.IsNullOrEmpty(AutomationProperties.GetName(candidate))) == 2,
+                    var sourceButtons = PinSourceButtons(chooser);
+                    Assert(sourceButtons.Length == 3 && sourceButtons.Count(candidate => candidate.IsEnabled) == 2
+                        && sourceButtons[0].IsEnabled && sourceButtons[1].IsEnabled == false && sourceButtons[2].IsEnabled,
                         "region and file sources stay enabled when there is no clipboard image");
                     button.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Assert(requests.Count == 0, "an unavailable clipboard source never starts Pin or requests an error toast");
@@ -317,14 +330,13 @@ internal static partial class Program
         finally { LocalizationService.ApplyCurrentCulture(originalLanguage); }
     }
 
-    private static void CheckPinChooserAttention(PinSourceWindow chooser, Forms.Form backdrop,
+    private static void CheckPinChooserAttention(PinSourceWindow chooser, PinSourceBackdrop backdrop,
         System.Drawing.Rectangle origin, double dpi)
     {
         var disabled = typeof(PinSourceWindow).Assembly.GetType("CyberSnap.UI.Motion")!
             .GetProperty("Disabled", BindingFlags.Static | BindingFlags.NonPublic)!;
         bool originalMotion = (bool)disabled.GetValue(null)!;
-        var mouseDown = typeof(Forms.Control).GetMethod("OnMouseDown", BindingFlags.Instance | BindingFlags.NonPublic)!;
-        void ClickOutside() => mouseDown.Invoke(backdrop, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 1, 5, 5, 0)]);
+        void ClickOutside() => SendMessageW(backdrop.Handle, 0x0201, (IntPtr)1, new IntPtr((5 << 16) | 5));
         var handle = new WindowInteropHelper(chooser).Handle;
         try
         {
