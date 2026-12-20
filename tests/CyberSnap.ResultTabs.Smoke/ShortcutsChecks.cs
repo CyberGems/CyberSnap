@@ -149,6 +149,15 @@ internal static partial class Program
                         && panel.Children.Count > 1 && scroll.Visibility == Visibility.Visible
                         && empty.Visibility == Visibility.Collapsed,
                         $"shortcuts window renders grouped rows ({theme})");
+                    AssertShortcutsScrollbarGutter(window, theme.ToString());
+                    var defaultWidth = window.Width;
+                    window.Width = window.MinWidth;
+                    Pump();
+                    window.UpdateLayout();
+                    AssertShortcutsScrollbarGutter(window, $"{theme} at minimum width");
+                    window.Width = defaultWidth;
+                    Pump();
+                    window.UpdateLayout();
 
                     window.Activate();
                     AwaitCondition(() => ReferenceEquals(Keyboard.FocusedElement, search),
@@ -385,6 +394,12 @@ internal static partial class Program
             {
                 spanishWindow.Show();
                 Pump();
+                spanishWindow.UpdateLayout();
+                AssertShortcutsScrollbarGutter(spanishWindow, "Spanish");
+                spanishWindow.Width = spanishWindow.MinWidth;
+                Pump();
+                spanishWindow.UpdateLayout();
+                AssertShortcutsScrollbarGutter(spanishWindow, "Spanish at minimum width");
                 string expectedTitle = LocalizationService.Translate("CyberSnap keyboard shortcuts");
                 string VisibleText(TextBlock block) => block.Inlines.Count > 0
                     ? string.Concat(block.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text))
@@ -425,6 +440,34 @@ internal static partial class Program
             Theme.ApplyTo(Application.Current.Resources);
             LocalizationService.ApplyCurrentCulture(previousLanguage);
         }
+    }
+
+    private static void AssertShortcutsScrollbarGutter(Window window, string context)
+    {
+        var scroll = Element<ScrollViewer>(window, "GroupsScroll");
+        var panel = Element<StackPanel>(window, "GroupsPanel");
+        var verticalBar = Descendants(scroll)
+            .OfType<System.Windows.Controls.Primitives.ScrollBar>()
+            .FirstOrDefault(bar => bar.Orientation == Orientation.Vertical && bar.IsVisible);
+        Assert(verticalBar is not null, $"shortcuts window shows a vertical scrollbar ({context})");
+        Rect BoundsInWindow(FrameworkElement element) => element
+            .TransformToAncestor(window)
+            .TransformBounds(new Rect(element.RenderSize));
+        var barBounds = BoundsInWindow(verticalBar!);
+        var chipStyle = (Style)window.FindResource("ShortcutKeyChip");
+        var chipBounds = Descendants(panel)
+            .OfType<Border>()
+            .Where(border => ReferenceEquals(border.Style, chipStyle))
+            .Select(BoundsInWindow)
+            .ToArray();
+        var scale = Element<Border>(window, "OuterBorder").LayoutTransform.Value.M11;
+        var gutter = chipBounds.Length == 0
+            ? 0
+            : (barBounds.Left - chipBounds.Max(bounds => bounds.Right)) / scale;
+        Assert(chipBounds.Length > 0
+            && chipBounds.All(bounds => !bounds.IntersectsWith(barBounds))
+            && gutter >= 8,
+            $"shortcut badges keep a {gutter:0.0} px gutter before the vertical scrollbar ({context})");
     }
 
     private static IEnumerable<MenuItem> WpfMenuItems(ItemsControl? container)
