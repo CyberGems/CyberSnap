@@ -206,6 +206,8 @@ public partial class SettingsWindow
         _suppressGeneralPreferenceChange = true;
         try
         {
+            try { UninstallService.ReconcileStartupState(_settingsService); }
+            catch (Exception ex) { AppDiagnostics.LogError("settings.startup-reconcile", ex); }
             var s = _settingsService.Settings;
 
 

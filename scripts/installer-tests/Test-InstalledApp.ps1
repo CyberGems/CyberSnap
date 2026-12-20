@@ -80,9 +80,11 @@ try {
     $language = if ($Scenario -eq 'enabled') { 'en' } else { 'es' }
     @{ HasCompletedSetup = $true; HasSeenTrayPinTip = $true; AutoCheckForUpdates = $false; MuteSounds = $true; InterfaceLanguage = $language } |
         ConvertTo-Json | Set-Content "$settingsDirectory\settings.json" -Encoding UTF8
-    $tasks = if ($Scenario -eq 'enabled') { 'startup,desktopicon,editordesktopicon' } else { '!startup,desktopicon,editordesktopicon' }
+    # Enabled selects the startup task explicitly. Disabled passes no /TASKS so the
+    # fresh-install defaults are exercised: startup must be unchecked by default.
+    $taskArgument = if ($Scenario -eq 'enabled') { ' /TASKS="startup,desktopicon,editordesktopicon"' } else { '' }
     $installerLanguage = if ($Scenario -eq 'enabled') { 'english' } else { 'spanish' }
-    Invoke-InstallerProcess "$testRoot\Setup.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LANG=$installerLanguage /TASKS=`"$tasks`" /LOG=`"$output\install.log`""
+    Invoke-InstallerProcess "$testRoot\Setup.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LANG=$installerLanguage$taskArgument /LOG=`"$output\install.log`""
     Assert-Test (Test-Path -LiteralPath $installedExe) 'Executable is installed at the default per-user location'
     Assert-Test (Test-Path -LiteralPath "$installDir\ffmpeg.exe") 'FFmpeg is installed beside the application'
     $installLog = Get-Content "$output\install.log" -Raw
@@ -91,7 +93,7 @@ try {
     if ($Scenario -eq 'enabled') {
         Assert-Test ($startupCommand -eq "`"$installedExe`"") 'Startup command points to the installed executable with correct quoting'
     } else {
-        Assert-Test ([string]::IsNullOrEmpty($startupCommand)) 'Unselected startup task leaves no Run entry, including after app launch'
+        Assert-Test ([string]::IsNullOrEmpty($startupCommand)) 'Fresh install defaults the startup task off and leaves no Run entry'
     }
     $association = Get-ItemProperty 'HKCU:\Software\Classes\CyberSnap.Project\shell\open\command'
     Assert-Test ($association.'(default)' -eq "`"$installedExe`" `"%1`"") 'Project file association is per-user and correctly quoted'
@@ -170,20 +172,36 @@ try {
     Assert-Test ($settings.StartWithWindows -eq ($Scenario -eq 'enabled')) 'Installer startup choice is saved in application settings'
     $pendingKey = Get-ItemProperty 'HKCU:\Software\CyberGems\CyberSnap\Installer' -ErrorAction SilentlyContinue
     Assert-Test (-not ($pendingKey -and $pendingKey.PSObject.Properties['StartWithWindows'])) 'Installer preference is consumed after it is saved'
-    # Simulate a later preference saved by Settings, then verify the normal app startup applies it.
+    # The OS Run value is the source of truth. A stale saved boolean must be
+    # reconciled from the registry on startup instead of rewriting the registration.
     $settings.StartWithWindows = $Scenario -ne 'enabled'
     $settings | ConvertTo-Json -Depth 40 | Set-Content -LiteralPath $settingsFile -Encoding UTF8
     $app = Start-Process -FilePath $installedExe -PassThru
     $deadline = [DateTime]::UtcNow.AddSeconds(45)
     do {
         Start-Sleep -Milliseconds 500
-        if ($app.HasExited) { throw 'Application exited while checking a changed startup preference.' }
+        $app.Refresh()
+        if ($app.HasExited) { throw 'Application exited while checking startup reconciliation.' }
         $windows = @([InstallerTestSession]::VisibleWindows($app.Id))
     } while ($windows -notcontains 'CyberSnap Quick Panel' -and [DateTime]::UtcNow -lt $deadline)
-    Assert-Test ($windows -contains 'CyberSnap Quick Panel') 'App restarts after changing its startup preference'
-    $changedCommand = Get-StartupCommand
-    Assert-Test (($Scenario -eq 'disabled' -and $changedCommand -eq "`"$installedExe`"") -or
-        ($Scenario -eq 'enabled' -and [string]::IsNullOrEmpty($changedCommand))) 'Later user preference overrides the previous installer choice'
+    Assert-Test ($windows -contains 'CyberSnap Quick Panel') 'App restarts for startup reconciliation'
+    $reconciledCommand = Get-StartupCommand
+    Assert-Test ($reconciledCommand -eq $startupAfterLaunch) 'App leaves the OS startup registration untouched when the saved boolean is stale'
+    Stop-TestApp
+    $reconciledSettings = Get-Content -LiteralPath $settingsFile -Raw | ConvertFrom-Json
+    Assert-Test ($reconciledSettings.StartWithWindows -eq ($Scenario -eq 'enabled')) 'App reconciles the saved startup boolean from the OS registration'
+
+    # An update over an existing installation preserves the user's current
+    # registration even with the startup task unselected by default.
+    Invoke-InstallerProcess "$testRoot\Setup.exe" "/VERYSILENT /SUPPRESSMSGBOXES /NORESTART /SP- /LANG=$installerLanguage /LOG=`"$output\update.log`""
+    Start-Sleep -Seconds 3
+    Stop-TestApp
+    $updatedCommand = Get-StartupCommand
+    Assert-Test ($updatedCommand -eq $startupAfterLaunch) 'Update preserves the existing startup registration'
+    $pendingAfterUpdate = Get-ItemProperty 'HKCU:\Software\CyberGems\CyberSnap\Installer' -ErrorAction SilentlyContinue
+    Assert-Test (-not ($pendingAfterUpdate -and $pendingAfterUpdate.PSObject.Properties['StartWithWindows'])) 'Update does not write a new installer startup preference'
+    $updatedSettings = Get-Content -LiteralPath $settingsFile -Raw | ConvertFrom-Json
+    Assert-Test ($updatedSettings.StartWithWindows -eq ($Scenario -eq 'enabled')) 'Update preserves the saved startup choice'
 }
 catch { $failures.Add($_.ToString()); Write-Output $_.ToString() }
 finally {

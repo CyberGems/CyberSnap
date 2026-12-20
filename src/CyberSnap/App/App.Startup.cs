@@ -100,7 +100,7 @@ public partial class App
         if (isPostInstall)
             _settingsService.Settings.HasCompletedSetup = false;
 
-        try { SyncStartupRegistry(_settingsService.Settings.StartWithWindows); } catch (Exception ex) { AppDiagnostics.LogError("startup.sync-startup-registry", ex); }
+        try { UninstallService.ReconcileStartupState(_settingsService); } catch (Exception ex) { AppDiagnostics.LogError("startup.reconcile-startup-registry", ex); }
         System.Windows.Forms.Application.EnableVisualStyles();
         SoundService.Muted = _settingsService.Settings.MuteSounds;
         SoundService.Initialize(_settingsService.Settings.CustomSounds, _settingsService.Settings.MutedSounds);

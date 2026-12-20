@@ -14,11 +14,6 @@ public partial class App
     private const long IdleTrimPrivateBytesThreshold = 384L * 1024 * 1024;
     private static readonly TimeSpan MinimumIdleTrimInterval = TimeSpan.FromMinutes(2);
 
-    private static void SyncStartupRegistry(bool enabled)
-    {
-        UninstallService.SetStartupEntry(enabled);
-    }
-
     public void ShowSettings(string? navigateTo = null)
     {
         if (navigateTo == "about")

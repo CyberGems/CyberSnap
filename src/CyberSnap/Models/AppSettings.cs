@@ -567,7 +567,7 @@ public sealed class AppSettings
     public string SaveDirectory { get; set; } = System.IO.Path.Combine(
         Environment.GetFolderPath(Environment.SpecialFolder.MyPictures), "CyberSnap");
     public bool SaveInMonthlyFolders { get; set; } = true;
-    public bool StartWithWindows { get; set; } = true;
+    public bool StartWithWindows { get; set; }
 
     public bool AutoCheckForUpdates { get; set; } = true;
 

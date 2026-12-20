@@ -1009,13 +1009,15 @@ public partial class SettingsWindow : Window
 
     private void StartWithWindowsCheck_Changed(object sender, RoutedEventArgs e)
     {
-        if (!IsLoaded || _suppressStartWithWindowsChange) return;
+        if (!IsLoaded || _suppressGeneralPreferenceChange || _suppressStartWithWindowsChange) return;
         bool on = StartWithWindowsCheck.IsChecked == true;
         bool previous = _settingsService.Settings.StartWithWindows;
 
         try
         {
             UninstallService.SetStartupEntry(on);
+            if (UninstallService.IsStartupRegistered() != on)
+                throw new InvalidOperationException("Windows startup registration did not match the requested state.");
             _settingsService.Settings.StartWithWindows = on;
             _settingsService.Save();
             SetStartupPreferenceStatus(string.Empty);
