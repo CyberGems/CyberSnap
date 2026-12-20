@@ -186,7 +186,9 @@ internal static partial class Program
         {
             var backdrop = ModalBackdrop.CreateNativeBackdrop(owner.Handle);
             Assert(backdrop is not null, "native WinForms owner receives a modal veil");
-            backdrop!.Show(owner);
+            Assert(!typeof(Forms.Form).IsAssignableFrom(backdrop!.GetType()),
+                "native modal veil is a plain layered window, not a WinForms form with an unpainted white first frame");
+            backdrop!.Show();
             Pump();
             try
             {
@@ -196,8 +198,9 @@ internal static partial class Program
                     "native dark modal veil uses 52% black");
                 int style = User32.GetWindowLongA(backdrop.Handle, User32.GWL_EXSTYLE);
                 Assert((style & User32.WS_EX_NOACTIVATE) != 0 &&
-                       (style & User32.WS_EX_TOOLWINDOW) != 0 && !backdrop.ShowInTaskbar,
-                    "native modal veil never activates and stays out of Alt+Tab");
+                       (style & User32.WS_EX_TOOLWINDOW) != 0 &&
+                       (style & User32.WS_EX_LAYERED) != 0 && !backdrop.ShowInTaskbar,
+                    "native modal veil is layered, never activates and stays out of Alt+Tab");
                 Assert(User32.GetWindow(backdrop.Handle, 4) == owner.Handle,
                     "native modal veil is owned by the WinForms window");
                 var bounds = owner.Bounds;
