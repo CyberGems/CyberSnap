@@ -60,6 +60,7 @@ public partial class OcrResultWindow : Window
 
         Theme.Refresh();
         ApplyTheme();
+        Theme.ModeChanged += OnThemeModeChanged;
         LocalizationService.ApplyCurrentCulture(settingsService.Settings.InterfaceLanguage);
 
         OcrTextBox.Text = ocrText;
@@ -187,7 +188,11 @@ public partial class OcrResultWindow : Window
         Resources["ThemeWindowBorderBrush"] = Theme.Brush(Theme.WindowBorder);
         Resources["ThemeAccentBrush"] = Theme.Brush(Theme.Accent);
         Resources["ThemeAccentSubtleBrush"] = Theme.Brush(Theme.AccentSubtle);
+        Resources["ThemeAccentHoverBrush"] = Theme.Brush(Theme.AccentHover);
         Resources["ThemeAccentForegroundBrush"] = Theme.Brush(Theme.AccentForeground);
+        Resources["ThemeHoverBorderBrush"] = Theme.Brush(Theme.HoverBorder);
+        Resources["ThemeTabHoverBrush"] = Theme.Brush(Theme.TabHoverBg);
+        Resources["ThemeTabActiveBrush"] = Theme.Brush(Theme.TabActiveBg);
         Resources["ThemeSeparatorBrush"] = Theme.Brush(Theme.Separator);
         Resources["ThemeBgHoverBrush"] = Theme.Brush(Theme.BgHover);
         Resources["TranslationTintBrush"] = Theme.Brush(Theme.AccentSubtle);
@@ -197,6 +202,14 @@ public partial class OcrResultWindow : Window
         Icon = WindowIcons.Wpf(WindowIconKind.Ocr);
         OcrTitleBar?.RefreshIcons();
         _tabs?.Refresh();
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (Dispatcher.CheckAccess())
+            ApplyTheme();
+        else
+            Dispatcher.BeginInvoke(new Action(ApplyTheme));
     }
 
     public void RefreshLocalization()
@@ -613,6 +626,7 @@ public partial class OcrResultWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _lifecycle.TryBeginClose();
+        Theme.ModeChanged -= OnThemeModeChanged;
         SettingsService.AutoCopyPreferencesChanged -= OnDeliveryPreferencesChanged;
         StopTranslateTimer();
         if (_ocrTextScrollViewer != null)
@@ -1152,9 +1166,8 @@ public partial class OcrResultWindow : Window
 
     private static System.Windows.Controls.Image CreateMenuIcon(string iconId)
     {
-        var iconColor = Theme.IsDark
-            ? System.Drawing.Color.FromArgb(225, 255, 255, 255)
-            : System.Drawing.Color.FromArgb(225, 24, 24, 24);
+        var ink = Theme.TextPrimary;
+        var iconColor = System.Drawing.Color.FromArgb(225, ink.R, ink.G, ink.B);
         return new System.Windows.Controls.Image
         {
             Source = Helpers.FluentIcons.RenderWpf(iconId, iconColor, 16),

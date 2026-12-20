@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 using CyberSnap.Helpers;
 using CyberSnap.Native;
+using CyberSnap.UI;
 
 namespace CyberSnap.Capture;
 
@@ -74,6 +75,7 @@ internal sealed class BannerLayeredForm : Form
                   ControlStyles.OptimizedDoubleBuffer, true);
         _timer = new System.Windows.Forms.Timer { Interval = Math.Max(1, UiChrome.FrameIntervalMs) };
         _timer.Tick += OnTick;
+        Theme.ModeChanged += OnThemeModeChanged;
     }
 
     protected override CreateParams CreateParams
@@ -108,6 +110,19 @@ internal sealed class BannerLayeredForm : Form
     }
 
     public void RefreshTheme() => Present(rebuildSurface: true);
+
+    private void OnThemeModeChanged()
+    {
+        if (_disposed || !IsHandleCreated)
+            return;
+        if (InvokeRequired)
+        {
+            try { BeginInvoke(new Action(RefreshTheme)); }
+            catch (InvalidOperationException) { }
+            return;
+        }
+        RefreshTheme();
+    }
 
     public bool ContainsScreenPoint(Point point)
         => IsVisible && _pillScreenBounds.Contains(point);
@@ -321,6 +336,7 @@ internal sealed class BannerLayeredForm : Form
         if (_disposed)
             return;
         _disposed = true;
+        Theme.ModeChanged -= OnThemeModeChanged;
         _timer.Stop();
         _timer.Dispose();
         _surface?.Dispose();

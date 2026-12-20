@@ -141,6 +141,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} toast accent tint checks.");
                 return 0;
             }
+            if (args.Contains("--result-banner-tint-only"))
+            {
+                CheckResultBannerTint(temp);
+                Console.WriteLine($"PASS: {_checks} result, preview and banner tint checks.");
+                return 0;
+            }
             if (args.Contains("--gallery-focus-only"))
             {
                 CheckGalleryFocus((CyberSnap.App)app, settings);

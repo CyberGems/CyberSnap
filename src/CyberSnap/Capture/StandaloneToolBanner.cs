@@ -51,16 +51,12 @@ public sealed class StandaloneToolBanner : IDisposable
     /// <summary>Accent used for action text, border, and glow. Follows the user's tint.</summary>
     public static Color AccentColor => UiChrome.ToDrawingColor(Theme.Accent);
 
-    /// <summary>Primary label color (tool name / icon). White on dark/gray; near-black on light.</summary>
-    public static Color LabelColor =>
-        Theme.IsDark ? Color.FromArgb(255, 255, 255)
-        : Color.FromArgb(26, 26, 26);
+    /// <summary>Primary label color (tool name / icon). Follows the active theme's text token.</summary>
+    public static Color LabelColor => UiChrome.ToDrawingColor(Theme.TextPrimary);
 
-    /// <summary>Pill background. Matches Theme.BgPrimary (dark/gray) and EditorColors.BgCard (light).</summary>
+    /// <summary>Pill background. Matches Theme.BgPrimary on dark/gray and Theme.BgCard on light.</summary>
     public static Color BackgroundColor =>
-        Theme.IsGray ? Color.FromArgb(22, 24, 27)
-        : Theme.IsDark ? Color.FromArgb(13, 15, 23)
-        : Color.FromArgb(232, 238, 247);
+        UiChrome.ToDrawingColor(Theme.IsDark ? Theme.BgPrimary : Theme.BgCard);
 
     private float _opacity;
     private float _slide = 1f;
@@ -72,6 +68,7 @@ public sealed class StandaloneToolBanner : IDisposable
     private long _stateStartedAt;
     private RectangleF _bannerRect;
     private State _state = State.FadeIn;
+    private bool _disposed;
 
     private const float FadeInSeconds = 0.10f;
     private const float HoldSeconds = 1.20f;
@@ -115,6 +112,7 @@ public sealed class StandaloneToolBanner : IDisposable
         _stateStartedAt = _clock.ElapsedMilliseconds;
         _timer = new System.Windows.Forms.Timer { Interval = Math.Max(1, UiChrome.FrameIntervalMs) };
         _timer.Tick += OnTick;
+        Theme.ModeChanged += OnThemeModeChanged;
         _timer.Start();
     }
 
@@ -146,6 +144,7 @@ public sealed class StandaloneToolBanner : IDisposable
         _stateStartedAt = _clock.ElapsedMilliseconds;
         _timer = new System.Windows.Forms.Timer { Interval = Math.Max(1, UiChrome.FrameIntervalMs) };
         _timer.Tick += OnTick;
+        Theme.ModeChanged += OnThemeModeChanged;
         _timer.Start();
     }
 
@@ -403,8 +402,18 @@ public sealed class StandaloneToolBanner : IDisposable
         return path;
     }
 
+    private void OnThemeModeChanged()
+    {
+        if (!_disposed)
+            RaiseInvalidate();
+    }
+
     public void Dispose()
     {
+        if (_disposed)
+            return;
+        _disposed = true;
+        Theme.ModeChanged -= OnThemeModeChanged;
         _timer?.Stop();
         _timer?.Dispose();
         _timer = null;

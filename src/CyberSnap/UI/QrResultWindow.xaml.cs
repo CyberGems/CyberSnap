@@ -45,6 +45,7 @@ public partial class QrResultWindow : Window
 
         Theme.Refresh();
         ApplyTheme();
+        Theme.ModeChanged += OnThemeModeChanged;
         RefreshLocalization();
 
         RefreshDeliveryOptions();
@@ -117,12 +118,21 @@ public partial class QrResultWindow : Window
         Resources["ThemeAccentSubtleBrush"] = Theme.Brush(Theme.AccentSubtle);
         Resources["ThemeAccentForegroundBrush"] = Theme.Brush(Theme.AccentForeground);
         Resources["ThemeAccentHoverBrush"] = Theme.Brush(Theme.AccentHover);
+        Resources["ThemeTabHoverBrush"] = Theme.Brush(Theme.TabHoverBg);
         Resources["ThemeSeparatorBrush"] = Theme.Brush(Theme.Separator);
         Resources["ThemeBgHoverBrush"] = Theme.Brush(Theme.BgHover);
         CheckerboardHost.Background = Theme.CreateCheckerboardBrush();
         Icon = WindowIcons.Wpf(WindowIconKind.Qr);
         QrTitleBar.RefreshIcons();
         _tabs?.Refresh();
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (Dispatcher.CheckAccess())
+            ApplyTheme();
+        else
+            Dispatcher.BeginInvoke(new Action(ApplyTheme));
     }
 
     public void RefreshLocalization()
@@ -296,6 +306,7 @@ public partial class QrResultWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        Theme.ModeChanged -= OnThemeModeChanged;
         SettingsService.AutoCopyPreferencesChanged -= OnDeliveryPreferencesChanged;
         base.OnClosed(e);
     }
