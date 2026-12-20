@@ -239,6 +239,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // Result windows, the capture preview and capture banners follow the active tint too.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--result-banner-tint-only'], { stdio: 'inherit' });
 
+// The quick panel widget, the Gallery and the recording bar follow the active tint too.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--chrome-tint-only'], { stdio: 'inherit' });
+
 // Keep every release highlight reachable without scrolling update actions away.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-notice-only'], { stdio: 'inherit' });
 
