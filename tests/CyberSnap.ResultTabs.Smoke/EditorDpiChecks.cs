@@ -122,7 +122,7 @@ internal static partial class Program
     {
         Theme.ApplyTo(app.Resources);
         var titleBar = new CyberSnap.UI.Controls.CyberSnapTitleBar
-            { Title = "Gallery ⋅ CyberSnap", VerticalAlignment = System.Windows.VerticalAlignment.Top };
+            { Title = "CyberSnap · Gallery", VerticalAlignment = System.Windows.VerticalAlignment.Top };
         var window = new System.Windows.Window { Content = titleBar, Width = 640, Height = 320, AllowsTransparency = true,
             WindowStyle = System.Windows.WindowStyle.None, WindowStartupLocation = System.Windows.WindowStartupLocation.CenterScreen,
             Background = System.Windows.Media.Brushes.White };
