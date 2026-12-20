@@ -5,6 +5,7 @@ using System.Windows.Forms;
 using CyberSnap.Helpers;
 using CyberSnap.Models.Commands;
 using CyberSnap.Services;
+using CyberSnap.UI.Editor;
 
 namespace CyberSnap.UI.Controls;
 
@@ -344,7 +345,7 @@ public sealed partial class AnnotationCanvas
             g.FillRectangle(dark, stripScreen);
 
         using (var shadowPen = new Pen(Color.FromArgb(120, 0, 0, 0), 1.5f))
-        using (var borderPen = new Pen(Color.FromArgb(255, 0, 255, 255), 1.5f) { DashStyle = DashStyle.Dash })
+        using (var borderPen = new Pen(EditorColors.Accent, 1.5f) { DashStyle = DashStyle.Dash })
         {
             if (_cutOutHorizontal)
             {
@@ -372,7 +373,7 @@ public sealed partial class AnnotationCanvas
 
     private void DrawCutOutHandles(Graphics g, RectangleF rect)
     {
-        var accent = Color.FromArgb(255, 0, 255, 255);
+        var accent = EditorColors.Accent;
         var shadow = Color.FromArgb(100, 0, 0, 0);
         using var thickPen = new Pen(accent, 3.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         using var shadowPen = new Pen(shadow, 5.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
@@ -415,7 +416,7 @@ public sealed partial class AnnotationCanvas
         TextRenderer.DrawText(
             g, text, font,
             new Rectangle(bx + padX, by + padY, size.Width, size.Height),
-            Color.FromArgb(255, 0, 255, 255),
+            EditorColors.Accent,
             flags);
     }
 }

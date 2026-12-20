@@ -556,6 +556,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         root.DragDrop += OnEditorDragDrop;
 
         BuildContextMenus();
+        Theme.ModeChanged += OnThemeModeChanged;
 
         ResumeLayout(false);
         PerformLayout();
@@ -578,6 +579,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         Activated += RefreshActivatedEditor;
         FormClosed += (_, _) =>
         {
+            Theme.ModeChanged -= OnThemeModeChanged;
             Activated -= RefreshActivatedEditor;
             _editorTitleClickTimer?.Stop();
             _editorTitleClickTimer = null;
@@ -820,6 +822,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             return;
         }
 
+        BackColor = EditorColors.BgPrimary;
         foreach (var document in _documents)
         {
             var canvas = document.Canvas;
@@ -836,6 +839,36 @@ public sealed partial class EditorForm : Form, IMessageFilter
         _imageMenu?.Dispose();
         _imageMenu = null;
         RefreshLayoutAndRedraw();
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (IsDisposed || Disposing || !IsHandleCreated)
+            return;
+
+        void RefreshTheme()
+        {
+            if (IsDisposed || Disposing)
+                return;
+            try
+            {
+                ApplyTheme();
+            }
+            catch (Exception ex)
+            {
+                AppDiagnostics.LogWarning("editor.theme-refresh", $"Failed to refresh EditorForm theme: {ex.Message}", ex);
+            }
+        }
+
+        if (InvokeRequired)
+        {
+            try { BeginInvoke(new Action(RefreshTheme)); }
+            catch (InvalidOperationException) when (IsDisposed || !IsHandleCreated) { }
+        }
+        else
+        {
+            RefreshTheme();
+        }
     }
 
     private void UpdateControlTheme(Control ctrl)
