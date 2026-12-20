@@ -784,6 +784,19 @@ public partial class SettingsWindow
         }
     }
 
+    /// <summary>Open the Hotkeys tab. Used by the shortcuts window footer.</summary>
+    public void NavigateToHotkeysSettings()
+    {
+        try
+        {
+            SelectSettingsTab("hotkeys");
+        }
+        catch (Exception ex)
+        {
+            AppDiagnostics.LogWarning("settings.hotkeys-navigate", $"Navigation failed: {ex.Message}");
+        }
+    }
+
     private void SelectSettingsTab(string pageKey)
     {
         if (_isSearching || !string.IsNullOrWhiteSpace(SettingsSearchBox.Text)) ClearSearch();

@@ -5,7 +5,7 @@
         xmlns:Services="clr-namespace:CyberSnap.Services"
         Width="620" Height="600"
         MinWidth="480" MinHeight="420"
-        Title="CyberSnap keyboard shortcuts"
+        Title="CyberSnap keyboard shortcuts guide"
         WindowStartupLocation="Manual"
         ResizeMode="CanResize"
         WindowStyle="None"
@@ -193,8 +193,8 @@
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock x:Name="TitleText" Text="CyberSnap keyboard shortcuts"
-                                       Services:LocalizationService.SourceText="CyberSnap keyboard shortcuts"
+                            <TextBlock x:Name="TitleText" Text="CyberSnap keyboard shortcuts guide"
+                                       Services:LocalizationService.SourceText="CyberSnap keyboard shortcuts guide"
                                        FontSize="15" FontWeight="Bold"
                                        Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                             <TextBlock x:Name="SubtitleText"
@@ -256,7 +256,7 @@
                 <Grid Grid.Row="2" Margin="0,2,0,4">
                     <ScrollViewer x:Name="GroupsScroll" VerticalScrollBarVisibility="Auto"
                                   HorizontalScrollBarVisibility="Disabled" Focusable="False">
-                        <StackPanel x:Name="GroupsPanel" Margin="18,0,10,6"/>
+                        <StackPanel x:Name="GroupsPanel" Margin="18,0,28,6"/>
                     </ScrollViewer>
                     <TextBlock x:Name="EmptyText"
                                Text="No shortcuts match your search."
@@ -268,16 +268,36 @@
 
                 <Border Grid.Row="3" BorderBrush="{DynamicResource ThemeSeparatorBrush}"
                         BorderThickness="0,1,0,0" Padding="18,12" Background="Transparent">
-                    <Button x:Name="FooterCloseBtn" Style="{StaticResource SheetCloseButton}"
-                            HorizontalAlignment="Right" Click="CloseBtn_Click"
-                            AutomationProperties.AcceleratorKey="Esc">
-                        <StackPanel Orientation="Horizontal">
-                            <TextBlock x:Name="FooterCloseText" Text="Close"
-                                       Services:LocalizationService.SourceText="Close"
-                                       VerticalAlignment="Center"/>
-                            <controls:HotkeyBadge Kind="Escape" Margin="8,0,0,0"/>
-                        </StackPanel>
-                    </Button>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+                        <Button Grid.Column="0" x:Name="FooterSettingsBtn" Style="{StaticResource SheetCloseButton}"
+                                HorizontalAlignment="Left" Click="FooterSettingsBtn_Click">
+                            <StackPanel Orientation="Horizontal">
+                                <Path Data="M 3 6 H 21 V 18 H 3 Z M 7 10 H 7.01 M 11 10 H 11.01 M 15 10 H 15.01 M 18 10 H 18.01 M 7 14 H 7.01 M 17 14 H 17.01 M 10 14 H 14"
+                                      Width="14" Height="14" Stretch="Uniform"
+                                      Stroke="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
+                                      StrokeThickness="1.5" StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
+                                      VerticalAlignment="Center"/>
+                                <TextBlock x:Name="FooterSettingsText" Text="Keyboard settings"
+                                           Services:LocalizationService.SourceText="Keyboard settings"
+                                           VerticalAlignment="Center" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                        <Button Grid.Column="2" x:Name="FooterCloseBtn" Style="{StaticResource SheetCloseButton}"
+                                HorizontalAlignment="Right" Click="CloseBtn_Click"
+                                AutomationProperties.AcceleratorKey="Esc">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock x:Name="FooterCloseText" Text="Close"
+                                           Services:LocalizationService.SourceText="Close"
+                                           VerticalAlignment="Center"/>
+                                <controls:HotkeyBadge Kind="Escape" Margin="8,0,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </Grid>
                 </Border>
             </Grid>
         </Border>

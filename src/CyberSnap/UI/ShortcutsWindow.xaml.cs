@@ -79,6 +79,7 @@ public partial class ShortcutsWindow : Window
         AutomationProperties.SetName(SearchBox, LocalizationService.Translate("Search shortcuts..."));
         AutomationProperties.SetName(ClearSearchBtn, LocalizationService.Translate("Clear search"));
         AutomationProperties.SetName(CloseBtn, LocalizationService.Translate("Close"));
+        AutomationProperties.SetName(FooterSettingsBtn, LocalizationService.Translate("Keyboard settings"));
         AutomationProperties.SetName(FooterCloseBtn, LocalizationService.Translate("Close"));
     }
 
@@ -141,6 +142,7 @@ public partial class ShortcutsWindow : Window
             if (ClearSearchBtn.Visibility == Visibility.Visible)
                 focusables.Add(ClearSearchBtn);
             focusables.Add(CloseBtn);
+            focusables.Add(FooterSettingsBtn);
             focusables.Add(FooterCloseBtn);
             var focused = FocusManager.GetFocusedElement(this) as UIElement;
             var index = focused is null ? -1 : focusables.IndexOf(focused);
@@ -188,6 +190,12 @@ public partial class ShortcutsWindow : Window
     }
 
     private void CloseBtn_Click(object sender, RoutedEventArgs e) => Close();
+
+    private void FooterSettingsBtn_Click(object sender, RoutedEventArgs e)
+    {
+        if (Application.Current is CyberSnap.App app)
+            app.ShowSettings("hotkeys");
+    }
 
     private void SearchBox_TextChanged(object sender, TextChangedEventArgs e)
     {

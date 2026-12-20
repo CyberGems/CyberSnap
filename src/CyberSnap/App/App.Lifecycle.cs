@@ -410,6 +410,8 @@ public partial class App
             win.NavigateToPinSettings();
         else if (navigateTo is "capture-confirm-pills" or "confirm-pills" or "confirm-destinations")
             win.NavigateToCaptureConfirmPills();
+        else if (navigateTo == "hotkeys")
+            win.NavigateToHotkeysSettings();
     }
 
     private static void ShowSettingsOpenFailed(Exception ex, string diagnosticKey, string toastDiagnosticKey)
