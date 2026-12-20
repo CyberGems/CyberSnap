@@ -194,6 +194,22 @@ public sealed class TintTests
         Assert.Equal("silver", tint.Id);
     }
 
+    [Theory]
+    [MemberData(nameof(TintIds))]
+    public void TheToastBorderFollowsTheTint(string id)
+    {
+        var tint = Tints.Resolve(id);
+        var darkToastBg = System.Windows.Media.Color.FromRgb(23, 26, 40);
+        var darkBorder = Theme.ToastBorderFor(tint.Dark, darkToastBg, isGray: false, isDark: true);
+        Assert.Equal(255, darkBorder.A);
+        Assert.NotEqual(tint.Dark, darkBorder);
+
+        var grayBorder = Theme.ToastBorderFor(tint.Dark, darkToastBg, isGray: true, isDark: true);
+        Assert.Equal(System.Windows.Media.Color.FromArgb(160, tint.Dark.R, tint.Dark.G, tint.Dark.B), grayBorder);
+        var lightBorder = Theme.ToastBorderFor(tint.Light, darkToastBg, isGray: false, isDark: false);
+        Assert.Equal(System.Windows.Media.Color.FromArgb(160, tint.Light.R, tint.Light.G, tint.Light.B), lightBorder);
+    }
+
     [Fact]
     public void TheChosenTintSurvivesASettingsRoundTrip()
     {

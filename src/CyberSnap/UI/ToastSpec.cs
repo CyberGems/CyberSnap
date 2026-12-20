@@ -85,7 +85,7 @@ internal sealed record ToastSpec
     public const int RankStreak = 2;
     public const int RankDaily = 3;
 
-    // Trailing icon appended after the body text on a celebration toast. Defaults to the cyan
+    // Trailing icon appended after the body text on a celebration toast. Defaults to the accent
     // "captureRect" capture motif (suits capture-milestone/streak toasts). Achievement toasts
     // override it (e.g. "trophy") so they don't show a capture icon unrelated to the unlock.
     public string? CelebrationBodyIconId { get; init; }

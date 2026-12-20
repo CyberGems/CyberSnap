@@ -233,6 +233,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // The annotation editor follows the active accent tint and live theme changes.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--editor-tint-only'], { stdio: 'inherit' });
 
+// Toasts follow the active accent tint too, including their progress sheen and edge.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--toast-tint-only'], { stdio: 'inherit' });
+
 // Keep every release highlight reachable without scrolling update actions away.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-notice-only'], { stdio: 'inherit' });
 

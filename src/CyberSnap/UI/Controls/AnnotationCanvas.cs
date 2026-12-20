@@ -9,6 +9,7 @@ using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Models.Commands;
 using CyberSnap.Services;
+using CyberSnap.UI.Editor;
 
 namespace CyberSnap.UI.Controls;
 
@@ -162,7 +163,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _cropHasRect = true;
 
         DoubleBuffered = true;
-        BackColor = Color.FromArgb(30, 30, 30);
+        BackColor = EditorColors.CanvasBg;
         SetStyle(ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint |
                  ControlStyles.StandardClick |
@@ -1748,7 +1749,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     public const int MaxCanvasSize = 32768;
 
     private bool _editorShowResizeHandles = true;
-    /// <summary>Whether the cyan edge handles on the canvas are shown for resizing
+    /// <summary>Whether the accent edge handles on the canvas are shown for resizing
     /// inward (trim) and outward (extend). Toggled from the burger menu.</summary>
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool EditorShowResizeHandles

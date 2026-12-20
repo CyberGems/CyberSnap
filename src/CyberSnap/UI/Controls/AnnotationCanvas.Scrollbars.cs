@@ -193,7 +193,8 @@ public sealed partial class AnnotationCanvas
         if (hoverProg > 0.05f)
         {
             int trackAlpha = (int)(25 * hoverProg * _scrollbarFadeOpacity);
-            using var trackBrush = new SolidBrush(Color.FromArgb(trackAlpha, 128, 128, 128));
+            var trackColor = EditorColors.TextMuted;
+            using var trackBrush = new SolidBrush(Color.FromArgb(trackAlpha, trackColor.R, trackColor.G, trackColor.B));
 
             RectangleF trackPill;
             float trackThickness = ScrollbarHoverThickness + 4;

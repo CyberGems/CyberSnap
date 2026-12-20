@@ -26,9 +26,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
     private static Color CloseIconColor => Color.FromArgb(210, EditorColors.TextSecondary);
     private static Color CloseIconHoverColor => Color.FromArgb(240, EditorColors.TextPrimary);
     // Red wash disc on hover: the light X stays legible over it.
-    private static Color CloseHoverWash => EditorColors.IsDark
-        ? Color.FromArgb(64, 255, 68, 68)
-        : Color.FromArgb(36, 189, 41, 27);
+    private static Color CloseHoverWash => EditorColors.DangerSubtle;
 
     private readonly List<EditorTabInfo> _tabs = new();
     private readonly List<Rectangle> _tabRects = new();
@@ -394,7 +392,7 @@ internal sealed class EditorTabStrip : DoubleBufferedPanel
             g.FillPath(brush, path);
         }
 
-        var color = enabled ? CloseIconColor : Color.FromArgb(90, EditorColors.TextSecondary);
+        var color = enabled ? CloseIconColor : EditorColors.TextDisabled;
         using var glyph = FluentIcons.RenderBitmap(iconId, color, 32, false);
         if (glyph is not null)
         {

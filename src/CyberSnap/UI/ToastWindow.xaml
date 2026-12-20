@@ -294,17 +294,11 @@
                         Background="Transparent"
                         HorizontalAlignment="Stretch"/>
                 <Border x:Name="ProgressBar"
+                        Background="{DynamicResource ThemeAccentBrush}"
                         HorizontalAlignment="Stretch"
                         RenderTransformOrigin="0,0.5">
-                    <Border.Background>
-                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                            <GradientStop Color="#FF00F2FF" Offset="0.0"/> <!-- Cyber Cyan -->
-                            <GradientStop Color="#FF7A00FF" Offset="0.5"/> <!-- Cyber Purple -->
-                            <GradientStop Color="#FFFF00D0" Offset="1.0"/> <!-- Cyber Magenta -->
-                        </LinearGradientBrush>
-                    </Border.Background>
                     <Border.Effect>
-                        <DropShadowEffect x:Name="ProgressGlow" Color="#FF7A00FF" BlurRadius="8" ShadowDepth="0" Opacity="0.8"/>
+                        <DropShadowEffect x:Name="ProgressGlow" BlurRadius="8" ShadowDepth="0" Opacity="0.8"/>
                     </Border.Effect>
                     <Border.RenderTransform>
                         <ScaleTransform x:Name="ProgressScale" ScaleX="1" ScaleY="1"/>
