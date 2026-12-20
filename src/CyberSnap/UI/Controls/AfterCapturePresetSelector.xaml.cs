@@ -7,11 +7,12 @@ using CyberSnap.Services;
 using Orientation = System.Windows.Controls.Orientation;
 using UserControl = System.Windows.Controls.UserControl;
 using WpfFontFamily = System.Windows.Media.FontFamily;
-using Brush = System.Windows.Media.Brush;
-using Color = System.Windows.Media.Color;
+using Brushes = System.Windows.Media.Brushes;
 using HAlign = System.Windows.HorizontalAlignment;
 using Panel = System.Windows.Controls.Panel;
 using Cursors = System.Windows.Input.Cursors;
+using Path = System.Windows.Shapes.Path;
+using Shape = System.Windows.Shapes.Shape;
 
 namespace CyberSnap.UI.Controls;
 
@@ -33,7 +34,7 @@ public partial class AfterCapturePresetSelector : UserControl
         Loaded += (_, _) => Rebuild();
     }
 
-    /// <summary>Raised when the user picks a selectable preset (never for Custom).</summary>
+    /// <summary>Raised when the user selects a preset (never for Custom).</summary>
     public event Action<AfterCapturePreset>? PresetSelected;
 
     public AfterCapturePreset Selected => _selected;
@@ -96,33 +97,35 @@ public partial class AfterCapturePresetSelector : UserControl
             FontSize = 13,
             FontWeight = FontWeights.SemiBold,
             FontFamily = new WpfFontFamily("Segoe UI Variable Text"),
-            Foreground = TryBrush("ThemeTextPrimaryBrush", MediaColor(0xEE, 0xE8, 0xEC, 0xF0)),
             IsHitTestVisible = false
         };
+        titleBlock.SetResourceReference(TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
+
         var subtitleBlock = new TextBlock
         {
             Text = subtitle,
             FontSize = 11.5,
             FontWeight = FontWeights.SemiBold,
             FontFamily = new WpfFontFamily("Segoe UI Variable Text"),
-            Foreground = selected
-                ? TryBrush("ThemeAccentBrush", MediaColor(0xFF, 0x00, 0xE5, 0xCC))
-                : TryBrush("ThemeTextSecondaryBrush", MediaColor(0xCC, 0xB0, 0xB8, 0xC0)),
             Margin = new Thickness(0, 1, 0, 0),
             IsHitTestVisible = false
         };
+        subtitleBlock.SetResourceReference(
+            TextBlock.ForegroundProperty,
+            selected ? "ThemeAccentBrush" : "ThemeTextSecondaryBrush");
+
         var descBlock = new TextBlock
         {
             Text = desc,
             FontSize = 11.5,
             FontFamily = new WpfFontFamily("Segoe UI Variable Text"),
-            Foreground = TryBrush("ThemeTextSecondaryBrush", MediaColor(0xCC, 0xB0, 0xB8, 0xC0)),
             TextWrapping = TextWrapping.Wrap,
             Margin = new Thickness(0, 4, 0, 0),
             IsHitTestVisible = false
         };
+        descBlock.SetResourceReference(TextBlock.ForegroundProperty, "ThemeTextSecondaryBrush");
 
-        var body = new StackPanel { Orientation = Orientation.Vertical };
+        var body = new StackPanel { Orientation = Orientation.Vertical, VerticalAlignment = VerticalAlignment.Center };
         if (CompactText)
         {
             var header = new StackPanel { Orientation = Orientation.Horizontal };
@@ -140,10 +143,15 @@ public partial class AfterCapturePresetSelector : UserControl
         }
         body.Children.Add(descBlock);
 
-        var idleBg = TryBrush("ThemeInputBackgroundBrush", MediaColor(0xFF, 0x2A, 0x2D, 0x33));
-        var idleBorder = TryBrush("ThemeInputBorderBrush", MediaColor(0xFF, 0x3A, 0x3E, 0x45));
-        var activeBg = TryBrush("ThemeTabActiveBrush", MediaColor(0x28, 0x00, 0xE5, 0xCC));
-        var activeBorder = TryBrush("ThemeAccentBrush", MediaColor(0x88, 0x00, 0xE5, 0xCC));
+        var indicator = BuildSelectionIndicator(selected);
+        indicator.Margin = new Thickness(10, 0, 0, 0);
+
+        var content = new Grid();
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        content.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+        content.Children.Add(body);
+        Grid.SetColumn(indicator, 1);
+        content.Children.Add(indicator);
 
         var card = new Border
         {
@@ -154,21 +162,37 @@ public partial class AfterCapturePresetSelector : UserControl
                 : new Thickness(0, 0, 0, 8),
             MinWidth = 0,
             HorizontalAlignment = HAlign.Stretch,
-            Background = selected ? activeBg : idleBg,
-            BorderBrush = selected ? activeBorder : idleBorder,
-            BorderThickness = new Thickness(1),
+            BorderThickness = new Thickness(selected ? 1.5 : 1),
             SnapsToDevicePixels = true,
             Cursor = Cursors.Hand,
             Focusable = true,
-            Child = body,
+            Tag = preset,
+            Child = content,
             ToolTip = desc
         };
+        card.SetResourceReference(
+            Border.BackgroundProperty,
+            selected ? "ThemeTabActiveBrush" : "ThemeInputBackgroundBrush");
+        card.SetResourceReference(
+            Border.BorderBrushProperty,
+            selected ? "ThemeAccentBrush" : "ThemeInputBorderBrush");
+        card.SetResourceReference(FrameworkElement.FocusVisualStyleProperty, "CyberSnapFocusVisual");
         System.Windows.Automation.AutomationProperties.SetName(card, $"{title} — {subtitle}");
 
         if (!selected)
         {
-            card.MouseEnter += (_, _) => card.BorderBrush = activeBorder;
-            card.MouseLeave += (_, _) => card.BorderBrush = idleBorder;
+            // Dynamic references keep the hover colors in sync when the user
+            // switches theme or accent tint while the selector stays open.
+            card.MouseEnter += (_, _) =>
+            {
+                card.SetResourceReference(Border.BackgroundProperty, "ThemeTabHoverBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "ThemeHoverBorderBrush");
+            };
+            card.MouseLeave += (_, _) =>
+            {
+                card.SetResourceReference(Border.BackgroundProperty, "ThemeInputBackgroundBrush");
+                card.SetResourceReference(Border.BorderBrushProperty, "ThemeInputBorderBrush");
+            };
         }
 
         // MouseLeftButtonDown (not Up): SetupWizard DragMove on bubbling
@@ -191,9 +215,59 @@ public partial class AfterCapturePresetSelector : UserControl
         return card;
     }
 
+    private static FrameworkElement BuildSelectionIndicator(bool selected)
+    {
+        var check = new Path
+        {
+            Data = Geometry.Parse("M 1 4.5 L 3.6 7 L 8.2 2"),
+            StrokeThickness = 1.8,
+            StrokeStartLineCap = PenLineCap.Round,
+            StrokeEndLineCap = PenLineCap.Round,
+            StrokeLineJoin = PenLineJoin.Round,
+            Width = 10,
+            Height = 9,
+            Stretch = Stretch.Uniform,
+            Visibility = selected ? Visibility.Visible : Visibility.Collapsed,
+            IsHitTestVisible = false
+        };
+        if (selected)
+            check.SetResourceReference(Shape.StrokeProperty, "ThemeAccentForegroundBrush");
+
+        var circle = new Border
+        {
+            Width = 18,
+            Height = 18,
+            CornerRadius = new CornerRadius(9),
+            BorderThickness = new Thickness(1.5),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = Brushes.Transparent,
+            Child = check,
+            IsHitTestVisible = false
+        };
+        if (selected)
+        {
+            circle.SetResourceReference(Border.BackgroundProperty, "ThemeAccentBrush");
+            circle.SetResourceReference(Border.BorderBrushProperty, "ThemeAccentBrush");
+        }
+        else
+        {
+            circle.SetResourceReference(Border.BorderBrushProperty, "ThemeTextSecondaryBrush");
+        }
+        return circle;
+    }
+
     private static FrameworkElement BuildCustomBadge()
     {
         string label = LocalizationService.Translate("Custom");
+        var text = new TextBlock
+        {
+            Text = label,
+            FontSize = 11.5,
+            VerticalAlignment = VerticalAlignment.Center,
+            IsHitTestVisible = false
+        };
+        text.SetResourceReference(TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
+
         var badge = new Border
         {
             CornerRadius = new CornerRadius(6),
@@ -202,30 +276,13 @@ public partial class AfterCapturePresetSelector : UserControl
             MinHeight = 26,
             VerticalAlignment = VerticalAlignment.Center,
             HorizontalAlignment = HAlign.Left,
-            Background = new SolidColorBrush(MediaColor(0x10, 0xFF, 0xFF, 0xFF)),
-            BorderBrush = TryBrush("ThemeTextSecondaryBrush", MediaColor(0x77, 0xC0, 0xC8, 0xD0)),
             BorderThickness = new Thickness(1),
             SnapsToDevicePixels = true,
-            Child = new TextBlock
-            {
-                Text = label,
-                FontSize = 11.5,
-                VerticalAlignment = VerticalAlignment.Center,
-                Foreground = TryBrush("ThemeTextPrimaryBrush", MediaColor(0xEE, 0xE8, 0xEC, 0xF0)),
-                IsHitTestVisible = false
-            }
+            Child = text
         };
+        badge.SetResourceReference(Border.BackgroundProperty, "ThemeInputBackgroundBrush");
+        badge.SetResourceReference(Border.BorderBrushProperty, "ThemeInputBorderBrush");
         System.Windows.Automation.AutomationProperties.SetName(badge, label);
         return badge;
-    }
-
-    private static Color MediaColor(byte a, byte r, byte g, byte b) =>
-        Color.FromArgb(a, r, g, b);
-
-    private static Brush TryBrush(string resourceKey, Color fallback)
-    {
-        if (Application.Current?.TryFindResource(resourceKey) is Brush brush)
-            return brush;
-        return new SolidColorBrush(fallback);
     }
 }

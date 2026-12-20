@@ -58,6 +58,32 @@ internal static class OnboardingFlow
         LocalizationService.ResolveLanguageCode(settings.InterfaceLanguage);
 
     /// <summary>
+    /// Orders the language picker with English and Spanish first, then the
+    /// remaining languages in the order supplied by the caller.
+    /// </summary>
+    public static IReadOnlyList<LocalizationLanguage> OrderLanguages(
+        IEnumerable<LocalizationLanguage> languages)
+    {
+        var source = languages.ToArray();
+        var ordered = new List<LocalizationLanguage>(source.Length);
+        foreach (var code in new[] { LocalizationService.DefaultLanguageCode, "es" })
+        {
+            foreach (var language in source)
+            {
+                if (string.Equals(language.Code, code, StringComparison.OrdinalIgnoreCase))
+                    ordered.Add(language);
+            }
+        }
+
+        foreach (var language in source)
+        {
+            if (!ordered.Contains(language))
+                ordered.Add(language);
+        }
+        return ordered;
+    }
+
+    /// <summary>
     /// Persists completion through a supplied synchronous save. A failed save
     /// restores the previous completion flag so a later retry starts cleanly.
     /// </summary>

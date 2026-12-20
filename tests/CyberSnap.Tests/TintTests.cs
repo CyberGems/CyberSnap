@@ -114,6 +114,30 @@ public sealed class TintTests
 
     [Theory]
     [MemberData(nameof(TintIds))]
+    public void TheOpaquePrimaryInteractionFillsKeepTheirLabelReadable(string id)
+    {
+        var tint = Tints.Resolve(id);
+        foreach (var (isDark, face, ink, faceName) in new[]
+                 {
+                     (true, tint.Dark, tint.DarkInk, "dark"),
+                     (false, tint.Light, tint.LightInk, "light")
+                 })
+        {
+            var hover = Theme.AccentPrimaryHoverFor(face, isDark);
+            var pressed = Theme.AccentPrimaryPressedFor(face, isDark);
+            Assert.Equal(255, hover.A);
+            Assert.Equal(255, pressed.A);
+            Assert.NotEqual(face, hover);
+            Assert.NotEqual(hover, pressed);
+            Assert.True(Contrast(Rgb(ink), Rgb(hover)) >= 4.5,
+                $"{id}'s {faceName} hover fill does not carry its label");
+            Assert.True(Contrast(Rgb(ink), Rgb(pressed)) >= 4.5,
+                $"{id}'s {faceName} pressed fill does not carry its label");
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(TintIds))]
     public void BothFacesDiffer(string id)
     {
         // A tint that shipped the same value on both faces would fail one of the

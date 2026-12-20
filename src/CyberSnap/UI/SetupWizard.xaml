@@ -35,10 +35,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentHoverBrush}"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentPrimaryHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Opacity" Value="0.82"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentPrimaryPressedBrush}"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
                                 <Setter TargetName="Bd" Property="Opacity" Value="0.45"/>
@@ -438,14 +438,14 @@
 
                         <!-- Step 3: Ready -->
                         <StackPanel x:Name="Step2Panel" Visibility="Collapsed">
-                            <Border Width="46" Height="46" CornerRadius="23" HorizontalAlignment="Center"
+                            <Border Width="56" Height="56" CornerRadius="28" HorizontalAlignment="Center"
                                     Background="{DynamicResource ThemeAccentSubtleBrush}"
                                     BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="1"
                                     Margin="0,2,0,10">
                                 <Path Data="M 18 6 L 8.5 16 L 4 11.5"
                                       Stroke="{DynamicResource ThemeAccentBrush}" StrokeThickness="2.4"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
-                                      Width="22" Height="22" Stretch="Uniform"/>
+                                      Width="26" Height="26" Stretch="Uniform"/>
                             </Border>
                             <TextBlock x:Name="Step3TitleText" FontSize="20" FontWeight="Bold"
                                        Foreground="{DynamicResource ThemeTextPrimaryBrush}"
@@ -457,23 +457,105 @@
                                        HorizontalAlignment="Center" TextAlignment="Center"
                                        Margin="0,4,0,14"/>
 
+                            <Border x:Name="ReadySummaryCard" Background="{DynamicResource ThemeCardBrush}"
+                                    BorderBrush="{DynamicResource ThemeInputBorderBrush}"
+                                    BorderThickness="1" CornerRadius="10" Padding="12,10" Margin="0,0,0,10">
+                                <UniformGrid Columns="2">
+                                    <StackPanel Orientation="Horizontal" Margin="0,0,10,0">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                                BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                                VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <Path x:Name="ReadyShortcutIcon" Width="18" Height="18" Stretch="Uniform"
+                                                  Fill="{DynamicResource ThemeAccentBrush}" IsHitTestVisible="False"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="ReadyShortcutLabelText" FontSize="10.5"
+                                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                                       TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="ReadyShortcutValueText" FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                    <StackPanel Orientation="Horizontal" Margin="10,0,0,0">
+                                        <Border Width="34" Height="34" CornerRadius="9"
+                                                Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                                BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                                                VerticalAlignment="Center" Margin="0,0,10,0">
+                                            <Path x:Name="ReadyAfterCaptureIcon" Width="18" Height="18" Stretch="Uniform"
+                                                  Fill="{DynamicResource ThemeAccentBrush}" IsHitTestVisible="False"/>
+                                        </Border>
+                                        <StackPanel VerticalAlignment="Center">
+                                            <TextBlock x:Name="ReadyAfterCaptureLabelText" FontSize="10.5"
+                                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                                       TextWrapping="Wrap"/>
+                                            <TextBlock x:Name="ReadyAfterCaptureValueText" FontSize="13"
+                                                       FontWeight="SemiBold"
+                                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                                       TextWrapping="Wrap"/>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </UniformGrid>
+                            </Border>
+
                             <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
                                     BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                     BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,8">
-                                <TextBlock x:Name="TipShortcutText" FontSize="12.5" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="8"
+                                            Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                            VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Path x:Name="TipShortcutIcon" Width="17" Height="17" Stretch="Uniform"
+                                              Fill="{DynamicResource ThemeAccentBrush}" IsHitTestVisible="False"/>
+                                    </Border>
+                                    <TextBlock x:Name="TipShortcutText" Grid.Column="1" FontSize="12.5"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                </Grid>
                             </Border>
                             <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
                                     BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                     BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,8">
-                                <TextBlock x:Name="TipTrayText" FontSize="12.5" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="8"
+                                            Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                            VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Path x:Name="TipTrayIcon" Width="17" Height="17" Stretch="Uniform"
+                                              Fill="{DynamicResource ThemeAccentBrush}" IsHitTestVisible="False"/>
+                                    </Border>
+                                    <TextBlock x:Name="TipTrayText" Grid.Column="1" FontSize="12.5"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                </Grid>
                             </Border>
                             <Border Background="{DynamicResource ThemeInputBackgroundBrush}"
                                     BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                     BorderThickness="1" CornerRadius="9" Padding="12,9" Margin="0,0,0,12">
-                                <TextBlock x:Name="TipSettingsText" FontSize="12.5" TextWrapping="Wrap"
-                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Border Width="32" Height="32" CornerRadius="8"
+                                            Background="{DynamicResource ThemeAccentSubtleBrush}"
+                                            VerticalAlignment="Center" Margin="0,0,10,0">
+                                        <Path x:Name="TipSettingsIcon" Width="17" Height="17" Stretch="Uniform"
+                                              Fill="{DynamicResource ThemeAccentBrush}" IsHitTestVisible="False"/>
+                                    </Border>
+                                    <TextBlock x:Name="TipSettingsText" Grid.Column="1" FontSize="12.5"
+                                               TextWrapping="Wrap" VerticalAlignment="Center"
+                                               Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
+                                </Grid>
                             </Border>
 
                             <Button x:Name="OpenSettingsBtn" Style="{StaticResource OnbSecondaryButton}"
