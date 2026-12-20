@@ -529,7 +529,7 @@ namespace CyberSnap.UI
 
         private MenuItem CreateTabMenuItem(string label, string iconId, Action onClick, bool danger = false)
         {
-            var color = danger ? System.Windows.Media.Color.FromRgb(239, 68, 68) : (System.Windows.Media.Color?)null;
+            var color = danger ? Theme.Danger : (System.Windows.Media.Color?)null;
             return CreateMoreMenuItem(LocalizationService.Translate(label), iconId, onClick, iconColor: color);
         }
 

@@ -88,21 +88,17 @@ namespace CyberSnap.UI
         public int ScaleFactor => _active.ScaleFactor;
         public bool IsScaled => _active.IsScaled;
 
-        private static readonly System.Drawing.Color PillDoneGreen = System.Drawing.Color.FromArgb(255, 34, 197, 94);
-        private static readonly System.Drawing.Color PillPendingBlue = System.Drawing.Color.FromArgb(255, 0, 162, 255);
-        private static readonly System.Drawing.Color DeleteAccentRed = System.Drawing.Color.FromArgb(255, 239, 83, 80);
-
         private static System.Drawing.Color ToDrawingColor(System.Windows.Media.Color color) =>
             System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
 
         private static System.Drawing.Color GetPillPendingAccent() =>
-            Theme.IsGray ? ToDrawingColor(Theme.Accent) : PillPendingBlue;
+            ToDrawingColor(Theme.Accent);
 
         private static System.Drawing.Color GetPillDoneAccent() =>
-            Theme.IsGray ? ToDrawingColor(Theme.TextPrimary) : PillDoneGreen;
+            Theme.IsGray ? ToDrawingColor(Theme.TextPrimary) : ToDrawingColor(Theme.Success);
 
         private static System.Drawing.Color GetDeleteAccent() =>
-            Theme.IsGray ? ToDrawingColor(Theme.TextSecondary) : DeleteAccentRed;
+            Theme.IsGray ? ToDrawingColor(Theme.TextSecondary) : ToDrawingColor(Theme.Danger);
 
         private enum PillVisualState
         {
@@ -125,6 +121,7 @@ namespace CyberSnap.UI
             public required string PendingTooltip { get; init; }
             public required string DoneTooltip { get; init; }
             public required AfterCapturePillTiming FinalTiming { get; init; }
+            public PillVisualState Visual { get; set; } = PillVisualState.Pending;
         }
 
         public RegionOverlayForm.ConfirmCommitAction SelectedAction
@@ -236,6 +233,7 @@ namespace CyberSnap.UI
             };
             Closed += (_, _) =>
             {
+                Theme.ModeChanged -= OnThemeModeChanged;
                 _settingsService.Changed -= SettingsService_SettingsChanged;
                 SettingsService.AutoCopyPreferencesChanged -= SettingsService_SettingsChanged;
                 CancelPillCompletionSimulation();
@@ -270,6 +268,7 @@ namespace CyberSnap.UI
 
             Theme.Refresh();
             ApplyTheme();
+            Theme.ModeChanged += OnThemeModeChanged;
             LocalizationService.ApplyCurrentCulture(settingsService.Settings.InterfaceLanguage);
             LocalizationService.ApplyTo(this, settingsService.Settings.InterfaceLanguage);
 
@@ -1140,9 +1139,7 @@ namespace CyberSnap.UI
             Resources["ThemeAccentHoverBrush"] = Theme.Brush(Theme.AccentHover);
             Resources["ThemeBgHoverBrush"] = Theme.Brush(Theme.BgHover);
             Resources["ThemeSeparatorBrush"] = Theme.Brush(Theme.Separator);
-            Resources["ThemePrimaryButtonForegroundBrush"] = Theme.IsDark && !Theme.IsGray
-                ? Theme.Brush(System.Windows.Media.Color.FromRgb(11, 18, 32))
-                : Theme.Brush(System.Windows.Media.Colors.White);
+            Resources["ThemePrimaryButtonForegroundBrush"] = Theme.Brush(Theme.AccentForeground);
 
             // Live (unfrozen) accent hairline on the button only — ResourceDictionary freezes
             // Freezables, and animating a frozen brush crashes before the dialog can show.
@@ -1171,9 +1168,31 @@ namespace CyberSnap.UI
 
             UpdateIcons();
             // Pills are owned by PopulateAfterCapturePills (constructor / live settings).
-            // Rebuilding here would cancel an in-flight completion simulation.
+            // Rebuilding here would cancel an in-flight completion simulation; repaint their
+            // accent colors in place instead.
+            RefreshActivePillTheme();
+            UpdateTabStrip();
             UpdateContinueOrExitButton();
             UpdateOptionalActionsAvailability();
+        }
+
+        private void OnThemeModeChanged()
+        {
+            if (_isClosing)
+                return;
+            ApplyTheme();
+        }
+
+        private void RefreshActivePillTheme()
+        {
+            if (_activePillChips is not { Count: > 0 } chips)
+                return;
+
+            foreach (var chip in chips)
+            {
+                chip.Label.Foreground = Theme.Brush(Theme.TextPrimary);
+                ApplyPillVisualState(chip, chip.Visual);
+            }
         }
 
         private const double SheenIntervalSeconds = 4.8;
@@ -1723,6 +1742,7 @@ namespace CyberSnap.UI
 
         private void ApplyPillVisualState(AfterCapturePillChip chip, PillVisualState visual)
         {
+            chip.Visual = visual;
             StopPillStatusSpin(chip);
 
             var accent = visual == PillVisualState.Done

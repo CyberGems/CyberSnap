@@ -32,10 +32,7 @@ public sealed class PreviewTabStrip : UserControl
         System.Drawing.Color.FromArgb(240, Theme.TextPrimary.R, Theme.TextPrimary.G, Theme.TextPrimary.B);
     // Red wash disc on hover (same treatment as the editor tabs): the light
     // X stays legible over it. Live property for theme switches.
-    private static System.Windows.Media.Color CloseHoverWash =>
-        Theme.IsDark
-            ? System.Windows.Media.Color.FromArgb(64, 255, 68, 68)
-            : System.Windows.Media.Color.FromArgb(36, 189, 41, 27);
+    private static System.Windows.Media.Color CloseHoverWash => Theme.DangerSubtle;
 
     private readonly ScrollViewer _scroller;
     private readonly StackPanel _host;
@@ -317,6 +314,7 @@ public sealed class PreviewTabStrip : UserControl
 
     private void Rebuild()
     {
+        RefreshChevronIcons();
         _host.Children.Clear();
         for (int i = 0; i < _tabs.Count; i++)
         {
@@ -324,6 +322,14 @@ public sealed class PreviewTabStrip : UserControl
             var tab = _tabs[i];
             _host.Children.Add(BuildTab(tab, index));
         }
+    }
+
+    private void RefreshChevronIcons()
+    {
+        if (_leftChevron.Child is System.Windows.Controls.Image left)
+            left.Source = FluentIcons.RenderWpf("chevronLeft", CloseIconColor, 16, false);
+        if (_rightChevron.Child is System.Windows.Controls.Image right)
+            right.Source = FluentIcons.RenderWpf("chevronRight", CloseIconColor, 16, false);
     }
 
     private FrameworkElement BuildTab(PreviewTabInfo tab, int index)

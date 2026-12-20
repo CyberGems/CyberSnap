@@ -236,6 +236,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // Toasts follow the active accent tint too, including their progress sheen and edge.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--toast-tint-only'], { stdio: 'inherit' });
 
+// Result windows, the capture preview and capture banners follow the active tint too.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--result-banner-tint-only'], { stdio: 'inherit' });
+
 // Keep every release highlight reachable without scrolling update actions away.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-notice-only'], { stdio: 'inherit' });
 
