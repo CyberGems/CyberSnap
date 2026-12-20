@@ -19,8 +19,11 @@ namespace CyberSnap.UI;
 
 public partial class HistoryWindow
 {
-    private static readonly Lazy<BitmapSource> VideoPlaceholder = new(CreateVideoPlaceholder);
-    private static readonly Lazy<BitmapSource> ImagePlaceholder = new(CreateImagePlaceholder);
+    private static readonly object PlaceholderGate = new();
+    private static readonly HashSet<BitmapSource> PlaceholderSources = new(ReferenceEqualityComparer.Instance);
+    private static BitmapSource? _imagePlaceholder;
+    private static BitmapSource? _videoPlaceholder;
+    private static string _placeholderThemeKey = "";
     private const int HistoryThumbDecodePixelWidth = 400;
 
     private static bool TryGetThumbFromCache(string path, out BitmapSource? image) => SettingsMediaCache.TryGetThumb(path, out image);
@@ -209,15 +212,16 @@ public partial class HistoryWindow
         }
     }
 
+    private static System.Drawing.Color ToDrawingColor(System.Windows.Media.Color color) =>
+        System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
+
     private static BitmapSource CreateVideoPlaceholder()
     {
         using var bmp = new Bitmap(320, 180, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            g.Clear(System.Drawing.Color.FromArgb(30, 30, 30));
-
-
+            g.Clear(ToDrawingColor(Theme.BgSecondary));
 
             using var badgeBg = new SolidBrush(System.Drawing.Color.FromArgb(180, 0, 0, 0));
             var badgeRect = new RectangleF(bmp.Width / 2f - 46, bmp.Height / 2f - 22, 92, 44);
@@ -236,27 +240,32 @@ public partial class HistoryWindow
 
     private static BitmapSource CreateImagePlaceholder()
     {
+        var backgroundTop = ToDrawingColor(Theme.BgSecondary);
+        var backgroundBottom = ToDrawingColor(Theme.BgCard);
+        var accent = ToDrawingColor(Theme.Accent);
+        var label = ToDrawingColor(Theme.TextSecondary);
         using var bmp = new Bitmap(320, 180, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var g = Graphics.FromImage(bmp))
         {
             g.SmoothingMode = SmoothingMode.AntiAlias;
-            
-            // Premium background: Dark slate gradient matching CyberGems colors
-            using (var brush = new System.Drawing.Drawing2D.LinearGradientBrush(new Rectangle(0, 0, bmp.Width, bmp.Height),
-                System.Drawing.Color.FromArgb(15, 17, 26), System.Drawing.Color.FromArgb(28, 30, 46), LinearGradientMode.Vertical))
+
+            using (var brush = new System.Drawing.Drawing2D.LinearGradientBrush(
+                new Rectangle(0, 0, bmp.Width, bmp.Height),
+                backgroundTop, backgroundBottom, LinearGradientMode.Vertical))
             {
                 g.FillRectangle(brush, 0, 0, bmp.Width, bmp.Height);
             }
 
             // Accent border
-            using (var pen = new System.Drawing.Pen(System.Drawing.Color.FromArgb(30, 0, 255, 255), 2f))
+            using (var pen = new System.Drawing.Pen(
+                System.Drawing.Color.FromArgb(30, accent.R, accent.G, accent.B), 2f))
             {
                 g.DrawRectangle(pen, 1, 1, bmp.Width - 3, bmp.Height - 3);
             }
 
-            // Draw picture icon outline in the center with the accent color
-            using (var accentBrush = new SolidBrush(System.Drawing.Color.FromArgb(80, 0, 255, 255)))
-            using (var accentPen = new System.Drawing.Pen(System.Drawing.Color.FromArgb(120, 0, 255, 255), 2f))
+            // Draw picture icon outline in the center with the active accent
+            using (var accentBrush = new SolidBrush(System.Drawing.Color.FromArgb(80, accent.R, accent.G, accent.B)))
+            using (var accentPen = new System.Drawing.Pen(System.Drawing.Color.FromArgb(120, accent.R, accent.G, accent.B), 2f))
             {
                 // Draw picture frame
                 var frameRect = new Rectangle(bmp.Width / 2 - 25, bmp.Height / 2 - 20, 50, 40);
@@ -279,7 +288,7 @@ public partial class HistoryWindow
 
             // Draw "IMAGE" text below the icon
             using (var font = new System.Drawing.Font(System.Drawing.SystemFonts.DefaultFont.FontFamily, 9f, System.Drawing.FontStyle.Bold))
-            using (var textBrush = new SolidBrush(System.Drawing.Color.FromArgb(140, 160, 180, 210)))
+            using (var textBrush = new SolidBrush(System.Drawing.Color.FromArgb(140, label.R, label.G, label.B)))
             {
                 var text = "NO IMAGE";
                 var size = g.MeasureString(text, font);
@@ -290,15 +299,33 @@ public partial class HistoryWindow
         return BitmapPerf.ToBitmapSource(bmp);
     }
 
-    private static BitmapSource GetHistoryPlaceholder(HistoryKind kind) =>
-        kind == HistoryKind.Image || kind == HistoryKind.Sticker
-            ? ImagePlaceholder.Value
-            : VideoPlaceholder.Value;
+    private static BitmapSource GetHistoryPlaceholder(HistoryKind kind)
+    {
+        bool imageKind = kind == HistoryKind.Image || kind == HistoryKind.Sticker;
+        string themeKey = $"{Theme.IsDark}|{Theme.IsGray}|{Theme.TintId}";
+        lock (PlaceholderGate)
+        {
+            if (!string.Equals(_placeholderThemeKey, themeKey, StringComparison.Ordinal) ||
+                _imagePlaceholder is null || _videoPlaceholder is null)
+            {
+                _imagePlaceholder = CreateImagePlaceholder();
+                _videoPlaceholder = CreateVideoPlaceholder();
+                _placeholderThemeKey = themeKey;
+                PlaceholderSources.Add(_imagePlaceholder);
+                PlaceholderSources.Add(_videoPlaceholder);
+            }
 
-    private static bool IsStaleHistoryPlaceholder(BitmapSource? source, HistoryKind kind) =>
-        source is not null &&
-        (kind == HistoryKind.Image || kind == HistoryKind.Gif || kind == HistoryKind.Video) &&
-        ReferenceEquals(source, GetHistoryPlaceholder(kind));
+            return imageKind ? _imagePlaceholder! : _videoPlaceholder!;
+        }
+    }
+
+    private static bool IsStaleHistoryPlaceholder(BitmapSource? source, HistoryKind kind)
+    {
+        if (source is null)
+            return false;
+        lock (PlaceholderGate)
+            return PlaceholderSources.Contains(source);
+    }
 
     private static string FormatStorageSize(long bytes)
     {

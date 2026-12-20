@@ -493,11 +493,11 @@
                                             <Path x:Name="DeleteSelectedBtnIcon" Width="16" Height="16" Stretch="Uniform" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=Button}}"
                                                    HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             <Border x:Name="DeleteSelectedCountBadge" CornerRadius="8" MinWidth="16" Height="16"
-                                                    Background="#E54B4B" Padding="4,0"
+                                                    Background="{DynamicResource ThemeDangerBrush}" Padding="4,0"
                                                     HorizontalAlignment="Right" VerticalAlignment="Bottom"
                                                     Margin="0,0,-4,-4" Visibility="Collapsed">
                                                 <TextBlock x:Name="DeleteSelectedCountText" FontSize="10" FontWeight="Bold"
-                                                           Foreground="White" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                           Foreground="{DynamicResource ThemeAccentForegroundBrush}" HorizontalAlignment="Center" VerticalAlignment="Center"/>
                                             </Border>
                                         </Grid>
                                     </Button>

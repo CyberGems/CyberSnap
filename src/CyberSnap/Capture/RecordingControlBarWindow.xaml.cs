@@ -45,8 +45,8 @@ public sealed partial class RecordingControlBarWindow : Window
 
     // ── State ──
     private readonly Models.RecordingFormat _format;
-    private readonly Color _accent;
-    private readonly Color _accentHover;
+    private Color _accent;
+    private Color _accentHover;
     private readonly bool _supportsPause;
 
     private int _fps;
@@ -131,14 +131,7 @@ public sealed partial class RecordingControlBarWindow : Window
         _outputDrive = TryGetDrive(_outputPath);
 
         // Accent: GIF keeps its format orange outside grayscale; MP4 follows the selection accent.
-        _accent = format == Models.RecordingFormat.GIF
-            ? ToMediaColor(UiChrome.GifAccentColor)
-            : ToMediaColor(UiChrome.AccentColor);
-        _accentHover = Color.FromArgb(
-            255,
-            (byte)Math.Min(255, _accent.R + 28),
-            (byte)Math.Min(255, _accent.G + 28),
-            (byte)Math.Min(255, _accent.B + 28));
+        RefreshAccent();
 
         InitializeComponent();
 
@@ -156,6 +149,7 @@ public sealed partial class RecordingControlBarWindow : Window
         HookClickHandlers();
         HookTooltipGuards();
         SetupMini();
+        Theme.ModeChanged += OnThemeModeChanged;
 
         // ── Rounded corners + no-activate + owner-window for z-order ──
         CyberSnapWindowChrome.ApplyRoundedCorners(this, UiChrome.ToolbarCornerRadius);
@@ -784,6 +778,50 @@ public sealed partial class RecordingControlBarWindow : Window
     // ══════════════════════════════════════════════════════════════
     //  Chrome / Visual Setup
     // ══════════════════════════════════════════════════════════════
+
+    private void RefreshAccent()
+    {
+        _accent = _format == Models.RecordingFormat.GIF
+            ? ToMediaColor(UiChrome.GifAccentColor)
+            : ToMediaColor(UiChrome.AccentColor);
+        _accentHover = Color.FromArgb(
+            255,
+            (byte)Math.Min(255, _accent.R + 28),
+            (byte)Math.Min(255, _accent.G + 28),
+            (byte)Math.Min(255, _accent.B + 28));
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (_closed || Dispatcher.HasShutdownStarted || Dispatcher.HasShutdownFinished)
+            return;
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(ApplyTheme);
+            return;
+        }
+        ApplyTheme();
+    }
+
+    private void ApplyTheme()
+    {
+        if (_closed)
+            return;
+        Theme.Refresh();
+        RefreshAccent();
+        ConfigureShell();
+        LoadIcons();
+        UpdatePrimaryButtonVisual();
+        UpdateStopButtonVisual();
+        UpdateStatusText();
+        UpdateFpsComboVisual();
+        UpdateFormatBadge();
+        UpdateModeChevronVisual();
+        TintGrip(GripBaseAlpha);
+        ApplyMiniSurface(_isMini && !_isEncoding);
+        if (_isMini && _isRecording && !_isEncoding && MiniShineRing.Visibility == Visibility.Visible)
+            MiniShineRing.Stroke = Theme.Brush(MiniShineStrokeColor());
+    }
 
     private void ConfigureShell()
     {
@@ -1742,6 +1780,7 @@ public sealed partial class RecordingControlBarWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _closed = true;
+        Theme.ModeChanged -= OnThemeModeChanged;
         StopPrimaryScaleAnimation(reset: true);
         TeardownMini();
         _pulseTimer.Stop();

@@ -65,6 +65,7 @@ public partial class HistoryWindow : Window
     private string? _pendingNavigateToPath;
     private WindowState _lastNonMinimizedState = WindowState.Normal;
     private readonly System.Drawing.Point _openMonitorPoint;
+    private bool _closed;
 
     public HistoryWindow(SettingsService settingsService, HistoryService historyService, ImageSearchIndexService imageSearchIndexService)
         : this(settingsService, historyService, imageSearchIndexService, System.Windows.Forms.Cursor.Position)
@@ -136,6 +137,7 @@ public partial class HistoryWindow : Window
         _historyService.Changed += HistoryService_Changed;
         _imageSearchIndexService.Changed += ImageSearchIndexService_Changed;
         _imageSearchIndexService.StatusChanged += ImageSearchIndexService_StatusChanged;
+        Theme.ModeChanged += OnThemeModeChanged;
 
         _historyMonitorTimer.Tick += (_, _) => PollHistoryChanges();
         _historyRefreshTimer.Tick += async (_, _) => await FlushQueuedHistoryRefreshAsync();
@@ -163,6 +165,8 @@ public partial class HistoryWindow : Window
 
         Closed += (_, _) =>
         {
+            _closed = true;
+            Theme.ModeChanged -= OnThemeModeChanged;
             _historyService.Changed -= HistoryService_Changed;
             _imageSearchIndexService.Changed -= ImageSearchIndexService_Changed;
             _imageSearchIndexService.StatusChanged -= ImageSearchIndexService_StatusChanged;
@@ -338,8 +342,22 @@ public partial class HistoryWindow : Window
         ApplyThemeColors();
     }
 
+    private void OnThemeModeChanged()
+    {
+        if (_closed)
+            return;
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(ApplyThemeColors);
+            return;
+        }
+        ApplyThemeColors();
+    }
+
     internal void ApplyThemeColors()
     {
+        if (_closed)
+            return;
         Theme.Refresh();
         Theme.ApplyTo(Application.Current.Resources);
         Resources["ThemeTextPrimaryBrush"] = Theme.Brush(Theme.TextPrimary);
@@ -350,8 +368,13 @@ public partial class HistoryWindow : Window
         Resources["ThemeTabHoverBrush"] = Theme.Brush(Theme.TabHoverBg);
         Resources["ThemeInputBackgroundBrush"] = Theme.Brush(Theme.BgSecondary);
         Resources["ThemeInputBorderBrush"] = Theme.Brush(Theme.BorderSubtle);
+        Resources["ThemeHoverBorderBrush"] = Theme.Brush(Theme.HoverBorder);
         Resources["ThemeWindowBorderBrush"] = Theme.Brush(Theme.WindowBorder);
         Resources["ThemeAccentBrush"] = Theme.Brush(Theme.Accent);
+        Resources["ThemeAccentSubtleBrush"] = Theme.Brush(Theme.AccentSubtle);
+        Resources["ThemeAccentHoverBrush"] = Theme.Brush(Theme.AccentHover);
+        Resources["ThemeAccentForegroundBrush"] = Theme.Brush(Theme.AccentForeground);
+        Resources["ThemeDangerBrush"] = Theme.Brush(Theme.Danger);
         Resources["ThemeSeparatorBrush"] = Theme.Brush(Theme.Separator);
 
         OuterBorder.Background = Theme.Brush(Theme.BgPrimary);
