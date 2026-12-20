@@ -431,8 +431,7 @@ internal static partial class Program
         try
         {
             banner.ShowFor(host);
-            Forms.Application.DoEvents();
-            Pump();
+            AwaitBannerFullOpacity(banner);
             var surface = (Drawing.Bitmap)Field(banner, "_surface");
             Assert(surface is not null && HasExactPixel(surface, violet),
                 "live layered banner paints the violet accent", false);
@@ -483,6 +482,18 @@ internal static partial class Program
             Forms.Application.DoEvents();
             Pump();
         }
+    }
+
+    private static void AwaitBannerFullOpacity(BannerLayeredForm banner)
+    {
+        for (int attempt = 0; attempt < 100 && (float)Field(banner, "_opacity") < 0.999f; attempt++)
+        {
+            Thread.Sleep(10);
+            Forms.Application.DoEvents();
+            Pump();
+        }
+        Assert((float)Field(banner, "_opacity") >= 0.999f,
+            "live layered banner finishes its fade-in", false);
     }
 
     private static bool HasExactPixel(Drawing.Bitmap bitmap, MediaColor expected)
