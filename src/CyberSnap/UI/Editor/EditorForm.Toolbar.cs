@@ -2825,24 +2825,27 @@ internal static class EditorColors
     public static bool IsDark => CyberSnap.UI.Theme.IsDark;
     public static bool IsGray => CyberSnap.UI.Theme.IsGray;
 
-    // Sober silver accent for the grayscale theme (mirrors Theme.GraySilver).
-    private static Color GraySilver => Color.FromArgb(184, 190, 198);
     private static Color P(Color gray, Color dark, Color light) => IsGray ? gray : (IsDark ? dark : light);
+    private static Color FromTheme(System.Windows.Media.Color color) =>
+        Color.FromArgb(color.A, color.R, color.G, color.B);
 
-    public static Color BgPrimary => P(Color.FromArgb(22, 24, 27), Color.FromArgb(13, 15, 23), Color.FromArgb(223, 226, 234));
-    public static Color BgSecondary => P(Color.FromArgb(29, 32, 35), Color.FromArgb(18, 20, 31), Color.FromArgb(230, 233, 241));
-    public static Color BgCard => P(Color.FromArgb(36, 39, 43), Color.FromArgb(23, 26, 40), Color.FromArgb(232, 238, 247));
-    public static Color BgHover => P(Color.FromArgb(46, 50, 55), Color.FromArgb(33, 38, 58), Color.FromArgb(214, 218, 229));
+    // The editor chrome reads the same tokens as the rest of the app, so a tint
+    // or theme change reaches every surface instead of leaving the default cyan.
+    public static Color BgPrimary => FromTheme(Theme.BgPrimary);
+    public static Color BgSecondary => FromTheme(Theme.BgSecondary);
+    public static Color BgCard => FromTheme(Theme.BgCard);
+    public static Color BgHover => FromTheme(Theme.BgHover);
+    // The checkerboard and canvas surround stay neutral and do not take the accent.
     public static Color CanvasBg => P(Color.FromArgb(16, 17, 20), Color.FromArgb(8, 10, 16), Color.FromArgb(240, 242, 248));
     public static Color TitleBar => BgPrimary;
-    public static Color TextPrimary => P(Color.FromArgb(232, 234, 236), Color.FromArgb(230, 240, 255), Color.FromArgb(26, 26, 26));
-    public static Color TextSecondary => P(Color.FromArgb(166, 171, 178), Color.FromArgb(160, 180, 210), Color.FromArgb(96, 96, 96));
-    public static Color TextMuted => P(Color.FromArgb(110, 116, 124), Color.FromArgb(110, 130, 160), Color.FromArgb(128, 128, 128));
-    public static Color Accent => P(GraySilver, Color.FromArgb(0, 255, 255), Color.FromArgb(13, 107, 123));
-    public static Color AccentPressed => P(Color.FromArgb(150, 156, 164), Color.FromArgb(0, 210, 230), Color.FromArgb(0, 100, 190));
-    public static Color Border => P(Color.FromArgb(76, 184, 190, 198), Color.FromArgb(76, 0, 255, 255), Color.FromArgb(22, 0, 0, 0));
-    public static Color BorderSubtle => P(Color.FromArgb(34, 184, 190, 198), Color.FromArgb(34, 0, 255, 255), Color.FromArgb(14, 0, 0, 0));
-    public static Color WindowBorder => P(Color.FromArgb(75, 184, 190, 198), Color.FromArgb(75, 0, 255, 255), Color.FromArgb(20, 0, 0, 0));
+    public static Color TextPrimary => FromTheme(Theme.TextPrimary);
+    public static Color TextSecondary => FromTheme(Theme.TextSecondary);
+    public static Color TextMuted => FromTheme(Theme.TextMuted);
+    public static Color Accent => FromTheme(Theme.Accent);
+    public static Color AccentPressed => FromTheme(Theme.AccentPrimaryPressed);
+    public static Color Border => FromTheme(Theme.Border);
+    public static Color BorderSubtle => FromTheme(Theme.BorderSubtle);
+    public static Color WindowBorder => FromTheme(Theme.WindowBorder);
 
     public static void DrawStatusLed(Graphics g, float left, float centerY, bool dirty, bool hasSavedPath, float coreSize = 8f, float auraSize = 14f)
     {

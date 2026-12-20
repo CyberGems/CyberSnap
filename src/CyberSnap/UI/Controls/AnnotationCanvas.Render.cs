@@ -541,7 +541,7 @@ public sealed partial class AnnotationCanvas
         {
             var h = new RectangleF(p.X - 4, p.Y - 4, 8, 8);
             using var fill = new SolidBrush(Color.FromArgb(240, 255, 255, 255));
-            using var border = new Pen(Color.FromArgb(200, 0, 200, 255), 1f);
+            using var border = new Pen(Color.FromArgb(200, EditorColors.Accent), 1f);
             g.FillRectangle(fill, h);
             g.DrawRectangle(border, h.X, h.Y, h.Width, h.Height);
         }
@@ -553,7 +553,7 @@ public sealed partial class AnnotationCanvas
         if (_baseBitmap is null || !ShowCaptureFrame) return;
         var rect = ImageToScreenRect(new RectangleF(0, 0, _baseBitmap.Width, _baseBitmap.Height));
         using var shadow = new Pen(Color.FromArgb(110, 0, 0, 0), 3f);
-        using var pen = new Pen(Color.FromArgb(115, 0, 255, 255), 1f);
+        using var pen = new Pen(Color.FromArgb(115, EditorColors.Accent), 1f);
         g.DrawRectangle(shadow, rect.X - 1, rect.Y - 1, rect.Width + 2, rect.Height + 2);
         g.DrawRectangle(pen, rect.X, rect.Y, rect.Width, rect.Height);
     }
@@ -1151,8 +1151,8 @@ public sealed partial class AnnotationCanvas
         var settings = Services.SettingsService.LoadStatic();
         if (settings != null && !settings.EditorShowRulers) return;
 
-        using var normalPen = new Pen(Color.FromArgb(160, 0, 255, 255), 1f) { DashPattern = new float[] { 4, 4 } };
-        using var hoverPen = new Pen(Color.FromArgb(255, 0, 255, 255), 1.5f);
+        using var normalPen = new Pen(Color.FromArgb(160, EditorColors.Accent), 1f) { DashPattern = new float[] { 4, 4 } };
+        using var hoverPen = new Pen(EditorColors.Accent, 1.5f);
         using var shadowPen = new Pen(Color.FromArgb(80, 0, 0, 0), 1f);
 
         // Draw horizontal guides

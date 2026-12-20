@@ -129,6 +129,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} editor tooltip shortcut chips.");
                 return 0;
             }
+            if (args.Contains("--editor-tint-only"))
+            {
+                CheckEditorTint();
+                Console.WriteLine($"PASS: {_checks} editor accent tint checks.");
+                return 0;
+            }
             if (args.Contains("--gallery-focus-only"))
             {
                 CheckGalleryFocus((CyberSnap.App)app, settings);

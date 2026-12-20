@@ -53,10 +53,10 @@ public sealed partial class AnnotationCanvas
     private Point _cropDragStartImg;
     private Rectangle _cropDragStartRect;
 
-    // Canvas resize via the cyan edge handles on the image bounds (screen-space).
+    // Canvas resize via the accent edge handles on the image bounds (screen-space).
     // Same L-corner / mid-bar chrome as crop, but dragging grows or shrinks the canvas.
     private const float ResizeHitRadius = 10f;
-    private static readonly Color ResizeAccent = Color.FromArgb(255, 0, 255, 255);
+    private static Color ResizeAccent => EditorColors.Accent;
     private bool _resizeDragging;
     private bool _hasPendingResize;
     private Rectangle _pendingResizeRect;
@@ -1968,8 +1968,8 @@ public sealed partial class AnnotationCanvas
             var marqueeRect = NormRect(_marqueeStartImg, _marqueeEndImg);
             if (marqueeRect.Width > 0 && marqueeRect.Height > 0)
             {
-                using (var fillBrush = new SolidBrush(Color.FromArgb(30, 13, 107, 123)))
-                using (var borderPen = new Pen(Color.FromArgb(180, 13, 107, 123), 1.5f))
+                using (var fillBrush = new SolidBrush(Color.FromArgb(30, EditorColors.Accent)))
+                using (var borderPen = new Pen(Color.FromArgb(180, EditorColors.Accent), 1.5f))
                 {
                     borderPen.DashStyle = DashStyle.Dash;
                     g.FillRectangle(fillBrush, marqueeRect);
@@ -2260,7 +2260,7 @@ public sealed partial class AnnotationCanvas
         }
 
         using (var shadowPen = new Pen(Color.FromArgb(120, 0, 0, 0), 1.5f))
-        using (var borderPen = new Pen(Color.FromArgb(255, 0, 255, 255), 1.5f) { DashStyle = DashStyle.Dash })
+        using (var borderPen = new Pen(EditorColors.Accent, 1.5f) { DashStyle = DashStyle.Dash })
         {
             g.DrawRectangle(shadowPen, cropScreen.X + 1f, cropScreen.Y + 1f, cropScreen.Width, cropScreen.Height);
             g.DrawRectangle(borderPen, cropScreen.X, cropScreen.Y, cropScreen.Width, cropScreen.Height);
@@ -2274,7 +2274,7 @@ public sealed partial class AnnotationCanvas
     private static void DrawCropHandles(Graphics g, RectangleF rect)
     {
         // Modern premium crop handles: L-shaped corners and pill-shaped edge bars.
-        var accent = Color.FromArgb(255, 0, 255, 255);
+        var accent = EditorColors.Accent;
         var shadow = Color.FromArgb(100, 0, 0, 0);
 
         using var thickPen = new Pen(accent, 2.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
