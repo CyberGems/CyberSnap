@@ -1,4 +1,5 @@
 using CyberSnap.Helpers;
+using CyberSnap.Models;
 using Microsoft.Win32;
 using System.Diagnostics;
 using System.IO;
@@ -8,6 +9,11 @@ namespace CyberSnap.Services;
 
 public static class UninstallService
 {
+    internal const string StartupRunKeyPath = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
+    internal const string StartupRunValueName = "CyberSnap";
+    private const string InstallerStartupPreferenceKeyPath = @"SOFTWARE\CyberGems\CyberSnap\Installer";
+    private const string InstallerStartupPreferenceValueName = "StartWithWindows";
+
     public static void EnsureStartMenuShortcut()
     {
         var exe = Environment.ProcessPath;
@@ -154,8 +160,8 @@ public static class UninstallService
     {
         if (!InstallService.IsInnoSetupInstallation())
             return;
-        using var key = Registry.CurrentUser.OpenSubKey(@"SOFTWARE\CyberGems\CyberSnap\Installer", writable: true);
-        if (key?.GetValue("StartWithWindows") is not int preference || preference is < 0 or > 1)
+        using var key = Registry.CurrentUser.OpenSubKey(InstallerStartupPreferenceKeyPath, writable: true);
+        if (key?.GetValue(InstallerStartupPreferenceValueName) is not int preference || preference is < 0 or > 1)
             return;
 
         bool saved = true;
@@ -168,9 +174,67 @@ public static class UninstallService
             settings.FlushPendingWrites();
             // Retain the pending choice if persistence failed, so a later launch retries.
             if (saved)
-                key.DeleteValue("StartWithWindows", throwOnMissingValue: false);
+                key.DeleteValue(InstallerStartupPreferenceValueName, throwOnMissingValue: false);
         }
         finally { settings.SaveFailed -= OnSaveFailed; }
+    }
+
+    /// <summary>
+    /// Reads the HKCU Run value the app and installer share. Windows treats the
+    /// presence of this value as the registration, so the app follows it instead
+    /// of recreating or deleting it from a saved boolean.
+    /// </summary>
+    internal static string? ReadStartupCommand()
+    {
+        using var key = Registry.CurrentUser.OpenSubKey(StartupRunKeyPath);
+        return key?.GetValue(StartupRunValueName) as string;
+    }
+
+    internal static bool IsStartupRegistered() => IsStartupCommandRegistered(ReadStartupCommand());
+
+    internal static bool IsStartupCommandRegistered(string? command) =>
+        !string.IsNullOrWhiteSpace(command);
+
+    /// <summary>Applies the OS registration state to the saved boolean; returns true when it changed.</summary>
+    internal static bool ApplyOsStartupState(AppSettings settings, bool registered)
+    {
+        if (settings.StartWithWindows == registered)
+            return false;
+        settings.StartWithWindows = registered;
+        return true;
+    }
+
+    /// <summary>
+    /// Reconciles the saved startup boolean with the real HKCU Run value at app
+    /// startup and when Settings opens. The OS registration wins and is never
+    /// modified here, so the app cannot enable startup on its own.
+    /// </summary>
+    public static bool ReconcileStartupState(SettingsService settings)
+    {
+        bool registered;
+        try
+        {
+            registered = IsStartupRegistered();
+        }
+        catch (Exception ex)
+        {
+            AppDiagnostics.LogWarning("startup.reconcile-read", ex.Message, ex);
+            return false;
+        }
+
+        if (!ApplyOsStartupState(settings.Settings, registered))
+            return false;
+
+        try
+        {
+            settings.Save();
+            settings.FlushPendingWrites();
+        }
+        catch (Exception ex)
+        {
+            AppDiagnostics.LogWarning("startup.reconcile-save", ex.Message, ex);
+        }
+        return true;
     }
 
     public static string GetInstallDirectory()
@@ -183,8 +247,7 @@ public static class UninstallService
     {
         RemoveStartupShortcut();
 
-        const string rk = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-        using var key = Registry.CurrentUser.OpenSubKey(rk, writable: true);
+        using var key = Registry.CurrentUser.OpenSubKey(StartupRunKeyPath, writable: true);
         if (key is null)
         {
             AppDiagnostics.LogWarning(
@@ -193,7 +256,7 @@ public static class UninstallService
             return;
         }
 
-        key.DeleteValue("CyberSnap", throwOnMissingValue: false);
+        key.DeleteValue(StartupRunValueName, throwOnMissingValue: false);
     }
 
     /// <summary>
@@ -206,24 +269,23 @@ public static class UninstallService
         var shortcutTarget = TryReadStartupShortcutTarget();
         RemoveStartupShortcut();
 
-        const string rk = @"SOFTWARE\Microsoft\Windows\CurrentVersion\Run";
-        using var key = Registry.CurrentUser.CreateSubKey(rk);
+        using var key = Registry.CurrentUser.CreateSubKey(StartupRunKeyPath);
         if (key is null)
             throw new InvalidOperationException("Windows startup registry key could not be opened.");
 
         if (!enabled)
         {
-            key.DeleteValue("CyberSnap", throwOnMissingValue: false);
+            key.DeleteValue(StartupRunValueName, throwOnMissingValue: false);
             return;
         }
 
         var exe = ResolveStartupExecutable(shortcutTarget);
         var desired = $"\"{exe}\"";
-        var existing = key.GetValue("CyberSnap") as string;
+        var existing = key.GetValue(StartupRunValueName) as string;
         if (string.Equals(existing, desired, StringComparison.OrdinalIgnoreCase))
             return;
 
-        key.SetValue("CyberSnap", desired, RegistryValueKind.String);
+        key.SetValue(StartupRunValueName, desired, RegistryValueKind.String);
         var current = Environment.ProcessPath;
         if (!string.IsNullOrWhiteSpace(current)
             && LooksLikeBuildOutputPath(current)

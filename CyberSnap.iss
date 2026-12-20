@@ -41,7 +41,7 @@ ChangesAssociations=yes
 [Tasks]
 Name: "desktopicon"; Description: "{cm:CyberSnapShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"
 Name: "editordesktopicon"; Description: "{cm:EditorShortcut}"; GroupDescription: "{cm:CreateShortcutGroup}"
-Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"
+Name: "startup"; Description: "{cm:RunAtStartup}"; GroupDescription: "{cm:OptionsGroup}"; Flags: unchecked; Check: IsFreshInstall
 
 [Files]
 ; publish-win64 comes from a self-contained publish plus scripts/Get-BundledFfmpeg.ps1.
@@ -55,11 +55,10 @@ Name: "{autodesktop}\CyberSnap"; Filename: "{app}\CyberSnap.exe"; Tasks: desktop
 Name: "{autodesktop}\CyberSnap Editor"; Filename: "{app}\CyberSnap.exe"; Parameters: "--editor"; Tasks: editordesktopicon; IconFilename: "{app}\Assets\Icons\Editor.ico"
 
 [Registry]
-; Same slot the app writes. A Startup-folder shortcut as well made Windows list CyberSnap twice.
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: "CyberSnap"; Flags: deletevalue uninsdeletevalue
-Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueType: string; ValueName: "CyberSnap"; ValueData: """{app}\CyberSnap.exe"""; Tasks: startup
-; Hand the explicit installer choice to the app once, including an unchecked task.
-Root: HKCU; Subkey: "Software\CyberGems\CyberSnap\Installer"; ValueType: dword; ValueName: "StartWithWindows"; ValueData: "{code:GetStartupPreference}"; Flags: uninsdeletevalue uninsdeletekeyifempty
+; The shared Run value and the one-time startup handoff are managed in [Code]:
+; a fresh install writes them from the task choice, and an update preserves the
+; existing Run value untouched. A Startup-folder shortcut alongside Run made
+; Windows list CyberSnap twice, so it is never created.
 Root: HKA; Subkey: "Software\Classes\.csnp"; ValueType: string; ValueName: ""; ValueData: "CyberSnap.Project"; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\.csnp\OpenWithProgids"; ValueType: string; ValueName: "CyberSnap.Project"; ValueData: ""; Flags: uninsdeletevalue
 Root: HKA; Subkey: "Software\Classes\CyberSnap.Project"; ValueType: string; ValueName: ""; ValueData: "CyberSnap Project"; Flags: uninsdeletekey
@@ -70,6 +69,59 @@ Root: HKA; Subkey: "Software\Classes\CyberSnap.Project\shell\open\command"; Valu
 Filename: "{app}\CyberSnap.exe"; Description: "{cm:LaunchProgram,CyberSnap}"; Flags: nowait postinstall
 
 [Code]
+const
+  StartupRunKey = 'Software\Microsoft\Windows\CurrentVersion\Run';
+  StartupRunValue = 'CyberSnap';
+  InstallerPreferenceKey = 'Software\CyberGems\CyberSnap\Installer';
+  InstallerPreferenceValue = 'StartWithWindows';
+  UninstallKey = 'Software\Microsoft\Windows\CurrentVersion\Uninstall\{D8C8A6A5-9231-4A5C-9A52-7F7B7B7B7B7B}_is1';
+
+var
+  UpdateInstall: Boolean;
+
+function ExistingInstallation: Boolean;
+var
+  existing: String;
+begin
+  Result :=
+    RegQueryStringValue(HKCU, UninstallKey, 'InstallLocation', existing) or
+    RegQueryStringValue(HKCU, UninstallKey, 'Inno Setup: App Path', existing) or
+    RegQueryStringValue(HKLM, UninstallKey, 'InstallLocation', existing) or
+    RegQueryStringValue(HKLM, UninstallKey, 'Inno Setup: App Path', existing);
+end;
+
+function InitializeSetup(): Boolean;
+begin
+  UpdateInstall := ExistingInstallation;
+  Result := True;
+end;
+
+function IsFreshInstall(): Boolean;
+begin
+  Result := not UpdateInstall;
+end;
+
+procedure CurStepChanged(CurStep: TSetupStep);
+begin
+  if CurStep <> ssPostInstall then
+    Exit;
+  { Updates never remove, recreate, or re-check the user's startup registration. }
+  if UpdateInstall then
+    Exit;
+
+  if WizardIsTaskSelected('startup') then
+  begin
+    RegWriteStringValue(HKCU, StartupRunKey, StartupRunValue,
+      '"' + ExpandConstant('{app}\CyberSnap.exe') + '"');
+    RegWriteDWordValue(HKCU, InstallerPreferenceKey, InstallerPreferenceValue, 1);
+  end
+  else
+  begin
+    RegDeleteValue(HKCU, StartupRunKey, StartupRunValue);
+    RegWriteDWordValue(HKCU, InstallerPreferenceKey, InstallerPreferenceValue, 0);
+  end;
+end;
+
 procedure CurUninstallStepChanged(CurUninstallStep: TUninstallStep);
 begin
   if CurUninstallStep <> usUninstall then
@@ -84,12 +136,8 @@ begin
     if MsgBox(CustomMessage('CloseBeforeUninstall'), mbInformation, MB_RETRYCANCEL) <> IDRETRY then
       Abort;
   end;
-end;
 
-function GetStartupPreference(Param: String): String;
-begin
-  if WizardIsTaskSelected('startup') then
-    Result := '1'
-  else
-    Result := '0';
+  RegDeleteValue(HKCU, StartupRunKey, StartupRunValue);
+  RegDeleteValue(HKCU, InstallerPreferenceKey, InstallerPreferenceValue);
+  RegDeleteKeyIfEmpty(HKCU, InstallerPreferenceKey);
 end;
