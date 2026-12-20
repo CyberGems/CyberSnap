@@ -32,6 +32,15 @@ internal static partial class Program
                     AssertColor($"{tint.Id}/{mode} border", EditorColors.Border, Theme.Border, false);
                     AssertColor($"{tint.Id}/{mode} subtle border", EditorColors.BorderSubtle, Theme.BorderSubtle, false);
                     AssertColor($"{tint.Id}/{mode} window border", EditorColors.WindowBorder, Theme.WindowBorder, false);
+                    AssertColor($"{tint.Id}/{mode} button border", EditorColors.ButtonBorder,
+                        mode == AppThemeMode.Light ? Color.FromArgb(180, 204, 214, 226) : EditorColors.BorderSubtle, false);
+                    AssertColor($"{tint.Id}/{mode} accent foreground", EditorColors.AccentForeground,
+                        Theme.AccentForeground, false);
+                    AssertColor($"{tint.Id}/{mode} separator", EditorColors.Separator, Theme.Separator, false);
+                    AssertColor($"{tint.Id}/{mode} danger", EditorColors.Danger, Theme.Danger, false);
+                    AssertColor($"{tint.Id}/{mode} danger subtle", EditorColors.DangerSubtle, Theme.DangerSubtle, false);
+                    AssertColor($"{tint.Id}/{mode} success", EditorColors.Success, Theme.Success, false);
+                    AssertColor($"{tint.Id}/{mode} warning", EditorColors.Warning, Theme.WarningInk, false);
                     AssertColor($"{tint.Id}/{mode} primary background", EditorColors.BgPrimary, Theme.BgPrimary, false);
                     AssertColor($"{tint.Id}/{mode} secondary background", EditorColors.BgSecondary, Theme.BgSecondary, false);
                     AssertColor($"{tint.Id}/{mode} card", EditorColors.BgCard, Theme.BgCard, false);
@@ -40,7 +49,55 @@ internal static partial class Program
                     AssertColor($"{tint.Id}/{mode} secondary text", EditorColors.TextSecondary, Theme.TextSecondary, false);
                     AssertColor($"{tint.Id}/{mode} muted text", EditorColors.TextMuted, Theme.TextMuted, false);
                     AssertColor($"{tint.Id}/{mode} title bar", EditorColors.TitleBar, Theme.BgPrimary, false);
+                    var badgeContrast = ContrastRatio(
+                        MediaColor.FromArgb(EditorColors.Accent.A, EditorColors.Accent.R, EditorColors.Accent.G, EditorColors.Accent.B),
+                        MediaColor.FromArgb(EditorColors.BadgeBg.A, EditorColors.BadgeBg.R, EditorColors.BadgeBg.G, EditorColors.BadgeBg.B));
+                    Assert(badgeContrast >= 4.5,
+                        $"{tint.Id}/{mode} badge accent contrast is {badgeContrast:F2}:1", false);
                 }
+
+                var expectedDisabledText = mode switch
+                {
+                    AppThemeMode.Grayscale => Color.FromArgb(132, 138, 146),
+                    AppThemeMode.Light => Color.FromArgb(160, 168, 180),
+                    _ => Color.FromArgb(88, 105, 128),
+                };
+                var expectedDisabledFill = mode switch
+                {
+                    AppThemeMode.Grayscale => Color.FromArgb(22, 24, 27),
+                    AppThemeMode.Light => Color.FromArgb(235, 237, 244),
+                    _ => Color.FromArgb(16, 18, 28),
+                };
+                var expectedPressedFill = mode switch
+                {
+                    AppThemeMode.Grayscale => Color.FromArgb(40, 44, 50),
+                    AppThemeMode.Light => Color.FromArgb(200, 206, 218),
+                    _ => Color.FromArgb(44, 50, 74),
+                };
+                var expectedDisabledBorder = mode == AppThemeMode.Light
+                    ? Color.FromArgb(20, 0, 0, 0)
+                    : Color.FromArgb(26, 255, 255, 255);
+                var expectedCanvas = mode switch
+                {
+                    AppThemeMode.Grayscale => Color.FromArgb(16, 17, 20),
+                    AppThemeMode.Light => Color.FromArgb(240, 242, 248),
+                    _ => Color.FromArgb(8, 10, 16),
+                };
+                var expectedBadge = mode == AppThemeMode.Light
+                    ? Color.FromArgb(235, 236, 239, 246)
+                    : Color.FromArgb(220, 10, 14, 22);
+                var expectedToggleOff = mode == AppThemeMode.Light
+                    ? Color.FromArgb(170, 176, 186)
+                    : Color.FromArgb(94, 102, 114);
+
+                AssertColor($"{mode} disabled text", EditorColors.TextDisabled, expectedDisabledText, false);
+                AssertColor($"{mode} disabled fill", EditorColors.BgDisabled, expectedDisabledFill, false);
+                AssertColor($"{mode} pressed fill", EditorColors.BgPressed, expectedPressedFill, false);
+                AssertColor($"{mode} disabled border", EditorColors.BorderDisabled, expectedDisabledBorder, false);
+                AssertColor($"{mode} canvas surround", EditorColors.CanvasBg, expectedCanvas, false);
+                AssertColor($"{mode} badge background", EditorColors.BadgeBg, expectedBadge, false);
+                AssertColor($"{mode} toggle off track", EditorColors.ToggleOff, expectedToggleOff, false);
+                AssertColor($"{mode} toggle knob ink", EditorColors.ToggleKnobInk, Color.FromArgb(15, 20, 28), false);
             }
             Assert(EditorColors.CanvasBg == Color.FromArgb(240, 242, 248),
                 "the neutral canvas surround stays neutral in the light theme");

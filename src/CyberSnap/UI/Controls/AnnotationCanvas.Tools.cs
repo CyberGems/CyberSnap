@@ -2330,7 +2330,7 @@ public sealed partial class AnnotationCanvas
         g.DrawLine(pen, x, y, x, y + dy);
     }
 
-    // ── Canvas resize handles (cyan L-corners on the image edge) ─────────────
+    // ── Canvas resize handles (accent L-corners on the image edge) ─────────────
 
     /// <summary>The 8 resize handle centers in screen space, on the pending canvas rect
     /// (or the image edge when nothing is staged). Indexing matches crop handles.</summary>
@@ -2538,7 +2538,7 @@ public sealed partial class AnnotationCanvas
         float by = previewRect.Y - bh - 4f;
         if (by < 2f) by = previewRect.Y + 4f;
         var badge = new RectangleF(bx, by, bw, bh);
-        using (var bg = new SolidBrush(Color.FromArgb(220, 10, 14, 22)))
+        using (var bg = new SolidBrush(EditorColors.BadgeBg))
         using (var path = RoundedRect(badge, 5f))
             g.FillPath(bg, path);
         using var textBrush = new SolidBrush(ResizeAccent);
@@ -2648,7 +2648,7 @@ public sealed partial class AnnotationCanvas
         CommitOrCancelInlineText(commit: true);
 
         // Drop object-selection chrome so only the live edit frame is shown.
-        // Otherwise the cyan selection box stays locked to the original bounds
+        // Otherwise the accent selection box stays locked to the original bounds
         // while the dashed inline frame grows with the text.
         _selectedAnnotationIndex = -1;
         ClearMultiSelection();

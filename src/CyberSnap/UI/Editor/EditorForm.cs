@@ -3054,7 +3054,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         var saveProjectAsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Save project..."), iconId: "save");
         var exportAsItem = WindowsMenuRenderer.Submenu(LocalizationService.Translate("Export as…"), showImages: true);
         exportAsItem.Image = FluentIcons.RenderBitmap("export",
-            Color.FromArgb(215, UiChrome.SurfaceTextSecondary.R, UiChrome.SurfaceTextSecondary.G, UiChrome.SurfaceTextSecondary.B),
+            Color.FromArgb(215, EditorColors.TextSecondary.R, EditorColors.TextSecondary.G, EditorColors.TextSecondary.B),
             20, false);
         RebuildExportAsSubmenu(exportAsItem);
         var resizeItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Resize canvas..."), iconId: "maximize");
@@ -3076,7 +3076,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         var shareToItem = WindowsMenuRenderer.Submenu(LocalizationService.Translate("Share to…"), showImages: true);
         shareToItem.Image = FluentIcons.RenderBitmap("share",
-            Color.FromArgb(215, UiChrome.SurfaceTextSecondary.R, UiChrome.SurfaceTextSecondary.G, UiChrome.SurfaceTextSecondary.B),
+            Color.FromArgb(215, EditorColors.TextSecondary.R, EditorColors.TextSecondary.G, EditorColors.TextSecondary.B),
             20, false);
         RebuildShareToSubmenu(shareToItem);
 

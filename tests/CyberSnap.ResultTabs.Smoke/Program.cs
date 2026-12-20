@@ -135,6 +135,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} editor accent tint checks.");
                 return 0;
             }
+            if (args.Contains("--toast-tint-only"))
+            {
+                CheckToastTint();
+                Console.WriteLine($"PASS: {_checks} toast accent tint checks.");
+                return 0;
+            }
             if (args.Contains("--gallery-focus-only"))
             {
                 CheckGalleryFocus((CyberSnap.App)app, settings);

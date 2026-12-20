@@ -408,7 +408,7 @@ public sealed partial class AnnotationCanvas
 
         var oldSmooth = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using (var bg = new SolidBrush(Color.FromArgb(220, 10, 14, 22)))
+        using (var bg = new SolidBrush(EditorColors.BadgeBg))
         using (var path = RoundedRect(new RectangleF(bx, by, bw, bh), 5f))
             g.FillPath(bg, path);
         g.SmoothingMode = oldSmooth;

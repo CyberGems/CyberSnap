@@ -1164,7 +1164,7 @@ public sealed partial class EditorForm
         if (width <= 0) return;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        Color neutralColor = EditorColors.IsDark ? Color.FromArgb(24, Color.White) : Color.FromArgb(24, Color.Black);
+        Color neutralColor = EditorColors.Separator;
         var area = new Rectangle(0, y, width, 1);
         using var brush = new LinearGradientBrush(area, Color.Empty, Color.Empty, LinearGradientMode.Horizontal)
         {
@@ -1579,7 +1579,7 @@ public sealed partial class EditorForm
         };
         separator.Paint += (s, e) =>
         {
-            using var pen = new Pen(Color.FromArgb(40, 255, 255, 255));
+            using var pen = new Pen(EditorColors.Separator);
             e.Graphics.DrawLine(pen, 8, 4, 8, separator.Height - 4);
         };
         return separator;
@@ -1695,7 +1695,7 @@ public sealed partial class EditorForm
             kv.Value.Checked = kv.Key == _canvas.ActiveTool;
 
         // Enabled state only: keep icon/text white like the rest of the command bar.
-        // (Primary would tint them cyan and is reserved for hover/pressed feedback.)
+        // (Primary would tint them accent-colored and is reserved for hover/pressed feedback.)
         _undoButton.Enabled = _canvas.CanUndo;
         _redoButton.Enabled = _canvas.CanRedo;
         _saveButton.Enabled = _canvas.IsDirty && !_canvas.IsDefaultBlank;
@@ -2225,7 +2225,7 @@ public sealed partial class EditorForm
             }
         };
 
-        var donateItem = WindowsMenuRenderer.Item("Donate", iconId: "heart", customColor: Color.FromArgb(244, 63, 94));
+        var donateItem = WindowsMenuRenderer.Item("Donate", iconId: "heart", customColor: EditorColors.Danger);
         donateItem.Click += (_, _) => DonationLinks.Open();
         menu.Items.Add(donateItem);
         menu.Items.Add(new ToolStripSeparator());
@@ -2843,29 +2843,39 @@ internal static class EditorColors
     public static Color TextMuted => FromTheme(Theme.TextMuted);
     public static Color Accent => FromTheme(Theme.Accent);
     public static Color AccentPressed => FromTheme(Theme.AccentPrimaryPressed);
+    public static Color AccentForeground => FromTheme(Theme.AccentForeground);
     public static Color Border => FromTheme(Theme.Border);
     public static Color BorderSubtle => FromTheme(Theme.BorderSubtle);
     public static Color WindowBorder => FromTheme(Theme.WindowBorder);
+    public static Color Separator => FromTheme(Theme.Separator);
+    public static Color Danger => FromTheme(Theme.Danger);
+    public static Color DangerSubtle => FromTheme(Theme.DangerSubtle);
+    public static Color Success => FromTheme(Theme.Success);
+    public static Color Warning => FromTheme(Theme.WarningInk);
+
+    // Neutral editor states that do not take the accent but still have to follow
+    // the active face instead of being frozen to one theme's literals.
+    public static Color TextDisabled => P(Color.FromArgb(132, 138, 146), Color.FromArgb(88, 105, 128), Color.FromArgb(160, 168, 180));
+    public static Color BgDisabled => P(Color.FromArgb(22, 24, 27), Color.FromArgb(16, 18, 28), Color.FromArgb(235, 237, 244));
+    public static Color BgPressed => P(Color.FromArgb(40, 44, 50), Color.FromArgb(44, 50, 74), Color.FromArgb(200, 206, 218));
+    public static Color BorderDisabled => P(Color.FromArgb(26, 255, 255, 255), Color.FromArgb(26, 255, 255, 255), Color.FromArgb(20, 0, 0, 0));
+    public static Color ButtonBorder => P(BorderSubtle, BorderSubtle, Color.FromArgb(180, 204, 214, 226));
+    public static Color BadgeBg => IsDark ? Color.FromArgb(220, 10, 14, 22) : Color.FromArgb(235, BgCard);
+    public static Color SwatchOutline => P(Color.FromArgb(140, 255, 255, 255), Color.FromArgb(140, 255, 255, 255), Color.FromArgb(120, 0, 0, 0));
+    public static Color SwatchSeparator => P(Color.FromArgb(100, 255, 255, 255), Color.FromArgb(100, 255, 255, 255), Color.FromArgb(100, 0, 0, 0));
+    public static Color ToggleOff => P(Color.FromArgb(94, 102, 114), Color.FromArgb(94, 102, 114), Color.FromArgb(170, 176, 186));
+    public static Color ToggleKnobInk => Color.FromArgb(15, 20, 28);
 
     public static void DrawStatusLed(Graphics g, float left, float centerY, bool dirty, bool hasSavedPath, float coreSize = 8f, float auraSize = 14f)
     {
         Color core;
-        Color aura;
         if (dirty)
-        {
-            core = Color.FromArgb(245, 158, 11);
-            aura = Color.FromArgb(50, 245, 158, 11);
-        }
+            core = Warning;
         else if (!hasSavedPath)
-        {
-            core = Color.FromArgb(14, 165, 233);
-            aura = Color.FromArgb(50, 14, 165, 233);
-        }
+            core = Accent;
         else
-        {
-            core = Color.FromArgb(34, 197, 94);
-            aura = Color.FromArgb(50, 34, 197, 94);
-        }
+            core = Success;
+        var aura = Color.FromArgb(50, core.R, core.G, core.B);
 
         float ledX = left + (auraSize - coreSize) / 2f;
         float ledY = centerY - coreSize / 2f;
@@ -2885,7 +2895,7 @@ internal sealed class EditorWindowFrame : DoubleBufferedPanel
         base.OnPaint(e);
 
         e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
-        // Inset uniformly so the cyan frame stays concentric with the radius-12 window clip
+        // Inset uniformly so the accent frame stays concentric with the radius-12 window clip
         // (inner radius = outer radius - inset), running parallel to the rounded edge.
         int inset = EditorPaint.WindowFrameInset;
         var rect = new Rectangle(inset, inset, Width - 2 * inset, Height - 2 * inset);
@@ -3246,8 +3256,8 @@ internal sealed class EditorToolButton : EditorButtonBase
     public Action? DoubleClickAction { get; set; }
 
     // Slightly-elevated graphite resting fill so the tool buttons lift off the darker
-    // panel instead of blending into it, and read well against their cyan borders.
-    protected override Color IdleFill => EditorColors.IsDark ? Color.Transparent : Color.FromArgb(250, 251, 255);
+    // panel instead of blending into it, and read well against their accent borders.
+    protected override Color IdleFill => EditorColors.IsDark ? Color.Transparent : EditorColors.BgCard;
 
     protected override Color ResolveBorder(bool active)
         => Enabled && IsSelected ? base.ResolveBorder(active) : Color.Transparent;
@@ -3455,7 +3465,7 @@ internal sealed class EditorCommandButton : Button
         if (rect.Width <= 0 || rect.Height <= 0) return;
 
         Color fill = Color.Transparent;
-        Color contentColor = Enabled ? EditorColors.TextPrimary : Color.FromArgb(88, 105, 128);
+        Color contentColor = Enabled ? EditorColors.TextPrimary : EditorColors.TextDisabled;
 
         bool activeHover = _hover || _hoverOverride;
         bool activePressed = _pressed || _pressedOverride;
@@ -3781,7 +3791,7 @@ internal abstract class EditorButtonBase : Button
     protected virtual Color ResolveFill(bool active)
     {
         if (!Enabled)
-            return EditorColors.IsDark ? Color.FromArgb(16, 18, 28) : Color.FromArgb(235, 237, 244);
+            return EditorColors.BgDisabled;
         if (UsePrimaryFill)
             return IsPressedActive ? EditorColors.AccentPressed : EditorColors.Accent;
         if (IsSelected)
@@ -3789,7 +3799,7 @@ internal abstract class EditorButtonBase : Button
                 ? Color.FromArgb(42, EditorColors.Accent.R, EditorColors.Accent.G, EditorColors.Accent.B)
                 : Color.FromArgb(30, EditorColors.Accent.R, EditorColors.Accent.G, EditorColors.Accent.B);
         if (IsPressedActive)
-            return EditorColors.IsDark ? Color.FromArgb(44, 50, 74) : Color.FromArgb(200, 206, 218);
+            return EditorColors.BgPressed;
         if (IsHoverActive)
             return EditorColors.BgHover;
         return IdleFill;
@@ -3811,18 +3821,18 @@ internal abstract class EditorButtonBase : Button
     protected virtual Color ResolveBorder(bool active)
     {
         if (!Enabled)
-            return EditorColors.IsDark ? Color.FromArgb(26, 255, 255, 255) : Color.FromArgb(20, 0, 0, 0);
+            return EditorColors.BorderDisabled;
         if (active || IsHoverActive)
             return Color.FromArgb(150, EditorColors.Accent.R, EditorColors.Accent.G, EditorColors.Accent.B);
-        return EditorColors.IsDark ? EditorColors.BorderSubtle : Color.FromArgb(180, 204, 214, 226);
+        return EditorColors.ButtonBorder;
     }
 
     protected virtual Color ResolveContent(bool active)
     {
         if (!Enabled)
-            return EditorColors.IsDark ? Color.FromArgb(88, 105, 128) : Color.FromArgb(160, 168, 180);
+            return EditorColors.TextDisabled;
         if (UsePrimaryFill)
-            return EditorColors.IsDark ? Color.FromArgb(4, 20, 26) : Color.FromArgb(250, 250, 250);
+            return EditorColors.AccentForeground;
         if (active || IsHoverActive)
             return EditorColors.Accent;
         return EditorColors.TextPrimary;
@@ -3972,7 +3982,7 @@ internal sealed class EditorColorButton : Button
 
         var inner = Rectangle.Inflate(outer, -6, -6);
         using var innerPath = EditorPaint.RoundedRect(inner, 5);
-        using var swatchPen = new Pen(Color.FromArgb(140, 255, 255, 255));
+        using var swatchPen = new Pen(EditorColors.SwatchOutline);
 
         if (IsCustomButton && !HasCustomColor)
         {
@@ -4022,7 +4032,7 @@ internal sealed class EditorColorButton : Button
             brush.InterpolationColors = new ColorBlend { Colors = colors, Positions = positions };
             g.FillPath(brush, path);
         }
-        using (var sepPen = new Pen(Color.FromArgb(100, 255, 255, 255), 1f))
+        using (var sepPen = new Pen(EditorColors.SwatchSeparator, 1f))
             g.DrawLine(sepPen, inner.Right - triSize, inner.Bottom, inner.Right, inner.Bottom - triSize);
         g.ResetClip();
     }
@@ -4377,7 +4387,7 @@ internal sealed class EditorZoomSlider : Control
 internal static class EditorPaint
 {
     public const int WindowCornerRadius = 12;   // matches WPF Settings/Gallery root Border
-    public const int WindowFrameInset = 2;      // uniform inset of the cyan accent frame
+    public const int WindowFrameInset = 2;      // uniform inset of the accent frame
     public const int ResizeHitSize = 8;         // edge thickness that triggers window resize
 
     public static GraphicsPath RoundedRect(Rectangle rect, int radius)
@@ -4609,7 +4619,7 @@ internal sealed class EditorZoomBarButton : Button
         Color fill = Color.Transparent;
         Color contentColor = Enabled
             ? (showLabel ? EditorColors.Accent : EditorColors.TextPrimary)
-            : Color.FromArgb(88, 105, 128);
+            : EditorColors.TextDisabled;
 
         if (Enabled)
         {
@@ -4796,7 +4806,7 @@ internal sealed class EditorToggleSwitch : Control
         using var path = EditorPaint.RoundedRect(swRect, swHeight / 2);
 
         var accent = EditorColors.Accent;
-        var offTrack = Color.FromArgb(255, 94, 102, 114);
+        var offTrack = EditorColors.ToggleOff;
         using (var bgBrush = new SolidBrush(Lerp(offTrack, accent, _animPercent)))
         {
             e.Graphics.FillPath(bgBrush, path);
@@ -4820,7 +4830,7 @@ internal sealed class EditorToggleSwitch : Control
         if (_animPercent > 0.02f)
         {
             using var checkPen = new Pen(
-                Color.FromArgb((int)(_animPercent * 255), 15, 20, 28),
+                Color.FromArgb((int)(_animPercent * 255), EditorColors.ToggleKnobInk),
                 Math.Max(1.6f, knobSize * 0.15f))
             {
                 StartCap = LineCap.Round,

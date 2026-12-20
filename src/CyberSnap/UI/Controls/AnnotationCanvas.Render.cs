@@ -211,10 +211,11 @@ public sealed partial class AnnotationCanvas
                 var bounds = GetAnnotationBounds(_annotations[i]);
                 if (bounds.Width > 0 && bounds.Height > 0)
                 {
-                    using var overlay = new SolidBrush(Color.FromArgb(50, 220, 50, 50));
+                    var danger = EditorColors.Danger;
+                    using var overlay = new SolidBrush(Color.FromArgb(50, danger.R, danger.G, danger.B));
                     g.FillRectangle(overlay, bounds);
 
-                    using var pen = new Pen(Color.FromArgb(200, 220, 40, 40), 2f)
+                    using var pen = new Pen(Color.FromArgb(200, danger.R, danger.G, danger.B), 2f)
                     {
                         DashStyle = DashStyle.Dash,
                         DashPattern = new[] { 5f, 3f }
@@ -689,13 +690,11 @@ public sealed partial class AnnotationCanvas
     /// <summary>Draws a dashed rounded rectangle box with a centered plus sign matching the welcome mockup.</summary>
     private void DrawWelcomeIcon(Graphics g, float cx, float cy, float boxW, float boxH, Color accentColor, bool isDragOver, bool isHovered, bool isPressed)
     {
-        Color neutralBorder = EditorColors.IsDark ? Color.FromArgb(175, 182, 192) : Color.FromArgb(120, 135, 155);
-        Color brightBorder = EditorColors.IsDark ? Color.FromArgb(240, 246, 255) : Color.FromArgb(40, 55, 75);
+        Color neutralBorder = EditorColors.TextSecondary;
+        Color brightBorder = EditorColors.TextPrimary;
         Color borderColor = isPressed ? brightBorder : (isDragOver ? accentColor : (isHovered ? brightBorder : neutralBorder));
 
-        Color neutralPlus = EditorColors.IsDark ? Color.FromArgb(250, 252, 255) : Color.FromArgb(30, 40, 55);
-        Color brightPlus = EditorColors.IsDark ? Color.White : Color.FromArgb(10, 15, 25);
-        Color plusColor = (isHovered || isDragOver || isPressed) ? brightPlus : neutralPlus;
+        Color plusColor = EditorColors.TextPrimary;
 
         float zoom = isPressed ? 0.97f : ((isHovered || isDragOver) ? 1.03f : 1.0f);
         var gfxState = g.Save();
@@ -776,8 +775,8 @@ public sealed partial class AnnotationCanvas
             : hovered || pressed
                 ? Color.FromArgb(220, accent)
                 : chipBorder;
-        Color fg = enabled ? (hovered ? Color.White : textColor) : mutedColor;
-        Color iconCol = enabled ? (hovered ? accent : (EditorColors.IsDark ? Color.FromArgb(180, 200, 225) : Color.FromArgb(90, 115, 150))) : mutedColor;
+        Color fg = enabled ? (hovered ? EditorColors.TextPrimary : textColor) : mutedColor;
+        Color iconCol = enabled ? (hovered ? accent : EditorColors.TextSecondary) : mutedColor;
 
         using var path = RoundedRectPath(rect.X, rect.Y, rect.Width, rect.Height, 8f);
 
@@ -1056,14 +1055,10 @@ public sealed partial class AnnotationCanvas
     {
         _welcomeCardRect = new RectangleF(x, y, width, height);
 
-        Color titleColor = EditorColors.IsDark
-            ? Color.FromArgb(240, 245, 255)
-            : Color.FromArgb(28, 42, 65);
-        Color subColor = EditorColors.IsDark ? EditorColors.TextMuted : Color.FromArgb(100, 120, 150);
+        Color titleColor = EditorColors.TextPrimary;
+        Color subColor = EditorColors.TextMuted;
         Color accent = EditorColors.Accent;
-        Color chipBg = EditorColors.IsDark
-            ? Color.FromArgb(255, Math.Min(255, EditorColors.BgCard.R + 12), Math.Min(255, EditorColors.BgCard.G + 14), Math.Min(255, EditorColors.BgCard.B + 18))
-            : Color.FromArgb(245, 248, 252);
+        Color chipBg = EditorColors.IsDark ? EditorColors.BgHover : EditorColors.BgCard;
         Color chipBorder = EditorColors.BorderSubtle;
         Color cardBorder = _welcomeDragOver
             ? Color.FromArgb(220, accent)
@@ -1089,7 +1084,7 @@ public sealed partial class AnnotationCanvas
 
         if (EditorColors.IsDark)
         {
-            using var hlPen = new Pen(Color.FromArgb(30, 255, 255, 255), 1f);
+            using var hlPen = new Pen(EditorColors.BorderSubtle, 1f);
             g.DrawLine(hlPen, rect.Left + 16, rect.Top + 1, rect.Right - 16, rect.Top + 1);
         }
 

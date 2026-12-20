@@ -82,7 +82,8 @@ public partial class ToastWindow : Window
 
     /// <summary>
     /// Solid edge paint for the padding-ring technique. Opaque (clean composite) but muted —
-    /// Theme.ToastBorder is a teal washed into ToastBg so the 1px ring feels light, not neon.
+    /// Theme.ToastBorder is the active accent washed into ToastBg so the 1px ring reads
+    /// elegant rather than neon and follows the chosen tint.
     /// </summary>
     private static Color DefaultDarkToastStroke()
         => Theme.ToastBorder;
@@ -95,7 +96,8 @@ public partial class ToastWindow : Window
         CyberSnapWindowChrome.ApplyRoundedCorners(this, RootCornerRadius);
         Opacity = 0;
         Theme.Refresh();
-        LoadOverlayIcons();
+        Theme.ModeChanged += OnThemeModeChanged;
+        HookOverlayEvents();
         UiScale.ApplyToWindow(this, OuterShell, scaleWindowBounds: false);
 
         // Rich toasts (capture / recording / share) use _durationSeconds; brief text-only
@@ -164,6 +166,10 @@ public partial class ToastWindow : Window
         Root.Effect = null;
         TitleText.Foreground = Theme.Brush(Theme.TextPrimary);
         BodyText.Foreground = Theme.Brush(Theme.TextSecondary);
+        ProgressGlow.Color = Theme.Accent;
+        InlinePreviewHost.Background = Theme.Brush(Theme.BgSecondary);
+        InlinePreviewHost.BorderBrush = Theme.Brush(Theme.BorderSubtle);
+        PreviewActionsDivider.Background = Theme.Brush(Theme.Separator);
 
         if (IsDefaultDarkTheme())
         {
@@ -194,18 +200,12 @@ public partial class ToastWindow : Window
             // Soft glow on the progress rail bleeds past the bottom arcs.
             ProgressGlow.BlurRadius = 0;
             ProgressGlow.Opacity = 0;
-
-            InlinePreviewHost.Background = Theme.Brush(Theme.BgSecondary);
-            InlinePreviewHost.BorderBrush = Theme.Brush(Theme.BorderSubtle);
-            PreviewActionsDivider.Background = Theme.Brush(Theme.Separator);
         }
         else
         {
-            // Grayscale / Light: prior OuterShell border + shadow (unchanged).
+            // Grayscale / Light: prior OuterShell border + shadow (unchanged shape).
             OuterShell.Background = System.Windows.Media.Brushes.Transparent;
-            OuterShell.BorderBrush = Theme.Brush(Theme.IsGray
-                ? Color.FromArgb(160, 184, 190, 198)
-                : Color.FromArgb(160, 0, 110, 205));
+            OuterShell.BorderBrush = Theme.Brush(Theme.ToastBorder);
             OuterShell.BorderThickness = new Thickness(1.0);
             OuterShell.CornerRadius = new CornerRadius(12);
             OuterShell.Effect = CreateToastShadow();
@@ -222,17 +222,35 @@ public partial class ToastWindow : Window
 
             ProgressGlow.BlurRadius = 8;
             ProgressGlow.Opacity = 0.8;
-
-            InlinePreviewHost.Background = Theme.Brush(Theme.IsDark
-                ? Color.FromArgb(22, 255, 255, 255)
-                : Color.FromArgb(12, 0, 0, 0));
-            InlinePreviewHost.BorderBrush = Theme.Brush(Theme.IsDark
-                ? Color.FromArgb(34, 255, 255, 255)
-                : Color.FromArgb(20, 0, 0, 0));
-            PreviewActionsDivider.Background = Theme.Brush(Theme.IsDark
-                ? Color.FromArgb(36, 255, 255, 255)
-                : Color.FromArgb(28, 0, 0, 0));
         }
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (!IsLoaded || _isDismissing)
+            return;
+
+        void RefreshTheme()
+        {
+            if (!IsLoaded || _isDismissing)
+                return;
+            try
+            {
+                bool wasPinned = _isPinned;
+                ApplySpec(_spec);
+                if (wasPinned)
+                    ApplyPinnedState(true);
+            }
+            catch (Exception ex)
+            {
+                AppDiagnostics.LogWarning("toast.theme-refresh", ex.Message, ex);
+            }
+        }
+
+        if (Dispatcher.CheckAccess())
+            RefreshTheme();
+        else
+            Dispatcher.BeginInvoke(new Action(RefreshTheme));
     }
 
 
@@ -293,23 +311,10 @@ public partial class ToastWindow : Window
         _isPinned = false;
         ConfigureShell();
         ProgressBar.Visibility = Visibility.Visible;
-        // Capture the XAML gradient once, before any error/celebration swap, so we can restore it.
-        // In the grayscale theme, swap the cyberpunk cyan/purple/magenta for a sober silver
-        // sheen (and a white glow) so the timeline bar keeps its motion without leaking colour.
-        if (_defaultProgressBrush is null)
-        {
-            if (Theme.IsGray)
-            {
-                _defaultProgressBrush = CreateSilverProgressBrush(loopable: false);
-                ProgressBar.Background = _defaultProgressBrush;
-                ProgressGlow.Color = Color.FromRgb(0xE8, 0xEC, 0xF0); // soft white-silver halo
-            }
-            else
-            {
-                _defaultProgressBrush = ProgressBar.Background;
-            }
-        }
-        ApplyToastOverlayButtonVisual(PinBtn, PinIcon, "pin", active: false);
+        _defaultProgressBrush = CreateAccentProgressBrush(loopable: false);
+        if (!spec.IsError)
+            ProgressBar.Background = _defaultProgressBrush;
+        LoadOverlayIcons();
 
         _savedFilePath = spec.FilePath;
         _deleteFileOnDismiss = spec.DeleteFileOnDismiss
@@ -428,7 +433,7 @@ public partial class ToastWindow : Window
 
         if (spec.IsError)
         {
-            var red = Color.FromRgb(239, 68, 68);
+            var red = Theme.Danger;
             var errorFill = Theme.IsDark ? Color.FromRgb(60, 28, 28) : Color.FromRgb(255, 240, 240);
             Root.Background = Theme.Brush(errorFill);
             ProgressBar.Background = Theme.Brush(Color.FromArgb(180, red.R, red.G, red.B));
@@ -569,9 +574,7 @@ public partial class ToastWindow : Window
 
         btn.MouseEnter += (_, _) =>
         {
-            btn.Background = Theme.Brush(Theme.IsDark
-                ? Color.FromArgb(20, 255, 255, 255)
-                : Color.FromArgb(16, 0, 0, 0));
+            btn.Background = Theme.Brush(Theme.BgHover);
         };
         btn.MouseLeave += (_, _) =>
         {
@@ -610,12 +613,8 @@ public partial class ToastWindow : Window
         var celebrating = _spec.Celebrate && !_spec.IsError;
         InlinePreviewHost.Width = size;
         InlinePreviewHost.Height = size;
-        InlinePreviewHost.Background = Theme.Brush(Theme.IsDark
-            ? Color.FromArgb(0x22, 0, 0, 0)
-            : celebrating ? Theme.WarningSurface : Color.FromArgb(0x14, 0, 0, 0));
-        InlinePreviewHost.BorderBrush = Theme.Brush(Theme.IsDark
-            ? Color.FromArgb(0x66, 0xFF, 0xFF, 0xFF)
-            : celebrating ? Theme.WarningBorder : Color.FromArgb(0x33, 0, 0, 0));
+        InlinePreviewHost.Background = Theme.Brush(celebrating ? Theme.WarningSurface : Theme.BgSecondary);
+        InlinePreviewHost.BorderBrush = Theme.Brush(celebrating ? Theme.WarningBorder : Theme.BorderSubtle);
         InlinePreviewHost.BorderThickness = new Thickness(ring);
         InlinePreviewHost.Clip = null;
         InlinePreviewClip.Clip = new RectangleGeometry(new Rect(0, 0, inner, inner), radius, radius);
@@ -647,25 +646,24 @@ public partial class ToastWindow : Window
         InlineBadgeIconPath.Data = null;
     }
 
-    private static readonly System.Drawing.Color IconWhite = System.Drawing.Color.FromArgb(230, 255, 255, 255);
-
     /// <summary>
     /// Ink for glyphs drawn on the toast shell (not over a preview image), so
     /// they stay readable in the light theme instead of being white on white.
     /// </summary>
-    private static System.Drawing.Color IconOnToast => Theme.IsDark
-        ? System.Drawing.Color.FromArgb(230, 255, 255, 255)
-        : System.Drawing.Color.FromArgb(220, 24, 24, 24);
+    private static System.Drawing.Color IconOnToast => ToDrawingColor(Theme.TextPrimary);
+
+    private static System.Drawing.Color ToDrawingColor(Color color) =>
+        System.Drawing.Color.FromArgb(color.A, color.R, color.G, color.B);
 
     private void LoadOverlayIcons()
     {
-        CloseIcon.Source = FluentIcons.RenderWpf("close", IconWhite, 20);
-        PinIcon.Source = FluentIcons.RenderWpf("pin", IconWhite, 20);
-        SaveIcon.Source = FluentIcons.RenderWpf("download", IconWhite, 20);
-        CopyIcon.Source = FluentIcons.RenderWpf("copy", IconWhite, 20);
-        ShareIcon.Source = FluentIcons.RenderWpf("share", IconWhite, 20);
-        DeleteIcon.Source = FluentIcons.RenderWpf("trash", IconWhite, 20);
-        EditIcon.Source = FluentIcons.RenderWpf("draw", IconWhite, 20);
+        CloseIcon.Source = FluentIcons.RenderWpf("close", IconOnToast, 20);
+        PinIcon.Source = FluentIcons.RenderWpf("pin", IconOnToast, 20);
+        SaveIcon.Source = FluentIcons.RenderWpf("download", IconOnToast, 20);
+        CopyIcon.Source = FluentIcons.RenderWpf("copy", IconOnToast, 20);
+        ShareIcon.Source = FluentIcons.RenderWpf("share", IconOnToast, 20);
+        DeleteIcon.Source = FluentIcons.RenderWpf("trash", IconOnToast, 20);
+        EditIcon.Source = FluentIcons.RenderWpf("draw", IconOnToast, 20);
         ApplyToastOverlayButtonVisual(CloseBtn, CloseIcon, "close", active: false);
         ApplyToastOverlayButtonVisual(PinBtn, PinIcon, "pin", active: false);
         ApplyToastOverlayButtonVisual(SaveBtn, SaveIcon, "download", active: false);
@@ -677,7 +675,10 @@ public partial class ToastWindow : Window
         ApplyTextCloseVisual(active: false);
         ApplyTextSettingsVisual(active: false);
         ApplyTextFolderVisual(active: false);
+    }
 
+    private void HookOverlayEvents()
+    {
         HookOverlayHover(CloseBtn, CloseIcon, "close");
         HookOverlayHover(PinBtn, PinIcon, "pin");
         HookOverlayHover(SaveBtn, SaveIcon, "download");
@@ -696,37 +697,31 @@ public partial class ToastWindow : Window
 
     private void ApplyTextSettingsVisual(bool active)
     {
-        var iconColor = Theme.IsDark
-            ? System.Drawing.Color.FromArgb(active ? 255 : 200, 255, 255, 255)
-            : System.Drawing.Color.FromArgb(active ? 255 : 180, 24, 24, 24);
+        var iconColor = ToDrawingColor(active ? Theme.TextPrimary : Theme.TextSecondary);
         TextSettingsIcon.Source = FluentIcons.RenderWpf("gear", iconColor, 14);
         TextSettingsIcon.Opacity = active ? 1.0 : 0.78;
         TextSettingsBtn.Background = active
-            ? Theme.Brush(Theme.IsDark ? Color.FromArgb(48, 255, 255, 255) : Color.FromArgb(38, 0, 0, 0))
+            ? Theme.Brush(Theme.BgHover)
             : System.Windows.Media.Brushes.Transparent;
     }
 
     private void ApplyTextFolderVisual(bool active)
     {
-        var iconColor = Theme.IsDark
-            ? System.Drawing.Color.FromArgb(active ? 255 : 200, 255, 255, 255)
-            : System.Drawing.Color.FromArgb(active ? 255 : 180, 24, 24, 24);
+        var iconColor = ToDrawingColor(active ? Theme.TextPrimary : Theme.TextSecondary);
         TextFolderIcon.Source = FluentIcons.RenderWpf("folder", iconColor, 16);
         TextFolderIcon.Opacity = active ? 1.0 : 0.78;
         TextFolderBtn.Background = active
-            ? Theme.Brush(Theme.IsDark ? Color.FromArgb(48, 255, 255, 255) : Color.FromArgb(38, 0, 0, 0))
+            ? Theme.Brush(Theme.BgHover)
             : System.Windows.Media.Brushes.Transparent;
     }
 
     private void ApplyTextCloseVisual(bool active)
     {
-        var iconColor = Theme.IsDark
-            ? System.Drawing.Color.FromArgb(active ? 255 : 200, 255, 255, 255)
-            : System.Drawing.Color.FromArgb(active ? 255 : 180, 24, 24, 24);
+        var iconColor = ToDrawingColor(active ? Theme.TextPrimary : Theme.TextSecondary);
         TextCloseIcon.Source = FluentIcons.RenderWpf("close", iconColor, 14);
         TextCloseIcon.Opacity = active ? 1.0 : 0.78;
         TextCloseBtn.Background = active
-            ? Theme.Brush(Theme.IsDark ? Color.FromArgb(48, 255, 255, 255) : Color.FromArgb(38, 0, 0, 0))
+            ? Theme.Brush(Theme.BgHover)
             : System.Windows.Media.Brushes.Transparent;
     }
 
@@ -744,44 +739,13 @@ public partial class ToastWindow : Window
         };
     }
 
-    // Default Dark only: Settings chrome (BgSecondary/BorderSubtle, hover lift). Grayscale/Light keep prior fills.
     private static void ApplyToastOverlayButtonVisual(System.Windows.Controls.Border btn, System.Windows.Controls.Image icon, string iconId, bool active)
     {
-        if (IsDefaultDarkTheme())
-        {
-            btn.Background = Theme.Brush(active ? Theme.BgHover : Theme.BgSecondary);
-            btn.BorderBrush = Theme.Brush(active ? Theme.Border : Theme.BorderSubtle);
-            var iconTone = active ? Theme.Accent : Theme.TextPrimary;
-            var iconColor = System.Drawing.Color.FromArgb(iconTone.A, iconTone.R, iconTone.G, iconTone.B);
-            btn.BorderThickness = new Thickness(1);
-            icon.Source = FluentIcons.RenderWpf(iconId, iconColor, 22, active);
-            return;
-        }
-
-        if (Theme.IsGray)
-        {
-            btn.Background = Theme.Brush(active
-                ? Color.FromArgb(235, 46, 50, 55)
-                : Color.FromArgb(215, 29, 32, 35));
-            btn.BorderBrush = Theme.Brush(active
-                ? Color.FromArgb(255, 184, 190, 198)
-                : Color.FromArgb(130, 150, 156, 164));
-        }
-        else
-        {
-            btn.Background = Theme.Brush(active
-                ? Color.FromArgb(235, 180, 225, 255)
-                : Color.FromArgb(210, 235, 246, 253));
-            btn.BorderBrush = Theme.Brush(active
-                ? Color.FromArgb(255, 13, 107, 123)
-                : Color.FromArgb(130, 13, 107, 123));
-        }
+        btn.Background = Theme.Brush(active ? Theme.BgHover : Theme.BgSecondary);
+        btn.BorderBrush = Theme.Brush(active ? Theme.Border : Theme.BorderSubtle);
         btn.BorderThickness = new Thickness(1);
-
-        var legacyIcon = Theme.IsGray
-            ? (active ? System.Drawing.Color.FromArgb(255, 184, 190, 198) : System.Drawing.Color.FromArgb(235, 255, 255, 255))
-            : (active ? System.Drawing.Color.FromArgb(255, 0, 90, 180) : System.Drawing.Color.FromArgb(235, 24, 24, 24));
-        icon.Source = FluentIcons.RenderWpf(iconId, legacyIcon, 22, active);
+        var iconTone = active ? Theme.Accent : Theme.TextPrimary;
+        icon.Source = FluentIcons.RenderWpf(iconId, ToDrawingColor(iconTone), 22, active);
     }
 
     private void HookOverlayButtons()
@@ -2078,16 +2042,16 @@ public partial class ToastWindow : Window
         CancelDismissForHover();
         if (IsDefaultDarkTheme())
         {
-            // Padding-ring: flash the solid EdgeRing fill brighter while dragging.
+            // Padding-ring: flash the solid EdgeRing fill with the active accent while dragging.
             _dragBorderBrush = EdgeRing.Background;
             _dragBorderThickness = EdgeRing.Padding;
-            EdgeRing.Background = Theme.Brush(Color.FromRgb(230, 250, 255));
+            EdgeRing.Background = Theme.Brush(Theme.Accent);
         }
         else
         {
             _dragBorderThickness = OuterShell.BorderThickness;
             _dragBorderBrush = OuterShell.BorderBrush;
-            OuterShell.BorderBrush = Theme.Brush(Color.FromArgb(230, 255, 255, 255));
+            OuterShell.BorderBrush = Theme.Brush(Theme.Accent);
             OuterShell.BorderThickness = new Thickness(2.4);
         }
         DragScale.CenterX = ActualWidth / 2;
@@ -2593,6 +2557,7 @@ public partial class ToastWindow : Window
 
     protected override void OnClosed(EventArgs e)
     {
+        Theme.ModeChanged -= OnThemeModeChanged;
         RunOnClosedCleanup("toast.closed.stop-timer", () => _timer.Stop());
         RunOnClosedCleanup("toast.closed.stop-dismiss-animation", StopDismissAnimationTimer);
         if (_current == this)
@@ -2689,35 +2654,32 @@ public partial class ToastWindow : Window
         });
     }
 
-    // Celebration flourish: swaps the timeline to a seamless flowing rainbow that
-    // sweeps continuously; restores the normal gradient when off. Cheapest effect of
-    // the celebration-mode roadmap.
-    // Builds the sober silver progress brush used in the grayscale theme, replacing the
-    // cyberpunk cyan/purple/magenta so the timeline bar stays monochrome. When loopable,
-    // the stops are periodic and symmetric (start == end) so the celebration sweep can
+    // Celebration flourish: swaps the timeline to a seamless flowing accent sheen that
+    // sweeps continuously; restores the normal gradient when off. Built from the active
+    // theme's tint so a custom accent reaches both the normal rail and the celebration.
+    // When loopable, the stops are periodic and symmetric (start == end) so the sweep can
     // translate 0->1 with no visible seam; otherwise it's a static left-to-right sheen.
-    private static System.Windows.Media.LinearGradientBrush CreateSilverProgressBrush(
+    private static System.Windows.Media.LinearGradientBrush CreateAccentProgressBrush(
         bool loopable, TranslateTransform? sweep = null)
     {
-        // Sober silver ramp: bright highlight through mid-silver to a dim edge.
-        var bright = Color.FromRgb(0xE6, 0xEA, 0xEF);
-        var mid = Color.FromRgb(0xB8, 0xBE, 0xC6); // mirrors Theme.GraySilver
-        var dim = Color.FromRgb(0x7C, 0x82, 0x8C);
+        var baseColor = Theme.Accent;
+        var soft = Theme.AccentPrimaryHover;
+        var strong = Theme.AccentPrimaryPressed;
 
         var stops = loopable
             ? new GradientStopCollection
             {
-                new GradientStop(bright, 0.0),
-                new GradientStop(mid, 0.25),
-                new GradientStop(dim, 0.5),
-                new GradientStop(mid, 0.75),
-                new GradientStop(bright, 1.0),
+                new GradientStop(baseColor, 0.0),
+                new GradientStop(soft, 0.25),
+                new GradientStop(strong, 0.5),
+                new GradientStop(soft, 0.75),
+                new GradientStop(baseColor, 1.0),
             }
             : new GradientStopCollection
             {
-                new GradientStop(bright, 0.0),
-                new GradientStop(mid, 0.5),
-                new GradientStop(dim, 1.0),
+                new GradientStop(soft, 0.0),
+                new GradientStop(baseColor, 0.5),
+                new GradientStop(strong, 1.0),
             };
 
         return new System.Windows.Media.LinearGradientBrush
@@ -2735,33 +2697,9 @@ public partial class ToastWindow : Window
     {
         if (on)
         {
-            if (_celebrationBrush is null)
-            {
-                _celebrationSweep = new TranslateTransform();
-                _celebrationBrush = Theme.IsGray
-                    ? CreateSilverProgressBrush(loopable: true, _celebrationSweep)
-                    : new System.Windows.Media.LinearGradientBrush
-                {
-                    StartPoint = new System.Windows.Point(0, 0.5),
-                    EndPoint = new System.Windows.Point(1, 0.5),
-                    MappingMode = BrushMappingMode.RelativeToBoundingBox,
-                    SpreadMethod = GradientSpreadMethod.Repeat,
-                    // Symmetric, periodic stops (start color == end color) so a 0->1
-                    // translate loops with no visible seam.
-                    GradientStops = new GradientStopCollection
-                    {
-                        new GradientStop(Color.FromRgb(0x00, 0xF2, 0xFF), 0.0),  // cyan
-                        new GradientStop(Color.FromRgb(0x7A, 0x00, 0xFF), 0.25), // purple
-                        new GradientStop(Color.FromRgb(0xFF, 0x00, 0xD0), 0.5),  // magenta
-                        new GradientStop(Color.FromRgb(0x7A, 0x00, 0xFF), 0.75), // purple
-                        new GradientStop(Color.FromRgb(0x00, 0xF2, 0xFF), 1.0),  // cyan
-                    },
-                    // RelativeTransform (not Transform): a translate of X here is a
-                    // fraction of the bar width, so 0->1 slides a full width. Using
-                    // Transform would translate in absolute units (~1px) and be invisible.
-                    RelativeTransform = _celebrationSweep
-                };
-            }
+            _celebrationSweep = new TranslateTransform();
+            _celebrationBrush = CreateAccentProgressBrush(loopable: true, _celebrationSweep);
+            ProgressGlow.Color = Theme.Accent;
 
             ProgressBar.Background = _celebrationBrush;
             _celebrationSweep!.BeginAnimation(TranslateTransform.XProperty, new DoubleAnimation
@@ -2772,8 +2710,8 @@ public partial class ToastWindow : Window
                 RepeatBehavior = RepeatBehavior.Forever
             });
 
-            // Pronounced "breathing" glow that pulses while the rainbow flows, so the
-            // flourish clearly reads as celebratory rather than a rendering glitch.
+            // Pronounced "breathing" glow that pulses with the accent while the sheen flows, so
+            // the flourish clearly reads as celebratory rather than a rendering glitch.
             ProgressGlow.BeginAnimation(System.Windows.Media.Effects.DropShadowEffect.BlurRadiusProperty, new DoubleAnimation
             {
                 From = 10,
