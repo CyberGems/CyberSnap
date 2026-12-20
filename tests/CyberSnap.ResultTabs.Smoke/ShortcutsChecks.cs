@@ -21,8 +21,10 @@ internal static partial class Program
     private static void CheckShortcuts(string temp, string? renders = null)
     {
         string previousLanguage = LocalizationService.CurrentLanguageSetting;
+        ThemeMode previousThemeMode = Application.Current.ThemeMode;
         try
         {
+            Application.Current.ThemeMode = ThemeMode.System;
             using var settings = new SettingsService(Path.Combine(temp, "shortcuts-settings.json"));
             settings.Settings.InterfaceLanguage = "en";
             settings.Save();
@@ -120,8 +122,8 @@ internal static partial class Program
                     window.Show();
                     Pump();
                     window.UpdateLayout();
-                    Assert(window.Title == LocalizationService.Translate("CyberSnap keyboard shortcuts")
-                        && Element<TextBlock>(window, "TitleText").Text == LocalizationService.Translate("CyberSnap keyboard shortcuts"),
+                    Assert(window.Title == LocalizationService.Translate("CyberSnap keyboard shortcuts guide")
+                        && Element<TextBlock>(window, "TitleText").Text == LocalizationService.Translate("CyberSnap keyboard shortcuts guide"),
                         $"shortcuts window title is localized ({theme})");
                     var outerBorder = Element<Border>(window, "OuterBorder");
                     Assert(window.Owner is null && window.ShowInTaskbar && window.ResizeMode == ResizeMode.CanResize
@@ -138,11 +140,14 @@ internal static partial class Program
                     var scroll = Element<ScrollViewer>(window, "GroupsScroll");
                     var clear = Element<Button>(window, "ClearSearchBtn");
                     var close = Element<Button>(window, "CloseBtn");
+                    var footerSettings = Element<Button>(window, "FooterSettingsBtn");
                     var footerClose = Element<Button>(window, "FooterCloseBtn");
                     Assert(AutomationProperties.GetName(search) == LocalizationService.Translate("Search shortcuts...")
                         && AutomationProperties.GetName(close) == LocalizationService.Translate("Close")
+                        && AutomationProperties.GetName(footerSettings) == LocalizationService.Translate("Keyboard settings")
                         && AutomationProperties.GetName(footerClose) == LocalizationService.Translate("Close"),
                         $"shortcuts window exposes accessible names ({theme})");
+                    AssertShortcutsFooterLayout(window, theme.ToString());
                     Assert(AutomationProperties.GetAcceleratorKey(footerClose) == "Esc",
                         $"shortcuts footer close advertises Esc ({theme})");
                     Assert(window.ActualWidth > 0 && window.ActualHeight > 0
@@ -155,6 +160,7 @@ internal static partial class Program
                     Pump();
                     window.UpdateLayout();
                     AssertShortcutsScrollbarGutter(window, $"{theme} at minimum width");
+                    AssertShortcutsFooterLayout(window, $"{theme} at minimum width");
                     window.Width = defaultWidth;
                     Pump();
                     window.UpdateLayout();
@@ -250,9 +256,34 @@ internal static partial class Program
                         "Configuration opens the shortcuts window independently");
                     fromConfig.Close();
                     Pump();
+
+                    SetZoomAppField(app, "_settingsWindow", settingsWindow);
+                    var footerShortcuts = new ShortcutsWindow(settings);
+                    try
+                    {
+                        footerShortcuts.Show();
+                        Pump();
+                        footerShortcuts.UpdateLayout();
+                        Assert(Element<RadioButton>(settingsWindow, "HotkeysTab").IsChecked != true,
+                            "Settings starts away from the Hotkeys tab before the footer action");
+                        var footerSettings = Element<Button>(footerShortcuts, "FooterSettingsBtn");
+                        footerSettings.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                        Pump();
+                        Assert(Element<RadioButton>(settingsWindow, "HotkeysTab").IsChecked == true
+                            && Element<ScrollViewer>(settingsWindow, "HotkeysPanel").Visibility == Visibility.Visible,
+                            "the shortcuts footer button opens Settings on the Hotkeys tab");
+                    }
+                    finally
+                    {
+                        if (footerShortcuts.IsVisible)
+                            footerShortcuts.Close();
+                        SetZoomAppField(app, "_settingsWindow", null);
+                        Pump();
+                    }
                 }
                 finally
                 {
+                    SetZoomAppField(app, "_settingsWindow", null);
                     settingsWindow.Close();
                     Pump();
                     SetZoomAppField(app, "_historyService", null);
@@ -400,19 +431,22 @@ internal static partial class Program
                 Pump();
                 spanishWindow.UpdateLayout();
                 AssertShortcutsScrollbarGutter(spanishWindow, "Spanish at minimum width");
-                string expectedTitle = LocalizationService.Translate("CyberSnap keyboard shortcuts");
+                AssertShortcutsFooterLayout(spanishWindow, "Spanish at minimum width");
+                string expectedTitle = LocalizationService.Translate("CyberSnap keyboard shortcuts guide");
                 string VisibleText(TextBlock block) => block.Inlines.Count > 0
                     ? string.Concat(block.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text))
                     : block.Text;
                 string actualHeader = VisibleText(Element<TextBlock>(spanishWindow, "TitleText"));
                 string actualPlaceholder = VisibleText(Element<TextBlock>(spanishWindow, "SearchPlaceholder"));
                 string actualFooter = VisibleText(Element<TextBlock>(spanishWindow, "FooterCloseText"));
-                Assert(expectedTitle == "Atajos de teclado de CyberSnap"
+                string actualSettings = VisibleText(Element<TextBlock>(spanishWindow, "FooterSettingsText"));
+                Assert(expectedTitle == "Guía de atajos de teclado de CyberSnap"
                     && spanishWindow.Title == expectedTitle
                     && actualHeader == expectedTitle
                     && actualPlaceholder == LocalizationService.Translate("Search shortcuts...")
+                    && actualSettings == LocalizationService.Translate("Keyboard settings")
                     && actualFooter == LocalizationService.Translate("Close"),
-                    $"the standalone shortcuts window localizes its title and content (header='{actualHeader}', placeholder='{actualPlaceholder}', footer='{actualFooter}')");
+                    $"the standalone shortcuts window localizes its title and content (header='{actualHeader}', placeholder='{actualPlaceholder}', settings='{actualSettings}', footer='{actualFooter}')");
             }
             finally
             {
@@ -436,10 +470,26 @@ internal static partial class Program
         }
         finally
         {
+            Application.Current.ThemeMode = previousThemeMode;
             Theme.SetMode(AppThemeMode.Dark);
             Theme.ApplyTo(Application.Current.Resources);
             LocalizationService.ApplyCurrentCulture(previousLanguage);
         }
+    }
+
+    private static void AssertShortcutsFooterLayout(Window window, string context)
+    {
+        var settingsButton = Element<Button>(window, "FooterSettingsBtn");
+        var closeButton = Element<Button>(window, "FooterCloseBtn");
+        Rect BoundsInWindow(FrameworkElement element) => element
+            .TransformToAncestor(window)
+            .TransformBounds(new Rect(element.RenderSize));
+        var settingsBounds = BoundsInWindow(settingsButton);
+        var closeBounds = BoundsInWindow(closeButton);
+        Assert(settingsBounds.Width > 0 && closeBounds.Width > 0
+            && settingsBounds.Right <= closeBounds.Left
+            && !settingsBounds.IntersectsWith(closeBounds),
+            $"shortcuts footer places Keyboard settings left of Close without overlap ({context})");
     }
 
     private static void AssertShortcutsScrollbarGutter(Window window, string context)
