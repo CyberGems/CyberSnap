@@ -653,8 +653,6 @@ public partial class HistoryWindow
         {
             Header = translatedLabel,
         };
-        if (!string.IsNullOrEmpty(translatedHelpText))
-            item.ToolTip = translatedHelpText;
         if (iconId != null)
         {
             var iconColor = danger

@@ -7,7 +7,6 @@ using System.Windows.Media;
 using System.Windows.Threading;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
-using CyberSnap.Native;
 using CyberSnap.Services;
 using Forms = System.Windows.Forms;
 using WpfButton = System.Windows.Controls.Button;
@@ -16,28 +15,24 @@ using WpfTextBox = System.Windows.Controls.TextBox;
 using WpfOrientation = System.Windows.Controls.Orientation;
 using WpfHorizontalAlignment = System.Windows.HorizontalAlignment;
 using WpfFontFamily = System.Windows.Media.FontFamily;
-using MediaColor = System.Windows.Media.Color;
 
 namespace CyberSnap.UI;
 
 public partial class ShortcutsWindow : Window
 {
-    private const double DesignCardWidth = 596;
-    private const double DesignCardHeight = 576;
-
     private readonly SettingsService _settingsService;
+    private readonly Window? _anchorWindow;
+    private readonly IntPtr _anchorHandle;
     private IReadOnlyList<ShortcutGroup> _groups = Array.Empty<ShortcutGroup>();
     private bool _suppressSearchChange;
-    private bool _hostActive;
-    private Rect _hostBounds;
 
-    public ShortcutsWindow(SettingsService settingsService, Window? owner = null, IntPtr ownerHandle = default)
+    public ShortcutsWindow(SettingsService settingsService, Window? anchorWindow = null, IntPtr anchorHandle = default)
     {
         _settingsService = settingsService;
+        _anchorWindow = anchorWindow;
+        _anchorHandle = anchorHandle;
         InitializeComponent();
         CyberSnapWindowChrome.Apply(this);
-        if (owner is not null || ownerHandle != IntPtr.Zero)
-            ConfigureHost(owner, ownerHandle);
         Theme.Refresh();
         Theme.ApplyTo(Resources);
         if (Application.Current is { } app)
@@ -48,43 +43,6 @@ public partial class ShortcutsWindow : Window
         _groups = ShortcutsCatalog.Build(_settingsService.Settings);
         RenderGroups(string.Empty);
         Closed += (_, _) => Theme.ModeChanged -= OnThemeModeChanged;
-    }
-
-    internal void ConfigureHost(Window? owner, IntPtr ownerHandle)
-    {
-        var bounds = ResolveHostBounds(owner, ownerHandle);
-        _hostActive = true;
-        _hostBounds = bounds;
-        WindowStartupLocation = WindowStartupLocation.Manual;
-        Left = bounds.Left;
-        Top = bounds.Top;
-        Width = Math.Max(260, bounds.Width);
-        Height = Math.Max(240, bounds.Height);
-        MinWidth = 0;
-        MinHeight = 0;
-        CardFrame.Margin = new Thickness(0);
-    }
-
-    private static Rect ResolveHostBounds(Window? owner, IntPtr ownerHandle)
-    {
-        var handle = ownerHandle;
-        if (handle == IntPtr.Zero && owner is { IsVisible: true })
-            handle = new WindowInteropHelper(owner).Handle;
-        if (handle != IntPtr.Zero && User32.GetWindowRect(handle, out var native))
-        {
-            var rect = native.ToRectangle();
-            if (rect.Width >= 120 && rect.Height >= 120)
-            {
-                var screen = Forms.Screen.FromHandle(handle);
-                var center = new System.Drawing.Point(
-                    screen.Bounds.Left + screen.Bounds.Width / 2,
-                    screen.Bounds.Top + screen.Bounds.Height / 2);
-                return PopupWindowHelper.PhysicalPixelsToDips(rect, center);
-            }
-        }
-        if (owner is { IsVisible: true } && owner.ActualWidth >= 120 && owner.ActualHeight >= 120)
-            return new Rect(owner.Left, owner.Top, owner.ActualWidth, owner.ActualHeight);
-        return PopupWindowHelper.ScreenWorkingAreaToDips(Forms.Screen.FromPoint(Forms.Cursor.Position));
     }
 
     internal void FocusSearch()
@@ -101,39 +59,9 @@ public partial class ShortcutsWindow : Window
             Theme.ApplyTo(app.Resources);
         OuterBorder.Background = Theme.Brush(Theme.BgPrimary);
         OuterBorder.BorderBrush = Theme.Brush(Theme.WindowBorder);
-        var alpha = (byte)Math.Round(ModalBackdrop.DimAlpha * 255);
-        Veil.Background = new SolidColorBrush(MediaColor.FromArgb(alpha, 0, 0, 0));
         Icon = WindowIcons.Wpf(WindowIconKind.Main);
         Foreground = Theme.Brush(Theme.TextPrimary);
-        UiScale.ApplyToWindow(this, CardFrame, scaleWindowBounds: !_hostActive);
-        if (_hostActive)
-        {
-            Left = _hostBounds.Left;
-            Top = _hostBounds.Top;
-            Width = Math.Max(260, _hostBounds.Width);
-            Height = Math.Max(240, _hostBounds.Height);
-            MinWidth = 0;
-            MinHeight = 0;
-            CardFrame.Margin = new Thickness(0);
-            ApplyHostCardSize();
-        }
-        else
-        {
-            CardFrame.Margin = new Thickness(12);
-            CardFrame.Width = DesignCardWidth;
-            CardFrame.Height = DesignCardHeight;
-        }
-    }
-
-    private void ApplyHostCardSize()
-    {
-        if (!_hostActive)
-            return;
-        var scale = UiScale.Normalize(UiScale.Current);
-        var maxBaseWidth = Math.Max(220, (_hostBounds.Width - 32) / scale);
-        var maxBaseHeight = Math.Max(200, (_hostBounds.Height - 32) / scale);
-        CardFrame.Width = Math.Min(DesignCardWidth, maxBaseWidth);
-        CardFrame.Height = Math.Min(DesignCardHeight, maxBaseHeight);
+        UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: true);
     }
 
     private void OnThemeModeChanged()
@@ -145,10 +73,9 @@ public partial class ShortcutsWindow : Window
     {
         var language = _settingsService.Settings.InterfaceLanguage;
         LocalizationService.ApplyCurrentCulture(language);
-        LocalizationService.ApplyTo(this, language);
+        if (OuterBorder.Child is DependencyObject content)
+            LocalizationService.ApplyTo(content, language);
         WindowTitles.ApplyTaskbar(this, WindowTitles.Shortcuts, language);
-        HeaderIcon.ToolTip = HotkeyToolTipContent.WithShortcut(
-            LocalizationService.Translate("Open the keyboard shortcuts sheet"), "Ctrl+/");
         AutomationProperties.SetName(SearchBox, LocalizationService.Translate("Search shortcuts..."));
         AutomationProperties.SetName(ClearSearchBtn, LocalizationService.Translate("Clear search"));
         AutomationProperties.SetName(CloseBtn, LocalizationService.Translate("Close"));
@@ -157,8 +84,7 @@ public partial class ShortcutsWindow : Window
 
     private void Window_Loaded(object sender, RoutedEventArgs e)
     {
-        if (!_hostActive)
-            FitToWorkArea(ResolveTargetScreen());
+        FitToWorkArea(ResolveTargetScreen());
         Dispatcher.BeginInvoke(new Action(() =>
         {
             if (IsLoaded)
@@ -168,16 +94,15 @@ public partial class ShortcutsWindow : Window
 
     private Forms.Screen ResolveTargetScreen()
     {
-        if (Owner is { IsVisible: true } owner)
+        if (_anchorWindow is not null)
         {
-            var handle = new WindowInteropHelper(owner).Handle;
+            var handle = new WindowInteropHelper(_anchorWindow).Handle;
             if (handle != IntPtr.Zero)
                 return Forms.Screen.FromHandle(handle);
         }
 
-        var helper = new WindowInteropHelper(this);
-        if (helper.Owner != IntPtr.Zero)
-            return Forms.Screen.FromHandle(helper.Owner);
+        if (_anchorHandle != IntPtr.Zero)
+            return Forms.Screen.FromHandle(_anchorHandle);
         return Forms.Screen.FromPoint(Forms.Cursor.Position);
     }
 
@@ -185,17 +110,12 @@ public partial class ShortcutsWindow : Window
     {
         var work = PopupWindowHelper.ScreenWorkingAreaToDips(screen);
         const double gap = 24;
-        var maxWidth = Math.Max(260, work.Width - gap);
-        var maxHeight = Math.Max(240, work.Height - gap);
+        var maxWidth = Math.Max(360, work.Width - gap);
+        var maxHeight = Math.Max(300, work.Height - gap);
         MinWidth = Math.Min(MinWidth, maxWidth);
         MinHeight = Math.Min(MinHeight, maxHeight);
         Width = Math.Min(Width, maxWidth);
         Height = Math.Min(Height, maxHeight);
-        var scale = UiScale.Normalize(UiScale.Current);
-        CardFrame.Width = Math.Min(DesignCardWidth, Math.Max(220, (Width - 24) / scale));
-        CardFrame.Height = Math.Min(DesignCardHeight, Math.Max(200, (Height - 24) / scale));
-        Left = work.Left + Math.Max(0, (work.Width - Width) / 2);
-        Top = work.Top + Math.Max(0, (work.Height - Height) / 2);
 
         var bounds = screen.Bounds;
         PopupWindowHelper.CenterWindowOnPhysicalMonitor(this, new System.Drawing.Point(
@@ -233,22 +153,20 @@ public partial class ShortcutsWindow : Window
         }
     }
 
-    private void Veil_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
-    {
-        if (e.ChangedButton != MouseButton.Left)
-            return;
-        e.Handled = true;
-        Close();
-    }
-
     private void Header_MouseLeftButtonDown(object sender, MouseButtonEventArgs e)
     {
-        if (_hostActive)
-            return;
         if (e.ChangedButton != MouseButton.Left || e.Handled)
             return;
         if (e.OriginalSource is DependencyObject source && FindButtonAncestor(source) != null)
             return;
+        if (e.ClickCount == 2)
+        {
+            WindowState = WindowState == WindowState.Maximized
+                ? WindowState.Normal
+                : WindowState.Maximized;
+            e.Handled = true;
+            return;
+        }
         if (e.ButtonState != MouseButtonState.Pressed)
             return;
         try { DragMove(); }

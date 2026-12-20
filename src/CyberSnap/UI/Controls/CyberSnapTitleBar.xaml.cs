@@ -361,8 +361,8 @@ public partial class CyberSnapTitleBar : UserControl
         ApplyTooltipPlacement(PinBtn);
     }
 
-    /// <summary>Builds the "Help" submenu: contextual wiki page, homepage, update check and About.</summary>
-    private MenuItem CreateHelpSubmenu(ContextMenu rootMenu, string wikiPage, string wikiHeaderKey, string? wikiTooltipKey)
+    /// <summary>Builds the "Help" submenu: shortcuts, contextual wiki page, homepage, update check and About.</summary>
+    private MenuItem CreateHelpSubmenu(ContextMenu rootMenu, string wikiPage, string wikiHeaderKey)
     {
         var helpItem = new MenuItem
         {
@@ -372,11 +372,22 @@ public partial class CyberSnapTitleBar : UserControl
         helpItem.SetResourceReference(FrameworkElement.StyleProperty, "HistoryActionsMenuItem");
         helpItem.SetResourceReference(MenuItem.ItemContainerStyleProperty, "HistoryActionsMenuItem");
 
+        var shortcutsItem = new MenuItem
+        {
+            Header = LocalizationService.Translate("Keyboard shortcuts"),
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("menu"),
+            InputGestureText = "Ctrl+/"
+        };
+        shortcutsItem.Click += (_, _) =>
+        {
+            rootMenu.IsOpen = false;
+            ((App)Application.Current).ShowShortcuts(OwnerWindow);
+        };
+
         var wikiItem = new MenuItem
         {
             Header = LocalizationService.Translate(wikiHeaderKey),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("question"),
-            ToolTip = wikiTooltipKey is null ? null : LocalizationService.Translate(wikiTooltipKey)
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("question")
         };
         wikiItem.Click += (_, _) =>
         {
@@ -387,8 +398,7 @@ public partial class CyberSnapTitleBar : UserControl
         var homepageItem = new MenuItem
         {
             Header = LocalizationService.Translate("CyberGems Website..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("home"),
-            ToolTip = LocalizationService.Translate("Visit CyberGems website")
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("home")
         };
         homepageItem.Click += (_, _) =>
         {
@@ -399,8 +409,7 @@ public partial class CyberSnapTitleBar : UserControl
         var updatesItem = new MenuItem
         {
             Header = LocalizationService.Translate("Check for Updates..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("redo"),
-            ToolTip = LocalizationService.Translate("Check for the latest version")
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("redo")
         };
         updatesItem.Click += (_, _) =>
         {
@@ -411,8 +420,7 @@ public partial class CyberSnapTitleBar : UserControl
         var aboutItem = new MenuItem
         {
             Header = LocalizationService.Translate("About CyberSnap..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("info"),
-            ToolTip = LocalizationService.Translate("Open About CyberSnap")
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("info")
         };
         aboutItem.Click += (_, _) =>
         {
@@ -430,6 +438,7 @@ public partial class CyberSnapTitleBar : UserControl
         starItem.Click += async (_, _) => { rootMenu.IsOpen = false; await GitHubStarService.StarAsync(); };
         helpItem.Items.Add(starItem);
         helpItem.Items.Add(new Separator());
+        helpItem.Items.Add(shortcutsItem);
         helpItem.Items.Add(wikiItem);
         helpItem.Items.Add(homepageItem);
         helpItem.Items.Add(updatesItem);
@@ -460,7 +469,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = WithEllipsis(LocalizationService.Translate("Annotations Editor")),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("compose"),
-                ToolTip = LocalizationService.Translate("Open the post-capture editor for annotations.")
             };
             editorItem.Click += (_, _) =>
             {
@@ -476,7 +484,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = WithEllipsis(LocalizationService.Translate("Capture Gallery")),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("history"),
-                ToolTip = LocalizationService.Translate("Open the Capture Gallery")
             };
             galleryItem.Click += (_, _) =>
             {
@@ -492,7 +499,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Achievements..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("trophy"),
-                ToolTip = LocalizationService.Translate("Open Achievements")
             };
             achievementsItem.Click += (_, _) =>
             {
@@ -510,7 +516,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = WithEllipsis(LocalizationService.Translate("Welcome guide")),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("gear"),
-                ToolTip = LocalizationService.Translate("Review language, theme, capture options, and hotkeys from the first-launch walkthrough.")
             };
             wizardItem.Click += (_, _) =>
             {
@@ -522,8 +527,7 @@ public partial class CyberSnapTitleBar : UserControl
             menu.Items.Add(wizardItem);
 
             // Help (wiki / homepage / updates / about)
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.SettingsPage,
-                "Wiki: Settings...", "Open the Settings page in the CyberSnap wiki."));
+            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.SettingsPage, "Wiki: Settings..."));
 
             ApplyMenuItemStyles(menu);
 
@@ -562,7 +566,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Search bar"),
                 IsCheckable = true,
-                ToolTip = LocalizationService.Translate("Show or hide the search bar")
             };
             searchToggle.Checked += (_, _) => ToggleSetting("ShowImageSearchBar", true);
             searchToggle.Unchecked += (_, _) => ToggleSetting("ShowImageSearchBar", false);
@@ -582,7 +585,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = WithEllipsis(LocalizationService.Translate("Gallery settings")),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("gear"),
-                ToolTip = LocalizationService.Translate("Open Gallery settings")
             };
             configItem.Click += (_, _) =>
             {
@@ -598,7 +600,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Achievements..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("trophy"),
-                ToolTip = LocalizationService.Translate("Open Achievements")
             };
             achievementsItem.Click += (_, _) =>
             {
@@ -609,8 +610,7 @@ public partial class CyberSnapTitleBar : UserControl
             };
             menu.Items.Add(achievementsItem);
 
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.GalleryPage,
-                "Wiki: Gallery...", "Open the Gallery page in the CyberSnap wiki."));
+            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.GalleryPage, "Wiki: Gallery..."));
 
             ApplyMenuItemStyles(menu);
 
@@ -649,7 +649,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Advanced options"),
                 IsCheckable = true,
-                ToolTip = LocalizationService.Translate("Show or hide the advanced options")
             };
             optionsToggle.Checked += (_, _) => pickerWin.SetOptionsExpanded(true);
             optionsToggle.Unchecked += (_, _) => pickerWin.SetOptionsExpanded(false);
@@ -659,7 +658,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Pick another color..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("picker"),
-                ToolTip = LocalizationService.Translate("Pick another color from the screen")
             };
             repickItem.Click += (_, _) =>
             {
@@ -674,7 +672,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Configuration..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("gear"),
-                ToolTip = LocalizationService.Translate("Open the full Configuration window")
             };
             configItem.Click += (_, _) =>
             {
@@ -689,7 +686,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Achievements..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("trophy"),
-                ToolTip = LocalizationService.Translate("Open Achievements")
             };
             achievementsItem.Click += (_, _) =>
             {
@@ -700,8 +696,7 @@ public partial class CyberSnapTitleBar : UserControl
             };
             menu.Items.Add(achievementsItem);
 
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.StandaloneToolsPage,
-                "Wiki: Standalone Tools...", "Open the Standalone Tools page in the CyberSnap wiki."));
+            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.StandaloneToolsPage, "Wiki: Standalone Tools..."));
 
             ApplyMenuItemStyles(menu);
 
@@ -746,7 +741,6 @@ public partial class CyberSnapTitleBar : UserControl
                 {
                     Header = LocalizationService.Translate("Show the OCR result window"),
                     IsCheckable = true,
-                    ToolTip = LocalizationService.Translate("Open the OCR window after recognition, whether or not the text was copied.")
                 };
                 ocrShowToggle.Checked += (_, _) =>
                 {
@@ -770,7 +764,6 @@ public partial class CyberSnapTitleBar : UserControl
                 {
                     Header = LocalizationService.Translate("Show the QR & Barcode result window"),
                     IsCheckable = true,
-                    ToolTip = LocalizationService.Translate("Open the result window after a scan, whether or not the code was copied.")
                 };
                 qrShowToggle.Checked += (_, _) =>
                 {
@@ -792,7 +785,6 @@ public partial class CyberSnapTitleBar : UserControl
                 {
                     Header = LocalizationService.Translate("Autoclose this window"),
                     IsCheckable = true,
-                    ToolTip = LocalizationService.Translate("The preview window auto-closes when the timer expires.")
                 };
                 autoCloseToggle.Checked += (_, _) => previewWindow.SetAutoCloseEnabled(true);
                 autoCloseToggle.Unchecked += (_, _) => previewWindow.SetAutoCloseEnabled(false);
@@ -805,7 +797,6 @@ public partial class CyberSnapTitleBar : UserControl
             {
                 Header = LocalizationService.Translate("Configuration..."),
                 Icon = Helpers.FluentIcons.CreateWpfMenuIcon("gear"),
-                ToolTip = LocalizationService.Translate("Open the full Configuration window")
             };
             configItem.Click += (_, _) =>
             {
@@ -822,7 +813,6 @@ public partial class CyberSnapTitleBar : UserControl
                 {
                     Header = LocalizationService.Translate("Achievements..."),
                     Icon = Helpers.FluentIcons.CreateWpfMenuIcon("trophy"),
-                    ToolTip = LocalizationService.Translate("Open Achievements")
                 };
                 achievementsItem.Click += (_, _) =>
                 {
@@ -855,16 +845,7 @@ public partial class CyberSnapTitleBar : UserControl
                 AchievementsWindow => "Wiki: Achievements...",
                 _ => "Wiki: CyberSnap Help..."
             };
-            string? wikiTooltipKey = OwnerWindow switch
-            {
-                OcrResultWindow => "Open the OCR & Translation page in the CyberSnap wiki.",
-                QrResultWindow => "Open the Standalone Tools page in the CyberSnap wiki.",
-                VideoTrimmerWindow => "Open the Screen Recording page in the CyberSnap wiki.",
-                CapturePreviewDialog => "Open the Capture Preview page in the CyberSnap wiki.",
-                AchievementsWindow => null,
-                _ => "Open the CyberSnap wiki home page."
-            };
-            menu.Items.Add(CreateHelpSubmenu(menu, wikiPage, wikiHeaderKey, wikiTooltipKey));
+            menu.Items.Add(CreateHelpSubmenu(menu, wikiPage, wikiHeaderKey));
 
             ApplyMenuItemStyles(menu);
 

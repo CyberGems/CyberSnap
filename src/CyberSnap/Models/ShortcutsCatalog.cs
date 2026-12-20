@@ -14,7 +14,7 @@ public sealed record ShortcutGroup(string Id, string Label, IReadOnlyList<Shortc
 public readonly record struct GuideShortcut(string Keys, string Label);
 
 /// <summary>
-/// Single source for the keyboard shortcuts sheet and the contextual Quick Start guides.
+/// Single source for the keyboard shortcuts window and the contextual Quick Start guides.
 /// Fixed combinations mirror the real handlers; configurable global and editor bindings
 /// read live settings so the sheet never advertises a chord the app no longer listens to.
 /// </summary>
@@ -24,7 +24,7 @@ public static class ShortcutsCatalog
 
     private static readonly Definition[] GeneralDefinitions =
     {
-        new("general.shortcuts", new[] { "Ctrl+/" }, "Open the keyboard shortcuts sheet"),
+        new("general.shortcuts", new[] { "Ctrl+/" }, "Open the keyboard shortcuts window"),
         new("general.more", new[] { "Alt+M" }, "Open the More menu"),
         new("general.about", new[] { "F1" }, "Open About CyberSnap"),
         new("general.close", new[] { "Alt+F4" }, "Close window"),

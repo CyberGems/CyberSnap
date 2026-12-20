@@ -113,6 +113,8 @@ internal static partial class Program
                 using (var menu = (Forms.ContextMenuStrip)Field(overlay, "_toolbarContextMenu"))
                 {
                     Assert(menu.Visible, "clicking More opens confirmation options");
+                    Assert(menu.Items.Cast<Forms.ToolStripItem>().All(item => string.IsNullOrEmpty(item.ToolTipText)),
+                        "confirmation More rows rely on their labels instead of tooltips");
                     OverlayZoomMouse(overlay, "OnMouseMove", 400, 300);
                     Call(overlay, "HoverHoldTimer_Tick", null!, EventArgs.Empty);
                     Assert(menu.Visible, "moving away from More leaves a clicked menu available for reading");

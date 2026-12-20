@@ -71,6 +71,10 @@ internal static partial class Program
                 var aboutButton = (Button)titleBar.FindName("TitleAboutButton");
                 Assert(aboutButton.IsHitTestVisible && TextOf(aboutButton.ToolTip).Contains("F1", StringComparison.Ordinal),
                     $"{name} advertises F1 on its title-bar branding");
+                var burgerButton = (Button)titleBar.FindName("BurgerBtn");
+                Assert(burgerButton.Visibility != Visibility.Visible || burgerButton.ContextMenu is null
+                    || WpfMenuItems(burgerButton.ContextMenu).All(item => item.ToolTip is null),
+                    $"{name} More and Help menu items do not repeat labels in tooltips");
 
                 var f1 = TitleBarKey(window, Key.F1);
                 window.RaiseEvent(f1);

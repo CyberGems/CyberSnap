@@ -497,10 +497,6 @@ public partial class TrayContextMenuWindow : Window
 
             var resetRow = new System.Windows.Controls.Button { Content = resetContent };
             resetRow.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
-            resetRow.ToolTip = T("Brings the panel back into view when it extends beyond the screen");
-            // Disabled rows hide their tooltip by default; this one explains exactly
-            // why it is off, so keep it readable in both states.
-            System.Windows.Controls.ToolTipService.SetShowOnDisabled(resetRow, true);
             resetRow.Click += (_, _) =>
             {
                 try
