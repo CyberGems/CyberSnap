@@ -125,6 +125,18 @@ public static class Theme
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
     public static Color TitleHover => P(C(30, 32, 35), C(21, 23, 31), C(218, 221, 229));
     public static Color WindowBorder => !IsGray && IsDark ? WithAlpha(_tint.Dark, 75) : P(CA(255, 255, 255, 40), CA(0, 255, 255, 75), CA(0, 0, 0, 20));
+
+    /// <summary>
+    /// Accent edge at a custom alpha for the capture widget's border and peek
+    /// grip. They sit on the desktop, so they follow the active tint like the
+    /// tray menu's <see cref="WindowBorder"/> does; the gray face keeps its
+    /// neutral edge. <see cref="AccentEdgeFor"/> holds the rule so the tint
+    /// tests can measure it without mutating the global theme.
+    /// </summary>
+    public static Color AccentEdgeAt(byte alpha) => AccentEdgeFor(TintFace, IsGray, alpha);
+
+    internal static Color AccentEdgeFor(Color face, bool isGray, byte alpha) =>
+        isGray ? CA(184, 190, 198, alpha) : WithAlpha(face, alpha);
     public static Color CardBg => P(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246));
     public static Color TabActiveBg => !IsGray && IsDark ? WithAlpha(_tint.Dark, 25) : P(CA(255, 255, 255, 22), CA(0, 255, 255, 25), CA(0, 0, 0, 16));
     public static Color TabHoverBg => P(CA(255, 255, 255, 12), CA(0, 255, 255, 12), CA(0, 0, 0, 10));

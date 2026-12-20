@@ -146,6 +146,24 @@ public sealed class TintTests
         Assert.NotEqual(tint.Dark, tint.Light);
     }
 
+    [Theory]
+    [MemberData(nameof(TintIds))]
+    public void TheWidgetEdgeFollowsTheTint(string id)
+    {
+        // The capture widget's border and peek grip used to hardcode the
+        // signature cyan, so a custom tint never reached them while the tray
+        // menu's WindowBorder did change. Both now come from the tint.
+        var tint = Tints.Resolve(id);
+        Assert.Equal(System.Windows.Media.Color.FromArgb(128, tint.Dark.R, tint.Dark.G, tint.Dark.B),
+            Theme.AccentEdgeFor(tint.Dark, isGray: false, 128));
+        Assert.Equal(System.Windows.Media.Color.FromArgb(80, tint.Light.R, tint.Light.G, tint.Light.B),
+            Theme.AccentEdgeFor(tint.Light, isGray: false, 80));
+        Assert.Equal(System.Windows.Media.Color.FromArgb(38, tint.Dark.R, tint.Dark.G, tint.Dark.B),
+            Theme.AccentEdgeFor(tint.Dark, isGray: false, 38));
+        Assert.Equal(System.Windows.Media.Color.FromArgb(128, 184, 190, 198),
+            Theme.AccentEdgeFor(tint.Dark, isGray: true, 128));
+    }
+
     [Fact]
     public void AnUnknownIdFallsBackToTheSignatureCyan()
     {
