@@ -2163,7 +2163,6 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
             if (!available)
             {
-                item.ToolTipText = LocalizationService.Translate("Configure in Settings…");
                 item.Click += (_, _) =>
                 {
                     if (System.Windows.Application.Current is CyberSnap.App app)

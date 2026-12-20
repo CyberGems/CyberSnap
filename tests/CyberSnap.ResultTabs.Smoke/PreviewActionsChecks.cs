@@ -62,6 +62,8 @@ internal static partial class Program
                         $"More offers the existing image path without automatic saving, and Paint in {language}");
                     Assert(menu.Items.OfType<MenuItem>().All(item => item.Icon is Image { Source: System.Windows.Media.DrawingImage }),
                         "preview More uses vector icons at every display scale", false);
+                    Assert(menu.Items.OfType<MenuItem>().All(item => item.ToolTip is null),
+                        "preview More rows rely on their labels instead of tooltips", false);
                     var titleBar = Element<FrameworkElement>(preview, "TitleBar");
                     var titleMenu = ((FrameworkElement)titleBar.FindName("BurgerBtn")).ContextMenu;
                     Assert(titleMenu is not null && UsesVectorIcons(titleMenu),

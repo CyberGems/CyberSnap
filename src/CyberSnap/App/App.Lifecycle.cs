@@ -200,18 +200,22 @@ public partial class App
     }
 
     /// <summary>
-    /// Opens the modal keyboard shortcuts sheet. May be called from WPF windows
-    /// (pass the window) or WinForms surfaces such as the capture overlay and
-    /// editor (pass their HWND). Opening is deferred to the dispatcher so a menu
-    /// click finishes closing its menu before the modal loop starts.
+    /// Opens the independent keyboard shortcuts window. It is modeless and unowned, so it
+    /// never disables or blocks other CyberSnap windows. The anchor only selects the target
+    /// monitor and carries the topmost flag for the full-screen capture overlay. Opening is
+    /// deferred to the dispatcher so a menu click finishes closing its menu first.
     /// </summary>
-    public void ShowShortcuts(Window? owner = null, IntPtr ownerHandle = default, Action? closed = null)
+    public void ShowShortcuts(Window? anchor = null, IntPtr anchorHandle = default, Action? closed = null)
     {
         if (closed is not null)
             _shortcutsClosedCallbacks.Add(closed);
 
         if (_shortcutsWindow is { IsVisible: true } open)
         {
+            if (open.WindowState == WindowState.Minimized)
+                open.WindowState = WindowState.Normal;
+            if (ShouldOpenTopMost(anchor, anchorHandle))
+                open.Topmost = true;
             open.Activate();
             open.FocusSearch();
             return;
@@ -221,59 +225,61 @@ public partial class App
             return;
 
         _ = Dispatcher.BeginInvoke(
-            new Action(() => OpenShortcutsWindow(owner, ownerHandle)),
+            new Action(() => OpenShortcutsWindow(anchor, anchorHandle)),
             DispatcherPriority.Background);
     }
 
-    private void OpenShortcutsWindow(Window? owner, IntPtr ownerHandle)
+    private static bool ShouldOpenTopMost(Window? anchor, IntPtr anchorHandle)
+    {
+        if (anchor is { IsVisible: true })
+            return anchor.Topmost;
+        if (anchor is not null)
+            return false;
+        return anchorHandle != IntPtr.Zero
+            && Native.User32.IsWindowVisible(anchorHandle)
+            && (Native.User32.GetWindowLongA(anchorHandle, Native.User32.GWL_EXSTYLE)
+                & Native.User32.WS_EX_TOPMOST) != 0;
+    }
+
+    private void OpenShortcutsWindow(Window? anchor, IntPtr anchorHandle)
     {
         ShortcutsWindow? win = null;
         try
         {
-            Window? hostOwner = owner is { IsVisible: true } ? owner : null;
-            IntPtr hostHandle = hostOwner is null ? ownerHandle : IntPtr.Zero;
-            bool topMost = false;
-
-            if (hostOwner is not null)
-            {
-                if (hostOwner.WindowState == WindowState.Minimized)
-                    hostOwner.WindowState = WindowState.Normal;
-                topMost = hostOwner.Topmost;
-            }
-            else if (hostHandle != IntPtr.Zero)
-            {
-                if (Native.User32.IsIconic(hostHandle))
-                    Native.User32.ShowWindow(hostHandle, Native.User32.SW_RESTORE);
-                topMost = (Native.User32.GetWindowLongA(hostHandle, Native.User32.GWL_EXSTYLE)
-                    & Native.User32.WS_EX_TOPMOST) != 0;
-            }
-
-            win = new ShortcutsWindow(SettingsService, hostOwner, hostHandle);
-            if (hostOwner is not null)
-                win.Owner = hostOwner;
-            else if (hostHandle != IntPtr.Zero)
-                new System.Windows.Interop.WindowInteropHelper(win).Owner = hostHandle;
+            bool topMost = ShouldOpenTopMost(anchor, anchorHandle);
+            win = new ShortcutsWindow(SettingsService, anchor, anchorHandle);
+            _shortcutsWindow = win;
             if (topMost)
                 win.Topmost = true;
-
-            _shortcutsWindow = win;
-            win.ShowDialog();
+            win.Closed += OnShortcutsWindowClosed;
+            win.Show();
+            if (topMost)
+                win.Activate();
         }
         catch (Exception ex)
         {
             AppDiagnostics.LogError("lifecycle.show-shortcuts", ex);
+            FinishShortcutsWindow(win);
         }
-        finally
-        {
+    }
+
+    private void OnShortcutsWindowClosed(object? sender, EventArgs e) =>
+        FinishShortcutsWindow(sender as ShortcutsWindow);
+
+    private void FinishShortcutsWindow(ShortcutsWindow? win)
+    {
+        if (win is not null)
+            win.Closed -= OnShortcutsWindowClosed;
+        if (win is null || ReferenceEquals(_shortcutsWindow, win))
             _shortcutsWindow = null;
-            Interlocked.Exchange(ref _shortcutsWindowOpening, 0);
-            var callbacks = _shortcutsClosedCallbacks.ToArray();
-            _shortcutsClosedCallbacks.Clear();
-            foreach (var callback in callbacks)
-            {
-                try { callback(); }
-                catch (Exception ex) { AppDiagnostics.LogError("lifecycle.show-shortcuts-closed", ex); }
-            }
+        Interlocked.Exchange(ref _shortcutsWindowOpening, 0);
+
+        var callbacks = _shortcutsClosedCallbacks.ToArray();
+        _shortcutsClosedCallbacks.Clear();
+        foreach (var callback in callbacks)
+        {
+            try { callback(); }
+            catch (Exception ex) { AppDiagnostics.LogError("lifecycle.show-shortcuts-closed", ex); }
         }
     }
 

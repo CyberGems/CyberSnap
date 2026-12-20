@@ -2178,7 +2178,7 @@ public sealed partial class EditorForm
     {
         DismissVisibleHoverTooltips();
         if (System.Windows.Application.Current is CyberSnap.App app)
-            app.ShowShortcuts(ownerHandle: Handle);
+            app.ShowShortcuts(anchorHandle: Handle);
     }
 
     private void ShowEditorQuickStartGuide()
@@ -2335,31 +2335,18 @@ public sealed partial class EditorForm
         var viewItem = WindowsMenuRenderer.Submenu(LocalizationService.Translate("View"), showImages: true);
 
         var borderItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show canvas outline"), iconId: null);
-        borderItem.ToolTipText = LocalizationService.Translate("Draws a thin outline around the image in the editor. It is not included when you export.");
         var fitItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Auto-fit image to window"), iconId: null);
-        fitItem.ToolTipText = LocalizationService.Translate("Fit the image to the window when the editor opens.");
         var lockObjectsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Lock object editing in Pan mode"), iconId: null);
-        lockObjectsItem.ToolTipText = LocalizationService.Translate("Prevent moving or resizing annotations while the Pan tool is active.");
         var cropHandlesItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Auto-show crop handles"), iconId: null);
-        cropHandlesItem.ToolTipText = LocalizationService.Translate("Automatically show crop handles when the crop tool is active.");
         var resizeHandlesItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show resize handles"), iconId: null);
-        resizeHandlesItem.ToolTipText = LocalizationService.Translate("Show the cyan handles on the canvas edge to resize it inward or outward.");
         var resizeScaleItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Resize stretches content"), iconId: null);
-        resizeScaleItem.ToolTipText = LocalizationService.Translate("When on, dragging the handles stretches the image. When off, it extends or trims the canvas area only.");
         var bannersItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show instruction banners"), iconId: null);
-        bannersItem.ToolTipText = LocalizationService.Translate("Display tool instruction banners in the editor.");
         var welcomeBannerItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show welcome banner"), iconId: null);
-        welcomeBannerItem.ToolTipText = LocalizationService.Translate("Show the welcome banner on a blank canvas in the editor.");
         var rulersItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show measurement rulers"), iconId: null);
-        rulersItem.ToolTipText = LocalizationService.Translate("Display measurement rulers in the editor canvas.");
         var hintsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show hints"), iconId: null);
-        hintsItem.ToolTipText = LocalizationService.Translate("Display tool hints and shortcuts in the editor status bar.");
         var coordinatesItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show coordinates"), iconId: null);
-        coordinatesItem.ToolTipText = LocalizationService.Translate("Show cursor X, Y coordinates in the editor status bar.");
         var tooltipsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Show tooltips"), iconId: null);
-        tooltipsItem.ToolTipText = LocalizationService.Translate("Show hover tooltips on toolbar and status-bar controls.");
         var scrollbarsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Always show scrollbars"), iconId: null);
-        scrollbarsItem.ToolTipText = LocalizationService.Translate("Keep the scroll position indicators visible at all times.");
         var settingsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Configuration..."), iconId: "gear");
         var achievementsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Achievements..."), iconId: "trophy");
 
@@ -2371,27 +2358,22 @@ public sealed partial class EditorForm
         helpSubmenu.DropDownItems.Add(new ToolStripSeparator());
 
         var shortcutsItem = WindowsMenuRenderer.Item(
-            LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu");
-        shortcutsItem.ToolTipText = LocalizationService.Translate("Open the keyboard shortcuts sheet");
+            LocalizationService.Translate("Keyboard shortcuts"), shortcut: "Ctrl+/", iconId: "menu");
         shortcutsItem.Click += (_, _) => ShowShortcutsSheet();
         helpSubmenu.DropDownItems.Add(shortcutsItem);
 
         var quickStartItem = WindowsMenuRenderer.Item(
             LocalizationService.Translate("Editor Quick Start..."), iconId: "question");
-        quickStartItem.ToolTipText = LocalizationService.Translate("Editor Quick Start");
         quickStartItem.Click += (_, _) => ShowEditorQuickStartGuide();
 
         var wikiItem = WindowsMenuRenderer.Item(
             LocalizationService.Translate("Wiki: Annotation Editor..."), iconId: "question");
-        wikiItem.ToolTipText = LocalizationService.Translate("Open the Annotation Editor page in the CyberSnap wiki.");
         wikiItem.Click += (_, _) => WikiLinks.Open(WikiLinks.AnnotationEditorPage);
 
         var homepageItem = WindowsMenuRenderer.Item(LocalizationService.Translate("CyberGems Website..."), iconId: "home");
-        homepageItem.ToolTipText = LocalizationService.Translate("Visit CyberGems website");
         homepageItem.Click += (_, _) => WikiLinks.OpenUrl(WikiLinks.HomepageUrl);
 
         var updatesItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Check for Updates..."), iconId: "redo");
-        updatesItem.ToolTipText = LocalizationService.Translate("Check for the latest version");
         updatesItem.Click += (_, _) =>
         {
             if (System.Windows.Application.Current is CyberSnap.App app)

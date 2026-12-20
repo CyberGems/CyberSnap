@@ -4,13 +4,15 @@
         xmlns:controls="clr-namespace:CyberSnap.UI.Controls"
         xmlns:Services="clr-namespace:CyberSnap.Services"
         Width="620" Height="600"
-        MinWidth="420" MinHeight="360"
+        MinWidth="480" MinHeight="420"
+        Title="CyberSnap keyboard shortcuts"
         WindowStartupLocation="Manual"
-        ResizeMode="NoResize"
+        ResizeMode="CanResize"
         WindowStyle="None"
         AllowsTransparency="True"
         Background="Transparent"
-        ShowInTaskbar="False"
+        ShowInTaskbar="True"
+        Icon="pack://application:,,,/Assets/Icons/CyberSnap.ico"
         UseLayoutRounding="True"
         SnapsToDevicePixels="True"
         FontFamily="Segoe UI Variable Text"
@@ -159,17 +161,11 @@
         <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource SheetScrollBarStyle}"/>
     </Window.Resources>
 
-    <Grid x:Name="ShellRoot">
-        <Border x:Name="Veil" Background="Transparent" MouseLeftButtonDown="Veil_MouseLeftButtonDown"/>
-        <Border x:Name="CardFrame" Width="596" Height="576" Margin="12"
-                HorizontalAlignment="Center" VerticalAlignment="Center" CornerRadius="14">
-            <Border.Effect>
-                <DropShadowEffect Color="Black" Opacity="0.4" BlurRadius="16" ShadowDepth="2"/>
-            </Border.Effect>
-            <Border x:Name="OuterBorder" CornerRadius="14" ClipToBounds="True"
-                    Background="{DynamicResource ThemeBgPrimaryBrush}"
-                    BorderBrush="{DynamicResource ThemeWindowBorderBrush}"
-                    BorderThickness="1" SnapsToDevicePixels="True">
+    <Border Margin="1" CornerRadius="10">
+        <Border x:Name="OuterBorder" CornerRadius="10" ClipToBounds="True"
+                Background="{DynamicResource ThemeBgPrimaryBrush}"
+                BorderBrush="{DynamicResource ThemeWindowBorderBrush}"
+                BorderThickness="1" SnapsToDevicePixels="True">
             <Grid KeyboardNavigation.TabNavigation="Cycle">
                 <Grid.RowDefinitions>
                     <RowDefinition Height="Auto"/>
@@ -198,8 +194,8 @@
                                   HorizontalAlignment="Center" VerticalAlignment="Center"/>
                         </Border>
                         <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                            <TextBlock x:Name="TitleText" Text="Keyboard shortcuts"
-                                       Services:LocalizationService.SourceText="Keyboard shortcuts"
+                            <TextBlock x:Name="TitleText" Text="CyberSnap keyboard shortcuts"
+                                       Services:LocalizationService.SourceText="CyberSnap keyboard shortcuts"
                                        FontSize="15" FontWeight="Bold"
                                        Foreground="{DynamicResource ThemeTextPrimaryBrush}"/>
                             <TextBlock x:Name="SubtitleText"
@@ -287,5 +283,4 @@
             </Grid>
         </Border>
     </Border>
-    </Grid>
 </Window>

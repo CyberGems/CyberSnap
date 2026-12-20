@@ -40,12 +40,12 @@ internal static partial class Program
                     Assert(star.IsVisible && star.ActualWidth > 0, "About exposes a star button: " + context);
                     Assert((string)star.ToolTip == expectedStar, "About star is localized: " + context);
                     var bounds = AboutBounds(star, about);
-                    Assert(!bounds.IntersectsWith(AboutBounds(Element<Border>(about, "AboutFooterGithubBtn"), about)), "About footer links do not overlap: " + context);
+                    Assert(!bounds.IntersectsWith(AboutBounds(Element<Button>(about, "AboutFooterGithubBtn"), about)), "About footer links do not overlap: " + context);
                     Render(about, renders, "github-about-" + context + ".png");
 
                     var title = new CyberSnapTitleBar();
                     var buildHelp = typeof(CyberSnapTitleBar).GetMethod("CreateHelpSubmenu", BindingFlags.Instance | BindingFlags.NonPublic)!;
-                    var help = (MenuItem)buildHelp.Invoke(title, new object?[] { new ContextMenu(), WikiLinks.HomePage, "Documentation & Wiki", null })!;
+                    var help = (MenuItem)buildHelp.Invoke(title, new object?[] { new ContextMenu(), WikiLinks.HomePage, "Documentation & Wiki" })!;
                     Assert(help.Items[0] is MenuItem item && (string)item.Header == expectedStar, "titlebar Help starts with the star: " + context);
                     Assert(help.Items[1] is Separator, "titlebar star has its own separator: " + context);
                 }
@@ -62,15 +62,18 @@ internal static partial class Program
                     Assert(popup.IsOpen, "tray More opens: " + context);
                     var shell = (Border)popup.Child;
                     var rows = (StackPanel)shell.Child;
-                    var helpRow = (Button)rows.Children[^2];
-                    var helpItems = (StackPanel)rows.Children[^1];
+                    var helpRow = (Button)rows.Children[^1];
                     Assert(AutomationProperties.GetName(helpRow) == expectedHelp, "tray More contains Help: " + context);
                     helpRow.RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
                     Pump();
-                    Assert(helpItems.IsVisible, "tray Help expands inside More: " + context);
+                    var helpPopup = (Popup)typeof(TrayContextMenuWindow)
+                        .GetField("_panelHelpPopup", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(tray)!;
+                    var helpShell = (Border)helpPopup.Child;
+                    var helpItems = (StackPanel)helpShell.Child;
+                    Assert(helpPopup.IsOpen && helpShell.IsVisible, "tray Help opens as a flyout beside More: " + context);
                     Assert(AutomationProperties.GetName((Button)helpItems.Children[0]) == expectedStar, "tray Help starts with the star: " + context);
                     Assert(helpItems.Children[1] is Border divider && divider.Height == 1, "tray star has its own separator: " + context);
-                    Render(shell, renders, "github-tray-help-" + context + ".png");
+                    Render(helpShell, renders, "github-tray-help-" + context + ".png");
                 }
                 finally { tray.Close(); Pump(); }
             }

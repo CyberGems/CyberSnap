@@ -1315,11 +1315,9 @@ public partial class CaptureWidgetWindow : Window
             };
 
             var homepageItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("CyberGems Website..."), iconId: "home");
-            homepageItem.ToolTipText = LocalizationService.Translate("Visit CyberGems website");
             homepageItem.Click += (s, ev) => WikiLinks.OpenUrl(WikiLinks.HomepageUrl);
 
             var updatesItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Check for Updates..."), iconId: "redo");
-            updatesItem.ToolTipText = LocalizationService.Translate("Check for the latest version");
             updatesItem.Click += (s, ev) =>
             {
                 CollapseWidget();

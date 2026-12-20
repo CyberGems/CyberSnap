@@ -23,7 +23,7 @@ public sealed partial class RegionOverlayForm
 
     private void ShowQuickStartGuide() => ShowQuickStartGuideAt(GetQuickStartAnchorLocal());
 
-    /// <summary>Opens the modal shortcuts sheet above the topmost capture overlay.</summary>
+    /// <summary>Opens the standalone shortcuts window above the topmost capture overlay.</summary>
     private void OpenShortcutsSheet()
     {
         if (IsDisposed || Disposing || !Visible)
@@ -66,7 +66,7 @@ public sealed partial class RegionOverlayForm
             Restore();
             return;
         }
-        try { app.ShowShortcuts(ownerHandle: Handle, closed: Restore); }
+        try { app.ShowShortcuts(anchorHandle: Handle, closed: Restore); }
         catch { Restore(); }
     }
 
@@ -324,10 +324,7 @@ public sealed partial class RegionOverlayForm
             {
                 var captureToolsCount = currentlyEnabled.Count(id => ToolDef.AllTools.Any(t => t.Id == id && t.Group == 0));
                 if (captureToolsCount <= 1)
-                {
                     hideItem.Enabled = false;
-                    hideItem.ToolTipText = LocalizationService.Translate("Keep at least one capture button enabled.");
-                }
             }
             menu.Items.Add(hideItem);
             menu.Items.Add(new ToolStripSeparator());

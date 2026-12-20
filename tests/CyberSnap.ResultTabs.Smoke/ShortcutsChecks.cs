@@ -1,4 +1,5 @@
 using System.IO;
+using System.Runtime.InteropServices;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -13,6 +14,10 @@ using Forms = System.Windows.Forms;
 
 internal static partial class Program
 {
+    [DllImport("user32.dll")]
+    [return: MarshalAs(UnmanagedType.Bool)]
+    private static extern bool IsWindowEnabled(IntPtr hWnd);
+
     private static void CheckShortcuts(string temp, string? renders = null)
     {
         string previousLanguage = LocalizationService.CurrentLanguageSetting;
@@ -115,8 +120,18 @@ internal static partial class Program
                     window.Show();
                     Pump();
                     window.UpdateLayout();
-                    Assert(window.Title == LocalizationService.Translate("CyberSnap · Keyboard shortcuts"),
+                    Assert(window.Title == LocalizationService.Translate("CyberSnap keyboard shortcuts")
+                        && Element<TextBlock>(window, "TitleText").Text == LocalizationService.Translate("CyberSnap keyboard shortcuts"),
                         $"shortcuts window title is localized ({theme})");
+                    var outerBorder = Element<Border>(window, "OuterBorder");
+                    Assert(window.Owner is null && window.ShowInTaskbar && window.ResizeMode == ResizeMode.CanResize
+                        && window.FindName("Veil") is null && window.FindName("CardFrame") is null
+                        && outerBorder.Effect is null && VisualTreeHelper.GetParent(outerBorder) is Border frame
+                        && frame.Effect is null && frame.Margin == new Thickness(1)
+                        && frame.CornerRadius == new CornerRadius(10)
+                        && outerBorder.CornerRadius == new CornerRadius(10)
+                        && outerBorder.BorderThickness == new Thickness(1),
+                        $"shortcuts window uses the flat shared chrome without shadow ({theme})");
                     var search = Element<TextBox>(window, "SearchBox");
                     var panel = Element<StackPanel>(window, "GroupsPanel");
                     var empty = Element<TextBlock>(window, "EmptyText");
@@ -188,131 +203,151 @@ internal static partial class Program
                 }
             }
 
-            // Clicking the veil dismisses the modal sheet; the veil matches the suite dim values,
-            // and a host-configured sheet covers that host with the centered card above the veil.
-            foreach (var theme in new[] { AppThemeMode.Dark, AppThemeMode.Light })
-            {
-                Theme.SetMode(theme);
-                Theme.ApplyTo(Application.Current.Resources);
-                var host = new Window { Width = 900, Height = 650, Left = 200, Top = 120, ShowInTaskbar = false };
-                ShortcutsWindow? sheet = null;
-                try
-                {
-                    host.Show();
-                    Pump();
-                    sheet = new ShortcutsWindow(settings, host);
-                    sheet.Show();
-                    Pump();
-                    sheet.UpdateLayout();
-                    var veil = Element<Border>(sheet, "Veil");
-                    var card = Element<Border>(sheet, "CardFrame");
-                    var color = ((SolidColorBrush)veil.Background).Color;
-                    Assert(color == Color.FromArgb((byte)Math.Round((theme == AppThemeMode.Dark ? 0.52 : 0.36) * 255), 0, 0, 0),
-                        $"shortcuts veil matches the suite dim strength ({theme})");
-                    Assert(sheet.Left <= host.Left + 1 && sheet.Top <= host.Top + 1
-                        && sheet.ActualWidth >= host.ActualWidth - 2 && sheet.ActualHeight >= host.ActualHeight - 2,
-                        $"shortcuts sheet covers the host window ({theme})");
-                    Assert(card.ActualWidth > 0 && card.ActualWidth < sheet.ActualWidth
-                        && card.ActualHeight > 0 && card.ActualHeight < sheet.ActualHeight,
-                        $"shortcuts card stays centered inside the veil ({theme})");
-                    var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                    {
-                        RoutedEvent = UIElement.MouseLeftButtonDownEvent
-                    };
-                    veil.RaiseEvent(click);
-                    Pump();
-                    Assert(!sheet.IsVisible && click.Handled, $"clicking outside dismisses the shortcuts sheet ({theme})");
-                }
-                finally
-                {
-                    if (sheet is { IsVisible: true })
-                        sheet.Close();
-                    host.Close();
-                    Pump();
-                }
-            }
-
-            // App.ShowShortcuts runs the real modal loop for WPF owners and raw HWND owners.
+            // The shared Help submenu exposes Keyboard shortcuts with its Ctrl+/ gesture,
+            // including the Configuration window's burger menu. Menu rows carry no duplicate tooltips.
             settings.Settings.InterfaceLanguage = "en";
             settings.Save();
             LocalizationService.ApplyCurrentCulture("en");
-            var modalHost = new Window
+            var app = (CyberSnap.App)Application.Current;
+            using (var history = new HistoryService())
+            using (var search = new ImageSearchIndexService())
+            {
+                SetZoomAppField(app, "_historyService", history);
+                SetZoomAppField(app, "_imageSearchIndexService", search);
+                var settingsWindow = new SettingsWindow(settings, history, search);
+                try
+                {
+                    settingsWindow.Show();
+                    Pump();
+                    var titleBar = Descendants(settingsWindow).OfType<CyberSnap.UI.Controls.CyberSnapTitleBar>().FirstOrDefault();
+                    var burger = titleBar is null ? null : (Button)titleBar.FindName("BurgerBtn");
+                    var menu = burger?.ContextMenu;
+                    var help = menu?.Items.OfType<MenuItem>()
+                        .SingleOrDefault(item => Equals(item.Header, LocalizationService.Translate("Help")));
+                    var shortcutsItem = help?.Items.OfType<MenuItem>()
+                        .SingleOrDefault(item => Equals(item.Header, LocalizationService.Translate("Keyboard shortcuts")));
+                    Assert(shortcutsItem is not null && shortcutsItem.InputGestureText == "Ctrl+/",
+                        "the Configuration Help menu exposes Keyboard shortcuts with its Ctrl+/ gesture");
+                    Assert(WpfMenuItems(menu).All(item => item.ToolTip is null),
+                        "shared More and Help menu items do not repeat their labels in tooltips");
+
+                    shortcutsItem!.RaiseEvent(new RoutedEventArgs(MenuItem.ClickEvent));
+                    ShortcutsWindow? fromConfig = null;
+                    AwaitCondition(() => (fromConfig = app.Windows.OfType<ShortcutsWindow>()
+                            .FirstOrDefault(w => w.IsVisible)) is not null,
+                        "the Configuration Help entry did not open the shortcuts window", 5000);
+                    Assert(fromConfig!.Owner is null && !fromConfig.Topmost
+                        && ZoomAppField(app, "_shortcutsWindow") == fromConfig,
+                        "Configuration opens the shortcuts window independently");
+                    fromConfig.Close();
+                    Pump();
+                }
+                finally
+                {
+                    settingsWindow.Close();
+                    Pump();
+                    SetZoomAppField(app, "_historyService", null);
+                    SetZoomAppField(app, "_imageSearchIndexService", null);
+                }
+            }
+
+            // App.ShowShortcuts opens one modeless, unowned window and never disables the launcher.
+            settings.Settings.InterfaceLanguage = "en";
+            settings.Save();
+            LocalizationService.ApplyCurrentCulture("en");
+            var launchHost = new Window
             {
                 Width = 780, Height = 560, Left = 180, Top = 150, ShowInTaskbar = false,
                 WindowStyle = WindowStyle.None, Background = Brushes.White
             };
             try
             {
-                modalHost.Show();
+                launchHost.Show();
                 Pump();
-                modalHost.UpdateLayout();
-                IntPtr modalHostHandle = new System.Windows.Interop.WindowInteropHelper(modalHost).Handle;
-                var app = (CyberSnap.App)Application.Current;
-                foreach (var mode in new[] { "window", "handle" })
-                {
-                    bool closed = false;
-                    ShortcutsWindow? opened = null;
-                    bool coversHost = false;
-                    Exception? timerFailure = null;
-                    int ticks = 0;
-                    var timer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(25) };
-                    timer.Tick += (_, _) =>
-                    {
-                        try
-                        {
-                            opened = app.Windows.OfType<ShortcutsWindow>().FirstOrDefault(w => w.IsVisible);
-                            if (opened is null)
-                            {
-                                if (++ticks > 200)
-                                {
-                                    timer.Stop();
-                                    timerFailure = new TimeoutException($"App.ShowShortcuts did not open the modal sheet ({mode})");
-                                }
-                                return;
-                            }
-                            timer.Stop();
-                            opened.UpdateLayout();
-                            coversHost = opened.Left <= modalHost.Left + 2 && opened.Top <= modalHost.Top + 2
-                                && opened.ActualWidth >= modalHost.ActualWidth - 3
-                                && opened.ActualHeight >= modalHost.ActualHeight - 3;
-                            var veil = Element<Border>(opened, "Veil");
-                            var click = new MouseButtonEventArgs(Mouse.PrimaryDevice, Environment.TickCount, MouseButton.Left)
-                            {
-                                RoutedEvent = UIElement.MouseLeftButtonDownEvent
-                            };
-                            veil.RaiseEvent(click);
-                        }
-                        catch (Exception ex)
-                        {
-                            timer.Stop();
-                            timerFailure = ex;
-                        }
-                    };
-                    timer.Start();
-                    try
-                    {
-                        if (mode == "window")
-                            app.ShowShortcuts(modalHost, IntPtr.Zero, () => closed = true);
-                        else
-                            app.ShowShortcuts(null, modalHostHandle, () => closed = true);
-                        AwaitCondition(() => closed || timerFailure is not null,
-                            $"App.ShowShortcuts modal did not close ({mode})", 5000);
-                    }
-                    finally
-                    {
-                        timer.Stop();
-                    }
-                    if (timerFailure is not null)
-                        throw timerFailure;
-                    Assert(opened is not null && coversHost && closed,
-                        $"App.ShowShortcuts opens a host-covering modal sheet and runs its closed callback ({mode})");
-                    Assert(!app.Windows.OfType<ShortcutsWindow>().Any(w => w.IsVisible),
-                        $"App.ShowShortcuts closes and releases its modal sheet ({mode})");
-                }
+                launchHost.UpdateLayout();
+                IntPtr launchHandle = new System.Windows.Interop.WindowInteropHelper(launchHost).Handle;
+                bool closed = false;
+                app.ShowShortcuts(launchHost, IntPtr.Zero, () => closed = true);
+                ShortcutsWindow? opened = null;
+                AwaitCondition(() => (opened = app.Windows.OfType<ShortcutsWindow>()
+                        .FirstOrDefault(w => w.IsVisible)) is not null,
+                    "App.ShowShortcuts did not open the independent shortcuts window", 5000);
+                Pump();
+                opened!.UpdateLayout();
+                Assert(!closed && opened.Owner is null && !opened.Topmost && IsWindowEnabled(launchHandle),
+                    "App.ShowShortcuts opens a modeless, unowned window and leaves other windows enabled");
+                Assert(app.Windows.OfType<ShortcutsWindow>().Count() == 1,
+                    "App.ShowShortcuts keeps one shortcuts window");
+                app.ShowShortcuts(launchHost, IntPtr.Zero);
+                Pump();
+                Assert(app.Windows.OfType<ShortcutsWindow>().Count() == 1,
+                    "App.ShowShortcuts activates the existing window instead of stacking another");
+                launchHost.Close();
+                Pump();
+                Assert(opened.IsVisible && !closed,
+                    "the shortcuts window stays open when its launching window closes");
+                opened.Close();
+                Pump();
+                AwaitCondition(() => closed && ZoomAppField(app, "_shortcutsWindow") is null,
+                    "closing the shortcuts window runs the closed callback and releases it", 5000);
+                Assert(!app.Windows.OfType<ShortcutsWindow>().Any(w => w.IsVisible),
+                    "closing the shortcuts window releases its instance");
             }
             finally
             {
-                modalHost.Close();
+                foreach (var stray in app.Windows.OfType<ShortcutsWindow>().ToArray())
+                    stray.Close();
+                if (launchHost.IsVisible)
+                    launchHost.Close();
+                Pump();
+            }
+
+            // Raw HWND anchors (editor and capture overlay paths) stay modeless too.
+            var handleHost = new Window
+            {
+                Width = 640, Height = 420, Left = 200, Top = 160, ShowInTaskbar = false,
+                WindowStyle = WindowStyle.None, Background = Brushes.White
+            };
+            try
+            {
+                handleHost.Show();
+                Pump();
+                handleHost.UpdateLayout();
+                IntPtr handle = new System.Windows.Interop.WindowInteropHelper(handleHost).Handle;
+                bool closed = false;
+                app.ShowShortcuts(null, handle, () => closed = true);
+                ShortcutsWindow? opened = null;
+                AwaitCondition(() => (opened = app.Windows.OfType<ShortcutsWindow>()
+                        .FirstOrDefault(w => w.IsVisible)) is not null,
+                    "App.ShowShortcuts did not open from a raw HWND anchor", 5000);
+                Pump();
+                Assert(opened!.Owner is null && !opened.Topmost && IsWindowEnabled(handle),
+                    "a raw HWND anchor opens the modeless shortcuts window without disabling its source");
+                opened.Close();
+                Pump();
+                AwaitCondition(() => closed, "the raw-anchor shortcuts window did not run its closed callback", 5000);
+
+                handleHost.Topmost = true;
+                Pump();
+                closed = false;
+                app.ShowShortcuts(handleHost, IntPtr.Zero, () => closed = true);
+                ShortcutsWindow? topMost = null;
+                AwaitCondition(() => (topMost = app.Windows.OfType<ShortcutsWindow>()
+                        .FirstOrDefault(w => w.IsVisible)) is not null,
+                    "App.ShowShortcuts did not open above a topmost overlay anchor", 5000);
+                Pump();
+                Assert(topMost!.Topmost && topMost.Owner is null && IsWindowEnabled(handle),
+                    "a topmost overlay anchor keeps the standalone window above it without ownership");
+                topMost.Close();
+                Pump();
+                AwaitCondition(() => closed, "the topmost-anchor shortcuts window did not run its closed callback", 5000);
+            }
+            finally
+            {
+                foreach (var stray in app.Windows.OfType<ShortcutsWindow>().ToArray())
+                    stray.Close();
+                if (handleHost.IsVisible)
+                    handleHost.Close();
                 Pump();
             }
 
@@ -335,10 +370,38 @@ internal static partial class Program
                     .ToArray();
                 Assert(labels.Contains(LocalizationService.Translate("Keyboard shortcuts")),
                     "the tray Help menu opens the keyboard shortcuts sheet in the current language");
+                Assert(helpItems.Children.OfType<Button>().All(row => row.ToolTip is null)
+                    && Field(tray, "_panelMenuResetRow") is Button resetRow && resetRow.ToolTip is null,
+                    "tray More rows and Help actions rely on their labels instead of tooltips");
             }
             finally
             {
                 tray.Close();
+                Pump();
+            }
+
+            var spanishWindow = new ShortcutsWindow(settings);
+            try
+            {
+                spanishWindow.Show();
+                Pump();
+                string expectedTitle = LocalizationService.Translate("CyberSnap keyboard shortcuts");
+                string VisibleText(TextBlock block) => block.Inlines.Count > 0
+                    ? string.Concat(block.Inlines.OfType<System.Windows.Documents.Run>().Select(run => run.Text))
+                    : block.Text;
+                string actualHeader = VisibleText(Element<TextBlock>(spanishWindow, "TitleText"));
+                string actualPlaceholder = VisibleText(Element<TextBlock>(spanishWindow, "SearchPlaceholder"));
+                string actualFooter = VisibleText(Element<TextBlock>(spanishWindow, "FooterCloseText"));
+                Assert(expectedTitle == "Atajos de teclado de CyberSnap"
+                    && spanishWindow.Title == expectedTitle
+                    && actualHeader == expectedTitle
+                    && actualPlaceholder == LocalizationService.Translate("Search shortcuts...")
+                    && actualFooter == LocalizationService.Translate("Close"),
+                    $"the standalone shortcuts window localizes its title and content (header='{actualHeader}', placeholder='{actualPlaceholder}', footer='{actualFooter}')");
+            }
+            finally
+            {
+                spanishWindow.Close();
                 Pump();
             }
 
@@ -361,6 +424,18 @@ internal static partial class Program
             Theme.SetMode(AppThemeMode.Dark);
             Theme.ApplyTo(Application.Current.Resources);
             LocalizationService.ApplyCurrentCulture(previousLanguage);
+        }
+    }
+
+    private static IEnumerable<MenuItem> WpfMenuItems(ItemsControl? container)
+    {
+        if (container is null)
+            yield break;
+        foreach (var item in container.Items.OfType<MenuItem>())
+        {
+            yield return item;
+            foreach (var child in WpfMenuItems(item))
+                yield return child;
         }
     }
 

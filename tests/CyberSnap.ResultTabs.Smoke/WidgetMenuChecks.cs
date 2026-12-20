@@ -30,6 +30,14 @@ internal static partial class Program
                 .Concat(widgetOptions.DropDownItems.OfType<Forms.ToolStripMenuItem>().Where(item => item.HasDropDownItems))
                 .All(item => item.Image is not null && item.ImageScaling == Forms.ToolStripItemImageScaling.None),
                 "every widget More entry and Widget submenu has its own unscaled icon", false);
+            var help = (Forms.ToolStripMenuItem)menu.Items[^1];
+            PrepareWidgetSubmenu(help);
+            Assert(menu.Items.OfType<Forms.ToolStripMenuItem>()
+                    .SelectMany(item => item.HasDropDownItems
+                        ? new[] { item }.Concat(item.DropDownItems.OfType<Forms.ToolStripMenuItem>())
+                        : new[] { item })
+                    .All(item => string.IsNullOrEmpty(item.ToolTipText)),
+                "widget More rows and Help actions rely on their labels instead of tooltips", false);
             var capture = (Forms.ToolStripMenuItem)menu.Items[2];
             PrepareWidgetSubmenu(capture);
             Assert(capture.DropDownItems.OfType<Forms.ToolStripMenuItem>().Select(item => item.Text).SequenceEqual(

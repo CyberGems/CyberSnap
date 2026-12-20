@@ -1071,8 +1071,7 @@ namespace CyberSnap.UI
                 menu.Items.Add(CreateMoreMenuItem(
                     LocalizationService.Translate("Open in folder"),
                     "folder",
-                    () => OpenPathInFolder(savedPath),
-                    LocalizationService.Translate("Show this file in File Explorer.")));
+                    () => OpenPathInFolder(savedPath)));
                 menu.Items.Add(CreateTabMenuItem("Copy image path", "copy", () => CopyImagePath(session)));
             }
 
@@ -1083,15 +1082,13 @@ namespace CyberSnap.UI
                 menu.Items.Add(CreateMoreMenuItem(
                     LocalizationService.Translate("Share"),
                     "share",
-                    () => ShareBtn_Click(ShareBtn, new RoutedEventArgs()),
-                    LocalizationService.Translate("Share image in the cloud.")));
+                    () => ShareBtn_Click(ShareBtn, new RoutedEventArgs())));
             }
 
             menu.Items.Add(CreateMoreMenuItem(
                 LocalizationService.Translate("Gallery"),
                 "history",
-                () => GalleryBtn_Click(GalleryBtn, new RoutedEventArgs()),
-                LocalizationService.Translate("Open the captures Gallery.")));
+                () => GalleryBtn_Click(GalleryBtn, new RoutedEventArgs())));
 
             return menu;
         }
@@ -1099,7 +1096,7 @@ namespace CyberSnap.UI
         private bool CanDeleteSavedCapture() =>
             !string.IsNullOrWhiteSpace(_savedFilePath) && File.Exists(_savedFilePath);
 
-        private MenuItem CreateMoreMenuItem(string label, string iconId, Action onClick, string? toolTip = null,
+        private MenuItem CreateMoreMenuItem(string label, string iconId, Action onClick,
             System.Windows.Media.Color? iconColor = null)
         {
             var item = new MenuItem
@@ -1109,7 +1106,6 @@ namespace CyberSnap.UI
                 Background = System.Windows.Media.Brushes.Transparent,
                 Style = (Style)FindResource("PreviewMenuItem"),
                 FontSize = 12,
-                ToolTip = toolTip,
                 Icon = FluentIcons.CreateWpfMenuIcon(iconId, 14, iconColor)
             };
             item.Resources["PreviewMenuHoverBrush"] = Theme.Brush(Theme.AccentSubtle);
