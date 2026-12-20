@@ -222,7 +222,7 @@ internal sealed class ThemedConfirmDialog : Window
     {
         var dialog = new ThemedConfirmDialog(title, message, "Yes", null, Kind.SavePrompt);
         AssignDialogOwner(dialog, owner, ownerHandle);
-        dialog.ShowDialog();
+        ModalBackdrop.ShowModal(dialog, ownerHandle);
         return dialog._saveResult;
     }
 
@@ -259,7 +259,7 @@ internal sealed class ThemedConfirmDialog : Window
             messageLinkUrl, messageLinkLabel);
         AssignDialogOwner(dialog, owner, ownerHandle);
 
-        bool result = dialog.ShowDialog() == true && dialog._confirmed;
+        bool result = ModalBackdrop.ShowModal(dialog, ownerHandle) == true && dialog._confirmed;
         // The checkbox only suppresses on a real confirmation: cancelling with it
         // checked must not silence the dialog forever.
         dontShowAgain = result && dialog._suppress;

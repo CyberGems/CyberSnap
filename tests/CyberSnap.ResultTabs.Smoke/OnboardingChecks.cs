@@ -110,6 +110,7 @@ internal static partial class Program
             CheckOnboardingReplayAndBackdrop(temp);
             CheckOnboardingWelcomeGuideSettings(temp);
             CheckOnboardingReadyAndPresetAppearance(temp, renderDirectory);
+            CheckModalBackdrops(temp);
             CheckOnboardingLayoutThemesAndLanguages(temp, renderDirectory);
         }
         finally
