@@ -317,9 +317,11 @@ public partial class CaptureWidgetWindow : Window
         var accent = Theme.Accent;
         var text = Theme.TextPrimary;
         var textMuted = Theme.TextSecondary;
-        var border = Theme.IsGray ? System.Windows.Media.Color.FromArgb(32, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(32, 0, 255, 255) : System.Windows.Media.Color.FromArgb(22, 0, 0, 0);
-        var borderActive = Theme.IsGray ? System.Windows.Media.Color.FromArgb(128, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(128, 0, 255, 255) : System.Windows.Media.Color.FromArgb(80, 13, 107, 123);
-        var peekGripBg = Theme.IsGray ? System.Windows.Media.Color.FromArgb(38, 184, 190, 198) : Theme.IsDark ? System.Windows.Media.Color.FromArgb(38, 0, 255, 255) : System.Windows.Media.Color.FromArgb(38, 13, 107, 123);
+        // The widget sits on the desktop, so its edges follow the active tint like the
+        // tray menu's hairline: neutral on the gray face, and neutral when idle on light.
+        var border = Theme.IsDark ? Theme.AccentEdgeAt(32) : System.Windows.Media.Color.FromArgb(22, 0, 0, 0);
+        var borderActive = Theme.AccentEdgeAt(Theme.IsDark ? (byte)128 : (byte)80);
+        var peekGripBg = Theme.AccentEdgeAt(38);
 
         Resources["WidgetBg"] = new SolidColorBrush(bg);
         Resources["WidgetAccent"] = new SolidColorBrush(accent);
