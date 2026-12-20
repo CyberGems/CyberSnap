@@ -62,7 +62,8 @@ public partial class HistoryWindow
             vm.ThumbnailSource = null;
         }
         if ((vm.ThumbnailSource is null || !vm.ThumbnailLoaded) &&
-            TryGetThumbFromCache(vm.Entry.FilePath, out var cachedThumb))
+            TryGetThumbFromCache(vm.Entry.FilePath, out var cachedThumb) &&
+            cachedThumb is not null && !IsStaleHistoryPlaceholder(cachedThumb, vm.Entry.Kind))
         {
             vm.ThumbnailSource = cachedThumb;
             vm.ThumbnailLoaded = true;
@@ -655,8 +656,9 @@ public partial class HistoryWindow
         };
         if (iconId != null)
         {
+            var dangerColor = Theme.Danger;
             var iconColor = danger
-                ? System.Drawing.Color.FromArgb(210, 239, 68, 68)
+                ? System.Drawing.Color.FromArgb(210, dangerColor.R, dangerColor.G, dangerColor.B)
                 : System.Drawing.Color.FromArgb(210, Theme.TextSecondary.R, Theme.TextSecondary.G, Theme.TextSecondary.B);
             item.Icon = new System.Windows.Controls.Image
             {
@@ -667,7 +669,7 @@ public partial class HistoryWindow
         }
         if (danger)
         {
-            item.Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(239, 68, 68));
+            item.Foreground = new SolidColorBrush(Theme.Danger);
         }
         item.SetResourceReference(MenuItem.StyleProperty, "HistoryActionsMenuItem");
         AutomationProperties.SetName(item, translatedLabel);

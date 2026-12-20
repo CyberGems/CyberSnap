@@ -35,6 +35,7 @@ public partial class CaptureWidgetWindow : Window
     private System.Windows.Point _dragStartPoint;
     private double _dragStartOffset;
     private bool _mouseInWindow;
+    private bool _closed;
 
     // Hide → launch → re-show lifecycle (capture overlay or standalone tool)
     private DispatcherTimer? _hideLaunchTimer;
@@ -155,10 +156,33 @@ public partial class CaptureWidgetWindow : Window
         LocalizationService.ApplyTo(this, _settings.InterfaceLanguage);
         RefreshToolTips();
         RefreshUpdateBadge();
+        Theme.ModeChanged += OnThemeModeChanged;
+    }
+
+    private void OnThemeModeChanged()
+    {
+        if (_closed)
+            return;
+        if (!Dispatcher.CheckAccess())
+        {
+            _ = Dispatcher.BeginInvoke(RefreshThemeChrome);
+            return;
+        }
+        RefreshThemeChrome();
+    }
+
+    private void RefreshThemeChrome()
+    {
+        if (_closed)
+            return;
+        ApplyTheme();
+        LoadIcons();
     }
 
     private void OnClosed(object? sender, EventArgs e)
     {
+        _closed = true;
+        Theme.ModeChanged -= OnThemeModeChanged;
         DismissWidgetToolTip();
         SettingsService.AutoCopyPreferencesChanged -= OnDeliveryPreferencesChanged;
         _settingsService.Changed -= OnDeliveryPreferencesChanged;

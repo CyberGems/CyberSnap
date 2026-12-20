@@ -197,7 +197,8 @@ public partial class HistoryWindow
             vm.ThumbnailSource = null;
         }
         if ((vm.ThumbnailSource is null || !vm.ThumbnailLoaded) &&
-            TryGetThumbFromCache(entry.FilePath, out var cachedThumb))
+            TryGetThumbFromCache(entry.FilePath, out var cachedThumb) &&
+            cachedThumb is not null && !IsStaleHistoryPlaceholder(cachedThumb, entry.Kind))
         {
             vm.ThumbnailSource = cachedThumb;
             vm.ThumbnailLoaded = true;
@@ -750,7 +751,8 @@ public partial class HistoryWindow
         }
 
         if ((vm.ThumbnailSource is null || !vm.ThumbnailLoaded) &&
-            TryGetThumbFromCache(vm.Entry.FilePath, out var cachedThumb))
+            TryGetThumbFromCache(vm.Entry.FilePath, out var cachedThumb) &&
+            cachedThumb is not null && !IsStaleHistoryPlaceholder(cachedThumb, vm.Entry.Kind))
         {
             vm.ThumbnailSource = cachedThumb;
             vm.ThumbnailLoaded = true;
