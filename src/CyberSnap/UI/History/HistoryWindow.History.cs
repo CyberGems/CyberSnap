@@ -1176,7 +1176,7 @@ public partial class HistoryWindow
             {
                 // "All" tab: clear everything across all categories
                 _historyService.ClearImages();
-                _historyService.ClearGifs();
+                _historyService.ClearMedia();
                 _historyService.ClearOcr();
                 _historyService.ClearColors();
                 _historyService.ClearCodes();
@@ -1185,7 +1185,7 @@ public partial class HistoryWindow
             else if (HistoryCategoryCombo.SelectedIndex == 1) _historyService.ClearImages();
             else if (HistoryCategoryCombo.SelectedIndex == 2)
             {
-                _historyService.ClearGifs();
+                _historyService.ClearMedia();
                 _allGifItems.Clear();
             }
             else if (HistoryCategoryCombo.SelectedIndex == 3) _historyService.ClearOcr();

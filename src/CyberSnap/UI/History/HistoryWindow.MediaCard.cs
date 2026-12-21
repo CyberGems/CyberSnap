@@ -368,7 +368,7 @@ public partial class HistoryWindow
         var delGalleryItem = CreateCardActionMenuItem("Delete from Gallery", () =>
         {
             suppressOpenAction = true;
-            _historyService.DeleteEntry(vm.Entry);
+            _historyService.RemoveEntry(vm.Entry);
             LoadCurrentHistoryTab();
         }, "Remove this item from the gallery, but keep the file on disk.", "trash");
 

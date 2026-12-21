@@ -454,6 +454,16 @@ public sealed partial class HistoryService : IDisposable
         NotifyChanged();
     }
 
+    /// <summary>Remove one entry from the Gallery metadata, keeping its file on disk.</summary>
+    public void RemoveEntry(HistoryEntry entry)
+    {
+        if (entry is null)
+            return;
+
+        RemoveEntries(new[] { entry });
+    }
+
+    /// <summary>Remove entries from the Gallery metadata, keeping their files on disk.</summary>
     public void RemoveEntries(IEnumerable<HistoryEntry> entries)
     {
         var list = entries.Distinct().ToList();
@@ -473,6 +483,10 @@ public sealed partial class HistoryService : IDisposable
             ScheduleFlush_NoLock();
         }
         NotifyChanged();
+
+        // The files stay on disk, but their search records must not outlive the Gallery items.
+        foreach (var entry in list)
+            ImageSearchIndexService.PrimaryInstance?.RemoveFile(entry.FilePath);
     }
 
     public void DeleteEntry(HistoryEntry entry)
@@ -686,10 +700,14 @@ public sealed partial class HistoryService : IDisposable
         NotifyChanged();
     }
 
-    public void ClearGifs()
+    /// <summary>Clear every video and GIF from the Gallery, deleting their source files.</summary>
+    public void ClearMedia()
     {
         lock (_gate)
+        {
             ClearEntriesByKind_NoLock(HistoryKind.Gif);
+            ClearEntriesByKind_NoLock(HistoryKind.Video);
+        }
         NotifyChanged();
     }
 
