@@ -1149,22 +1149,14 @@ public partial class HistoryWindow
                 return;
             }
 
-            // Single confirmation (was 2-step). Filtered delete is explicit in the title.
+            // Single confirmation (was 2-step). Name the category being cleared
+            // (and the filter when one is active) so the dialog says what goes away.
+            var categoryName = GetCurrentGalleryCategoryName();
             var scope = searchActive
-                ? LocalizationService.Translate("matching the current filter")
-                : LocalizationService.Translate("in the current category");
+                ? string.Format(LocalizationService.Translate("matching the current filter in the {0} category"), categoryName)
+                : string.Format(LocalizationService.Translate("in the {0} category"), categoryName);
             var title = string.Format(LocalizationService.Translate("Delete {0} {1} {2}?"), deletableCount, tab, scope);
             var body = LocalizationService.Translate("This action CANNOT be undone. Source files on disk will also be deleted.");
-            // Name what goes away, not just how many: a short preview keeps the
-            // confirmation concrete without listing hundreds of entries.
-            var targets = DescribeDeleteAllTargets(cat, searchActive);
-            if (targets.Count > 0)
-            {
-                var preview = string.Join(", ", targets.Take(3));
-                if (targets.Count > 3)
-                    preview += "…";
-                body += $"\n\n{preview}";
-            }
             if (!ThemedConfirmDialog.Confirm(this, title, body,
                     LocalizationService.Translate("Delete"), LocalizationService.Translate("Cancel")))
             {
@@ -1226,71 +1218,13 @@ public partial class HistoryWindow
     }
 
     /// <summary>
-    /// Short names of what a bulk delete will remove, so the confirmation names
-    /// the captures instead of only counting them.
+    /// Localized name of the Gallery category currently on screen, matching the
+    /// label shown on its tab.
     /// </summary>
-    private List<string> DescribeDeleteAllTargets(GalleryCategory cat, bool searchActive)
+    private string GetCurrentGalleryCategoryName()
     {
-        var names = new List<string>();
-
-        void Add(object? raw)
-        {
-            var name = DescribeHistoryEntry(raw);
-            if (!string.IsNullOrWhiteSpace(name))
-                names.Add(name);
-        }
-
-        void AddRange<T>(IEnumerable<T> entries)
-        {
-            foreach (var entry in entries)
-                Add(entry);
-        }
-
-        switch (cat)
-        {
-            case GalleryCategory.All when searchActive:
-                AddRange(_filteredUnifiedEntries.Select(item => item.RawEntry));
-                break;
-            case GalleryCategory.All:
-                AddRange(_historyService.ImageEntries);
-                AddRange(_historyService.MediaEntries);
-                AddRange(_historyService.OcrEntries);
-                AddRange(_historyService.ColorEntries);
-                AddRange(_historyService.CodeEntries);
-                break;
-            case GalleryCategory.Images:
-                AddRange(searchActive ? _filteredHistoryItems.Select(vm => vm.Entry) : _historyService.ImageEntries);
-                break;
-            case GalleryCategory.Media:
-                AddRange(searchActive ? _filteredGifItems.Select(vm => vm.Entry) : _historyService.MediaEntries);
-                break;
-            case GalleryCategory.Text:
-                AddRange(searchActive ? _filteredOcrEntries : _historyService.OcrEntries);
-                break;
-            case GalleryCategory.Colors:
-                AddRange(searchActive ? _filteredColorEntries : _historyService.ColorEntries);
-                break;
-            case GalleryCategory.Codes:
-                AddRange(searchActive ? _filteredCodeEntries : _historyService.CodeEntries);
-                break;
-        }
-
-        return names;
-    }
-
-    private static string DescribeHistoryEntry(object? raw)
-    {
-        var text = raw switch
-        {
-            HistoryEntry file => file.FileName,
-            OcrHistoryEntry ocr => ocr.Text,
-            ColorHistoryEntry color => color.Hex,
-            CodeHistoryEntry code => code.Text,
-            _ => ""
-        };
-
-        text = (text ?? "").ReplaceLineEndings(" ").Trim();
-        return text.Length <= 40 ? text : text[..40] + "…";
+        var index = Math.Clamp(_galleryCategoryIndex, 0, GalleryTabs.Length - 1);
+        return LocalizationService.Translate(GalleryTabs[index].LabelKey);
     }
 
     private void DeleteSelectedClick(object sender, RoutedEventArgs e)

@@ -1848,6 +1848,8 @@
   "Require exact phrase/token matches": "Require exact phrase/token matches",
   "matching the current filter": "matching the current filter",
   "in the current category": "in the current category",
+  "in the {0} category": "in the {0} category",
+  "matching the current filter in the {0} category": "matching the current filter in the {0} category",
   "Delete {0} {1} {2}?": "Delete {0} {1} {2}?",
   "This action CANNOT be undone. Source files on disk will also be deleted.": "This action CANNOT be undone. Source files on disk will also be deleted.",
   "Gallery settings": "Gallery settings",

@@ -2141,6 +2141,8 @@
   "{0} selected": "{0} seleccionados",
   "matching the current filter": "que coinciden con el filtro actual",
   "in the current category": "de la categoría actual",
+  "in the {0} category": "en la categoría {0}",
+  "matching the current filter in the {0} category": "que coinciden con el filtro actual en la categoría {0}",
   "Delete {0} {1} {2}?": "¿Eliminar {0} {1} {2}?",
   "This action CANNOT be undone. Source files on disk will also be deleted.": "Esta acción NO se puede deshacer. Los archivos fuente en el disco también se eliminarán.",
   "Gallery settings": "Configuración de Galería",

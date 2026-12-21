@@ -1848,6 +1848,8 @@
   "Require exact phrase/token matches": "Richiedi corrispondenze esatte di frasi e token",
   "matching the current filter": "che corrispondono al filtro attuale",
   "in the current category": "nella categoria attuale",
+  "in the {0} category": "nella categoria {0}",
+  "matching the current filter in the {0} category": "che corrispondono al filtro attuale nella categoria {0}",
   "Delete {0} {1} {2}?": "Eliminare {0} {1} {2}?",
   "This action CANNOT be undone. Source files on disk will also be deleted.": "Questa azione NON può essere annullata. Anche i file di origine su disco saranno eliminati.",
   "Gallery settings": "Impostazioni della Galleria",
