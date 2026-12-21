@@ -31,10 +31,6 @@ public sealed partial class RecordingControlBarWindow : Window
     public event Action<int>? FpsChanged;
     public event Action<bool>? SendToTrimmerChanged;
 
-    // ── Accent colors ──
-    private static readonly Color CancelHoverColor = Color.FromArgb(255, 255, 80, 80);
-    private static readonly Color StopRed = Color.FromArgb(255, 239, 68, 68);
-    private static readonly Color StopRedHot = Color.FromArgb(255, 255, 96, 100);
     private const long LowDiskWarnBytes = 200L * 1024 * 1024;
 
     // ── Bar dimensions (100% DPI baseline, scaled via UiScale.LayoutTransform) ──
@@ -784,8 +780,7 @@ public sealed partial class RecordingControlBarWindow : Window
         _accent = _format == Models.RecordingFormat.GIF
             ? ToMediaColor(UiChrome.GifAccentColor)
             : ToMediaColor(UiChrome.AccentColor);
-        _accentHover = Color.FromArgb(
-            255,
+        _accentHover = Color.FromRgb(
             (byte)Math.Min(255, _accent.R + 28),
             (byte)Math.Min(255, _accent.G + 28),
             (byte)Math.Min(255, _accent.B + 28));
@@ -845,8 +840,7 @@ public sealed partial class RecordingControlBarWindow : Window
         };
 
         // A restrained accent halo mirrors the capture dock's edge treatment.
-        OuterShell.Background = Theme.Brush(ToMediaColor(
-            System.Drawing.Color.FromArgb(Theme.IsDark ? 18 : 12, _accent.R, _accent.G, _accent.B)));
+        OuterShell.Background = Theme.Brush(Theme.WithAlpha(_accent, Theme.IsDark ? (byte)18 : (byte)12));
 
         UpdateFormatBadge();
         UpdateDividers();
@@ -863,10 +857,10 @@ public sealed partial class RecordingControlBarWindow : Window
             StartPoint = new Point(0.5, 0),
             EndPoint = new Point(0.5, 1)
         };
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 0));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(mid, c.R, c.G, c.B), 0.22));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(mid, c.R, c.G, c.B), 0.78));
-        brush.GradientStops.Add(new GradientStop(Color.FromArgb(0, c.R, c.G, c.B), 1));
+        brush.GradientStops.Add(new GradientStop(Theme.WithAlpha(c, 0), 0));
+        brush.GradientStops.Add(new GradientStop(Theme.WithAlpha(c, mid), 0.22));
+        brush.GradientStops.Add(new GradientStop(Theme.WithAlpha(c, mid), 0.78));
+        brush.GradientStops.Add(new GradientStop(Theme.WithAlpha(c, 0), 1));
         brush.Freeze();
         StorageDivider.Background = brush;
         FpsDivider.Background = brush;
@@ -887,17 +881,17 @@ public sealed partial class RecordingControlBarWindow : Window
     }
 
     private static System.Drawing.Color IconNormal =>
-        System.Drawing.Color.FromArgb(200, Theme.TextPrimary.R, Theme.TextPrimary.G, Theme.TextPrimary.B);
+        ToDrawingColor(Theme.WithAlpha(Theme.TextPrimary, 200));
 
     private void UpdateTrimmerButtonIcon()
     {
         var active = _sendToTrimmer;
         var c = active ? _accent : Theme.TextPrimary;
-        var iconColor = System.Drawing.Color.FromArgb(active ? 255 : 200, c.R, c.G, c.B);
+        var iconColor = ToDrawingColor(Theme.WithAlpha(c, active ? (byte)255 : (byte)200));
         TrimmerIcon.Source = FluentIcons.RenderWpf("scissors", iconColor, 44, active);
         // Active ring + accent wash so the ON state is unmistakable.
         TrimmerBtn.Background = active
-            ? Theme.Brush(Color.FromArgb(38, _accent.R, _accent.G, _accent.B))
+            ? Theme.Brush(Theme.WithAlpha(_accent, 38))
             : System.Windows.Media.Brushes.Transparent;
         TrimmerBtn.BorderBrush = active ? Theme.Brush(_accent) : System.Windows.Media.Brushes.Transparent;
         TrimmerBtn.BorderThickness = active ? new Thickness(1.5) : new Thickness(0);
@@ -934,7 +928,7 @@ public sealed partial class RecordingControlBarWindow : Window
             if (!StopBtn.IsEnabled)
                 return;
             StopBtn.Background = System.Windows.Media.Brushes.Transparent;
-            StopGlyph.Background = Theme.Brush(StopRedHot);
+            StopGlyph.Background = Theme.Brush(Theme.RecordingStopHover);
         };
         StopBtn.MouseLeave += (_, _) =>
         {
@@ -948,10 +942,10 @@ public sealed partial class RecordingControlBarWindow : Window
             // Idle hover follows the chrome ink; the active trimmer state keeps
             // its accent family (see Theme.ChromeHoverInk).
             var c = _sendToTrimmer ? _accentHover : Theme.ChromeHoverInk;
-            var iconColor = System.Drawing.Color.FromArgb(240, c.R, c.G, c.B);
+            var iconColor = ToDrawingColor(Theme.WithAlpha(c, 240));
             TrimmerIcon.Source = FluentIcons.RenderWpf("scissors", iconColor, 44, _sendToTrimmer);
             TrimmerBtn.Background = _sendToTrimmer
-                ? Theme.Brush(Color.FromArgb(50, _accent.R, _accent.G, _accent.B))
+                ? Theme.Brush(Theme.WithAlpha(_accent, 50))
                 : Theme.Brush(Theme.ChromeHoverTile);
         };
         TrimmerBtn.MouseLeave += (_, _) =>
@@ -962,9 +956,9 @@ public sealed partial class RecordingControlBarWindow : Window
         // ── Cancel button hover ──
         CancelBtn.MouseEnter += (_, _) =>
         {
-            var iconColor = System.Drawing.Color.FromArgb(255, CancelHoverColor.R, CancelHoverColor.G, CancelHoverColor.B);
+            var iconColor = ToDrawingColor(Theme.RecordingCancelHover);
             CancelIcon.Source = FluentIcons.RenderWpf("close", iconColor, 32);
-            CancelBtn.Background = Theme.Brush(Color.FromArgb(40, 255, 80, 80));
+            CancelBtn.Background = Theme.Brush(Theme.RecordingCancelHoverWash);
         };
         CancelBtn.MouseLeave += (_, _) =>
         {
@@ -1096,7 +1090,7 @@ public sealed partial class RecordingControlBarWindow : Window
         PrimaryBtn.Cursor = _isEncoding ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
 
         var neutral = Theme.TextPrimary;
-        RecordGlyph.Fill = Theme.Brush(StopRed);
+        RecordGlyph.Fill = Theme.Brush(Theme.RecordingStop);
         RecordGlyph.Visibility = ready ? Visibility.Visible : Visibility.Collapsed;
         PrimaryIcon.Visibility = ready ? Visibility.Collapsed : Visibility.Visible;
         if (!ready)
@@ -1130,7 +1124,7 @@ public sealed partial class RecordingControlBarWindow : Window
         StopBtn.Opacity = enabled ? 1.0 : 0.62;
         StopBtn.Background = System.Windows.Media.Brushes.Transparent;
         StopGlyph.Background = enabled
-            ? Theme.Brush(StopRed)
+            ? Theme.Brush(Theme.RecordingStop)
             : Theme.Brush(Theme.TextMuted);
     }
 
@@ -1165,29 +1159,29 @@ public sealed partial class RecordingControlBarWindow : Window
         if (_isEncoding)
         {
             text = _accent;
-            fill = Color.FromArgb(70, _accent.R, _accent.G, _accent.B);
-            border = Color.FromArgb(150, _accent.R, _accent.G, _accent.B);
+            fill = Theme.WithAlpha(_accent, 70);
+            border = Theme.WithAlpha(_accent, 150);
         }
         else if (!_isRecording)
         {
             text = _accent;
-            fill = Color.FromArgb(40, _accent.R, _accent.G, _accent.B);
-            border = Color.FromArgb(90, _accent.R, _accent.G, _accent.B);
+            fill = Theme.WithAlpha(_accent, 40);
+            border = Theme.WithAlpha(_accent, 90);
         }
         else if (_isPaused)
         {
             var muted = Theme.TextMuted;
             text = muted;
-            fill = Color.FromArgb(36, muted.R, muted.G, muted.B);
-            border = Color.FromArgb(80, muted.R, muted.G, muted.B);
+            fill = Theme.WithAlpha(muted, 36);
+            border = Theme.WithAlpha(muted, 80);
         }
         else
         {
             double pulse = UI.Motion.Disabled ? 1 : Math.Sin(Environment.TickCount / 250.0);
             float pa = (float)((pulse + 1.0) / 2.0);
             text = _accent;
-            fill = Color.FromArgb((byte)(70 + 55 * pa), _accent.R, _accent.G, _accent.B);
-            border = Color.FromArgb((byte)(120 + 80 * pa), _accent.R, _accent.G, _accent.B);
+            fill = Theme.WithAlpha(_accent, (byte)(70 + 55 * pa));
+            border = Theme.WithAlpha(_accent, (byte)(120 + 80 * pa));
         }
 
         FormatBadgeText.Foreground = Theme.Brush(text);
@@ -1283,7 +1277,7 @@ public sealed partial class RecordingControlBarWindow : Window
             : FormatBytes(usedDisplay);
 
         bool lowDisk = freeDisplay >= 0 && freeDisplay < LowDiskWarnBytes;
-        StorageText.Foreground = Theme.Brush(lowDisk ? StopRed : Theme.TextMuted);
+        StorageText.Foreground = Theme.Brush(lowDisk ? Theme.RecordingStop : Theme.TextMuted);
         StorageText.Opacity = 1.0;
     }
 

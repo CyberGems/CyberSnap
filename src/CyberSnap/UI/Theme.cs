@@ -223,6 +223,15 @@ public static class Theme
     public static Color KeycapBackground => IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16);
     public static Color KeycapBorder => IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32);
 
+    // Recording control bar. The stop/cancel reds stay fixed on every theme so the
+    // destructive transport controls keep their meaning over any desktop; the paused
+    // shine is the muted slate ring on the mini bar.
+    public static Color RecordingStop => C(239, 68, 68);
+    public static Color RecordingStopHover => C(255, 96, 100);
+    public static Color RecordingCancelHover => C(255, 80, 80);
+    public static Color RecordingCancelHoverWash => CA(255, 80, 80, 40);
+    public static Color RecordingPausedShine => IsDark ? CA(210, 215, 222, 170) : CA(110, 120, 132, 170);
+
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     public static void ApplyTo(System.Windows.ResourceDictionary resources)
