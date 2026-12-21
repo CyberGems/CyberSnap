@@ -134,6 +134,11 @@ public partial class HistoryWindow
     {
         HistoryStack.Children.Clear();
         _unifiedCardEntries.Clear();
+        // Every render appends image VMs while building cards, and the Images tab
+        // reuses this list as its materialized prefix: clear it or repeated searches
+        // keep every previous page's VMs alive.
+        _allHistoryItems.Clear();
+        _allHistoryItemsByPath.Clear();
 
         long visibleBytes = 0;
         foreach (var item in _filteredUnifiedEntries)

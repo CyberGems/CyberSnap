@@ -287,9 +287,17 @@ public partial class HistoryWindow
         if (_allImageHistoryEntries.Count == 0)
             return;
 
+        var targetCount = Math.Clamp(count, 0, _allImageHistoryEntries.Count);
+        // The list must mirror the first N entries in order. A previous filtered
+        // render (All-tab search) can leave a non-prefix subset behind, and appending
+        // from Count onwards would then duplicate and misorder entries.
+        if (!IsMaterializedImageHistoryPrefix(targetCount))
+        {
+            ResetMaterializedImageHistory();
+        }
+
         var sw = System.Diagnostics.Stopwatch.StartNew();
         var startingCount = _allHistoryItems.Count;
-        var targetCount = Math.Clamp(count, 0, _allImageHistoryEntries.Count);
         for (var i = _allHistoryItems.Count; i < targetCount; i++)
         {
             var entry = _allImageHistoryEntries[i];
@@ -311,6 +319,23 @@ public partial class HistoryWindow
                 "history.materialize-images",
                 $"added={_allHistoryItems.Count - startingCount} loaded={_allHistoryItems.Count}/{_allImageHistoryEntries.Count} elapsedMs={sw.ElapsedMilliseconds}");
         }
+    }
+
+    private bool IsMaterializedImageHistoryPrefix(int targetCount)
+    {
+        if (_allHistoryItems.Count > targetCount)
+            return false;
+
+        for (var i = 0; i < _allHistoryItems.Count; i++)
+        {
+            if (!string.Equals(
+                    _allHistoryItems[i].Entry.FilePath,
+                    _allImageHistoryEntries[i].FilePath,
+                    StringComparison.OrdinalIgnoreCase))
+                return false;
+        }
+
+        return true;
     }
 
     private void EnsureAllImageHistoryItemsMaterialized()
