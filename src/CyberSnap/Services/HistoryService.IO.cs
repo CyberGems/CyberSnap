@@ -145,44 +145,57 @@ public sealed partial class HistoryService
     /// </summary>
     public void RecoverFromDirectories(params string[] dirs)
     {
-        bool changed = false;
+        // Scan the disk outside the lock: walking a large save folder can take
+        // seconds, and the UI thread reads the same gate for its fingerprint.
+        var discovered = new List<HistoryEntry>();
+        foreach (var dir in dirs)
+        {
+            if (!Directory.Exists(dir)) continue;
+            foreach (var file in Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories))
+            {
+                if (file.StartsWith(ThumbnailDir, StringComparison.OrdinalIgnoreCase))
+                    continue;
+                if (!HistoryEntryUtilities.IsSupportedHistoryFile(file)) continue;
+
+                try
+                {
+                    var fi = new FileInfo(file);
+                    discovered.Add(new HistoryEntry
+                    {
+                        FileName = fi.Name,
+                        FilePath = file,
+                        CapturedAt = fi.CreationTime,
+                        Width = 0,
+                        Height = 0,
+                        FileSizeBytes = fi.Length,
+                        Kind = HistoryEntryUtilities.GetKindForPath(file)
+                    });
+                }
+                catch { }
+            }
+        }
+
+        List<HistoryEntry> snapshot;
+        lock (_gate)
+            snapshot = _entries.ToList();
+        var missing = snapshot
+            .Where(e => !File.Exists(e.FilePath))
+            .Select(e => e.FilePath)
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        var changed = false;
         lock (_gate)
         {
-            var removed = _entries.RemoveAll(e => !File.Exists(e.FilePath));
-            if (removed > 0)
+            if (missing.Count > 0 && _entries.RemoveAll(e => missing.Contains(e.FilePath)) > 0)
                 changed = true;
 
             var tracked = new HashSet<string>(_entries.Select(e => e.FilePath), StringComparer.OrdinalIgnoreCase);
 
-            foreach (var dir in dirs)
+            foreach (var entry in discovered)
             {
-                if (!Directory.Exists(dir)) continue;
-                foreach (var file in Directory.EnumerateFiles(dir, "*.*", SearchOption.AllDirectories))
-                {
-                    if (file.StartsWith(ThumbnailDir, StringComparison.OrdinalIgnoreCase))
-                        continue;
-                    if (!HistoryEntryUtilities.IsSupportedHistoryFile(file)) continue;
-                    if (tracked.Contains(file)) continue;
-
-                    try
-                    {
-                        var fi = new FileInfo(file);
-                        var kind = HistoryEntryUtilities.GetKindForPath(file);
-                        _entries.Add(new HistoryEntry
-                        {
-                            FileName = fi.Name,
-                            FilePath = file,
-                            CapturedAt = fi.CreationTime,
-                            Width = 0,
-                            Height = 0,
-                            FileSizeBytes = fi.Length,
-                            Kind = kind
-                        });
-                        tracked.Add(file);
-                        changed = true;
-                    }
-                    catch { }
-                }
+                if (!tracked.Add(entry.FilePath)) continue;
+                _entries.Add(entry);
+                changed = true;
             }
 
             if (changed)
@@ -240,6 +253,7 @@ public sealed partial class HistoryService
 
     public void PruneByRetention(HistoryRetentionPeriod retention)
     {
+        var changed = false;
         lock (_gate)
         {
             RetentionPeriod = retention;
@@ -254,7 +268,7 @@ public sealed partial class HistoryService
 
             if (retention == HistoryRetentionPeriod.Never) return;
 
-            _entries.RemoveAll(e =>
+            var removedEntries = _entries.RemoveAll(e =>
             {
                 if (e.CapturedAt >= cutoff)
                     return false;
@@ -264,17 +278,28 @@ public sealed partial class HistoryService
                 TryDeleteManagedThumbnail_NoLock(e.FilePath);
                 return true;
             });
-            InvalidateFilteredCache();
-            _ocrEntries.RemoveAll(e => e.CapturedAt < cutoff);
-            _colorEntries.RemoveAll(e => e.CapturedAt < cutoff);
-            _codeEntries.RemoveAll(e => e.CapturedAt < cutoff);
-            MarkEntriesRewrite_NoLock();
-            _ocrDirty = true;
-            _colorDirty = true;
-            _codeDirty = true;
+            var removedOcr = _ocrEntries.RemoveAll(e => e.CapturedAt < cutoff);
+            var removedColor = _colorEntries.RemoveAll(e => e.CapturedAt < cutoff);
+            var removedCode = _codeEntries.RemoveAll(e => e.CapturedAt < cutoff);
+
+            // A pass with nothing to prune must not rewrite the database or wake
+            // the Gallery: the monitor runs this on every disk change.
+            changed = removedEntries + removedOcr + removedColor + removedCode > 0;
+            if (!changed)
+                return;
+
+            if (removedEntries > 0)
+            {
+                InvalidateFilteredCache();
+                MarkEntriesRewrite_NoLock();
+            }
+            if (removedOcr > 0) _ocrDirty = true;
+            if (removedColor > 0) _colorDirty = true;
+            if (removedCode > 0) _codeDirty = true;
             ScheduleFlush_NoLock();
         }
-        NotifyChanged();
+        if (changed)
+            NotifyChanged();
     }
 
     public void PruneByCount(int maxCount, bool deleteOriginalFiles)
@@ -282,18 +307,21 @@ public sealed partial class HistoryService
         if (maxCount <= 0)
             return;
 
+        var changed = false;
         lock (_gate)
         {
-            PruneByCount_NoLock(maxCount, deleteOriginalFiles);
+            changed = PruneByCount_NoLock(maxCount, deleteOriginalFiles);
         }
-        NotifyChanged();
+        if (changed)
+            NotifyChanged();
     }
 
-    private void PruneByCount_NoLock(int maxCount, bool deleteOriginalFiles)
+    private bool PruneByCount_NoLock(int maxCount, bool deleteOriginalFiles)
     {
         if (maxCount <= 0)
-            return;
+            return false;
 
+        var changed = false;
         // Prune image entries by count (newest first)
         if (_entries.Count > maxCount)
         {
@@ -306,7 +334,10 @@ public sealed partial class HistoryService
                     TryDeleteHistoryFile_NoLock(entry.FilePath, "count prune");
             }
             _entries.RemoveRange(maxCount, _entries.Count - maxCount);
+            InvalidateFilteredCache();
             QueueEntryDeletes_NoLock(entriesToRemove.Select(e => e.FilePath));
+            ScheduleFlush_NoLock();
+            changed = true;
         }
 
         // Also prune OCR, color, and code entries by same count limit (newest first)
@@ -317,13 +348,14 @@ public sealed partial class HistoryService
 
         if (prunedOther)
         {
-            InvalidateFilteredCache();
-            MarkEntriesRewrite_NoLock();
             _ocrDirty = true;
             _colorDirty = true;
             _codeDirty = true;
             ScheduleFlush_NoLock();
+            changed = true;
         }
+
+        return changed;
     }
 
     public void SaveIndex()

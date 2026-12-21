@@ -146,7 +146,10 @@ public partial class HistoryWindow : Window
 
         Activated += (_, _) =>
         {
-            ApplyThemeColors();
+            // Theme changes arrive through Theme.ModeChanged. Plain re-activation
+            // only needs the per-monitor scale and the icon inks: rebuilding the
+            // whole tab here ran on every focus change.
+            UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: true);
             LoadStaticFluentIcons();
         };
 
