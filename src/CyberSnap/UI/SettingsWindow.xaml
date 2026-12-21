@@ -3948,59 +3948,76 @@
                                          BorderBrush="{DynamicResource ThemeInputBorderBrush}"
                                          BorderThickness="1" Padding="5,4" VerticalAlignment="Center"
                                          Services:LocalizationService.SourceToolTip="Choose where screenshot previews appear.">
-                                     <Border.Resources>
-                                         <Style x:Key="PositionBlockStyle" TargetType="Border">
-                                             <Setter Property="Background" Value="Transparent"/>
-                                             <Setter Property="BorderBrush" Value="Transparent"/>
-                                             <Setter Property="BorderThickness" Value="1.5"/>
-                                             <Setter Property="CornerRadius" Value="4"/>
-                                             <Style.Triggers>
-                                                 <Trigger Property="IsMouseOver" Value="True">
-                                                     <Setter Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
-                                                 </Trigger>
-                                             </Style.Triggers>
-                                         </Style>
-                                     </Border.Resources>
-                                     <Grid>
-                                         <Grid.RowDefinitions>
-                                             <RowDefinition Height="*"/>
-                                             <RowDefinition Height="*"/>
-                                             <RowDefinition Height="*"/>
-                                         </Grid.RowDefinitions>
-                                         <Grid.ColumnDefinitions>
-                                             <ColumnDefinition Width="*"/>
-                                             <ColumnDefinition Width="*"/>
-                                             <ColumnDefinition Width="*"/>
-                                         </Grid.ColumnDefinitions>
+                                    <Border.Resources>
+                                        <Style x:Key="PositionBlockStyle" TargetType="RadioButton">
+                                            <Setter Property="Background" Value="Transparent"/>
+                                            <Setter Property="BorderBrush" Value="Transparent"/>
+                                            <Setter Property="BorderThickness" Value="1.5"/>
+                                            <Setter Property="Cursor" Value="Hand"/>
+                                            <Setter Property="FocusVisualStyle" Value="{DynamicResource CyberSnapFocusVisual}"/>
+                                            <Setter Property="Template">
+                                                <Setter.Value>
+                                                    <ControlTemplate TargetType="RadioButton">
+                                                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                                                BorderBrush="{TemplateBinding BorderBrush}"
+                                                                BorderThickness="{TemplateBinding BorderThickness}"
+                                                                CornerRadius="4">
+                                                            <ContentPresenter HorizontalAlignment="Stretch" VerticalAlignment="Stretch"/>
+                                                        </Border>
+                                                        <ControlTemplate.Triggers>
+                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
+                                                            </Trigger>
+                                                            <Trigger Property="IsChecked" Value="True">
+                                                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentSubtleBrush}"/>
+                                                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                                            </Trigger>
+                                                        </ControlTemplate.Triggers>
+                                                    </ControlTemplate>
+                                                </Setter.Value>
+                                            </Setter>
+                                        </Style>
+                                    </Border.Resources>
+                                    <Grid>
+                                        <Grid.RowDefinitions>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                            <RowDefinition Height="*"/>
+                                        </Grid.RowDefinitions>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="*"/>
+                                        </Grid.ColumnDefinitions>
 
-                                         <Border x:Name="PosBlock_TopLeft" Grid.Row="0" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Left" Tag="TopLeft">
-                                             <Border x:Name="PosDot_TopLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_TopCenter" Grid.Row="0" Grid.Column="1" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Center" Tag="TopCenter">
-                                             <Border x:Name="PosDot_TopCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_TopRight" Grid.Row="0" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Top Right" Tag="TopRight">
-                                             <Border x:Name="PosDot_TopRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_Left" Grid.Row="1" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Center Left" Tag="Left">
-                                             <Border x:Name="PosDot_Left" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3"/>
-                                         </Border>
-                                         <Border Grid.Row="1" Grid.Column="1" Margin="2" IsHitTestVisible="False" Opacity="0.14">
-                                             <Border Width="7" Height="7" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Center"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_Right" Grid.Row="1" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Center Right" Tag="Right">
-                                             <Border x:Name="PosDot_Right" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_BottomLeft" Grid.Row="2" Grid.Column="0" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Left" Tag="BottomLeft">
-                                             <Border x:Name="PosDot_BottomLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_BottomCenter" Grid.Row="2" Grid.Column="1" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Center" Tag="BottomCenter">
-                                             <Border x:Name="PosDot_BottomCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="3"/>
-                                         </Border>
-                                         <Border x:Name="PosBlock_BottomRight" Grid.Row="2" Grid.Column="2" Margin="2" Style="{StaticResource PositionBlockStyle}" Cursor="Hand" MouseLeftButtonDown="ToastPositionBlock_Click" Services:LocalizationService.SourceToolTip="Bottom Right" Tag="BottomRight">
-                                             <Border x:Name="PosDot_BottomRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="3"/>
-                                         </Border>
-                                     </Grid>
+                                        <RadioButton x:Name="PosBlock_TopLeft" Grid.Row="0" Grid.Column="0" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Top Left" Services:LocalizationService.SourceToolTip="Top Left" Tag="TopLeft">
+                                            <Border x:Name="PosDot_TopLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Top" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_TopCenter" Grid.Row="0" Grid.Column="1" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Top Center" Services:LocalizationService.SourceToolTip="Top Center" Tag="TopCenter">
+                                            <Border x:Name="PosDot_TopCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Top" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_TopRight" Grid.Row="0" Grid.Column="2" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Top Right" Services:LocalizationService.SourceToolTip="Top Right" Tag="TopRight">
+                                            <Border x:Name="PosDot_TopRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Top" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_Left" Grid.Row="1" Grid.Column="0" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Center Left" Services:LocalizationService.SourceToolTip="Center Left" Tag="Left">
+                                            <Border x:Name="PosDot_Left" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Center" Margin="3"/>
+                                        </RadioButton>
+                                        <Border Grid.Row="1" Grid.Column="1" Margin="2" IsHitTestVisible="False" Opacity="0.14">
+                                            <Border Width="7" Height="7" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                        </Border>
+                                        <RadioButton x:Name="PosBlock_Right" Grid.Row="1" Grid.Column="2" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Center Right" Services:LocalizationService.SourceToolTip="Center Right" Tag="Right">
+                                            <Border x:Name="PosDot_Right" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Center" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_BottomLeft" Grid.Row="2" Grid.Column="0" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Bottom Left" Services:LocalizationService.SourceToolTip="Bottom Left" Tag="BottomLeft">
+                                            <Border x:Name="PosDot_BottomLeft" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Left" VerticalAlignment="Bottom" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_BottomCenter" Grid.Row="2" Grid.Column="1" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Bottom Center" Services:LocalizationService.SourceToolTip="Bottom Center" Tag="BottomCenter">
+                                            <Border x:Name="PosDot_BottomCenter" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Center" VerticalAlignment="Bottom" Margin="3"/>
+                                        </RadioButton>
+                                        <RadioButton x:Name="PosBlock_BottomRight" Grid.Row="2" Grid.Column="2" Margin="2" GroupName="ToastPosition" Style="{StaticResource PositionBlockStyle}" Checked="ToastPositionBlock_Checked" AutomationProperties.Name="Bottom Right" Services:LocalizationService.SourceToolTip="Bottom Right" Tag="BottomRight">
+                                            <Border x:Name="PosDot_BottomRight" Width="9" Height="9" CornerRadius="2" Background="{DynamicResource ThemeMutedBrush}" Opacity="0.25" HorizontalAlignment="Right" VerticalAlignment="Bottom" Margin="3"/>
+                                        </RadioButton>
+                                    </Grid>
                                  </Border>
                             </Grid>
                             <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>

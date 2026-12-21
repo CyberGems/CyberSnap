@@ -318,8 +318,11 @@ public partial class SettingsWindow
 
 
 
-    private void ToastPositionBlock_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private bool _suppressToastPositionUi;
+
+    private void ToastPositionBlock_Checked(object sender, RoutedEventArgs e)
     {
+        if (_suppressToastPositionUi) return;
         if (!IsLoaded || _suppressToastPreferenceChange) return;
         if (sender is not FrameworkElement el || el.Tag is not string tag) return;
         if (!Enum.TryParse<ToastPosition>(tag, out var selected)) return;
@@ -374,10 +377,6 @@ public partial class SettingsWindow
     private void SelectToastPositionUi(ToastPosition position)
     {
         var accentBrush = (System.Windows.Media.Brush)Resources["ThemeAccentBrush"];
-        var defaultBorderBrush = System.Windows.Media.Brushes.Transparent;
-        var activeBg = Theme.Brush(Theme.AccentSubtle);
-        var defaultBg = System.Windows.Media.Brushes.Transparent;
-
         var dotActiveBrush = accentBrush;
         var dotInactiveBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(64, 128, 128, 128));
 
@@ -396,18 +395,20 @@ public partial class SettingsWindow
         foreach (var (block, dot, pos) in blocks)
         {
             if (block is null || dot is null) continue;
-            if (pos == position)
+            var selected = pos == position;
+            // The checked radio drives the block highlight through the template;
+            // the dot is a separate child, so it is coloured here. Guard the
+            // IsChecked write so reflecting state does not re-enter the handler.
+            _suppressToastPositionUi = true;
+            try
             {
-                block.BorderBrush = accentBrush;
-                block.Background = activeBg;
-                dot.Background = dotActiveBrush;
+                block.IsChecked = selected;
             }
-            else
+            finally
             {
-                block.BorderBrush = defaultBorderBrush;
-                block.Background = defaultBg;
-                dot.Background = dotInactiveBrush;
+                _suppressToastPositionUi = false;
             }
+            dot.Background = selected ? dotActiveBrush : dotInactiveBrush;
         }
     }
 
