@@ -134,11 +134,6 @@ public partial class HistoryWindow
     {
         HistoryStack.Children.Clear();
         _unifiedCardEntries.Clear();
-        // Every render appends image VMs while building cards, and the Images tab
-        // reuses this list as its materialized prefix: clear it or repeated searches
-        // keep every previous page's VMs alive.
-        _allHistoryItems.Clear();
-        _allHistoryItemsByPath.Clear();
 
         long visibleBytes = 0;
         foreach (var item in _filteredUnifiedEntries)
@@ -281,14 +276,15 @@ public partial class HistoryWindow
 
     private Border CreateUnifiedImageCard(HistoryEntry entry)
     {
-        var vm = new HistoryItemVM();
-        UpdateHistoryItemViewModel(vm, entry, isSelected: false, hydrateSearchMetadata: false);
-
-        // Register VM so Images view can reuse cached thumbnails; sync selection from store.
-        vm.IsSelected = IsFileSelected(entry);
-        _allHistoryItems.Add(vm);
-        if (!string.IsNullOrEmpty(entry.FilePath))
+        // One VM per path, kept only in the lookup map. Appending to _allHistoryItems
+        // here would break the ordered prefix the Images tab pages through, and
+        // recreating VMs on every render kept old pages alive.
+        if (!_allHistoryItemsByPath.TryGetValue(entry.FilePath, out var vm))
+        {
+            vm = new HistoryItemVM();
             _allHistoryItemsByPath[entry.FilePath] = vm;
+        }
+        UpdateHistoryItemViewModel(vm, entry, IsFileSelected(entry), hydrateSearchMetadata: false);
 
         var shell = BuildMediaCardShell(vm, () =>
         {

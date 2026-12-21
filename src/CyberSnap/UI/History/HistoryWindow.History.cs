@@ -394,6 +394,7 @@ public partial class HistoryWindow
             EnsureMaterializedImageHistoryItems(_historyRenderCount, selectedPaths);
             ApplyImageSearchFilter();
             _historyImageCacheReady = true;
+            QueueOrphanThumbnailCleanup();
             PrimeHistoryFingerprint();
             UpdateHistoryActionButtons();
             // Same-filter background reload rebuilt the tree: restore scroll unless this

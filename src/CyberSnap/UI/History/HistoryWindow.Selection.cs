@@ -354,7 +354,9 @@ public partial class HistoryWindow
     {
         if (_suppressSelectionRebuild)
             return 0;
-        RebuildSelectionStoreFromCards();
+
+        // The store is authoritative: every card toggle and select-all writes to it,
+        // and walking the visual tree on each button update was O(cards) per scroll.
         return CurrentGalleryCategory() switch
         {
             GalleryCategory.All => _selectedFilePaths.Count + _selectedOcr.Count + _selectedColor.Count + _selectedCode.Count,

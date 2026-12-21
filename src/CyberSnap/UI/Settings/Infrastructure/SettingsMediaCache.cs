@@ -7,7 +7,10 @@ namespace CyberSnap.UI;
 
 internal static class SettingsMediaCache
 {
-    private const int MaxThumbCacheEntries = 160;
+    // 400px-wide thumbs are roughly 350 KB each, so this cap is around 90 MB at
+    // worst. The old 160-entry cap thrashed when scrolling a large Gallery; the
+    // app's idle memory trim still reclaims the cache when it is not needed.
+    private const int MaxThumbCacheEntries = 256;
     private static readonly Dictionary<string, BitmapSource> ThumbCache = new(StringComparer.OrdinalIgnoreCase);
     private static readonly LinkedList<string> ThumbCacheOrder = new();
     private static readonly Dictionary<string, LinkedListNode<string>> ThumbCacheNodes = new(StringComparer.OrdinalIgnoreCase);
