@@ -139,10 +139,12 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 - **Búsqueda local**: búsqueda de texto completo en todo el contenido de OCR de tu historial de capturas
 
 ### 📊 Galería e historial
-- **Historial persistente**: capturas, texto de OCR, códigos y colores con retención configurable
+- **Historial persistente**: capturas, texto de OCR, códigos, videos, GIF y colores con retención configurable por antigüedad (1 día a 3 meses) y límites de número de capturas
 - **Ventana independiente**: abre la Galería sin abrir el Editor
-- **Búsqueda**: encuentra capturas pasadas por contenido, texto de OCR o metadatos
-- **Acciones al hacer clic**: abre en el editor, copia al portapapeles o abre en el visor predeterminado
+- **Pestañas de categoría**: Todo, Imágenes, Videos y GIFs, Texto, Colores y Códigos con insignias de recuento, grupos de fechas colapsables y desplazamiento infinito
+- **Búsqueda**: búsqueda de texto completo en texto OCR y nombres de archivo con filtros Nombre, OCR y Exacto, más Actualizar índice
+- **Selección y lotes**: selección múltiple con Ctrl+clic o Mayús+clic, Seleccionar todo para el filtro actual y copiar, eliminar o exportar en lote
+- **Acciones al hacer clic**: elige en Configuración → Galería qué hace un clic en una miniatura: abrir en el editor (recortador para videos y GIF), copiar al portapapeles (predeterminado) o abrir en el visor predeterminado. Con clic derecho tienes acciones contextuales como Abrir con aplicaciones de Office o el selector del sistema, Extraer texto, Compartir y Mostrar en carpeta.
 - **Indexación automática**: índice local SQLite con fuentes de búsqueda configurables
 
 ### 📤 Subida y compartición
@@ -162,6 +164,7 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 ### 🖥️ Integración con el escritorio
 - **Bandeja del sistema**: se ejecuta en segundo plano con menú contextual personalizado
 - **Atajos configurables**: capturas de área, centro, pantalla completa, ventana, desplazamiento y repetición, grabación de pantalla, más un atajo global por herramienta (OCR, selector de color, QR, Regla, Zoom y Pin), visible también en los tooltips de la barra de captura. Se conservan las asignaciones existentes.
+- **Ventana de atajos de teclado**: pulsa `Ctrl+/` desde el editor o las ventanas con barra de título compartida, o elige **Atajos de teclado** en los menús **Ayuda** de la app, para buscar atajos agrupados por contexto; la ventana permanece abierta junto a otras ventanas de CyberSnap.
 - **Inicio automático**: se inicia al iniciar sesión en Windows
 - **Actualizaciones**: aviso flotante identificado con el nombre de la app y todas las novedades en un panel desplazable, omisión por versión y descarga manual. Los botones compactos de flecha del widget y el menú de la bandeja lo vuelven a abrir. La edición instalada puede reiniciarse para actualizar y la edición portátil descarga un ZIP. El aviso identifica también la versión instalada.
 - **Guía de bienvenida**: asistente de 3 pasos del primer uso para idioma, apariencia, atajo principal y guardado tras la captura
@@ -174,6 +177,7 @@ La mayoría de las herramientas de captura hacen muy poco o esconden funciones d
 - **Guía de la bandeja**: El consejo inicial muestra cómo arrastrar el icono desde el área de iconos ocultos hasta la barra de tareas, con una guía estática si las animaciones de Windows están desactivadas.
 - **6 idiomas + Automático**: inglés, español, alemán, francés, italiano y portugués (Brasil) con cobertura completa de claves. La redacción en alemán, francés, italiano y portugués sigue pendiente de revisión por hablantes nativos. Automático sigue el idioma de visualización de Windows.
 - **3 temas + Sistema**: CyberSnap, Gris y Claro, más Sistema para seguir a Windows (CyberSnap si está en oscuro, Claro si está en claro). Gris incluye un damero neutro y colores a juego en el Selector de color y la Regla.
+- **8 tintes de acento**: elige Cian, Coral, Azul, Violeta, Verde, Ámbar, Rosa o Plata en Configuración → General → Interfaz. Los tintes recolorean ventanas, editor, Galería, widget, barra de grabación, vista previa y ventanas de resultados, con tonos ajustados para cada tema; Plata ofrece un aspecto gris monocromo.
 - **Escala de interfaz ajustable**: adapta a cualquier pantalla
 - **Monitores con distintas escalas**: Configuración y Galería se abren centradas en el monitor elegido, y los avisos respetan la posición configurada desde que aparecen
 
@@ -343,6 +347,8 @@ Este proyecto también se construye sobre componentes de código abierto como ZX
 ---
 
 ## ⌨️ Atajos de teclado
+
+Pulsa `Ctrl+/` en el editor de anotaciones o en cualquier ventana estándar con la barra de título compartida, o elige **Atajos de teclado** en cualquier menú **Ayuda**, incluido Configuración, para abrir la ventana independiente **Guía de atajos de teclado de CyberSnap**. Reúne los atajos globales y los de captura, grabación, editor, vista previa, Galería y recortador; la búsqueda ignora mayúsculas y acentos y coincide con términos en grupos, acciones y teclas, y el botón **Configuración de teclas** del pie abre Configuración → Teclado.
 
 Las capturas, la grabación y las herramientas exponen atajos globales configurables en **Configuración → Teclado**. Cada herramienta tiene una sola asignación, compartida con la barra de captura. Solo Selección de área trae uno por defecto:
 

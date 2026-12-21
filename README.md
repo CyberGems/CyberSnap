@@ -140,10 +140,12 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **Local Search**: Full-text search across all OCR content in your capture history
 
 ### 📊 Gallery & History
-- **Persistent History**: Captures, OCR text, barcodes, and colors with configurable retention
+- **Persistent History**: Captures, OCR text, barcodes, videos, GIFs and colors with configurable retention ages (1 day to 3 months) and capture-count limits
 - **Independent Window**: Open the Gallery without opening the Editor
-- **Search**: Find past captures by content, OCR text, or metadata
-- **Click Actions**: Open in editor, copy to clipboard, or open in default viewer
+- **Category Tabs**: All, Images, Videos/GIFs, Text, Colors and Codes with count badges, collapsible date groups and infinite scroll
+- **Search**: Full-text search across OCR text and filenames with Name, OCR and Exact filters, plus Refresh index
+- **Select & Batch**: Multi-select with Ctrl+click or Shift+click, Select All for the current filter, and batch copy, delete or export
+- **Click Actions**: Choose what a thumbnail click does in Settings → Gallery: open in editor (trimmer for videos and GIFs), copy to clipboard (default), or open in default viewer. Right-click for context actions such as Open with Office apps or the system picker, Extract text, Share to and Show in folder.
 - **Auto-Indexing**: SQLite local index with configurable search sources
 
 ### 📤 Upload & Share
@@ -164,6 +166,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 ### 🖥️ Desktop Integration
 - **System Tray**: Runs in background with custom context menu
 - **Configurable Hotkeys**: area, center, fullscreen, active-window, scroll and repeat captures, screen recording, plus one global shortcut per tool (OCR, color picker, QR, ruler, Zoom, and Pin), also shown in capture-bar tooltips. Existing assignments are preserved.
+- **Keyboard Shortcuts Window**: Press `Ctrl+/` from the editor or shared title-bar windows, or choose **Keyboard shortcuts** from **Help** menus across the app, to search shortcuts grouped by context; the window stays open alongside other CyberSnap windows.
 - **Auto-Start**: Launch at Windows sign-in
 - **Updates**: An app-branded floating notice with all release highlights in a scrollable panel, per-version skip, and manual downloads. Compact arrow buttons in the widget and tray menu reopen it. The installed edition can restart to update, and the portable edition downloads a ZIP. The notice also identifies the installed version.
 - **Welcome Guide**: 3-step first-run assistant for language, appearance, main shortcut, and after-capture saving
@@ -176,6 +179,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **Tray Guidance**: The first-run tip demonstrates dragging the icon from the overflow area onto the taskbar, with a static guide when Windows animations are disabled.
 - **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. German, French, Italian and Portuguese wording still awaits native-speaker review. Auto follows the Windows display language.
 - **3 Themes + System**: CyberSnap, Gray and Light, plus System to follow Windows (CyberSnap when dark, Light when light). Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
+- **8 Accent Tints**: Choose Cyan, Coral, Blue, Violet, Green, Amber, Rose or Silver under Settings → General → Interface. Tints recolor windows, the editor, Gallery, widget, recording bar, preview and result windows, with tones tuned for each theme; Silver gives a monochrome gray look.
 - **Adjustable UI Scale**: Adapt to any display
 - **Mixed-DPI Monitors**: Settings and Gallery open centered on the selected monitor, and notifications use the configured position from their first appearance
 
@@ -345,6 +349,8 @@ This project also builds on open-source components including ZXing, SQLite, FFmp
 ---
 
 ## ⌨️ Keyboard Shortcuts
+
+Press `Ctrl+/` in the annotation editor or any standard window with the shared title bar, or choose **Keyboard shortcuts** from any **Help** menu, including Settings, to open the independent **CyberSnap keyboard shortcuts guide** window. It gathers global hotkeys plus capture, recording, editor, preview, Gallery and trimmer shortcuts; search ignores case and accents and matches tokens across groups, actions and keys, and the footer **Keyboard settings** button opens Settings → Hotkeys.
 
 Capture, recording, and tools expose configurable global hotkeys in **Settings → Hotkeys**. Each tool has one assignment, shared with the capture bar; only Area Capture ships with a default:
 
