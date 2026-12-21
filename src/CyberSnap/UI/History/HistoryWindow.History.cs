@@ -688,7 +688,6 @@ public partial class HistoryWindow
                 using var bmp = BitmapPerf.LoadDetached(vm.Entry.FilePath);
                 if (!ClipboardService.CopyToClipboard(bmp, vm.Entry.FilePath))
                     throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
-                ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} screenshot copied"), vm.Dimensions));
                 return true;
             }
             catch (Exception ex)

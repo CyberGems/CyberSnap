@@ -281,7 +281,6 @@ public partial class HistoryWindow
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
-                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("GIF copied to clipboard"));
                 return true;
             }
             catch (Exception ex)
@@ -337,7 +336,6 @@ public partial class HistoryWindow
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
-                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Video copied to clipboard"));
                 return true;
             }
             catch (Exception ex)

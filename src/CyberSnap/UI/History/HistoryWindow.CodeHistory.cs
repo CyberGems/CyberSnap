@@ -266,8 +266,8 @@ public partial class HistoryWindow
             }
             else
             {
-                ClipboardService.CopyTextToClipboard(capturedText);
-                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
+                if (CopyTextToClipboard(capturedText))
+                    ShowCopiedBadge(card);
             }
         };
 

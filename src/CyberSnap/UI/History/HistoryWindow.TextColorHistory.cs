@@ -631,7 +631,6 @@ public partial class HistoryWindow
             try
             {
                 ClipboardService.CopyTextToClipboard(capturedHex);
-                ToastWindow.Show(LocalizationService.Translate("Copied"), capturedHex);
                 ShowCopiedBadge(card);
             }
             catch (Exception ex)
