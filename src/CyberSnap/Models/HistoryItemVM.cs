@@ -19,6 +19,7 @@ internal sealed class HistoryItemVM : INotifyPropertyChanged
     public string OcrSearchText { get; set; } = "";
     public string SemanticSearchText { get; set; } = "";
     public string ImageSearchStatusText { get; set; } = "";
+    public ImageSearchOcrState? ImageSearchOcrState { get; set; }
     public string ImageSearchDiagnosticsText { get; set; } = "";
     public string ImageSearchMatchText { get; set; } = "";
     public bool SearchMetadataHydrated { get; set; }

@@ -181,7 +181,7 @@ public partial class HistoryWindow
     {
         var text = entry.Text ?? "";
         var format = entry.Format ?? "";
-        var card = CreateBaseUnifiedCard($"{HumanizeBarcodeFormat(format)} history item", "Copy this QR & Barcode text");
+        var card = CreateBaseUnifiedCard(string.Format(LocalizationService.Translate("{0} history item"), HumanizeBarcodeFormat(format)));
         card.DataContext = entry;
         card.Tag = null;
 
@@ -199,7 +199,7 @@ public partial class HistoryWindow
         var img = new System.Windows.Controls.Image { Stretch = Stretch.Uniform, Margin = new Thickness(16), Source = previewSrc };
         RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
         previewArea.Children.Add(img);  // add image BEFORE AttachCardMenu so button is on top
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show("Copied", "Text copied"); }, () => DeleteCodeEntryFromCodesTab(entry), System.Windows.Media.Color.FromRgb(176, 136, 240));
+        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteCodeEntryFromCodesTab(entry), System.Windows.Media.Color.FromRgb(176, 136, 240));
         Grid.SetRow(previewArea, 0);
         root.Children.Add(previewArea);
 
@@ -238,7 +238,7 @@ public partial class HistoryWindow
                 return;
             }
             ClipboardService.CopyTextToClipboard(capturedText);
-            ToastWindow.Show("Copied", "Text copied");
+            ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
         };
 
         void ToggleSelection()
@@ -267,7 +267,7 @@ public partial class HistoryWindow
             else
             {
                 ClipboardService.CopyTextToClipboard(capturedText);
-                ToastWindow.Show("Copied", "Text copied");
+                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
             }
         };
 

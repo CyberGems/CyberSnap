@@ -276,7 +276,7 @@ public partial class HistoryWindow
     private Border CreateOcrHistoryCard(OcrHistoryEntry entry)
     {
         var text = entry.Text ?? "";
-        var card = CreateBaseUnifiedCard("Text history item", "Copy this OCR text");
+        var card = CreateBaseUnifiedCard(LocalizationService.Translate("Text history item"));
         card.DataContext = entry;
         card.Tag = false;
 
@@ -312,7 +312,7 @@ public partial class HistoryWindow
         };
         // Add container BEFORE AttachCardMenu so the action button sits on top (Z-order)
         textArea.Children.Add(ocrContainer);
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show("Copied", "Text copied"); }, () => DeleteOcrEntryFromTextTab(entry), System.Windows.Media.Color.FromRgb(80, 190, 180), () => OcrResultWindow.ShowResult(text, _settingsService));
+        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteOcrEntryFromTextTab(entry), System.Windows.Media.Color.FromRgb(80, 190, 180), () => OcrResultWindow.ShowResult(text, _settingsService));
         Grid.SetRow(textArea, 0);
         root.Children.Add(textArea);
 
@@ -344,7 +344,7 @@ public partial class HistoryWindow
                 return;
             }
             ClipboardService.CopyTextToClipboard(capturedText);
-            ToastWindow.Show("Copied", "Text copied");
+            ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
         };
 
         void ToggleSelection()
@@ -376,7 +376,7 @@ public partial class HistoryWindow
             else
             {
                 ClipboardService.CopyTextToClipboard(capturedText);
-                ToastWindow.Show("Copied", "Text copied");
+                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
             }
         };
 
@@ -630,7 +630,7 @@ public partial class HistoryWindow
             try
             {
                 ClipboardService.CopyTextToClipboard(capturedHex);
-                ToastWindow.Show("Copied", capturedHex);
+                ToastWindow.Show(LocalizationService.Translate("Copied"), capturedHex);
             }
             catch (Exception ex)
             {

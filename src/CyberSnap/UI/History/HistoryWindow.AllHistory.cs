@@ -306,7 +306,7 @@ public partial class HistoryWindow
                     using var bmp = BitmapPerf.LoadDetached(entry.FilePath);
                     if (!ClipboardService.CopyToClipboard(bmp, entry.FilePath))
                         throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
-                    ToastWindow.Show("Copied", LocalizationService.Translate("Image copied"));
+                    ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Image copied"));
                 }
             }
             catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
@@ -339,7 +339,8 @@ public partial class HistoryWindow
                     VerticalAlignment = VerticalAlignment.Center,
                 }
             };
-            AutomationProperties.SetName(playIcon, entry.Kind == HistoryKind.Video ? "Video play overlay" : "GIF play overlay");
+            AutomationProperties.SetName(playIcon, LocalizationService.Translate(
+                entry.Kind == HistoryKind.Video ? "Video play overlay" : "GIF play overlay"));
             shell.ImageContainer.Children.Add(playIcon);
         }
 
@@ -363,7 +364,7 @@ public partial class HistoryWindow
     private Border CreateUnifiedOcrCard(OcrHistoryEntry entry)
     {
         var text = entry.Text ?? "";
-        var card = CreateBaseUnifiedCard("Text history item", "Copy this OCR text");
+        var card = CreateBaseUnifiedCard(LocalizationService.Translate("Text history item"));
         _unifiedCardEntries[card] = entry;
 
         var root = new Grid();
@@ -456,7 +457,7 @@ public partial class HistoryWindow
         var swatchColor = System.Windows.Media.Color.FromRgb(r, g, b);
         var displayHex = FormatColorHexForDisplay(hex);
 
-        var card = CreateBaseUnifiedCard($"Color {displayHex}", "Copy this color");
+        var card = CreateBaseUnifiedCard(string.Format(LocalizationService.Translate("Color gallery item {0}"), displayHex));
         _unifiedCardEntries[card] = entry;
 
         var root = new Grid();
@@ -551,7 +552,7 @@ public partial class HistoryWindow
     {
         var text = entry.Text ?? "";
         var format = entry.Format ?? "";
-        var card = CreateBaseUnifiedCard($"{HumanizeBarcodeFormat(format)} history item", "Copy this QR & Barcode text");
+        var card = CreateBaseUnifiedCard(string.Format(LocalizationService.Translate("{0} history item"), HumanizeBarcodeFormat(format)));
         _unifiedCardEntries[card] = entry;
 
         var root = new Grid();
@@ -637,7 +638,7 @@ public partial class HistoryWindow
 
     private Border CreateUnifiedFallbackCard(UnifiedHistoryItem item)
     {
-        var card = CreateBaseUnifiedCard("History item", "");
+        var card = CreateBaseUnifiedCard(LocalizationService.Translate("History item"));
         card.Child = new TextBlock { Text = FormatTimeAgo(item.CapturedAt), FontSize = 11, HorizontalAlignment = HorizontalAlignment.Center, VerticalAlignment = VerticalAlignment.Center, Margin = new Thickness(8) };
         return card;
     }
@@ -743,7 +744,7 @@ public partial class HistoryWindow
     /// </summary>
     private static Border? FindUnifiedSelectionBadge(Grid root) => FindSelectableBadge(root);
 
-    private Border CreateBaseUnifiedCard(string automationName, string tooltip)
+    private Border CreateBaseUnifiedCard(string automationName)
     {
         var card = new Border
         {
@@ -815,7 +816,7 @@ public partial class HistoryWindow
 
     private static void CopyTextToClipboard(string text)
     {
-        try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show("Copied", "Text copied"); }
+        try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }
         catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
     }
 

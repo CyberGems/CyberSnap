@@ -156,11 +156,6 @@ public partial class HistoryWindow
     private void RefreshSearchMenuLabels()
     {
         var lang = _settingsService.Settings.InterfaceLanguage;
-        ImageSearchSelectAllItem.Header = LocalizationService.Translate(lang, "Select all");
-        ImageSearchCutItem.Header = LocalizationService.Translate(lang, "Cut");
-        ImageSearchCopyItem.Header = LocalizationService.Translate(lang, "Copy");
-        ImageSearchPasteItem.Header = LocalizationService.Translate(lang, "Paste");
-        ImageSearchDeleteTextItem.Header = LocalizationService.Translate(lang, "Delete");
         ImageSearchFileNameCheck.Header = LocalizationService.Translate(lang, "Search file names");
         ImageSearchFileNameCheck.ToolTip = LocalizationService.Translate(lang, "Include screenshot file names in search");
         ImageSearchOcrCheck.Header = LocalizationService.Translate(lang, "Search OCR text");
@@ -553,49 +548,6 @@ public partial class HistoryWindow
         e.Handled = true;
         ImageSearchBox.Clear();
         ImageSearchBox.Focus();
-    }
-
-    private void ImageSearchSelectAll_Click(object sender, RoutedEventArgs e)
-    {
-        ImageSearchBox.SelectAll();
-        ImageSearchBox.Focus();
-    }
-
-    private void ImageSearchDeleteText_Click(object sender, RoutedEventArgs e)
-    {
-        ImageSearchBox.Clear();
-        ImageSearchBox.Focus();
-    }
-
-    private void ImageSearchCut_Click(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(ImageSearchBox.SelectedText))
-        {
-            System.Windows.Clipboard.SetText(ImageSearchBox.SelectedText);
-            ImageSearchBox.SelectedText = "";
-        }
-    }
-
-    private void ImageSearchCopy_Click(object sender, RoutedEventArgs e)
-    {
-        if (!string.IsNullOrEmpty(ImageSearchBox.SelectedText))
-            System.Windows.Clipboard.SetText(ImageSearchBox.SelectedText);
-        else if (!string.IsNullOrEmpty(ImageSearchBox.Text))
-            System.Windows.Clipboard.SetText(ImageSearchBox.Text);
-    }
-
-    private void ImageSearchPaste_Click(object sender, RoutedEventArgs e)
-    {
-        if (System.Windows.Clipboard.ContainsText())
-        {
-            var pasteText = System.Windows.Clipboard.GetText();
-            if (!string.IsNullOrEmpty(pasteText))
-            {
-                var caret = ImageSearchBox.CaretIndex;
-                ImageSearchBox.Text = ImageSearchBox.Text.Insert(caret, pasteText);
-                ImageSearchBox.CaretIndex = caret + pasteText.Length;
-            }
-        }
     }
 
     private void HistoryPanel_ScrollChanged(object sender, ScrollChangedEventArgs e)
