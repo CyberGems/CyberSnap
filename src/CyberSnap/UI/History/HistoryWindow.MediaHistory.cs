@@ -536,10 +536,6 @@ public partial class HistoryWindow
         return Path.Combine(HistoryService.ThumbnailDir, fileKey + ".jpg");
     }
 
-    private void RefreshHistoryUploadProviderFilterItems(List<HistoryItemVM> items)
-    {
-    }
-
     private static async Task<string> EnsureVideoThumbnailAsync(string videoPath, string thumbPath)
     {
         if (IsUsableVideoThumbnail(thumbPath))
