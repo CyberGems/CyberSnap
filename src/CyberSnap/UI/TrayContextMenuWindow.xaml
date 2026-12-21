@@ -293,9 +293,12 @@
                         BorderBrush="Transparent"
                         Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                         Cursor="Hand"
+                        FocusVisualStyle="{DynamicResource CyberSnapFocusVisual}"
                         Click="CloseButton_Click"
                         MouseEnter="TrayCloseBtn_MouseEnter"
-                        Focusable="False">
+                        ToolTip="Close"
+                        Services:LocalizationService.SourceToolTip="Close"
+                        AutomationProperties.Name="Close">
                     <Button.Template>
                         <ControlTemplate TargetType="Button">
                             <Border x:Name="Bd" Background="Transparent" CornerRadius="4">
