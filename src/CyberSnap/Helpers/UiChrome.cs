@@ -1,6 +1,7 @@
 using System.Drawing;
 using System.Drawing.Text;
 using System.Runtime.InteropServices;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Helpers;
 
@@ -78,29 +79,29 @@ public static class UiChrome
         }
     }
 
-    public static bool IsDark => CyberSnap.UI.Theme.IsDark;
-    public static bool IsGray => CyberSnap.UI.Theme.IsGray;
+    public static bool IsDark => Theme.IsDark;
+    public static bool IsGray => Theme.IsGray;
     public static string PreferredFamilyName => "Segoe UI Variable Text";
     public static string FallbackFamilyName => "Segoe UI";
 
-    public static System.Drawing.Color SurfaceWindowBackground => IsDark ? System.Drawing.Color.FromArgb(28, 28, 28) : System.Drawing.Color.FromArgb(223, 226, 234);
-    public static System.Drawing.Color SurfaceBackground => IsDark ? System.Drawing.Color.FromArgb(40, 43, 44) : System.Drawing.Color.FromArgb(230, 233, 241);
-    public static System.Drawing.Color SurfaceElevated => IsDark ? System.Drawing.Color.FromArgb(255, 46, 49, 50) : System.Drawing.Color.FromArgb(236, 239, 246);
-    public static System.Drawing.Color SurfaceBorder => IsDark ? System.Drawing.Color.FromArgb(26, 255, 255, 255) : System.Drawing.Color.FromArgb(24, 0, 0, 0);
-    public static System.Drawing.Color SurfaceBorderStrong => IsDark ? System.Drawing.Color.FromArgb(38, 255, 255, 255) : System.Drawing.Color.FromArgb(36, 0, 0, 0);
-    public static System.Drawing.Color SurfaceBorderSubtle => IsDark ? System.Drawing.Color.FromArgb(22, 255, 255, 255) : System.Drawing.Color.FromArgb(14, 0, 0, 0);
-    public static System.Drawing.Color SurfaceTextPrimary => IsDark ? System.Drawing.Color.FromArgb(240, 240, 245) : System.Drawing.Color.FromArgb(24, 24, 24);
-    public static System.Drawing.Color SurfaceTextSecondary => IsDark ? System.Drawing.Color.FromArgb(192, 197, 204) : System.Drawing.Color.FromArgb(120, 0, 0, 0);
-    public static System.Drawing.Color SurfaceTextMuted => IsDark ? System.Drawing.Color.FromArgb(120, 130, 146) : System.Drawing.Color.FromArgb(150, 150, 150);
-    public static System.Drawing.Color SurfaceHover =>
-        ToDrawingColor(CyberSnap.UI.Theme.SelectionBg);
-    public static System.Drawing.Color SurfacePill => IsDark ? System.Drawing.Color.FromArgb(255, 46, 49, 50) : System.Drawing.Color.FromArgb(255, 236, 239, 246);
-    public static System.Drawing.Color SurfaceTier1 => IsDark ? System.Drawing.Color.FromArgb(255, 26, 27, 31) : System.Drawing.Color.FromArgb(255, 228, 231, 238);
-    public static System.Drawing.Color SurfaceTier2 => IsDark ? System.Drawing.Color.FromArgb(255, 36, 38, 42) : System.Drawing.Color.FromArgb(255, 233, 236, 243);
-    public static System.Drawing.Color SurfaceTooltip => IsDark ? System.Drawing.Color.FromArgb(255, 30, 33, 34) : System.Drawing.Color.FromArgb(255, 237, 240, 246);
+    // Surface tokens live in Theme.cs so WPF and GDI+ surfaces share one palette.
+    public static System.Drawing.Color SurfaceWindowBackground => ToDrawingColor(Theme.CaptureWindowBackground);
+    public static System.Drawing.Color SurfaceBackground => ToDrawingColor(Theme.CaptureSurfaceBackground);
+    public static System.Drawing.Color SurfaceElevated => ToDrawingColor(Theme.CaptureSurfaceElevated);
+    public static System.Drawing.Color SurfaceBorder => ToDrawingColor(Theme.CaptureSurfaceBorder);
+    public static System.Drawing.Color SurfaceBorderStrong => ToDrawingColor(Theme.CaptureSurfaceBorderStrong);
+    public static System.Drawing.Color SurfaceBorderSubtle => ToDrawingColor(Theme.CaptureSurfaceBorderSubtle);
+    public static System.Drawing.Color SurfaceTextPrimary => ToDrawingColor(Theme.CaptureTextPrimary);
+    public static System.Drawing.Color SurfaceTextSecondary => ToDrawingColor(Theme.CaptureTextSecondary);
+    public static System.Drawing.Color SurfaceTextMuted => ToDrawingColor(Theme.CaptureTextMuted);
+    public static System.Drawing.Color SurfaceHover => ToDrawingColor(Theme.SelectionBg);
+    public static System.Drawing.Color SurfacePill => ToDrawingColor(Theme.CaptureSurfacePill);
+    public static System.Drawing.Color SurfaceTier1 => ToDrawingColor(Theme.CaptureSurfaceTier1);
+    public static System.Drawing.Color SurfaceTier2 => ToDrawingColor(Theme.CaptureSurfaceTier2);
+    public static System.Drawing.Color SurfaceTooltip => ToDrawingColor(Theme.CaptureSurfaceTooltip);
     /// <summary>Keycap chrome shared with the in-app HotkeyBadge: faint well plus hairline.</summary>
-    public static System.Drawing.Color KeycapBackground => IsDark ? System.Drawing.Color.FromArgb(20, 255, 255, 255) : System.Drawing.Color.FromArgb(16, 0, 0, 0);
-    public static System.Drawing.Color KeycapBorder => IsDark ? System.Drawing.Color.FromArgb(41, 255, 255, 255) : System.Drawing.Color.FromArgb(32, 0, 0, 0);
+    public static System.Drawing.Color KeycapBackground => ToDrawingColor(Theme.KeycapBackground);
+    public static System.Drawing.Color KeycapBorder => ToDrawingColor(Theme.KeycapBorder);
     internal static Color ToDrawingColor(System.Windows.Media.Color color) =>
         Color.FromArgb(color.A, color.R, color.G, color.B);
 
@@ -108,33 +109,27 @@ public static class UiChrome
     {
         get
         {
-            var (baseColor, alternate) = CyberSnap.UI.Theme.CheckerboardColors;
+            var (baseColor, alternate) = Theme.CheckerboardColors;
             return (ToDrawingColor(baseColor), ToDrawingColor(alternate));
         }
     }
 
     public static System.Drawing.Color AccentColor =>
-        ToDrawingColor(CyberSnap.UI.Theme.Accent);
+        ToDrawingColor(Theme.Accent);
 
     public static System.Drawing.Color AccentTier2 =>
-        IsGray
-            ? System.Drawing.Color.FromArgb(255, 154, 161, 171)
-            : IsDark
-                ? System.Drawing.Color.FromArgb(255, 61, 109, 245)
-                : System.Drawing.Color.FromArgb(255, 0, 100, 200);
+        ToDrawingColor(Theme.CaptureAccentTier2);
 
     public static System.Drawing.Color GifAccentColor =>
-        IsGray
-            ? AccentColor
-            : System.Drawing.Color.FromArgb(255, 249, 115, 22);
+        ToDrawingColor(Theme.CaptureGifAccent);
 
     public static System.Drawing.Color SelectionBracketColor => AccentColor;
 
     // Destructive-action accent (cancel/discard). Matches the menu's danger red so the X reads as "not a tool".
-    public static System.Drawing.Color SurfaceDanger => IsDark ? System.Drawing.Color.FromArgb(255, 248, 113, 113) : System.Drawing.Color.FromArgb(255, 220, 38, 38);
-    public static System.Drawing.Color SurfaceShadow => System.Drawing.Color.FromArgb(IsDark ? 60 : 34, 0, 0, 0);
-    public static System.Drawing.Color SurfaceDimOverlay => System.Drawing.Color.FromArgb(IsDark ? 35 : 18, 0, 0, 0);
-    public static System.Drawing.Color SurfaceSelectionOverlay => System.Drawing.Color.FromArgb(IsDark ? 100 : 72, 0, 0, 0);
+    public static System.Drawing.Color SurfaceDanger => ToDrawingColor(Theme.CaptureDanger);
+    public static System.Drawing.Color SurfaceShadow => ToDrawingColor(Theme.CaptureShadow);
+    public static System.Drawing.Color SurfaceDimOverlay => ToDrawingColor(Theme.CaptureDimOverlay);
+    public static System.Drawing.Color SurfaceSelectionOverlay => ToDrawingColor(Theme.CaptureSelectionOverlay);
 
     // ─── Monitor refresh rate ────────────────────────────────────────
 
