@@ -72,6 +72,14 @@ internal static partial class Program
                 "The Editor's Gallery button did not restore the minimized Gallery");
             Assert(IsAbove(galleryHandle, editor.Handle), "the minimized Gallery restores in front of the Editor");
 
+            var tabStrip = Element<StackPanel>(gallery, "GalleryTabStrip");
+            var tabIcon = (System.Windows.Controls.Image)((StackPanel)((Button)tabStrip.Children[0]).Content).Children[0];
+            Assert(tabIcon.Source is DrawingImage,
+                "Gallery tab icons use a vector source so they stay sharp at every DPI");
+            var filterIcon = Element<System.Windows.Controls.Image>(gallery, "ImageSearchFilterIcon");
+            Assert(filterIcon.Source is DrawingImage,
+                "the search filter icon uses a vector source");
+
             var titleBar = Element<FrameworkElement>(gallery, "SettingsTitleBar");
             var titleButton = (Button)titleBar.FindName("TitleAboutButton");
             titleButton.ApplyTemplate();

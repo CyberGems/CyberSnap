@@ -199,6 +199,23 @@ internal static partial class Program
         }
     }
 
+    /// <summary>Color of a vector icon's glyph brush (skipping the transparent viewbox rectangle).</summary>
+    private static MediaColor VectorIconColor(WpfImage image)
+    {
+        if (image.Source is DrawingImage { Drawing: { } drawing } &&
+            FindGlyphColor(drawing) is { } color)
+            return color;
+
+        throw new InvalidOperationException("The icon is not a vector geometry drawing.");
+    }
+
+    private static MediaColor? FindGlyphColor(System.Windows.Media.Drawing drawing) => drawing switch
+    {
+        DrawingGroup group => group.Children.Select(FindGlyphColor).FirstOrDefault(c => c.HasValue),
+        GeometryDrawing { Brush: SolidColorBrush brush } geometry when geometry.Geometry is not RectangleGeometry => brush.Color,
+        _ => null
+    };
+
     private static void AssertHistoryTint(HistoryWindow window, MediaColor expected, string context)
     {
         AssertColor($"{context} Gallery accent resource",
@@ -230,8 +247,7 @@ internal static partial class Program
         var activeTab = (Button)tabStrip.Children[0];
         AssertBrushColor(activeTab.Background, $"{context} active Gallery tab fill", Theme.AccentSubtle, false);
         var tabRow = (StackPanel)activeTab.Content;
-        Assert(ReferenceEquals(((WpfImage)tabRow.Children[0]).Source,
-                FluentIcons.RenderWpf("history", ToDrawingColor(expected), 14)),
+        Assert(VectorIconColor((WpfImage)tabRow.Children[0]) == expected,
             $"{context} active Gallery tab icon follows the accent", false);
         AssertBrushColor(((TextBlock)tabRow.Children[1]).Foreground,
             $"{context} active Gallery tab label follows the accent", expected, false);
@@ -250,9 +266,7 @@ internal static partial class Program
         AssertBrushColor(dangerItem.Foreground, $"{context} Gallery danger menu item uses the danger token",
             Theme.Danger, false);
         var danger = Theme.Danger;
-        Assert(ReferenceEquals(((WpfImage)dangerItem.Icon).Source,
-                FluentIcons.RenderWpf("trash",
-                    DrawingColor.FromArgb(210, danger.R, danger.G, danger.B), 16)),
+        Assert(VectorIconColor((WpfImage)dangerItem.Icon) == MediaColor.FromArgb(210, danger.R, danger.G, danger.B),
             $"{context} Gallery danger menu icon uses the danger token", false);
     }
 
@@ -308,8 +322,7 @@ internal static partial class Program
         var activeTab = (Button)tabStrip.Children[0];
         AssertBrushColor(activeTab.Background, $"{context} active tab fill", Theme.AccentSubtle, false);
         var tabRow = (StackPanel)activeTab.Content;
-        Assert(ReferenceEquals(((WpfImage)tabRow.Children[0]).Source,
-                FluentIcons.RenderWpf("history", ToDrawingColor(expected), 14)),
+        Assert(VectorIconColor((WpfImage)tabRow.Children[0]) == expected,
             $"{context} active tab icon", false);
         AssertBrushColor(((TextBlock)tabRow.Children[1]).Foreground,
             $"{context} active tab label", expected, false);

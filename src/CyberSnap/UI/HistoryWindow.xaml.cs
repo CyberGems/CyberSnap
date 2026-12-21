@@ -442,7 +442,7 @@ public partial class HistoryWindow : Window
     {
         var c = Theme.TextSecondary;
         var secondary = System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B);
-        ImageSearchIcon.Source = Helpers.FluentIcons.RenderWpf("search", secondary, 18);
+        ImageSearchIcon.Source = Helpers.FluentIcons.CreateWpfImageSource("search", secondary);
         ImageSearchIcon.Opacity = 0.55;
         SelectBtnIcon.Data = Helpers.FluentIcons.GetGeometry("select");
         SelectAllBtnIcon.Data = Helpers.FluentIcons.GetGeometry("check");

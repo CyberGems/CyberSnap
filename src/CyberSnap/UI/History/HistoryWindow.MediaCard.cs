@@ -663,7 +663,7 @@ public partial class HistoryWindow
                 : System.Drawing.Color.FromArgb(210, Theme.TextSecondary.R, Theme.TextSecondary.G, Theme.TextSecondary.B);
             item.Icon = new System.Windows.Controls.Image
             {
-                Source = Helpers.FluentIcons.RenderWpf(iconId, iconColor, 16),
+                Source = Helpers.FluentIcons.CreateWpfImageSource(iconId, iconColor),
                 Width = 16,
                 Height = 16
             };
@@ -704,16 +704,16 @@ public partial class HistoryWindow
         };
         iconGrid.Children.Add(new Image
         {
-            Source = Helpers.FluentIcons.RenderWpf(
-                "moreVertical", System.Drawing.Color.FromArgb(200, 8, 8, 10), 14),
+            Source = Helpers.FluentIcons.CreateWpfImageSource(
+                "moreVertical", System.Drawing.Color.FromArgb(200, 8, 8, 10)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0.8, 0.8, 0, 0),
             IsHitTestVisible = false,
         });
         iconGrid.Children.Add(new Image
         {
-            Source = Helpers.FluentIcons.RenderWpf(
-                "moreVertical", System.Drawing.Color.FromArgb(230, 238, 241, 245), 14),
+            Source = Helpers.FluentIcons.CreateWpfImageSource(
+                "moreVertical", System.Drawing.Color.FromArgb(230, 238, 241, 245)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0, 0, 0.8, 0.8),
             IsHitTestVisible = false,
