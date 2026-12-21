@@ -194,6 +194,35 @@ public static class Theme
             ? Mix(accent, toastBg, 0.66)
             : WithAlpha(accent, 160);
 
+    // Capture chrome: the screenshot overlay, recording controls and floating pickers.
+    // These surfaces sit over arbitrary desktop content, so they keep their own
+    // contrast curve instead of reusing the window chrome. GDI+ consumers read them
+    // through UiChrome, which converts each token to System.Drawing.Color.
+    public static Color CaptureWindowBackground => P(C(28, 28, 28), C(28, 28, 28), C(223, 226, 234));
+    public static Color CaptureSurfaceBackground => P(C(40, 43, 44), C(40, 43, 44), C(230, 233, 241));
+    public static Color CaptureSurfaceElevated => P(C(46, 49, 50), C(46, 49, 50), C(236, 239, 246));
+    public static Color CaptureSurfacePill => CaptureSurfaceElevated;
+    public static Color CaptureSurfaceBorder => P(CA(255, 255, 255, 26), CA(255, 255, 255, 26), CA(0, 0, 0, 24));
+    public static Color CaptureSurfaceBorderStrong => P(CA(255, 255, 255, 38), CA(255, 255, 255, 38), CA(0, 0, 0, 36));
+    public static Color CaptureSurfaceBorderSubtle => P(CA(255, 255, 255, 22), CA(255, 255, 255, 22), CA(0, 0, 0, 14));
+    public static Color CaptureTextPrimary => P(C(240, 240, 245), C(240, 240, 245), C(24, 24, 24));
+    public static Color CaptureTextSecondary => P(C(192, 197, 204), C(192, 197, 204), CA(0, 0, 0, 120));
+    public static Color CaptureTextMuted => P(C(120, 130, 146), C(120, 130, 146), C(150, 150, 150));
+    public static Color CaptureSurfaceTier1 => P(C(26, 27, 31), C(26, 27, 31), C(228, 231, 238));
+    public static Color CaptureSurfaceTier2 => P(C(36, 38, 42), C(36, 38, 42), C(233, 236, 243));
+    public static Color CaptureSurfaceTooltip => P(C(30, 33, 34), C(30, 33, 34), C(237, 240, 246));
+    public static Color CaptureAccentTier2 => P(C(154, 161, 171), C(61, 109, 245), C(0, 100, 200));
+    public static Color CaptureGifAccent => IsGray ? Accent : C(249, 115, 22);
+    // Destructive-action accent (cancel/discard) in the capture chrome: the X reads as "not a tool".
+    public static Color CaptureDanger => P(C(248, 113, 113), C(248, 113, 113), C(220, 38, 38));
+    public static Color CaptureShadow => P(CA(0, 0, 0, 60), CA(0, 0, 0, 60), CA(0, 0, 0, 34));
+    public static Color CaptureDimOverlay => P(CA(0, 0, 0, 35), CA(0, 0, 0, 35), CA(0, 0, 0, 18));
+    public static Color CaptureSelectionOverlay => P(CA(0, 0, 0, 100), CA(0, 0, 0, 100), CA(0, 0, 0, 72));
+
+    // Keycap chrome shared with the in-app HotkeyBadge: faint well plus hairline.
+    public static Color KeycapBackground => IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16);
+    public static Color KeycapBorder => IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32);
+
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     public static void ApplyTo(System.Windows.ResourceDictionary resources)
@@ -238,8 +267,8 @@ public static class Theme
         resources["ThemeAccentPrimaryPressedBrush"] = Brush(AccentPrimaryPressed);
         resources["ThemeTooltipBackgroundBrush"] = Brush(IsDark ? C(20, 20, 20) : C(233, 236, 243));
         resources["ThemeTooltipBorderBrush"] = Brush(IsDark ? CA(255, 255, 255, 26) : CA(0, 0, 0, 16));
-        resources["HotkeyBadgeBackgroundBrush"] = Brush(IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16));
-        resources["HotkeyBadgeBorderBrush"] = Brush(IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32));
+        resources["HotkeyBadgeBackgroundBrush"] = Brush(KeycapBackground);
+        resources["HotkeyBadgeBorderBrush"] = Brush(KeycapBorder);
         resources["SoundItemCustomSourceBrush"] = Brush(AccentHover);
         resources["ThemeSuccessBrush"] = Brush(Success);
         resources["ThemeDangerBrush"] = Brush(Danger);
