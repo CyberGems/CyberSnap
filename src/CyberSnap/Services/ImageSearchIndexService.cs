@@ -55,6 +55,8 @@ public sealed class ImageSearchIndexRecord
 public sealed class ImageSearchRecordDiagnostics
 {
     public string FilePath { get; init; } = "";
+    public ImageSearchOcrState OcrState { get; init; }
+    public bool HasOcrText { get; init; }
     public string StatusText { get; init; } = "";
     public string DetailsText { get; init; } = "";
     public string MatchText { get; init; } = "";
@@ -364,6 +366,8 @@ public sealed partial class ImageSearchIndexService : IDisposable
         return new ImageSearchRecordDiagnostics
         {
             FilePath = filePath,
+            OcrState = record?.OcrState ?? ImageSearchOcrState.Pending,
+            HasOcrText = record is not null && !string.IsNullOrWhiteSpace(record.OcrText),
             StatusText = record is null ? "Pending index" : GetStatusText(record),
             DetailsText = BuildDiagnosticsText(record, fallbackFileName),
             MatchText = string.IsNullOrWhiteSpace(query) ? "" : DescribeMatch(record, fallbackFileName, query!, sources, exactMatch)

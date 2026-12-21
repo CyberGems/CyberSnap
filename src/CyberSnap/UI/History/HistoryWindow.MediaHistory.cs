@@ -273,7 +273,6 @@ public partial class HistoryWindow
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
-            ToolTip = "GIF media type",
             Child = new System.Windows.Shapes.Path
             {
                 Data = System.Windows.Media.Geometry.Parse("M8,5 L8,19 L19,12 Z"),
@@ -330,7 +329,6 @@ public partial class HistoryWindow
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
-            ToolTip = "Video media type",
             Child = new System.Windows.Shapes.Path
             {
                 Data = System.Windows.Media.Geometry.Parse("M8,5 L8,19 L19,12 Z"),
@@ -434,8 +432,7 @@ public partial class HistoryWindow
                 Text = sizeStr,
                 FontSize = 10,
                 FontFamily = new FontFamily(UiChrome.PreferredFamilyName),
-                Opacity = 0.35,
-                ToolTip = $"Media file size: {sizeStr}"
+                Opacity = 0.35
             });
             if (panel.Children[^1] is TextBlock sizeBlock)
             {

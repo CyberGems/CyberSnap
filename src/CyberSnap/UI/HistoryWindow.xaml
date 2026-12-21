@@ -594,28 +594,6 @@
                                                         <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
                                                     </ControlTemplate>
                                                 </TextBox.Template>
-                                                <TextBox.ContextMenu>
-                                                    <ContextMenu Placement="Bottom"
-                                                                 Style="{StaticResource HistoryActionsMenuStyle}"
-                                                                 AutomationProperties.Name="Search options">
-                                                        <MenuItem x:Name="ImageSearchSelectAllItem" Header="Select all" InputGestureText="Ctrl+A"
-                                                                  Style="{StaticResource HistoryActionsMenuItem}"
-                                                                  Click="ImageSearchSelectAll_Click"/>
-                                                        <Separator/>
-                                                        <MenuItem x:Name="ImageSearchCutItem" Header="Cut" InputGestureText="Ctrl+X"
-                                                                  Style="{StaticResource HistoryActionsMenuItem}"
-                                                                  Click="ImageSearchCut_Click"/>
-                                                        <MenuItem x:Name="ImageSearchCopyItem" Header="Copy" InputGestureText="Ctrl+C"
-                                                                  Style="{StaticResource HistoryActionsMenuItem}"
-                                                                  Click="ImageSearchCopy_Click"/>
-                                                        <MenuItem x:Name="ImageSearchPasteItem" Header="Paste" InputGestureText="Ctrl+V"
-                                                                  Style="{StaticResource HistoryActionsMenuItem}"
-                                                                  Click="ImageSearchPaste_Click"/>
-                                                        <MenuItem x:Name="ImageSearchDeleteTextItem" Header="Delete" InputGestureText="Del"
-                                                                  Style="{StaticResource HistoryActionsMenuItem}"
-                                                                  Click="ImageSearchDeleteText_Click"/>
-                                                    </ContextMenu>
-                                                </TextBox.ContextMenu>
                                             </TextBox>
                                             <!-- Clear button (X), only visible when there's text -->
                                             <TextBlock x:Name="ImageSearchClearBtn" Grid.Column="1" Text="✕" FontSize="14"

@@ -183,6 +183,7 @@ public partial class HistoryWindow
             vm.SearchText = vm.FileNameSearchText;
             vm.NormalizedSearchText = vm.NormalizedFileNameSearchText;
             vm.ImageSearchStatusText = "";
+            vm.ImageSearchOcrState = null;
             vm.ImageSearchDiagnosticsText = "";
             vm.ImageSearchMatchText = "";
             vm.SearchMetadataHydrated = false;
@@ -242,19 +243,33 @@ public partial class HistoryWindow
                 _imageSearchQuery,
                 _settingsService.Settings.ImageSearchSources,
                 _settingsService.Settings.ImageSearchExactMatch);
-            vm.ImageSearchStatusText = diagnostics.StatusText;
+            vm.ImageSearchOcrState = diagnostics.OcrState;
+            vm.ImageSearchStatusText = LocalizeImageSearchStatus(diagnostics.OcrState, diagnostics.HasOcrText);
             vm.ImageSearchDiagnosticsText = diagnostics.DetailsText;
             vm.ImageSearchMatchText = diagnostics.MatchText;
         }
         else
         {
             vm.ImageSearchStatusText = "";
+            vm.ImageSearchOcrState = null;
             vm.ImageSearchDiagnosticsText = "";
             vm.ImageSearchMatchText = "";
         }
 
         vm.SearchMetadataHydrated = true;
     }
+
+    /// <summary>
+    /// The index service reports states as an enum because its text is English-only;
+    /// the Gallery is what turns them into localized labels.
+    /// </summary>
+    private static string LocalizeImageSearchStatus(ImageSearchOcrState state, bool hasOcrText) => state switch
+    {
+        ImageSearchOcrState.Indexed => LocalizationService.Translate(hasOcrText ? "OCR ready" : "No text"),
+        ImageSearchOcrState.RetryableError => LocalizationService.Translate("OCR error"),
+        ImageSearchOcrState.Failed => LocalizationService.Translate("OCR failed"),
+        _ => ""
+    };
 
     private void HydrateHistoryItemSearchMetadataIfNeeded(HistoryItemVM vm)
     {
@@ -657,7 +672,7 @@ public partial class HistoryWindow
 
     private Border CreateHistoryCard(HistoryItemVM vm)
     {
-        if (ShouldShowHistoryCardStatus(vm.ImageSearchStatusText))
+        if (ShouldShowHistoryCardStatus(vm))
             HydrateHistoryItemSearchMetadataIfNeeded(vm);
 
         var shell = BuildMediaCardShell(vm, () =>
@@ -693,7 +708,7 @@ public partial class HistoryWindow
         vm.FileNameTextBlock = fileNameBlock;
         shell.InfoPanel.Children.Add(fileNameBlock);
 
-        var visibleStatus = ShouldShowHistoryCardStatus(vm.ImageSearchStatusText) ? vm.ImageSearchStatusText : "";
+        var visibleStatus = ShouldShowHistoryCardStatus(vm) ? vm.ImageSearchStatusText : "";
         var timeAndStatus = string.IsNullOrWhiteSpace(visibleStatus)
             ? vm.TimeAgo
             : $"{vm.TimeAgo} · {visibleStatus}";
@@ -718,7 +733,7 @@ public partial class HistoryWindow
         if (vm.Card is Border existing)
         {
             DetachElementFromParent(existing);
-            if (ShouldShowHistoryCardStatus(vm.ImageSearchStatusText))
+            if (ShouldShowHistoryCardStatus(vm))
                 HydrateHistoryItemSearchMetadataIfNeeded(vm);
             RefreshHistoryCardTextMetadata(vm);
             UpdateCardSelection(vm);
@@ -741,7 +756,7 @@ public partial class HistoryWindow
 
         if (vm.TimeStatusTextBlock != null)
         {
-            var visibleStatus = ShouldShowHistoryCardStatus(vm.ImageSearchStatusText) ? vm.ImageSearchStatusText : "";
+            var visibleStatus = ShouldShowHistoryCardStatus(vm) ? vm.ImageSearchStatusText : "";
             var timeAndStatus = string.IsNullOrWhiteSpace(visibleStatus)
                 ? vm.TimeAgo
                 : $"{vm.TimeAgo} · {visibleStatus}";
@@ -791,17 +806,10 @@ public partial class HistoryWindow
             LoadThumbAsync(image, vm);
     }
 
-    private static bool ShouldShowHistoryCardStatus(string? status)
-    {
-        if (string.IsNullOrWhiteSpace(status))
-            return false;
-
-        return status.Equals("OCR ready", StringComparison.OrdinalIgnoreCase) ||
-               status.Equals("Indexed", StringComparison.OrdinalIgnoreCase) ||
-               status.Equals("No text", StringComparison.OrdinalIgnoreCase) ||
-               status.Equals("OCR error", StringComparison.OrdinalIgnoreCase) ||
-               status.Equals("OCR failed", StringComparison.OrdinalIgnoreCase);
-    }
+    private static bool ShouldShowHistoryCardStatus(HistoryItemVM vm) =>
+        vm.ImageSearchOcrState is ImageSearchOcrState.Indexed
+            or ImageSearchOcrState.RetryableError
+            or ImageSearchOcrState.Failed;
 
     private void UpdateCardSelection(HistoryItemVM vm)
     {

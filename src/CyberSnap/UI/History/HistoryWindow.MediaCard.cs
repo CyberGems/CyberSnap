@@ -341,7 +341,7 @@ public partial class HistoryWindow
                     }
                     else
                     {
-                        ToastWindow.Show("OCR", "No text found");
+                        ToastWindow.Show(LocalizationService.Translate("OCR"), LocalizationService.Translate("No text found"));
                     }
                 }
                 catch (Exception ex)
@@ -888,11 +888,13 @@ public partial class HistoryWindow
 
     private static void UpdateSelectionBadgeAccessibility(FrameworkElement badge, bool isSelected)
     {
-        badge.ToolTip = isSelected ? "Selected history item" : "History item selection marker";
-        AutomationProperties.SetName(badge, isSelected ? "Selected history item" : "History item selection marker");
-        AutomationProperties.SetHelpText(badge, isSelected
+        var name = LocalizationService.Translate(isSelected ? "Selected history item" : "History item selection marker");
+        var help = LocalizationService.Translate(isSelected
             ? "This history item is selected."
             : "Shows whether this history item is selected in select mode.");
+        badge.ToolTip = name;
+        AutomationProperties.SetName(badge, name);
+        AutomationProperties.SetHelpText(badge, help);
     }
 
     private static bool ShowFileInFolder(string filePath)
