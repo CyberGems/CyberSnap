@@ -9,6 +9,7 @@ namespace CyberSnap.Tests;
 /// move off Roaming AppData or share a single-instance slot with a test
 /// profile, so both directions are pinned here.
 /// </summary>
+[Collection("UserDataProfile")]
 public class AppStoragePathsTests : IDisposable
 {
     private const string Variable = "CYBERSNAP_USER_DATA_DIR";
