@@ -48,9 +48,16 @@ public partial class HistoryWindow
             btn.Click += GalleryTab_Click;
             btn.PreviewKeyDown += (_, e) =>
             {
-                if (e.Key != Key.Left && e.Key != Key.Right)
+                var next = e.Key switch
+                {
+                    Key.Left => (index - 1 + GalleryTabs.Length) % GalleryTabs.Length,
+                    Key.Right => (index + 1) % GalleryTabs.Length,
+                    Key.Home => 0,
+                    Key.End => GalleryTabs.Length - 1,
+                    _ => -1,
+                };
+                if (next < 0)
                     return;
-                var next = (index + (e.Key == Key.Left ? -1 : 1) + GalleryTabs.Length) % GalleryTabs.Length;
                 _galleryTabButtons[next].Focus();
                 e.Handled = true;
             };

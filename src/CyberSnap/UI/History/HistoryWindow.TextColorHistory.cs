@@ -505,6 +505,7 @@ public partial class HistoryWindow
         // Composed at runtime, so it never passes through ApplyTo's element walk.
         AutomationProperties.SetName(card, string.Format(
             LocalizationService.Translate("Color gallery item {0}"), displayHex));
+        AddGalleryCardKeyboardNavigation(card);
 
         var root = new Grid();
         var imageRow = new RowDefinition { Height = new GridLength(GetHistoryCardImageHeight(HistoryCardPreferredWidth)) };

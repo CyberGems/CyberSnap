@@ -180,9 +180,12 @@ public partial class HistoryWindow
                         s.ImageSearchSources.HasFlag(ImageSearchSourceOptions.FileName) &&
                         s.ImageSearchSources.HasFlag(ImageSearchSourceOptions.Ocr);
         var c = isDefault ? Theme.TextSecondary : Theme.Accent;
-        ImageSearchFilterBtn.Source = FluentIcons.RenderWpf(
-            "filter", System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B), 16);
-        ImageSearchFilterBtn.Opacity = isDefault ? 0.55 : 1;
+        if (ImageSearchFilterIcon is not null)
+        {
+            ImageSearchFilterIcon.Source = FluentIcons.RenderWpf(
+                "filter", System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B), 16);
+            ImageSearchFilterIcon.Opacity = isDefault ? 0.55 : 1;
+        }
     }
 
     /// <summary>Neutral idle border for the search box (no cyan tint).</summary>
@@ -498,7 +501,7 @@ public partial class HistoryWindow
 
     private bool _filterMenuOpen;
 
-    private void ImageSearchFilterBtn_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void ImageSearchFilterBtn_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         var menu = ImageSearchFilterBtn.ContextMenu;
@@ -543,7 +546,7 @@ public partial class HistoryWindow
         ImageSearchBox.SelectAll();
     }
 
-    private void ImageSearchClear_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void ImageSearchClear_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         ImageSearchBox.Clear();
