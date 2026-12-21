@@ -80,7 +80,7 @@ public partial class HistoryWindow
             // Hover only for inactive tabs; the active pill keeps its accent fill.
             btn.MouseEnter += (_, _) =>
             {
-                if (HistoryCategoryCombo.SelectedIndex != index)
+                if (_galleryCategoryIndex != index)
                     btn.Background = Theme.Brush(Theme.TabHoverBg);
                 QueueTabHoverReveal(index);
             };
@@ -163,14 +163,11 @@ public partial class HistoryWindow
     {
         if (sender is not Button btn || btn.Tag is not int index)
             return;
-        if (HistoryCategoryCombo.SelectedIndex == index)
-            return;
-        // Drives the existing flow: persist filter, reset selection, reload.
-        HistoryCategoryCombo.SelectedIndex = index;
+        // Persists the filter, resets the selection and reloads the tab.
+        SetGalleryCategory(index);
     }
 
-    private bool IsGalleryTabActive(int index)
-        => HistoryCategoryCombo != null && HistoryCategoryCombo.SelectedIndex == index;
+    private bool IsGalleryTabActive(int index) => _galleryCategoryIndex == index;
 
     private void UpdateGalleryTabCounts()
     {

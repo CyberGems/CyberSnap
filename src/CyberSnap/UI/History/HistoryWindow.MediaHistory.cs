@@ -91,7 +91,7 @@ public partial class HistoryWindow
     private void FlushMediaSearchDebounce(object? sender, EventArgs e)
     {
         _mediaSearchDebounceTimer.Stop();
-        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 2)
+        if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 2)
             LoadMediaHistory();
     }
 
@@ -242,7 +242,7 @@ public partial class HistoryWindow
 
         _ = Dispatcher.BeginInvoke(() =>
         {
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 2)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 2)
                 GifsPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
         sw.Stop();

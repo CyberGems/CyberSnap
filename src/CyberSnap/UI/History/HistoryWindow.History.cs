@@ -406,7 +406,7 @@ public partial class HistoryWindow
                 {
                     try
                     {
-                        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 0)
+                        if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 0)
                             _imageSearchIndexService.RequestSync(entries, _settingsService.Settings.OcrLanguageTag);
                     }
                     catch (Exception ex)
@@ -503,7 +503,7 @@ public partial class HistoryWindow
 
         _ = Dispatcher.BeginInvoke(() =>
         {
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 0)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 0)
                 ImagesPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
         sw.Stop();
@@ -908,7 +908,7 @@ public partial class HistoryWindow
         var totalCount = GetCurrentTotalHistoryItemCount();
         var selectedCount = GetCurrentSelectedHistoryItemCount();
         var deletableCount = DeletableCountInCategory();
-        var historyUnavailable = HistoryCategoryCombo.SelectedIndex == 0 && _imageHistoryLoadFailed;
+        var historyUnavailable = _galleryCategoryIndex == 0 && _imageHistoryLoadFailed;
         var categoryLabel = GetCurrentHistoryCategoryLabel(2);
         var totalCategoryLabel = GetCurrentHistoryCategoryLabel(totalCount);
         var selectedCategoryLabel = GetCurrentHistoryCategoryLabel(selectedCount);
@@ -953,7 +953,7 @@ public partial class HistoryWindow
     }
 
     private string GetCurrentHistoryCategoryLabel(int count)
-        => LocalizationService.Translate(HistoryCategoryCombo.SelectedIndex switch
+        => LocalizationService.Translate(_galleryCategoryIndex switch
         {
             0 => count == 1 ? "gallery item" : "gallery items",
             1 => count == 1 ? "screenshot" : "screenshots",
@@ -966,7 +966,7 @@ public partial class HistoryWindow
 
     private int GetCurrentVisibleHistoryItemCount()
     {
-        return HistoryCategoryCombo.SelectedIndex switch
+        return _galleryCategoryIndex switch
         {
             0 => CountAllCardsInVisualTree(HistoryStack),
             1 => _filteredHistoryItems.Count,
@@ -980,7 +980,7 @@ public partial class HistoryWindow
 
     private int GetCurrentTotalHistoryItemCount()
     {
-        return HistoryCategoryCombo.SelectedIndex switch
+        return _galleryCategoryIndex switch
         {
             0 => _historyService.ImageEntries.Count
                  + _historyService.MediaEntries.Count
@@ -1041,7 +1041,7 @@ public partial class HistoryWindow
 
     private IEnumerable<HistoryItemVM> GetCurrentHistorySelectionItems()
     {
-        return HistoryCategoryCombo.SelectedIndex switch
+        return _galleryCategoryIndex switch
         {
             0 => _filteredHistoryItems,
             1 => _filteredHistoryItems,
@@ -1052,7 +1052,7 @@ public partial class HistoryWindow
 
     private IEnumerable<Border> GetCurrentSelectableCards()
     {
-        return HistoryCategoryCombo.SelectedIndex switch
+        return _galleryCategoryIndex switch
         {
             // Text cards live inside WrapPanels (same as Colors/Codes), not as direct children.
             3 => GetWrappedSelectableCards(OcrStack),
@@ -1084,11 +1084,11 @@ public partial class HistoryWindow
 
     private void ClearSelectableCardSelection(Border card)
     {
-        if (HistoryCategoryCombo.SelectedIndex == 3)
+        if (_galleryCategoryIndex == 3)
             card.Tag = false;
-        else if (HistoryCategoryCombo.SelectedIndex == 4)
+        else if (_galleryCategoryIndex == 4)
             card.Tag = null;
-        else if (HistoryCategoryCombo.SelectedIndex == 5)
+        else if (_galleryCategoryIndex == 5)
             card.Tag = null;
 
         RefreshSelectableCardSelection(card);
@@ -1182,7 +1182,7 @@ public partial class HistoryWindow
             {
                 DeleteFilteredCategory(cat);
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 0)
+            else if (_galleryCategoryIndex == 0)
             {
                 // "All" tab: clear everything across all categories
                 _historyService.ClearImages();
@@ -1192,15 +1192,15 @@ public partial class HistoryWindow
                 _historyService.ClearCodes();
                 _allGifItems.Clear();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 1) _historyService.ClearImages();
-            else if (HistoryCategoryCombo.SelectedIndex == 2)
+            else if (_galleryCategoryIndex == 1) _historyService.ClearImages();
+            else if (_galleryCategoryIndex == 2)
             {
                 _historyService.ClearMedia();
                 _allGifItems.Clear();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 3) _historyService.ClearOcr();
-            else if (HistoryCategoryCombo.SelectedIndex == 4) _historyService.ClearColors();
-            else if (HistoryCategoryCombo.SelectedIndex == 5) _historyService.ClearCodes();
+            else if (_galleryCategoryIndex == 3) _historyService.ClearOcr();
+            else if (_galleryCategoryIndex == 4) _historyService.ClearColors();
+            else if (_galleryCategoryIndex == 5) _historyService.ClearCodes();
 
             ClearGallerySelection();
             _selectMode = false;
@@ -1209,7 +1209,7 @@ public partial class HistoryWindow
             InvalidateHistoryCategoryCaches();
             _historyImageCacheReady = false;
             LoadCurrentHistoryTab();
-            Dispatcher.BeginInvoke(() => UpdateCategoryCounts());
+            Dispatcher.BeginInvoke(() => UpdateGalleryTabCounts());
             UpdateImageSearchActionButtons();
             UpdateHistoryActionButtons();
             SetHistoryDeleteStatus(string.Format(LocalizationService.Translate("Deleted all {0}."), tab));
@@ -1427,7 +1427,7 @@ public partial class HistoryWindow
             InvalidateHistoryCategoryCaches();
             _historyImageCacheReady = false;
             LoadCurrentHistoryTab();
-            Dispatcher.BeginInvoke(() => UpdateCategoryCounts());
+            Dispatcher.BeginInvoke(() => UpdateGalleryTabCounts());
             UpdateImageSearchActionButtons();
             UpdateHistoryActionButtons();
             SetHistoryDeleteStatus(string.Format(LocalizationService.Translate("Deleted {0} selected {1}."), selectedCount, selectedLabel));
@@ -1719,7 +1719,7 @@ public partial class HistoryWindow
     }
 
     private System.Windows.Controls.ScrollViewer? ActiveGalleryScrollPanel() =>
-        HistoryCategoryCombo.SelectedIndex == 2 ? GifsPanel : ImagesPanel;
+        _galleryCategoryIndex == 2 ? GifsPanel : ImagesPanel;
 
     /// <summary>True when the active gallery viewport isn't filled (same 360px threshold as infinite scroll).</summary>
     private bool GalleryViewportNeedsFill()
@@ -1731,18 +1731,18 @@ public partial class HistoryWindow
     /// <summary>Appends one more page on the active tab; false when there's nothing left to load.</summary>
     private bool TryAppendNextGalleryPage()
     {
-        if (HistoryCategoryCombo.SelectedIndex == 0)
+        if (_galleryCategoryIndex == 0)
         {
             if (_allLastAppendIndex >= _filteredUnifiedEntries.Count)
                 return false;
             AppendNextAllPage();
             return true;
         }
-        if (HistoryCategoryCombo.SelectedIndex == 2)
+        if (_galleryCategoryIndex == 2)
             return AppendNextMediaHistoryPage();
         if (_useVirtualizedImageHistory)
             return false;
-        if (HistoryCategoryCombo.SelectedIndex == 1 && string.IsNullOrWhiteSpace(_imageSearchQuery))
+        if (_galleryCategoryIndex == 1 && string.IsNullOrWhiteSpace(_imageSearchQuery))
         {
             int before = _historyRenderCount;
             AppendNextImageHistoryPage();

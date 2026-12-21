@@ -98,22 +98,22 @@ public partial class HistoryWindow
         string placeholder;
         string helpText;
 
-        if (HistoryCategoryCombo.SelectedIndex == 3)
+        if (_galleryCategoryIndex == 3)
         {
             placeholder = LocalizationService.Translate("Search text captures");
             helpText = LocalizationService.Translate("Search saved OCR text captures.");
         }
-        else if (HistoryCategoryCombo.SelectedIndex == 2)
+        else if (_galleryCategoryIndex == 2)
         {
             placeholder = LocalizationService.Translate("Search videos and GIFs...");
             helpText = LocalizationService.Translate("Search saved video recordings and GIF captures.");
         }
-        else if (HistoryCategoryCombo.SelectedIndex == 4)
+        else if (_galleryCategoryIndex == 4)
         {
             placeholder = LocalizationService.Translate("Search hex, RGB, or color names");
             helpText = LocalizationService.Translate("Search saved colors by hex value, RGB values, or color names.");
         }
-        else if (HistoryCategoryCombo.SelectedIndex == 5)
+        else if (_galleryCategoryIndex == 5)
         {
             placeholder = LocalizationService.Translate("Search QR & Barcode text, links, or formats");
             helpText = LocalizationService.Translate("Search saved QR and barcode text, links, or code formats.");
@@ -273,7 +273,7 @@ public partial class HistoryWindow
             UpdateImageSearchSourceSummary();
             CancelImageSearchWork();
 
-            if (HistoryCategoryCombo.SelectedIndex == 0)
+            if (_galleryCategoryIndex == 0)
                 ApplyImageSearchFilter();
         }
         catch (Exception ex)
@@ -325,15 +325,15 @@ public partial class HistoryWindow
             var text = ImageSearchBox.Text ?? "";
 
             // Sync backing search query fields immediately
-            if (HistoryCategoryCombo.SelectedIndex <= 1)  // All (0) or Images (1)
+            if (_galleryCategoryIndex <= 1)  // All (0) or Images (1)
                 _imageSearchQuery = text;
-            else if (HistoryCategoryCombo.SelectedIndex == 2)
+            else if (_galleryCategoryIndex == 2)
                 _mediaSearchQuery = text;
-            else if (HistoryCategoryCombo.SelectedIndex == 3)
+            else if (_galleryCategoryIndex == 3)
                 _ocrSearchQuery = text;
-            else if (HistoryCategoryCombo.SelectedIndex == 4)
+            else if (_galleryCategoryIndex == 4)
                 _colorSearchQuery = text;
-            else if (HistoryCategoryCombo.SelectedIndex == 5)
+            else if (_galleryCategoryIndex == 5)
                 _codeSearchQuery = text;
 
             ImageSearchClearBtn.Visibility = string.IsNullOrWhiteSpace(text) ? Visibility.Collapsed : Visibility.Visible;
@@ -341,7 +341,7 @@ public partial class HistoryWindow
                 ? Visibility.Visible
                 : Visibility.Collapsed;
 
-            if (HistoryCategoryCombo.SelectedIndex <= 1)  // All (0) or Images (1)
+            if (_galleryCategoryIndex <= 1)  // All (0) or Images (1)
             {
                 ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_imageSearchQuery) && !ImageSearchBox.IsKeyboardFocused
                     ? Visibility.Visible
@@ -356,7 +356,7 @@ public partial class HistoryWindow
                 SetImageSearchLoading(true);
                 QueueImageSearchRefresh();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 2)
+            else if (_galleryCategoryIndex == 2)
             {
                 ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_mediaSearchQuery) && !ImageSearchBox.IsKeyboardFocused
                     ? Visibility.Visible
@@ -366,7 +366,7 @@ public partial class HistoryWindow
                 _mediaSearchDebounceTimer.Tick += FlushMediaSearchDebounce;
                 _mediaSearchDebounceTimer.Start();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 3)
+            else if (_galleryCategoryIndex == 3)
             {
                 ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_ocrSearchQuery) && !ImageSearchBox.IsKeyboardFocused
                     ? Visibility.Visible
@@ -376,7 +376,7 @@ public partial class HistoryWindow
                 _ocrSearchDebounceTimer.Tick += FlushOcrSearchDebounce;
                 _ocrSearchDebounceTimer.Start();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 4)
+            else if (_galleryCategoryIndex == 4)
             {
                 ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_colorSearchQuery) && !ImageSearchBox.IsKeyboardFocused
                     ? Visibility.Visible
@@ -386,7 +386,7 @@ public partial class HistoryWindow
                 _colorSearchDebounceTimer.Tick += FlushColorSearchDebounce;
                 _colorSearchDebounceTimer.Start();
             }
-            else if (HistoryCategoryCombo.SelectedIndex == 5)
+            else if (_galleryCategoryIndex == 5)
             {
                 ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_codeSearchQuery) && !ImageSearchBox.IsKeyboardFocused
                     ? Visibility.Visible
@@ -436,7 +436,7 @@ public partial class HistoryWindow
             CancelImageSearchWork();
             ImageSearchBox.Clear();
             ImageSearchBox.Focus();
-            switch (HistoryCategoryCombo.SelectedIndex)
+            switch (_galleryCategoryIndex)
             {
                 case 0: // All
                 case 1: // Images
@@ -555,7 +555,7 @@ public partial class HistoryWindow
     private void HistoryPanel_ScrollChanged(object sender, ScrollChangedEventArgs e)
     {
         // All view: infinite scroll
-        if (HistoryCategoryCombo.SelectedIndex == 0)
+        if (_galleryCategoryIndex == 0)
         {
             if (e.VerticalOffset + e.ViewportHeight < e.ExtentHeight - 360) return;
             AppendNextAllPage();
@@ -571,7 +571,7 @@ public partial class HistoryWindow
         if (e.VerticalOffset + e.ViewportHeight < e.ExtentHeight - 360)
             return;
 
-        if (HistoryCategoryCombo.SelectedIndex == 1 && string.IsNullOrWhiteSpace(_imageSearchQuery))
+        if (_galleryCategoryIndex == 1 && string.IsNullOrWhiteSpace(_imageSearchQuery))
         {
             AppendNextImageHistoryPage();
             return;
@@ -598,7 +598,7 @@ public partial class HistoryWindow
         AppendGroupedHistoryItems(HistoryStack, appended, CreateHistoryCard, _filteredHistoryItems);
         _ = Dispatcher.BeginInvoke(() =>
         {
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 0)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 0)
                 ImagesPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
         return true;
