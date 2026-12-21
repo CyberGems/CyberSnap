@@ -238,13 +238,17 @@ public partial class HistoryWindow
                 return;
             }
 
-            EnsureAllImageHistoryItemsMaterialized();
+            // Only matches need a card VM: materializing every entry here froze the
+            // UI on large galleries, and the map is reused by later renders anyway.
             var filtered = new List<HistoryItemVM>(rankedEntries.Count);
             foreach (var entry in rankedEntries)
             {
                 cancellationToken.ThrowIfCancellationRequested();
                 if (!_allHistoryItemsByPath.TryGetValue(entry.FilePath, out var vm))
-                    continue;
+                {
+                    vm = CreateHistoryItemViewModel(entry, IsFileSelected(entry), hydrateSearchMetadata: false);
+                    _allHistoryItemsByPath[entry.FilePath] = vm;
+                }
 
                 filtered.Add(vm);
             }

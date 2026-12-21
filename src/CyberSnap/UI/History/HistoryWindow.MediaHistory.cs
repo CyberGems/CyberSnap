@@ -40,7 +40,7 @@ public partial class HistoryWindow
             _allGifItems = BuildCombinedMediaEntries();
             _mediaHistoryCacheReady = true;
             _mediaHistoryCacheKey = cacheKey;
-            QueueOrphanVideoThumbnailCleanup(_allGifItems);
+            QueueOrphanThumbnailCleanup();
         }
 
         var query = _mediaSearchQuery.Trim();
@@ -133,35 +133,60 @@ public partial class HistoryWindow
         return items;
     }
 
-    private void QueueOrphanVideoThumbnailCleanup(IEnumerable<HistoryItemVM> items)
+    private bool _orphanThumbCleanupQueued;
+
+    /// <summary>
+    /// Deletes cached thumbnails whose source is no longer in the Gallery, once per
+    /// window. Runs off the UI thread; failures are logged per file and never block.
+    /// </summary>
+    private void QueueOrphanThumbnailCleanup()
     {
-        var snapshot = items.ToList();
+        if (_orphanThumbCleanupQueued || _historyService.Entries.Count == 0)
+            return;
+
+        _orphanThumbCleanupQueued = true;
+        var historyService = _historyService;
         _ = Task.Run(() =>
         {
             try
             {
-                CleanupOrphanVideoThumbnails(snapshot);
+                CleanupOrphanThumbnails(historyService.Entries);
             }
             catch (Exception ex)
             {
-                AppDiagnostics.LogWarning("history.video-thumb.cleanup", $"Failed to clean orphan video thumbnails: {ex.Message}", ex);
+                AppDiagnostics.LogWarning("history.thumb.cleanup", $"Failed to clean orphan thumbnails: {ex.Message}", ex);
             }
         });
     }
 
-    private void CleanupOrphanVideoThumbnails(IEnumerable<HistoryItemVM> items)
+    private static void CleanupOrphanThumbnails(IReadOnlyList<HistoryEntry> entries)
     {
-        var expectedThumbs = new HashSet<string>(
-            items.Where(i => i.Entry.Kind == HistoryKind.Video)
-                 .Select(i => GetVideoThumbnailPath(i.Entry.FilePath)),
-            StringComparer.OrdinalIgnoreCase);
+        // An empty list is not proof that every thumbnail is orphaned: a not-yet
+        // loaded Gallery would otherwise delete the whole cache.
+        if (entries.Count == 0)
+            return;
 
-        var baseDir = _settingsService.Settings.SaveDirectory;
-        foreach (var thumbDir in EnumerateManagedThumbnailDirectories(baseDir))
+        var liveKeys = entries
+            .Where(entry => !string.IsNullOrWhiteSpace(entry.FilePath))
+            .Select(entry => HistoryEntryUtilities.GetStablePathKey(entry.FilePath))
+            .ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        // Video thumbnails are named {pathKey}.jpg.
+        CleanThumbnailDirectory(HistoryService.ThumbnailDir, "*.jpg",
+            thumb => Path.GetFileNameWithoutExtension(thumb));
+
+        // Image thumbnails add size and timestamp: {pathKey}-{length:X16}-{ticks:X16}.png.
+        CleanThumbnailDirectory(HistoryService.ImageThumbnailDir, "*.png",
+            thumb => Path.GetFileNameWithoutExtension(thumb).Split('-')[0]);
+
+        void CleanThumbnailDirectory(string directory, string pattern, Func<string, string> keyOf)
         {
-            foreach (var thumb in Directory.EnumerateFiles(thumbDir, "*.jpg", SearchOption.TopDirectoryOnly))
+            if (!Directory.Exists(directory))
+                return;
+
+            foreach (var thumb in Directory.EnumerateFiles(directory, pattern, SearchOption.TopDirectoryOnly))
             {
-                if (expectedThumbs.Contains(thumb))
+                if (liveKeys.Contains(keyOf(thumb)))
                     continue;
 
                 try
@@ -170,7 +195,8 @@ public partial class HistoryWindow
                 }
                 catch (Exception ex)
                 {
-                    AppDiagnostics.LogWarning("history.video-thumb.cleanup", $"Failed to delete orphan video thumbnail {Path.GetFileName(thumb)}: {ex.Message}", ex);
+                    AppDiagnostics.LogWarning("history.thumb.cleanup",
+                        $"Failed to delete orphan thumbnail {Path.GetFileName(thumb)}: {ex.Message}", ex);
                 }
             }
         }
@@ -739,12 +765,6 @@ public partial class HistoryWindow
                 ex);
             return true;
         }
-    }
-
-    private static IEnumerable<string> EnumerateManagedThumbnailDirectories(string baseDir)
-    {
-        if (Directory.Exists(HistoryService.ThumbnailDir))
-            yield return HistoryService.ThumbnailDir;
     }
 
     private static void LoadThumbAsync(System.Windows.Controls.Image img, HistoryItemVM vm)
