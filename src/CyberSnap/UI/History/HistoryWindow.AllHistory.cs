@@ -290,7 +290,7 @@ public partial class HistoryWindow
         {
             try
             {
-                if (!System.IO.File.Exists(entry.FilePath)) { ShowHistoryFileMissingError(entry.FilePath); return; }
+                if (!System.IO.File.Exists(entry.FilePath)) { ShowHistoryFileMissingError(entry.FilePath); return false; }
                 if (entry.Kind == HistoryKind.Video || entry.Kind == HistoryKind.Gif)
                 {
                     var files = new System.Collections.Specialized.StringCollection { entry.FilePath };
@@ -304,8 +304,9 @@ public partial class HistoryWindow
                         throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
                     ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Image copied"));
                 }
+                return true;
             }
-            catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
+            catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); return false; }
         });
 
         var badgeLabel = entry.Kind == HistoryKind.Video ? "VID"
@@ -438,7 +439,7 @@ public partial class HistoryWindow
                 UpdateHistoryActionButtons();
                 return;
             }
-            CopyTextToClipboard(capturedText);
+            if (CopyTextToClipboard(capturedText)) ShowCopiedBadge(card);
         };
         return card;
     }
@@ -534,7 +535,7 @@ public partial class HistoryWindow
                 UpdateHistoryActionButtons();
                 return;
             }
-            CopyColorToClipboard(hex);
+            if (CopyColorToClipboard(hex)) ShowCopiedBadge(card);
         };
         return card;
     }
@@ -624,7 +625,7 @@ public partial class HistoryWindow
                 UpdateHistoryActionButtons();
                 return;
             }
-            CopyTextToClipboard(capturedText);
+            if (CopyTextToClipboard(capturedText)) ShowCopiedBadge(card);
         };
         return card;
     }
@@ -810,26 +811,30 @@ public partial class HistoryWindow
         };
     }
 
-    private static void CopyTextToClipboard(string text)
+    private static bool CopyTextToClipboard(string text)
     {
-        try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }
-        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
+        try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); return true; }
+        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); return false; }
     }
 
-    private static void CopyColorToClipboard(string hex)
+    private static bool CopyColorToClipboard(string hex)
     {
-        try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} copied"), hex)); }
-        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); }
+        try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} copied"), hex)); return true; }
+        catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); return false; }
     }
 
     // ── Hover action menu (matches existing card menu style) ──
 
-    private void AttachCardMenu(Border card, Grid rootGrid, Action onCopy, Action? onDelete = null, System.Windows.Media.Color? accent = null, Action? onViewText = null)
+    private void AttachCardMenu(Border card, Grid rootGrid, Func<bool> onCopy, Action? onDelete = null, System.Windows.Media.Color? accent = null, Action? onViewText = null)
     {
         var menu = CreateCardActionMenu();
         if (onViewText is not null)
             menu.Items.Add(CreateCardActionMenuItem("View extracted text", onViewText, null, "eye"));
-        menu.Items.Add(CreateCardActionMenuItem("Copy", onCopy, null, "copy"));
+        menu.Items.Add(CreateCardActionMenuItem("Copy", () =>
+        {
+            if (onCopy())
+                ShowCopiedBadge(card);
+        }, null, "copy"));
         if (onDelete is not null)
             menu.Items.Add(CreateCardActionMenuItem("Delete", onDelete, null, "trash", danger: true));
 

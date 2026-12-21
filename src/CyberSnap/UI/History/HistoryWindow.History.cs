@@ -7,6 +7,7 @@ using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Input;
 using System.Windows.Media;
+using System.Windows.Media.Animation;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
@@ -681,19 +682,21 @@ public partial class HistoryWindow
                 if (!File.Exists(vm.Entry.FilePath))
                 {
                     ShowHistoryFileMissingError(vm.Entry.FilePath);
-                    return;
+                    return false;
                 }
 
                 using var bmp = BitmapPerf.LoadDetached(vm.Entry.FilePath);
                 if (!ClipboardService.CopyToClipboard(bmp, vm.Entry.FilePath))
                     throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
                 ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} screenshot copied"), vm.Dimensions));
+                return true;
             }
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     LocalizationService.Translate("CyberSnap could not copy this capture. Try again from Config -> Gallery, or open the saved screenshot manually.") + $"\n{ex.Message}",
                     vm.Entry.FilePath);
+                return false;
             }
         });
 
@@ -1153,6 +1156,16 @@ public partial class HistoryWindow
                 : LocalizationService.Translate("in the current category");
             var title = string.Format(LocalizationService.Translate("Delete {0} {1} {2}?"), deletableCount, tab, scope);
             var body = LocalizationService.Translate("This action CANNOT be undone. Source files on disk will also be deleted.");
+            // Name what goes away, not just how many: a short preview keeps the
+            // confirmation concrete without listing hundreds of entries.
+            var targets = DescribeDeleteAllTargets(cat, searchActive);
+            if (targets.Count > 0)
+            {
+                var preview = string.Join(", ", targets.Take(3));
+                if (targets.Count > 3)
+                    preview += "…";
+                body += $"\n\n{preview}";
+            }
             if (!ThemedConfirmDialog.Confirm(this, title, body,
                     LocalizationService.Translate("Delete"), LocalizationService.Translate("Cancel")))
             {
@@ -1211,6 +1224,74 @@ public partial class HistoryWindow
                 LocalizationService.Translate("Delete failed"),
                 string.Format(LocalizationService.Translate("CyberSnap could not finish deleting {0}. Refresh the Gallery and try again."), GetCurrentHistoryCategoryLabel(2)) + $"\n{ex.Message}");
         }
+    }
+
+    /// <summary>
+    /// Short names of what a bulk delete will remove, so the confirmation names
+    /// the captures instead of only counting them.
+    /// </summary>
+    private List<string> DescribeDeleteAllTargets(GalleryCategory cat, bool searchActive)
+    {
+        var names = new List<string>();
+
+        void Add(object? raw)
+        {
+            var name = DescribeHistoryEntry(raw);
+            if (!string.IsNullOrWhiteSpace(name))
+                names.Add(name);
+        }
+
+        void AddRange<T>(IEnumerable<T> entries)
+        {
+            foreach (var entry in entries)
+                Add(entry);
+        }
+
+        switch (cat)
+        {
+            case GalleryCategory.All when searchActive:
+                AddRange(_filteredUnifiedEntries.Select(item => item.RawEntry));
+                break;
+            case GalleryCategory.All:
+                AddRange(_historyService.ImageEntries);
+                AddRange(_historyService.MediaEntries);
+                AddRange(_historyService.OcrEntries);
+                AddRange(_historyService.ColorEntries);
+                AddRange(_historyService.CodeEntries);
+                break;
+            case GalleryCategory.Images:
+                AddRange(searchActive ? _filteredHistoryItems.Select(vm => vm.Entry) : _historyService.ImageEntries);
+                break;
+            case GalleryCategory.Media:
+                AddRange(searchActive ? _filteredGifItems.Select(vm => vm.Entry) : _historyService.MediaEntries);
+                break;
+            case GalleryCategory.Text:
+                AddRange(searchActive ? _filteredOcrEntries : _historyService.OcrEntries);
+                break;
+            case GalleryCategory.Colors:
+                AddRange(searchActive ? _filteredColorEntries : _historyService.ColorEntries);
+                break;
+            case GalleryCategory.Codes:
+                AddRange(searchActive ? _filteredCodeEntries : _historyService.CodeEntries);
+                break;
+        }
+
+        return names;
+    }
+
+    private static string DescribeHistoryEntry(object? raw)
+    {
+        var text = raw switch
+        {
+            HistoryEntry file => file.FileName,
+            OcrHistoryEntry ocr => ocr.Text,
+            ColorHistoryEntry color => color.Hex,
+            CodeHistoryEntry code => code.Text,
+            _ => ""
+        };
+
+        text = (text ?? "").ReplaceLineEndings(" ").Trim();
+        return text.Length <= 40 ? text : text[..40] + "…";
     }
 
     private void DeleteSelectedClick(object sender, RoutedEventArgs e)
@@ -1867,5 +1948,76 @@ public partial class HistoryWindow
             .OfType<Border>()
             .Count(child => Math.Abs(child.TranslatePoint(new WpfPoint(0, 0), wrap).Y - rowTop) < 1);
         return Math.Max(1, count);
+    }
+
+    private static readonly object CopiedBadgeTag = new();
+
+    /// <summary>
+    /// Brief inline confirmation on the card that was just copied, so the feedback
+    /// appears where the action happened instead of only in a corner toast.
+    /// </summary>
+    private static void ShowCopiedBadge(Border? card)
+    {
+        if (card?.Child is not Grid root)
+            return;
+
+        foreach (var previous in root.Children
+                     .OfType<Border>()
+                     .Where(border => ReferenceEquals(border.Tag, CopiedBadgeTag))
+                     .ToList())
+        {
+            root.Children.Remove(previous);
+        }
+
+        var badge = new Border
+        {
+            Background = new SolidColorBrush(Theme.WithAlpha(Theme.BgPrimary, 235)),
+            BorderBrush = new SolidColorBrush(Theme.BorderSubtle),
+            BorderThickness = new Thickness(1),
+            CornerRadius = new CornerRadius(9),
+            Padding = new Thickness(10, 3, 10, 3),
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+            VerticalAlignment = System.Windows.VerticalAlignment.Bottom,
+            Margin = new Thickness(0, 0, 0, 10),
+            IsHitTestVisible = false,
+            Opacity = 0,
+            Tag = CopiedBadgeTag,
+            Child = new TextBlock
+            {
+                Text = LocalizationService.Translate("Copied"),
+                FontSize = 11,
+                FontWeight = FontWeights.SemiBold,
+                FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName),
+                Foreground = Theme.Brush(Theme.TextPrimary),
+            }
+        };
+        Grid.SetRow(badge, 0);
+        System.Windows.Controls.Panel.SetZIndex(badge, 40);
+        root.Children.Add(badge);
+
+        if (Motion.Disabled)
+        {
+            badge.Opacity = 1;
+            var timer = new System.Windows.Threading.DispatcherTimer { Interval = TimeSpan.FromMilliseconds(1000) };
+            timer.Tick += (_, _) =>
+            {
+                timer.Stop();
+                root.Children.Remove(badge);
+            };
+            timer.Start();
+            return;
+        }
+
+        var animation = new DoubleAnimationUsingKeyFrames
+        {
+            Duration = TimeSpan.FromMilliseconds(1120),
+            FillBehavior = FillBehavior.Stop
+        };
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.Zero)));
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(120))));
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(1, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(900))));
+        animation.KeyFrames.Add(new LinearDoubleKeyFrame(0, KeyTime.FromTimeSpan(TimeSpan.FromMilliseconds(1120))));
+        animation.Completed += (_, _) => root.Children.Remove(badge);
+        badge.BeginAnimation(UIElement.OpacityProperty, animation);
     }
 }

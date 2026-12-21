@@ -43,7 +43,7 @@ public partial class HistoryWindow
         }
     }
 
-    private MediaCardShell BuildMediaCardShell(HistoryItemVM vm, Action copyAction)
+    private MediaCardShell BuildMediaCardShell(HistoryItemVM vm, Func<bool> copyAction)
     {
         bool suppressOpenAction = false;
         // Translated here because the accessible name is composed at runtime and
@@ -123,6 +123,11 @@ public partial class HistoryWindow
             Tag = vm,
         };
         AddGalleryCardKeyboardNavigation(card);
+        void CopyWithFeedback()
+        {
+            if (copyAction())
+                ShowCopiedBadge(card);
+        }
         card.PreviewMouseLeftButtonDown += (_, e) =>
         {
             // Selection is committed on click-up via ActivateCard through the central
@@ -292,7 +297,7 @@ public partial class HistoryWindow
         actionMenu.Items.Add(CreateCardActionMenuItem(GetHistoryCopyMenuLabel(vm.Entry), () =>
         {
             suppressOpenAction = true;
-            copyAction();
+            CopyWithFeedback();
         }, GetHistoryCopyMenuHelpText(vm.Entry, kindLabel), "copy"));
 
         if (vm.Entry.Kind == HistoryKind.Image && HasHistoryFilePath(vm.Entry.FilePath))
@@ -486,7 +491,7 @@ public partial class HistoryWindow
                         }
                         break;
                     case HistoryClickAction.CopyToClipboard:
-                        copyAction();
+                        CopyWithFeedback();
                         break;
                     case HistoryClickAction.OpenInDefaultViewer:
                     default:
@@ -519,7 +524,7 @@ public partial class HistoryWindow
             if (e.Key == Key.C && (Keyboard.Modifiers & ModifierKeys.Control) == ModifierKeys.Control)
             {
                 e.Handled = true;
-                copyAction();
+                CopyWithFeedback();
                 return;
             }
 

@@ -199,7 +199,7 @@ public partial class HistoryWindow
         var img = new System.Windows.Controls.Image { Stretch = Stretch.Uniform, Margin = new Thickness(16), Source = previewSrc };
         RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
         previewArea.Children.Add(img);  // add image BEFORE AttachCardMenu so button is on top
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteCodeEntryFromCodesTab(entry), Theme.GalleryCodeAccent);
+        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteCodeEntryFromCodesTab(entry), Theme.GalleryCodeAccent);
         Grid.SetRow(previewArea, 0);
         root.Children.Add(previewArea);
 
@@ -237,8 +237,8 @@ public partial class HistoryWindow
                 ToggleSelection();
                 return;
             }
-            ClipboardService.CopyTextToClipboard(capturedText);
-            ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
+            if (CopyTextToClipboard(capturedText))
+                ShowCopiedBadge(card);
         };
 
         void ToggleSelection()
