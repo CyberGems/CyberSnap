@@ -199,7 +199,7 @@ public partial class HistoryWindow
         var img = new System.Windows.Controls.Image { Stretch = Stretch.Uniform, Margin = new Thickness(16), Source = previewSrc };
         RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
         previewArea.Children.Add(img);  // add image BEFORE AttachCardMenu so button is on top
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteCodeEntryFromCodesTab(entry), System.Windows.Media.Color.FromRgb(176, 136, 240));
+        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteCodeEntryFromCodesTab(entry), Theme.GalleryCodeAccent);
         Grid.SetRow(previewArea, 0);
         root.Children.Add(previewArea);
 
@@ -213,18 +213,18 @@ public partial class HistoryWindow
             FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName),
             TextTrimming = TextTrimming.CharacterEllipsis
         });
-        info.Children.Add(CreateBadgeTimeText("QR", System.Windows.Media.Color.FromRgb(176, 136, 240), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("QR", Theme.GalleryCodeAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border { BorderBrush = Theme.Brush(Theme.BorderSubtle), BorderThickness = new Thickness(0, 1, 0, 0), Background = Theme.Brush(Theme.BgSecondary), Child = info };
         infoBorder.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; };
         infoBorder.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; };
         Grid.SetRow(infoBorder, 1);
         root.Children.Add(infoBorder);
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(176, 136, 240));
+        AddCategoryTint(root, Theme.GalleryCodeAccent);
 
         var capturedText = text;
         card.Child = root;
-        SetupUnifiedCardHoverAndClip(card, root, imageRow, System.Windows.Media.Color.FromRgb(176, 136, 240));
+        SetupUnifiedCardHoverAndClip(card, root, imageRow, Theme.GalleryCodeAccent);
         var translatedCodeTooltip = LocalizationService.Translate("Copy this QR & Barcode text");
         previewArea.ToolTip = translatedCodeTooltip;
         previewArea.Cursor = System.Windows.Input.Cursors.Hand;

@@ -121,6 +121,21 @@ public static class Theme
     // Selection
     public static Color SelectionBg => WithAlpha(TintFace, IsGray ? (byte)30 : (IsDark ? (byte)25 : (byte)10));
 
+    // Gallery category accents. Each keeps its semantic hue but is re-toned per
+    // face: saturated on dark, darkened on light for contrast, desaturated in gray.
+    public static Color GalleryImageAccent => P(C(150, 156, 164), C(100, 180, 255), C(30, 110, 190));
+    public static Color GalleryGifAccent => P(C(160, 152, 140), C(255, 180, 60), C(186, 116, 8));
+    public static Color GalleryVideoAccent => P(C(160, 148, 158), C(240, 80, 180), C(180, 30, 120));
+    public static Color GalleryTextAccent => P(C(148, 158, 158), C(80, 190, 180), C(15, 118, 108));
+    public static Color GalleryColorAccent => P(C(154, 160, 140), C(160, 225, 40), C(92, 138, 10));
+    public static Color GalleryCodeAccent => P(C(156, 150, 166), C(176, 136, 240), C(110, 70, 190));
+    // Selection badge on Gallery cards. The selected fill follows the active tint;
+    // the idle ring needs to read on white QR previews and dark screenshots alike.
+    public static Color GallerySelectionAccent => Accent;
+    public static Color GallerySelectionInk => AccentForeground;
+    public static Color GalleryBadgeScrim => IsDark ? CA(12, 12, 14, 170) : CA(255, 255, 255, 235);
+    public static Color GalleryBadgeRing => IsDark ? CA(255, 255, 255, 230) : CA(0, 0, 0, 140);
+
     // Window chrome
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
     public static Color TitleHover => P(C(30, 32, 35), C(21, 23, 31), C(218, 221, 229));
@@ -158,7 +173,7 @@ public static class Theme
     public static Color UpdateButtonBg => WithAlpha(Accent, 26);
     public static Color UpdateButtonHover => WithAlpha(Accent, 56);
     public static Color UpdateButtonPressed => WithAlpha(Accent, 77);
-    private static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
+    public static Color WithAlpha(Color color, byte alpha) => Color.FromArgb(alpha, color.R, color.G, color.B);
 
     // Settings sidebar close button, matching CyberLauncher's CERRAR: darker fill,
     // hairline border, slightly brighter on hover. Light theme flips to soft gray.

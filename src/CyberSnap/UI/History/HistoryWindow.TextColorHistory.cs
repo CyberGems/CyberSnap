@@ -312,14 +312,14 @@ public partial class HistoryWindow
         };
         // Add container BEFORE AttachCardMenu so the action button sits on top (Z-order)
         textArea.Children.Add(ocrContainer);
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteOcrEntryFromTextTab(entry), System.Windows.Media.Color.FromRgb(80, 190, 180), () => OcrResultWindow.ShowResult(text, _settingsService));
+        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteOcrEntryFromTextTab(entry), Theme.GalleryTextAccent, () => OcrResultWindow.ShowResult(text, _settingsService));
         Grid.SetRow(textArea, 0);
         root.Children.Add(textArea);
 
         // Bottom: just the capture time
         var info = new StackPanel { Margin = new Thickness(12, 8, 12, 12) };
         info.Children.Add(new TextBlock { Text = LocalizationService.Translate("OCR Text"), FontSize = 11, FontWeight = FontWeights.Bold, FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName), TextTrimming = TextTrimming.CharacterEllipsis });
-        info.Children.Add(CreateBadgeTimeText("OCR", System.Windows.Media.Color.FromRgb(80, 190, 180), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("OCR", Theme.GalleryTextAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border { BorderBrush = Theme.Brush(Theme.BorderSubtle), BorderThickness = new Thickness(0, 1, 0, 0), Background = Theme.Brush(Theme.BgSecondary), Child = info };
         infoBorder.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; };
@@ -327,11 +327,11 @@ public partial class HistoryWindow
         infoBorder.ToolTip = LocalizationService.Translate("Click the text to copy");
         Grid.SetRow(infoBorder, 1);
         root.Children.Add(infoBorder);
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(80, 190, 180), alphaOverride: Theme.IsDark ? (byte)40 : (byte)55);
+        AddCategoryTint(root, Theme.GalleryTextAccent, alphaOverride: Theme.IsDark ? (byte)40 : (byte)55);
 
         var capturedText = text;
         card.Child = root;
-        SetupUnifiedCardHoverAndClip(card, root, imageRow, System.Windows.Media.Color.FromRgb(80, 190, 180));
+        SetupUnifiedCardHoverAndClip(card, root, imageRow, Theme.GalleryTextAccent);
         textArea.ToolTip = CreateOcrTextTooltip(text);
         textArea.Cursor = System.Windows.Input.Cursors.Hand;
         textArea.MouseLeftButtonDown += (_, e) =>
@@ -482,7 +482,7 @@ public partial class HistoryWindow
             ? System.Windows.Media.Color.FromRgb(r, g, b)
             : System.Windows.Media.Color.FromArgb(0, 0, 0, 0);
 
-        var badgeColor = System.Windows.Media.Color.FromRgb(160, 225, 40);
+        var badgeColor = Theme.GalleryColorAccent;
         var normalBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, badgeColor.R, badgeColor.G, badgeColor.B));
         var hoverBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, badgeColor.R, badgeColor.G, badgeColor.B));
         normalBorderBrush.Freeze();
@@ -555,7 +555,7 @@ public partial class HistoryWindow
             Foreground = Theme.Brush(Theme.TextSecondary)
         });
         info.Children.Add(colorLabelBlock);
-        info.Children.Add(CreateBadgeTimeText("CLR", System.Windows.Media.Color.FromRgb(160, 225, 40), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("CLR", Theme.GalleryColorAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border
         {
@@ -570,11 +570,11 @@ public partial class HistoryWindow
         root.Children.Add(infoBorder);
 
         // ── Category tint ──
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(160, 225, 40));
+        AddCategoryTint(root, Theme.GalleryColorAccent);
 
         // ── Context menu + chevron ──
         var capturedHex = entry.Hex;
-        AttachCardMenu(card, root, () => CopyColorToClipboard(capturedHex), () => DeleteColorEntry(entry), System.Windows.Media.Color.FromRgb(160, 225, 40));
+        AttachCardMenu(card, root, () => CopyColorToClipboard(capturedHex), () => DeleteColorEntry(entry), Theme.GalleryColorAccent);
 
         card.Child = root;
 

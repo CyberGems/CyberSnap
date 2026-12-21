@@ -342,7 +342,10 @@ public partial class HistoryWindow
         if (span.TotalMinutes < 60) return string.Format(LocalizationService.Translate("{0}m ago"), (int)span.TotalMinutes);
         if (span.TotalHours < 24) return string.Format(LocalizationService.Translate("{0}h ago"), (int)span.TotalHours);
         if (span.TotalDays < 7) return string.Format(LocalizationService.Translate("{0}d ago"), (int)span.TotalDays);
-        return dt.ToString("MMM d");
+        // Older items keep the year so captures from different years stay distinguishable.
+        return dt.Year == DateTime.Now.Year
+            ? dt.ToString("MMM d")
+            : dt.ToString("MMM d, yyyy");
     }
 }
 
