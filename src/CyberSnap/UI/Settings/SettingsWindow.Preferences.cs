@@ -29,7 +29,7 @@ public partial class SettingsWindow
             SetSettingsImportExportStatus(string.Format(
                 LocalizationService.Translate("Settings exported to {0}."),
                 Path.GetFileName(dlg.FileName)));
-            ToastWindow.Show("Settings exported", dlg.FileName);
+            ToastWindow.Show(LocalizationService.Translate("Settings exported"), dlg.FileName);
         }
         catch (Exception ex)
         {
@@ -78,7 +78,9 @@ public partial class SettingsWindow
             HotkeyChanged?.Invoke();
             LoadSettings();
             SetSettingsImportExportStatus(LocalizationService.Translate("Settings imported and applied."));
-            ToastWindow.Show("Settings imported", "Settings have been applied.");
+            ToastWindow.Show(
+                LocalizationService.Translate("Settings imported"),
+                LocalizationService.Translate("Settings have been applied."));
         }
         catch (Exception ex)
         {
