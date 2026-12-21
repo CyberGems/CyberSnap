@@ -3116,6 +3116,8 @@
   "Scanned codes will appear here.": "I codici scansionati appariranno qui.",
   "No videos or GIFs yet": "Nessun video o GIF",
   "Recordings and GIF captures will appear here.": "Registrazioni e catture GIF appariranno qui.",
+  "No videos or GIFs match your search": "Nessun video o GIF corrisponde alla tua ricerca",
+  "Search matched 0 saved videos or GIFs.": "La ricerca non ha trovato video o GIF salvati.",
   "Loading matching screenshots": "Caricamento delle catture corrispondenti",
   "Thumbnail previews are loading. Results will appear shortly.": "Le anteprime si stanno caricando. I risultati appariranno a breve.",
   "No captures match this filter": "Nessuna cattura corrisponde a questo filtro",

@@ -330,6 +330,8 @@ public partial class HistoryWindow
             // Sync backing search query fields immediately
             if (HistoryCategoryCombo.SelectedIndex <= 1)  // All (0) or Images (1)
                 _imageSearchQuery = text;
+            else if (HistoryCategoryCombo.SelectedIndex == 2)
+                _mediaSearchQuery = text;
             else if (HistoryCategoryCombo.SelectedIndex == 3)
                 _ocrSearchQuery = text;
             else if (HistoryCategoryCombo.SelectedIndex == 4)
@@ -356,6 +358,16 @@ public partial class HistoryWindow
 
                 SetImageSearchLoading(true);
                 QueueImageSearchRefresh();
+            }
+            else if (HistoryCategoryCombo.SelectedIndex == 2)
+            {
+                ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(_mediaSearchQuery) && !ImageSearchBox.IsKeyboardFocused
+                    ? Visibility.Visible
+                    : Visibility.Collapsed;
+                _mediaSearchDebounceTimer.Stop();
+                _mediaSearchDebounceTimer.Tick -= FlushMediaSearchDebounce;
+                _mediaSearchDebounceTimer.Tick += FlushMediaSearchDebounce;
+                _mediaSearchDebounceTimer.Start();
             }
             else if (HistoryCategoryCombo.SelectedIndex == 3)
             {
@@ -427,14 +439,25 @@ public partial class HistoryWindow
             CancelImageSearchWork();
             ImageSearchBox.Clear();
             ImageSearchBox.Focus();
-            if (HistoryCategoryCombo.SelectedIndex == 0)
-                ApplyImageSearchFilter();
-            else if (HistoryCategoryCombo.SelectedIndex == 1)
-                LoadOcrHistory();
-            else if (HistoryCategoryCombo.SelectedIndex == 3)
-                LoadColorHistory();
-            else if (HistoryCategoryCombo.SelectedIndex == 4)
-                LoadCodeHistory();
+            switch (HistoryCategoryCombo.SelectedIndex)
+            {
+                case 0: // All
+                case 1: // Images
+                    ApplyImageSearchFilter();
+                    break;
+                case 2: // Videos & GIFs
+                    LoadMediaHistory();
+                    break;
+                case 3: // Text
+                    LoadOcrHistory();
+                    break;
+                case 4: // Colors
+                    LoadColorHistory();
+                    break;
+                case 5: // Codes
+                    LoadCodeHistory();
+                    break;
+            }
             e.Handled = true;
         }
         catch (Exception ex)

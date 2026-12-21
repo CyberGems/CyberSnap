@@ -24,6 +24,12 @@ public partial class HistoryWindow
     private static readonly object FailedVideoThumbnailGate = new();
     private static readonly Dictionary<string, (long Length, long LastWriteTicks)> FailedVideoThumbnailPaths = new(StringComparer.OrdinalIgnoreCase);
 
+    private string _mediaSearchQuery = "";
+    private readonly System.Windows.Threading.DispatcherTimer _mediaSearchDebounceTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(180)
+    };
+
     private void LoadMediaHistory()
     {
         var sw = System.Diagnostics.Stopwatch.StartNew();
@@ -36,7 +42,12 @@ public partial class HistoryWindow
             _mediaHistoryCacheKey = cacheKey;
             QueueOrphanVideoThumbnailCleanup(_allGifItems);
         }
-        _filteredGifItems = _allGifItems.ToList();
+
+        var query = _mediaSearchQuery.Trim();
+        var terms = SplitHistorySearchTerms(query);
+        _filteredGifItems = terms.Length == 0
+            ? _allGifItems.ToList()
+            : _allGifItems.Where(item => MediaMatchesSearchTerms(item, terms)).ToList();
 
         GifStack.Children.Clear();
 
@@ -45,16 +56,16 @@ public partial class HistoryWindow
             totalBytes += e.Entry.FileSizeBytes > 0 ? e.Entry.FileSizeBytes : TryGetFileLength(e.Entry.FilePath);
 
         var sizeStr = FormatStorageSize(totalBytes);
-        HistoryCountText.Text = FormatFileBackedHistoryCountText(
-            _filteredGifItems.Count,
-            _allGifItems.Count,
-            "video/GIF",
-            "video/GIFs",
-            sizeStr,
-            false);
+        var mediaLabel = LocalizationService.Translate("videos & GIFs");
+        HistoryCountText.Text = terms.Length == 0
+            ? $"{_filteredGifItems.Count} {mediaLabel} · {sizeStr}"
+            : $"{_filteredGifItems.Count} {LocalizationService.Translate("of")} {_allGifItems.Count} {mediaLabel} · {sizeStr}";
         if (_filteredGifItems.Count == 0)
         {
-            ShowHistoryEmptyState("No videos or GIFs yet", "Recordings and GIF captures will appear here.");
+            if (_allGifItems.Count == 0)
+                ShowHistoryEmptyState("No videos or GIFs yet", "Recordings and GIF captures will appear here.");
+            else
+                ShowHistoryEmptyState("No videos or GIFs match your search", "Search matched 0 saved videos or GIFs.");
         }
         else
         {
@@ -68,7 +79,20 @@ public partial class HistoryWindow
         sw.Stop();
         AppDiagnostics.LogInfo(
             "history.load-media",
-            $"items={_allGifItems.Count} rendered={_gifRenderCount} cacheHit={cacheHit} elapsedMs={sw.ElapsedMilliseconds}");
+            $"items={_allGifItems.Count} filtered={_filteredGifItems.Count} rendered={_gifRenderCount} cacheHit={cacheHit} elapsedMs={sw.ElapsedMilliseconds}");
+    }
+
+    private static bool MediaMatchesSearchTerms(HistoryItemVM item, IReadOnlyList<string> terms)
+    {
+        var searchable = $"{item.Entry.FileName} {(item.Entry.Kind == HistoryKind.Gif ? "gif" : "video")}";
+        return terms.All(term => searchable.Contains(term, StringComparison.OrdinalIgnoreCase));
+    }
+
+    private void FlushMediaSearchDebounce(object? sender, EventArgs e)
+    {
+        _mediaSearchDebounceTimer.Stop();
+        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 2)
+            LoadMediaHistory();
     }
 
     private string BuildMediaHistoryCacheKey()

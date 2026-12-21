@@ -376,7 +376,7 @@ public partial class HistoryWindow
         {
             GalleryCategory.All => searchActive ? _filteredUnifiedEntries.Count : GetCurrentTotalHistoryItemCount(),
             GalleryCategory.Images => searchActive ? _filteredHistoryItems.Count : _historyService.ImageEntries.Count,
-            GalleryCategory.Media => _historyService.MediaEntries.Count,
+            GalleryCategory.Media => searchActive ? _filteredGifItems.Count : _historyService.MediaEntries.Count,
             GalleryCategory.Text => searchActive ? _filteredOcrEntries.Count : _historyService.OcrEntries.Count,
             GalleryCategory.Colors => searchActive ? _filteredColorEntries.Count : _historyService.ColorEntries.Count,
             GalleryCategory.Codes => searchActive ? _filteredCodeEntries.Count : _historyService.CodeEntries.Count,
@@ -441,6 +441,10 @@ public partial class HistoryWindow
             case GalleryCategory.Images:
                 if (_filteredHistoryItems.Count > 0)
                     _historyService.DeleteEntries(_filteredHistoryItems.Select(vm => vm.Entry).ToList());
+                break;
+            case GalleryCategory.Media:
+                if (_filteredGifItems.Count > 0)
+                    DeleteMediaItems(_filteredGifItems.ToList());
                 break;
             case GalleryCategory.Text:
                 if (_filteredOcrEntries.Count > 0)
