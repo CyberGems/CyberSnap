@@ -255,7 +255,10 @@
 
                 <Grid Grid.Row="2" Margin="0,2,0,4">
                     <ScrollViewer x:Name="GroupsScroll" VerticalScrollBarVisibility="Auto"
-                                  HorizontalScrollBarVisibility="Disabled" Focusable="False">
+                                  HorizontalScrollBarVisibility="Disabled"
+                                  Focusable="True"
+                                  FocusVisualStyle="{DynamicResource CyberSnapFocusVisual}"
+                                  AutomationProperties.Name="Keyboard shortcuts">
                         <StackPanel x:Name="GroupsPanel" Margin="18,0,28,6"/>
                     </ScrollViewer>
                     <TextBlock x:Name="EmptyText"

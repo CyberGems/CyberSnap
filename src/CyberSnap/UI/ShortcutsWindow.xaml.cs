@@ -142,6 +142,9 @@ public partial class ShortcutsWindow : Window
             if (ClearSearchBtn.Visibility == Visibility.Visible)
                 focusables.Add(ClearSearchBtn);
             focusables.Add(CloseBtn);
+            // The shortcut list has no focusable rows of its own; focusing the
+            // scroller lets the keyboard scroll it with arrows and Page Up/Down.
+            focusables.Add(GroupsScroll);
             focusables.Add(FooterSettingsBtn);
             focusables.Add(FooterCloseBtn);
             var focused = FocusManager.GetFocusedElement(this) as UIElement;
