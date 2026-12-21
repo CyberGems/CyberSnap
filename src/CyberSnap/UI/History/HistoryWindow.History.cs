@@ -1844,4 +1844,98 @@ public partial class HistoryWindow
 
     private static long GetHistoryItemFileSize(HistoryItemVM item) =>
         item.Entry.FileSizeBytes > 0 ? item.Entry.FileSizeBytes : TryGetFileLength(item.Entry.FilePath);
+
+    /// <summary>
+    /// Gallery cards are focusable but not tab stops: a gallery can hold hundreds
+    /// of them, so Tab must not walk every card. Arrow keys move focus instead.
+    /// </summary>
+    private void AddGalleryCardKeyboardNavigation(Border card)
+    {
+        KeyboardNavigation.SetIsTabStop(card, false);
+        card.KeyDown += (_, e) =>
+        {
+            if (e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down))
+                return;
+
+            e.Handled = true;
+            MoveGalleryCardFocus(card, e.Key);
+        };
+    }
+
+    /// <summary>
+    /// Single keyboard entry point for the card grid: the scroll panel is the tab
+    /// stop, and an arrow key moves focus to the first card. Cards themselves are
+    /// not tab stops (see <see cref="AddGalleryCardKeyboardNavigation"/>).
+    /// </summary>
+    private void AttachGalleryKeyboardEntry()
+    {
+        foreach (var viewer in new[] { ImagesPanel, GifsPanel, TextPanel, ColorsPanel, CodesPanel })
+        {
+            viewer.PreviewKeyDown += (_, e) =>
+            {
+                if (e.Key is not (Key.Left or Key.Right or Key.Up or Key.Down))
+                    return;
+
+                var first = FindGalleryCards(viewer).FirstOrDefault();
+                if (first is null)
+                    return;
+
+                first.Focus();
+                first.BringIntoView();
+                e.Handled = true;
+            };
+        }
+    }
+
+    private static List<Border> FindGalleryCards(DependencyObject root)
+    {
+        var cards = new List<Border>();
+        WalkVisualBorders(root, border =>
+        {
+            if (border.Focusable && border.IsVisible && !KeyboardNavigation.GetIsTabStop(border))
+                cards.Add(border);
+        });
+        return cards;
+    }
+
+    private void MoveGalleryCardFocus(Border card, Key key)
+    {
+        var viewer = CurrentGalleryScrollViewer();
+        if (viewer is null)
+            return;
+
+        var cards = FindGalleryCards(viewer);
+        var index = cards.IndexOf(card);
+        if (index < 0)
+            return;
+
+        var rowSize = GetGalleryRowSize(card);
+        var step = key switch
+        {
+            Key.Left => -1,
+            Key.Right => 1,
+            Key.Up => -rowSize,
+            Key.Down => rowSize,
+            _ => 0
+        };
+
+        var next = index + step;
+        if (next < 0 || next >= cards.Count)
+            return;
+
+        cards[next].Focus();
+        cards[next].BringIntoView();
+    }
+
+    private static int GetGalleryRowSize(Border card)
+    {
+        if (card.Parent is not WrapPanel wrap)
+            return 1;
+
+        var rowTop = card.TranslatePoint(new WpfPoint(0, 0), wrap).Y;
+        var count = wrap.Children
+            .OfType<Border>()
+            .Count(child => Math.Abs(child.TranslatePoint(new WpfPoint(0, 0), wrap).Y - rowTop) < 1);
+        return Math.Max(1, count);
+    }
 }

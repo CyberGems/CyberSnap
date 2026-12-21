@@ -84,6 +84,7 @@ public partial class HistoryWindow : Window
         Opacity = 0;
         ContentRendered += HistoryWindow_ContentRendered;
         BuildGalleryTabs();
+        AttachGalleryKeyboardEntry();
         ApplyIdleSearchBorder();
         // Clicking outside the search row releases the caret: most gallery surfaces
         // (scroll backgrounds, stacks) are not focusable, so keyboard focus would

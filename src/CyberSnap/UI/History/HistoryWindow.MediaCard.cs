@@ -120,6 +120,7 @@ public partial class HistoryWindow
             Child = root,
             Tag = vm,
         };
+        AddGalleryCardKeyboardNavigation(card);
         card.PreviewMouseLeftButtonDown += (_, e) =>
         {
             // Selection is committed on click-up via ActivateCard through the central

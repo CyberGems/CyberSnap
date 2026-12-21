@@ -54,6 +54,17 @@
             </Setter>
         </Style>
 
+        <!-- Small borderless icon button used inside the search row. -->
+        <Style x:Key="GalleryInlineIconButton" TargetType="Button" BasedOn="{StaticResource ChromeButtonBase}">
+            <Setter Property="Width" Value="20"/>
+            <Setter Property="Height" Value="20"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="0"/>
+        </Style>
+
         <!-- Thin horizontal scrollbar for the tab strip (only when tabs overflow) -->
         <Style x:Key="GalleryTabScrollBarStyle" TargetType="{x:Type ScrollBar}">
             <Setter Property="Height" Value="8"/>
@@ -518,8 +529,7 @@
                                                Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.85"
                                                ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                                AutomationProperties.Name="Gallery item count"
-                                               AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"
-                                               AutomationProperties.LiveSetting="Polite"/>
+                                               AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                     <TextBlock x:Name="HistorySearchStatusText" FontSize="12" VerticalAlignment="Center"
                                                Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.7"
                                                Margin="12,0,0,0"
@@ -596,22 +606,30 @@
                                                 </TextBox.Template>
                                             </TextBox>
                                             <!-- Clear button (X), only visible when there's text -->
-                                            <TextBlock x:Name="ImageSearchClearBtn" Grid.Column="1" Text="✕" FontSize="14"
-                                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.45"
-                                                       VerticalAlignment="Center" HorizontalAlignment="Right"
-                                                       Margin="0,0,22,0" Cursor="Hand"
-                                                       Visibility="Collapsed" ToolTip="Clear search"
-                                                       MouseLeftButtonDown="ImageSearchClear_Click"/>
+                                            <Button x:Name="ImageSearchClearBtn" Grid.Column="1"
+                                                    Style="{StaticResource GalleryInlineIconButton}"
+                                                    VerticalAlignment="Center" HorizontalAlignment="Right"
+                                                    Margin="0,0,22,0"
+                                                    Visibility="Collapsed" ToolTip="Clear search"
+                                                    AutomationProperties.Name="Clear search"
+                                                    Click="ImageSearchClear_Click">
+                                                <TextBlock Text="✕" FontSize="14"
+                                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                                           Opacity="0.45" IsHitTestVisible="False"/>
+                                            </Button>
                                             <TextBlock x:Name="ImageSearchPlaceholder" Grid.Column="1" Text="Search..."
                                                        FontSize="12" Opacity="0.28" VerticalAlignment="Center"
                                                        IsHitTestVisible="False" Margin="8,0,0,0"/>
                                             <!-- Filter button: always visible, opens the search scope menu -->
-                                            <Image x:Name="ImageSearchFilterBtn" Grid.Column="2" Width="16" Height="16"
-                                                   Stretch="Uniform" VerticalAlignment="Center" Margin="6,0,0,0"
-                                                   Cursor="Hand" ToolTip="Search filters"
-                                                   AutomationProperties.Name="Search filters"
-                                                   MouseLeftButtonDown="ImageSearchFilterBtn_Click">
-                                                <Image.ContextMenu>
+                                            <Button x:Name="ImageSearchFilterBtn" Grid.Column="2"
+                                                    Style="{StaticResource GalleryInlineIconButton}"
+                                                    VerticalAlignment="Center" Margin="6,0,0,0"
+                                                    ToolTip="Search filters"
+                                                    AutomationProperties.Name="Search filters"
+                                                    Click="ImageSearchFilterBtn_Click">
+                                                <Image x:Name="ImageSearchFilterIcon" Width="16" Height="16"
+                                                       Stretch="Uniform"/>
+                                                <Button.ContextMenu>
                                                     <ContextMenu Placement="Bottom"
                                                                  Style="{StaticResource HistoryActionsMenuStyle}"
                                                                  AutomationProperties.Name="Search filters">
@@ -629,8 +647,8 @@
                                                                   ToolTip="Require exact phrase/token matches"
                                                                   Checked="ImageSearchExactMatchCheck_Changed" Unchecked="ImageSearchExactMatchCheck_Changed"/>
                                                     </ContextMenu>
-                                                </Image.ContextMenu>
-                                            </Image>
+                                                </Button.ContextMenu>
+                                            </Button>
                                         </Grid>
                                     </Border>
                                 </Grid>
@@ -671,7 +689,7 @@
                     <!-- Images history -->
                     <ScrollViewer x:Name="ImagesPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10,2,14,4"
                                   ScrollChanged="HistoryPanel_ScrollChanged"
-                                  Focusable="False" FocusVisualStyle="{x:Null}">
+                                  Focusable="True" FocusVisualStyle="{x:Null}">
                         <ScrollViewer.Resources>
                             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource HistoryScrollBarStyle}"/>
                         </ScrollViewer.Resources>
@@ -682,7 +700,7 @@
                     <ScrollViewer x:Name="GifsPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto" Padding="10,2,12,4"
                                   ScrollChanged="GifPanel_ScrollChanged"
                                   Visibility="Collapsed"
-                                  Focusable="False" FocusVisualStyle="{x:Null}">
+                                  Focusable="True" FocusVisualStyle="{x:Null}">
                         <ScrollViewer.Resources>
                             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource HistoryScrollBarStyle}"/>
                         </ScrollViewer.Resources>
@@ -693,7 +711,7 @@
                     <ScrollViewer x:Name="TextPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                   Padding="10,2,14,14" Visibility="Collapsed"
                                   ScrollChanged="OcrPanel_ScrollChanged"
-                                  Focusable="False" FocusVisualStyle="{x:Null}">
+                                  Focusable="True" FocusVisualStyle="{x:Null}">
                         <ScrollViewer.Resources>
                             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource HistoryScrollBarStyle}"/>
                         </ScrollViewer.Resources>
@@ -704,7 +722,7 @@
                     <ScrollViewer x:Name="ColorsPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                   Padding="10,2,14,14" Visibility="Collapsed"
                                   ScrollChanged="ColorsPanel_ScrollChanged"
-                                  Focusable="False" FocusVisualStyle="{x:Null}">
+                                  Focusable="True" FocusVisualStyle="{x:Null}">
                         <ScrollViewer.Resources>
                             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource HistoryScrollBarStyle}"/>
                         </ScrollViewer.Resources>
@@ -715,7 +733,7 @@
                     <ScrollViewer x:Name="CodesPanel" Grid.Row="1" VerticalScrollBarVisibility="Auto"
                                   Padding="10,2,14,14" Visibility="Collapsed"
                                   ScrollChanged="CodesPanel_ScrollChanged"
-                                  Focusable="False" FocusVisualStyle="{x:Null}">
+                                  Focusable="True" FocusVisualStyle="{x:Null}">
                         <ScrollViewer.Resources>
                             <Style TargetType="{x:Type ScrollBar}" BasedOn="{StaticResource HistoryScrollBarStyle}"/>
                         </ScrollViewer.Resources>

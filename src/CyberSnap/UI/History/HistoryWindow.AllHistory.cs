@@ -762,6 +762,7 @@ public partial class HistoryWindow
 
         card.Tag = false;
         AddCardPressAnimation(card);
+        AddGalleryCardKeyboardNavigation(card);
 
         return card;
     }
