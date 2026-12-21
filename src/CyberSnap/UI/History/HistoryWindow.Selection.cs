@@ -35,9 +35,7 @@ public partial class HistoryWindow
     private readonly HashSet<CodeHistoryEntry> _selectedCode = new();
 
     private GalleryCategory CurrentGalleryCategory()
-        => HistoryCategoryCombo == null
-            ? GalleryCategory.All
-            : (GalleryCategory)Math.Clamp(HistoryCategoryCombo.SelectedIndex, 0, 5);
+        => (GalleryCategory)Math.Clamp(_galleryCategoryIndex, 0, 5);
 
     /// <summary>When true, selection counts read 0 without touching the visual tree
     /// (used while switching filters, when panels still show the previous category).</summary>

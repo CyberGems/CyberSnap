@@ -117,11 +117,9 @@ public partial class HistoryWindow : Window
         {
             // Restore persisted category filter
             var savedFilter = _settingsService.Settings.HistoryCategoryFilter;
-            if (savedFilter >= 0 && savedFilter < HistoryCategoryCombo.Items.Count)
+            if (savedFilter is >= 0 and <= 5)
             {
-                HistoryCategoryCombo.SelectionChanged -= HistoryCategoryCombo_Changed;
-                HistoryCategoryCombo.SelectedIndex = savedFilter;
-                HistoryCategoryCombo.SelectionChanged += HistoryCategoryCombo_Changed;
+                _galleryCategoryIndex = savedFilter;
                 UpdateGalleryTabCounts();
             }
             ApplyMicaBackdrop();
@@ -158,7 +156,7 @@ public partial class HistoryWindow : Window
         {
             AppDiagnostics.LogInfo("history.window-geometry",
                 $"size left={Left:F0} top={Top:F0} w={Width:F0} h={Height:F0} active={IsActive} state={WindowState}");
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex <= 1)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex <= 1)
                 UpdateVirtualizedHistoryViewport();
         };
         LocationChanged += (_, _) =>
@@ -257,7 +255,7 @@ public partial class HistoryWindow : Window
 
         // Don't force-switch the filter — respect whatever the user has selected.
         // If the current filter can't show this item, just refresh the current view.
-        if (HistoryCategoryCombo.SelectedIndex == 0)
+        if (_galleryCategoryIndex == 0)
         {
             // All view: refresh to pick up the new item
             if (IsLoaded && HistoryTab.IsChecked == true)
@@ -606,7 +604,7 @@ public partial class HistoryWindow : Window
         {
             try
             {
-                if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+                if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
                     return;
 
                 UpdateImageSearchStatus();
@@ -626,7 +624,7 @@ public partial class HistoryWindow : Window
     {
         _pendingImageSearchTextRefresh = true;
 
-        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+        if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
             return;
 
         _imageIndexRefreshTimer.Stop();
@@ -635,7 +633,7 @@ public partial class HistoryWindow : Window
 
     private void QueueImageSearchRefresh()
     {
-        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+        if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
             return;
 
         if (!_settingsService.Settings.ShowImageSearchBar)
@@ -649,7 +647,7 @@ public partial class HistoryWindow : Window
     {
         _imageIndexRefreshTimer.Stop();
 
-        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+        if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
             return;
 
         if (_pendingImageSearchTextRefresh)
@@ -670,7 +668,7 @@ public partial class HistoryWindow : Window
     {
         _imageSearchDebounceTimer.Stop();
 
-        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+        if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
             return;
 
         if (!_settingsService.Settings.ShowImageSearchBar)
@@ -807,11 +805,11 @@ public partial class HistoryWindow : Window
             }
 
             if (!reloadFromDisk && refreshLoadedData &&
-                HistoryCategoryCombo.SelectedIndex == 1 && // Only incremental for Images view
+                _galleryCategoryIndex == 1 && // Only incremental for Images view
                 TryRefreshLoadedImageHistoryIncrementally())
             {
                 PrimeHistoryFingerprint();
-                UpdateCategoryCounts();
+                UpdateGalleryTabCounts();
             }
             else
             {
@@ -827,23 +825,28 @@ public partial class HistoryWindow : Window
         }
     }
 
-    private void HistoryCategoryCombo_Changed(object sender, SelectionChangedEventArgs e)
+    private int _galleryCategoryIndex;
+    private int _lastLoadedHistoryCategory = -1;
+
+    /// <summary>Switches the Gallery category, persisting it and reloading the tab.</summary>
+    private void SetGalleryCategory(int index)
     {
-        if (!IsLoaded) return;
-        // Persist the selected filter
-        _settingsService.Settings.HistoryCategoryFilter = HistoryCategoryCombo.SelectedIndex;
+        index = Math.Clamp(index, 0, 5);
+        if (index == _galleryCategoryIndex)
+            return;
+
+        _galleryCategoryIndex = index;
+        _settingsService.Settings.HistoryCategoryFilter = index;
         _settingsService.Save();
         UpdateImageSearchUi();
         // Switching filters always starts clean: no select mode, no carried-over selection.
         ScheduleHistoryTabLoad(preserveTransientState: false);
     }
 
-    private int _lastLoadedHistoryCategory = -1;
-
     private void LoadCurrentHistoryTab(bool preserveTransientState = false)
     {
         var loadSw = System.Diagnostics.Stopwatch.StartNew();
-        var selectedCategory = HistoryCategoryCombo.SelectedIndex;
+        var selectedCategory = _galleryCategoryIndex;
         // Same-filter background refresh (new capture, index update, re-activation) rebuilds
         // the card tree, which resets scroll to 0. Remember the offset so it can be restored;
         // fresh filter switches always start at the top (and clear the selection above).
@@ -881,10 +884,10 @@ public partial class HistoryWindow : Window
         CodesPanel.Visibility = Visibility.Collapsed;
         UpdateImageSearchUi();
 
-        if (HistoryCategoryCombo.SelectedIndex > 1) // not All or Images
+        if (_galleryCategoryIndex > 1) // not All or Images
             CancelImageSearchWork();
 
-        switch (HistoryCategoryCombo.SelectedIndex)
+        switch (_galleryCategoryIndex)
         {
             case 0: // All
                 ImagesPanel.Visibility = Visibility.Visible;
@@ -921,17 +924,10 @@ public partial class HistoryWindow : Window
 
         UpdateHistoryMonitorState();
         UpdateHistoryActionButtons();
-        UpdateCategoryCounts();
+        UpdateGalleryTabCounts();
         loadSw.Stop();
         AppDiagnostics.LogInfo(
             "history.tab-load",
             $"category={selectedCategory} preserve={preserveTransientState} elapsedMs={loadSw.ElapsedMilliseconds}");
-    }
-
-    private void UpdateCategoryCounts()
-    {
-        // The category combo is only a collapsed state holder; the tab strip is
-        // the visible control, so its counts are the only ones that need refresh.
-        UpdateGalleryTabCounts();
     }
 }

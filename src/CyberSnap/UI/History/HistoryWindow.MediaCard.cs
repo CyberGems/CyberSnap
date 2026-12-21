@@ -505,7 +505,7 @@ public partial class HistoryWindow
             var next = !IsFileSelected(vm.Entry);
             SetFileSelected(vm.Entry, next);
             vm.IsSelected = next;
-            if (HistoryCategoryCombo.SelectedIndex == 0)
+            if (_galleryCategoryIndex == 0)
             {
                 if (next)
                     _selectedCardsInAllTab.Add(card);

@@ -80,6 +80,18 @@ internal static partial class Program
             Assert(filterIcon.Source is DrawingImage,
                 "the search filter icon uses a vector source");
 
+            // Every tab switches the visible panel through the category state.
+            var expectedPanels = new[] { "ImagesPanel", "ImagesPanel", "GifsPanel", "TextPanel", "ColorsPanel", "CodesPanel" };
+            for (int i = 0; i < expectedPanels.Length; i++)
+            {
+                ((Button)tabStrip.Children[i]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+                Pump();
+                Assert(Element<ScrollViewer>(gallery, expectedPanels[i]).Visibility == Visibility.Visible,
+                    $"Gallery tab {i} shows its panel");
+            }
+            ((Button)tabStrip.Children[0]).RaiseEvent(new RoutedEventArgs(Button.ClickEvent));
+            Pump();
+
             var titleBar = Element<FrameworkElement>(gallery, "SettingsTitleBar");
             var titleButton = (Button)titleBar.FindName("TitleAboutButton");
             titleButton.ApplyTemplate();

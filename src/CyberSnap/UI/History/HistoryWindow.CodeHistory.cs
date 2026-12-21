@@ -88,7 +88,7 @@ public partial class HistoryWindow
             PushStoreToVisibleCards();
         _ = Dispatcher.BeginInvoke(() =>
         {
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 5)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 5)
                 CodesPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -96,7 +96,7 @@ public partial class HistoryWindow
     private void FlushCodeSearchDebounce(object? sender, EventArgs e)
     {
         _codeSearchDebounceTimer.Stop();
-        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 5)
+        if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 5)
             LoadCodeHistory();
     }
 

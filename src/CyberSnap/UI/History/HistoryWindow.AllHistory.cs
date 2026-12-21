@@ -208,7 +208,7 @@ public partial class HistoryWindow
 
         _ = Dispatcher.BeginInvoke(() =>
         {
-            if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 0)
+            if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 0)
                 ImagesPanel.ScrollToVerticalOffset(prevOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
     }

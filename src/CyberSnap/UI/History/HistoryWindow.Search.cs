@@ -60,7 +60,7 @@ public partial class HistoryWindow
     {
         var rankedItems = RankLocalImageItems(query, sources, exactMatch).ToList();
 
-        if (HistoryCategoryCombo.SelectedIndex == 0)
+        if (_galleryCategoryIndex == 0)
         {
             var matchingImagePaths = rankedItems.Select(x => x.Entry.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
             ApplyUnifiedFilter(query, matchingImagePaths);
@@ -218,7 +218,7 @@ public partial class HistoryWindow
             if (!IsLoaded || version != _searchFilterVersion || cancellationToken.IsCancellationRequested)
                 return;
 
-            if (HistoryCategoryCombo.SelectedIndex == 0)
+            if (_galleryCategoryIndex == 0)
             {
                 var matchingImagePaths = rankedEntries.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 ApplyUnifiedFilter(query, matchingImagePaths);
@@ -332,7 +332,7 @@ public partial class HistoryWindow
                     {
                         // Both All and Images show thumbnail-filtered results; the other
                         // tabs have their own search path.
-                        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
+                        if (!IsLoaded || HistoryTab.IsChecked != true || _galleryCategoryIndex > 1)
                             return;
 
                         if (string.IsNullOrWhiteSpace(_imageSearchQuery))
@@ -365,7 +365,7 @@ public partial class HistoryWindow
 
     private void UpdateImageSearchStatus()
     {
-        if (HistoryCategoryCombo.SelectedIndex != 0)
+        if (_galleryCategoryIndex != 0)
         {
             HistorySearchStatusText.Text = "";
             return;
@@ -412,7 +412,7 @@ public partial class HistoryWindow
     private void SetImageSearchLoading(bool isLoading)
     {
         ImageSearchLoadingBar.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
-        if (HistoryCategoryCombo.SelectedIndex == 0)
+        if (_galleryCategoryIndex == 0)
             UpdateImageSearchStatus();
     }
 
@@ -443,11 +443,11 @@ public partial class HistoryWindow
 
     private void UpdateImageSearchUi()
     {
-        var isImages = HistoryCategoryCombo.SelectedIndex <= 1;  // All (0) or Images (1)
-        var isMedia = HistoryCategoryCombo.SelectedIndex == 2;   // Videos & GIFs
-        var isText = HistoryCategoryCombo.SelectedIndex == 3;
-        var isColors = HistoryCategoryCombo.SelectedIndex == 4;
-        var isCodes = HistoryCategoryCombo.SelectedIndex == 5;
+        var isImages = _galleryCategoryIndex <= 1;  // All (0) or Images (1)
+        var isMedia = _galleryCategoryIndex == 2;   // Videos & GIFs
+        var isText = _galleryCategoryIndex == 3;
+        var isColors = _galleryCategoryIndex == 4;
+        var isCodes = _galleryCategoryIndex == 5;
         var showSearch = (isImages && _settingsService.Settings.ShowImageSearchBar) ||
                          isMedia ||
                          isText ||

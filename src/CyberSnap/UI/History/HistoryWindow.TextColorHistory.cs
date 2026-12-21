@@ -159,7 +159,7 @@ public partial class HistoryWindow
             PushStoreToVisibleCards();
         _ = Dispatcher.BeginInvoke(() =>
         {
-                if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 3)
+                if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 3)
                 TextPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -177,7 +177,7 @@ public partial class HistoryWindow
             PushStoreToVisibleCards();
         _ = Dispatcher.BeginInvoke(() =>
         {
-                if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 4)
+                if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 4)
                 ColorsPanel.ScrollToVerticalOffset(previousOffset);
         }, System.Windows.Threading.DispatcherPriority.Background);
     }
@@ -185,14 +185,14 @@ public partial class HistoryWindow
     private void FlushOcrSearchDebounce(object? sender, EventArgs e)
     {
         _ocrSearchDebounceTimer.Stop();
-        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 3)
+        if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 3)
             LoadOcrHistory();
     }
 
     private void FlushColorSearchDebounce(object? sender, EventArgs e)
     {
         _colorSearchDebounceTimer.Stop();
-        if (IsLoaded && HistoryTab.IsChecked == true && HistoryCategoryCombo.SelectedIndex == 4)
+        if (IsLoaded && HistoryTab.IsChecked == true && _galleryCategoryIndex == 4)
             LoadColorHistory();
     }
 
