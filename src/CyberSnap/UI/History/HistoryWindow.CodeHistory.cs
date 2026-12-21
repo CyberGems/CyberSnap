@@ -438,43 +438,4 @@ public partial class HistoryWindow
 
         return false;
     }
-
-    private static bool TryOpenExternalUrl(string url)
-    {
-        if (string.IsNullOrWhiteSpace(url))
-        {
-            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "No code URL is available.");
-            return false;
-        }
-
-        if (!Uri.TryCreate(url.Trim(), UriKind.Absolute, out var uri) ||
-            (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
-        {
-            ToastWindow.ShowError(LocalizationService.Translate("Open failed"), "The code URL is not a valid web link.");
-            return false;
-        }
-
-        try
-        {
-            using var process = Process.Start(new ProcessStartInfo
-            {
-                FileName = uri.AbsoluteUri,
-                UseShellExecute = true
-            });
-            if (process is null)
-            {
-                ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
-                    LocalizationService.Translate("Windows did not open the code URL. Copy it from Config -> Gallery and open it manually."));
-                return false;
-            }
-
-            return true;
-        }
-        catch (Exception ex)
-        {
-            ToastWindow.ShowError(LocalizationService.Translate("Open failed"),
-                LocalizationService.Translate("CyberSnap could not open the code URL. Copy it from Config -> Gallery and open it manually.") + $"\n{ex.Message}");
-            return false;
-        }
-    }
 }

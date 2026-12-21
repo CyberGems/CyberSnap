@@ -17,7 +17,6 @@ public partial class HistoryWindow
         if (!IsLoaded)
             return;
 
-        var isImages = HistoryCategoryCombo.SelectedIndex == 0;
         var (statusCategory, statusCompleted, statusTotal) = _imageSearchIndexService.GetStatusSnapshot();
         var isIndexing = statusCategory == ImageSearchStatus.IndexingInProgress;
 
@@ -400,7 +399,7 @@ public partial class HistoryWindow
         }
         catch (Exception ex)
         {
-            SetImageSearchLoading(false, forceIndexed: true);
+            SetImageSearchLoading(false);
             HistorySearchStatusText.Text = LocalizationService.Translate("Search failed. Edit the query or retry from the Gallery.");
             ToastWindow.ShowError(
                 LocalizationService.Translate("Search failed"),
@@ -460,7 +459,7 @@ public partial class HistoryWindow
         }
         catch (Exception ex)
         {
-            SetImageSearchLoading(false, forceIndexed: true);
+            SetImageSearchLoading(false);
             HistorySearchStatusText.Text = LocalizationService.Translate("Search failed. Edit the query or retry from the Gallery.");
             ToastWindow.ShowError(
                 LocalizationService.Translate("Search failed"),
@@ -490,7 +489,7 @@ public partial class HistoryWindow
         catch (Exception ex)
         {
             AppDiagnostics.LogError("settings.history-reindex-refresh", ex);
-            SetImageSearchLoading(false, forceIndexed: true);
+            SetImageSearchLoading(false);
             HistorySearchStatusText.Text = LocalizationService.Translate("Index refresh failed. Existing search data is still available.");
             UpdateImageSearchActionButtons();
             ToastWindow.ShowError(

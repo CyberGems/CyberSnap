@@ -544,8 +544,7 @@
                                           MinWidth="130" Margin="0,0,8,0" VerticalAlignment="Center"
                                           ToolTip="Choose the Gallery category"
                                           AutomationProperties.Name="Gallery category"
-                                          SelectionChanged="HistoryCategoryCombo_Changed"
-                                          PreviewMouseLeftButtonDown="HistoryCategoryCombo_PreviewMouseLeftButtonDown">
+                                          SelectionChanged="HistoryCategoryCombo_Changed">
                                     <ComboBoxItem Content="All" IsSelected="True"
                                                   ToolTip="Show all captures in Gallery"
                                                   AutomationProperties.Name="All gallery items"
