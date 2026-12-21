@@ -165,11 +165,11 @@ public partial class HistoryWindow
         var actionMenu = CreateCardActionMenu();
         if (HasHistoryFilePath(vm.Entry.FilePath))
         {
-            actionMenu.Items.Add(CreateCardActionMenuItem("Open", () =>
+            actionMenu.Items.Add(CreateCardActionMenuItem("Open in default viewer", () =>
             {
                 suppressOpenAction = true;
                 OpenFileWithDefaultApp(vm.Entry.FilePath);
-            }, "Open with the system default viewer.", "arrow"));
+            }, "Open the saved file in the system default viewer.", "arrow"));
         }
         if (vm.Entry.Kind == HistoryKind.Image && HasHistoryFilePath(vm.Entry.FilePath))
         {
@@ -193,7 +193,7 @@ public partial class HistoryWindow
                 {
                     ToastWindow.ShowError(LocalizationService.Translate("Editor failed"), string.Format(LocalizationService.Translate("Could not open editor: {0}"), ex.Message));
                 }
-            }, "Open this image in the Editor.", "compose"));
+            }, "Open this image in the Editor.", "draw"));
 
             var shareToSub = new MenuItem { Header = LocalizationService.Translate("Share to…") };
             shareToSub.SetResourceReference(MenuItem.StyleProperty, "HistoryActionsMenuItem");
@@ -712,7 +712,7 @@ public partial class HistoryWindow
         iconGrid.Children.Add(new Image
         {
             Source = Helpers.FluentIcons.CreateWpfImageSource(
-                "moreVertical", System.Drawing.Color.FromArgb(200, 8, 8, 10)),
+                "more", System.Drawing.Color.FromArgb(200, 8, 8, 10)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0.8, 0.8, 0, 0),
             IsHitTestVisible = false,
@@ -720,7 +720,7 @@ public partial class HistoryWindow
         iconGrid.Children.Add(new Image
         {
             Source = Helpers.FluentIcons.CreateWpfImageSource(
-                "moreVertical", System.Drawing.Color.FromArgb(230, 238, 241, 245)),
+                "more", System.Drawing.Color.FromArgb(230, 238, 241, 245)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0, 0, 0.8, 0.8),
             IsHitTestVisible = false,
