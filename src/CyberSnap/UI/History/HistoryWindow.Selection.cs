@@ -478,21 +478,25 @@ public partial class HistoryWindow
         badge.Opacity = selected ? 1 : 0.45;
         if (selected)
         {
-            badge.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 0, 210, 100));
-            badge.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 0, 210, 100));
+            badge.Background = new SolidColorBrush(Theme.GallerySelectionAccent);
+            badge.BorderBrush = new SolidColorBrush(Theme.GallerySelectionAccent);
             badge.BorderThickness = new Thickness(1.5);
         }
         else
         {
-            // Dark scrim + white ring: visible on white previews (QR), color swatches
-            // and dark screenshots alike. The old translucent-gray ring was invisible on white.
-            badge.Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(170, 12, 12, 14));
-            badge.BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, 255, 255, 255));
+            // Scrim + ring tuned per face: visible on white previews (QR), color swatches
+            // and dark screenshots alike.
+            badge.Background = new SolidColorBrush(Theme.GalleryBadgeScrim);
+            badge.BorderBrush = new SolidColorBrush(Theme.GalleryBadgeRing);
             badge.BorderThickness = new Thickness(2);
         }
         UpdateSelectionBadgeAccessibility(badge, selected);
-        if (badge.Tag is UIElement check)
+        if (badge.Tag is System.Windows.Shapes.Path check)
+        {
             check.Visibility = selected ? Visibility.Visible : Visibility.Hidden;
+            if (selected)
+                check.Stroke = new SolidColorBrush(Theme.GallerySelectionInk);
+        }
     }
 
     private void ApplyGalleryBadgeWithMode(Border badge, bool selected)

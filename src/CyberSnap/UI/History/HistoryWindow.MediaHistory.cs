@@ -269,7 +269,7 @@ public partial class HistoryWindow
         {
             Width = 36, Height = 36,
             CornerRadius = new CornerRadius(18),
-            Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(180, 255, 180, 60)),
+            Background = new SolidColorBrush(Theme.WithAlpha(Theme.GalleryGifAccent, 180)),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
@@ -288,8 +288,8 @@ public partial class HistoryWindow
         AutomationProperties.SetHelpText(playIcon, LocalizationService.Translate("This gallery item is a GIF. Press Enter or Space to open it."));
         shell.ImageContainer.Children.Add(playIcon);
 
-        AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath, "GIF", System.Windows.Media.Color.FromRgb(255, 180, 60));
-        AddCategoryTint(shell.Root, System.Windows.Media.Color.FromRgb(255, 180, 60));
+        AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath, "GIF", Theme.GalleryGifAccent);
+        AddCategoryTint(shell.Root, Theme.GalleryGifAccent);
         return shell.Card;
     }
 
@@ -325,7 +325,7 @@ public partial class HistoryWindow
         {
             Width = 36, Height = 36,
             CornerRadius = new CornerRadius(18),
-            Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(180, 240, 80, 180)),
+            Background = new SolidColorBrush(Theme.WithAlpha(Theme.GalleryVideoAccent, 180)),
             HorizontalAlignment = HorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center,
             IsHitTestVisible = false,
@@ -345,7 +345,7 @@ public partial class HistoryWindow
         shell.ImageContainer.Children.Add(playIcon);
 
         AddMediaInfo(shell.InfoPanel, vm.Entry.FileName, vm.TimeAgo, filePath);
-        AddCategoryTint(shell.Root, System.Windows.Media.Color.FromRgb(240, 80, 180));
+        AddCategoryTint(shell.Root, Theme.GalleryVideoAccent);
         return shell.Card;
     }
 

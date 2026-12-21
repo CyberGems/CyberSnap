@@ -172,7 +172,7 @@ public partial class HistoryWindow
             if (usingSearch)
                 ShowHistoryEmptyState("No items match your search", "Search matched 0 gallery items.");
             else
-                ShowHistoryEmptyState("No captures yet", "Screenshots, OCR text, colors, and codes will appear here.");
+                ShowHistoryEmptyState("No captures yet", "Screenshots, videos, OCR text, colors, and codes will appear here.");
         }
         else
         {
@@ -314,8 +314,7 @@ public partial class HistoryWindow
 
         var badgeLabel = entry.Kind == HistoryKind.Video ? "VID"
             : entry.Kind == HistoryKind.Gif ? "GIF" : "IMG";
-        var badgeColor = entry.Kind == HistoryKind.Video ? System.Windows.Media.Color.FromRgb(240, 80, 180)
-            : entry.Kind == HistoryKind.Gif ? System.Windows.Media.Color.FromRgb(255, 180, 60) : System.Windows.Media.Color.FromRgb(100, 180, 255);
+        var badgeColor = KindAccent(entry.Kind);
 
         // Add play icon overlay for videos and GIFs (same as CreateVideoCard / CreateGifCard)
         if (entry.Kind == HistoryKind.Video || entry.Kind == HistoryKind.Gif)
@@ -399,14 +398,14 @@ public partial class HistoryWindow
         };
         // Add container BEFORE AttachCardMenu so the action button sits on top (Z-order)
         textArea.Children.Add(ocrContainer);
-        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteOcrEntry(entry), System.Windows.Media.Color.FromRgb(80, 190, 180), () => OcrResultWindow.ShowResult(text, _settingsService));
+        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteOcrEntry(entry), Theme.GalleryTextAccent, () => OcrResultWindow.ShowResult(text, _settingsService));
         Grid.SetRow(textArea, 0);
         root.Children.Add(textArea);
 
         // Bottom: just the capture time
         var info = new StackPanel { Margin = new Thickness(12, 8, 12, 12) };
         info.Children.Add(new TextBlock { Text = LocalizationService.Translate("OCR Text"), FontSize = 11, FontWeight = FontWeights.Bold, FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName), TextTrimming = TextTrimming.CharacterEllipsis });
-        info.Children.Add(CreateBadgeTimeText("OCR", System.Windows.Media.Color.FromRgb(80, 190, 180), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("OCR", Theme.GalleryTextAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border { BorderBrush = Theme.Brush(Theme.BorderSubtle), BorderThickness = new Thickness(0, 1, 0, 0), Background = Theme.Brush(Theme.BgSecondary), Child = info };
         infoBorder.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; };
@@ -414,11 +413,11 @@ public partial class HistoryWindow
         infoBorder.ToolTip = LocalizationService.Translate("Click the text to copy");
         Grid.SetRow(infoBorder, 1);
         root.Children.Add(infoBorder);
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(80, 190, 180), alphaOverride: Theme.IsDark ? (byte)40 : (byte)55);
+        AddCategoryTint(root, Theme.GalleryTextAccent, alphaOverride: Theme.IsDark ? (byte)40 : (byte)55);
 
         var capturedText = text;
         card.Child = root;
-        SetupUnifiedCardHoverAndClip(card, root, imageRow, System.Windows.Media.Color.FromRgb(80, 190, 180));
+        SetupUnifiedCardHoverAndClip(card, root, imageRow, Theme.GalleryTextAccent);
         textArea.ToolTip = CreateOcrTextTooltip(text);
         textArea.Cursor = Cursors.Hand;
         textArea.MouseLeftButtonDown += (_, e) =>
@@ -468,7 +467,7 @@ public partial class HistoryWindow
         var swatchArea = new Grid { MaxWidth = HistoryCardPreferredWidth, Background = Theme.CreateCheckerboardBrush() };
         var selBadge = CreateUnifiedSelectionBadge();
         swatchArea.Children.Add(selBadge);
-        AttachCardMenu(card, root, () => CopyColorToClipboard(hex), () => DeleteColorEntry(entry), System.Windows.Media.Color.FromRgb(160, 225, 40));
+        AttachCardMenu(card, root, () => CopyColorToClipboard(hex), () => DeleteColorEntry(entry), Theme.GalleryColorAccent);
         swatchArea.Children.Add(new Border
         {
             Width = 64, Height = 64, CornerRadius = new CornerRadius(32),
@@ -504,17 +503,17 @@ public partial class HistoryWindow
             Foreground = Theme.Brush(Theme.TextSecondary)
         });
         info.Children.Add(colorLabelBlock);
-        info.Children.Add(CreateBadgeTimeText("CLR", System.Windows.Media.Color.FromRgb(160, 225, 40), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("CLR", Theme.GalleryColorAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border { BorderBrush = Theme.Brush(Theme.BorderSubtle), BorderThickness = new Thickness(0, 1, 0, 0), Background = Theme.Brush(Theme.BgSecondary), Child = info };
         infoBorder.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; };
         infoBorder.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; };
         Grid.SetRow(infoBorder, 1);
         root.Children.Add(infoBorder);
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(160, 225, 40));
+        AddCategoryTint(root, Theme.GalleryColorAccent);
 
         card.Child = root;
-        SetupUnifiedCardHoverAndClip(card, root, imageRow, System.Windows.Media.Color.FromRgb(160, 225, 40));
+        SetupUnifiedCardHoverAndClip(card, root, imageRow, Theme.GalleryColorAccent);
         swatchArea.ToolTip = LocalizationService.Translate("Copy this color");
         swatchArea.Cursor = Cursors.Hand;
         swatchArea.MouseLeftButtonDown += (_, e) =>
@@ -578,7 +577,7 @@ public partial class HistoryWindow
         var img = new Image { Stretch = Stretch.Uniform, Margin = new Thickness(16), Source = previewSrc };
         RenderOptions.SetBitmapScalingMode(img, BitmapScalingMode.HighQuality);
         previewArea.Children.Add(img);  // add image BEFORE AttachCardMenu so button is on top
-        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteCodeEntry(entry), System.Windows.Media.Color.FromRgb(176, 136, 240));
+        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteCodeEntry(entry), Theme.GalleryCodeAccent);
         Grid.SetRow(previewArea, 0);
         root.Children.Add(previewArea);
 
@@ -592,18 +591,18 @@ public partial class HistoryWindow
             FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName),
             TextTrimming = TextTrimming.CharacterEllipsis
         });
-        info.Children.Add(CreateBadgeTimeText("QR", System.Windows.Media.Color.FromRgb(176, 136, 240), FormatTimeAgo(entry.CapturedAt)));
+        info.Children.Add(CreateBadgeTimeText("QR", Theme.GalleryCodeAccent, FormatTimeAgo(entry.CapturedAt)));
 
         var infoBorder = new Border { BorderBrush = Theme.Brush(Theme.BorderSubtle), BorderThickness = new Thickness(0, 1, 0, 0), Background = Theme.Brush(Theme.BgSecondary), Child = info };
         infoBorder.PreviewMouseLeftButtonDown += (_, e) => { e.Handled = true; };
         infoBorder.PreviewMouseLeftButtonUp += (_, e) => { e.Handled = true; };
         Grid.SetRow(infoBorder, 1);
         root.Children.Add(infoBorder);
-        AddCategoryTint(root, System.Windows.Media.Color.FromRgb(176, 136, 240));
+        AddCategoryTint(root, Theme.GalleryCodeAccent);
 
         var capturedText = text;
         card.Child = root;
-        SetupUnifiedCardHoverAndClip(card, root, imageRow, System.Windows.Media.Color.FromRgb(176, 136, 240));
+        SetupUnifiedCardHoverAndClip(card, root, imageRow, Theme.GalleryCodeAccent);
         var translatedCodeTooltip = LocalizationService.Translate("Copy this QR & Barcode text");
         previewArea.ToolTip = translatedCodeTooltip;
         previewArea.Cursor = Cursors.Hand;
@@ -702,9 +701,9 @@ public partial class HistoryWindow
         {
             Width = 30, Height = 30,
             CornerRadius = new CornerRadius(15),
-            // Dark scrim + white ring: visible on white previews (QR) and dark shots alike.
-            Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(170, 12, 12, 14)),
-            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, 255, 255, 255)),
+            // Scrim + ring: visible on white previews (QR) and dark shots alike.
+            Background = new SolidColorBrush(Theme.GalleryBadgeScrim),
+            BorderBrush = new SolidColorBrush(Theme.GalleryBadgeRing),
             BorderThickness = new Thickness(2),
             HorizontalAlignment = HorizontalAlignment.Left,
             VerticalAlignment = VerticalAlignment.Top,

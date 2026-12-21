@@ -184,6 +184,7 @@ public partial class HistoryWindow : Window
             _colorSearchDebounceTimer.Stop();
             _codeSearchDebounceTimer.Stop();
             _mediaSearchDebounceTimer.Stop();
+            _tabHoverRevealTimer.Stop();
             _historyMonitorTimer.Stop();
         };
 

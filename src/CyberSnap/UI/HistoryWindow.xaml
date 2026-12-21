@@ -527,13 +527,12 @@
                                             Orientation="Horizontal" Margin="8,0">
                                     <TextBlock x:Name="HistoryCountText" FontSize="12" VerticalAlignment="Center"
                                                Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.85"
-                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                               TextTrimming="CharacterEllipsis"
                                                AutomationProperties.Name="Gallery item count"
                                                AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"/>
                                     <TextBlock x:Name="HistorySearchStatusText" FontSize="12" VerticalAlignment="Center"
                                                Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.7"
-                                               Margin="12,0,0,0"
-                                               ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
+                                               Margin="12,0,0,0" TextTrimming="CharacterEllipsis"
                                                AutomationProperties.Name="Gallery status"
                                                AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"
                                                AutomationProperties.LiveSetting="Polite"/>
@@ -751,7 +750,6 @@
                                    FontFamily="Segoe UI Variable Text" FontWeight="SemiBold"
                                    Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                                    HorizontalAlignment="Center" TextAlignment="Center" TextWrapping="Wrap" Opacity="0.72"
-                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                    AutomationProperties.Name="Gallery empty state title"
                                    AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"
                                    AutomationProperties.LiveSetting="Polite"/>
@@ -759,7 +757,6 @@
                                    FontFamily="Segoe UI Variable Text" Foreground="{DynamicResource ThemeTextSecondaryBrush}"
                                    Opacity="0.58" HorizontalAlignment="Center" TextAlignment="Center"
                                    TextWrapping="Wrap" Margin="0,7,0,0"
-                                   ToolTip="{Binding Text, RelativeSource={RelativeSource Self}}"
                                    AutomationProperties.Name="Gallery empty state detail"
                                    AutomationProperties.HelpText="{Binding Text, RelativeSource={RelativeSource Self}}"
                                    AutomationProperties.LiveSetting="Polite"/>

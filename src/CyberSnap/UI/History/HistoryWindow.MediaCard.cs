@@ -49,8 +49,7 @@ public partial class HistoryWindow
         // Translated here because the accessible name is composed at runtime and
         // never passes through ApplyTo's element walk.
         var kindLabel = LocalizationService.Translate(GetHistoryKindLabel(vm.Entry.Kind));
-        var badgeColor = vm.Entry.Kind == HistoryKind.Video ? System.Windows.Media.Color.FromRgb(240, 80, 180)
-            : vm.Entry.Kind == HistoryKind.Gif ? System.Windows.Media.Color.FromRgb(255, 180, 60) : System.Windows.Media.Color.FromRgb(100, 180, 255);
+        var badgeColor = KindAccent(vm.Entry.Kind);
         var normalBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, badgeColor.R, badgeColor.G, badgeColor.B));
         var hoverBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, badgeColor.R, badgeColor.G, badgeColor.B));
         normalBorderBrush.Freeze();
@@ -71,7 +70,10 @@ public partial class HistoryWindow
         }
         var img = new System.Windows.Controls.Image
         {
-            Stretch = Stretch.UniformToFill,
+            // Screenshots keep their whole frame; video and GIF previews fill the tile.
+            Stretch = vm.Entry.Kind is HistoryKind.Video or HistoryKind.Gif
+                ? Stretch.UniformToFill
+                : Stretch.Uniform,
             Opacity = 1
         };
         vm.ThumbnailImage = img;
@@ -403,9 +405,7 @@ public partial class HistoryWindow
             actionMenu.IsOpen = true;
         };
 
-        var kindColor = vm.Entry.Kind == HistoryKind.Video ? System.Windows.Media.Color.FromRgb(240, 80, 180)
-            : vm.Entry.Kind == HistoryKind.Gif ? System.Windows.Media.Color.FromRgb(255, 180, 60)
-            : System.Windows.Media.Color.FromRgb(100, 180, 255);
+        var kindColor = KindAccent(vm.Entry.Kind);
         var overflowBtn = CreateCardOverflowButton(actionMenu, card, kindColor);
         Grid.SetRow(overflowBtn, 0);
         root.Children.Add(overflowBtn);
@@ -564,6 +564,13 @@ public partial class HistoryWindow
 
         return new MediaCardShell(card, imgContainer, info, img, selectionBadge, root);
     }
+
+    private static System.Windows.Media.Color KindAccent(HistoryKind kind) => kind switch
+    {
+        HistoryKind.Video => Theme.GalleryVideoAccent,
+        HistoryKind.Gif => Theme.GalleryGifAccent,
+        _ => Theme.GalleryImageAccent,
+    };
 
     private static string GetHistoryKindLabel(HistoryKind kind) => kind switch
     {
@@ -858,11 +865,11 @@ public partial class HistoryWindow
             Visibility = isSelected ? Visibility.Visible : Visibility.Hidden
         };
 
-        var selectedBg = new SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 0, 210, 100));
-        var selectedBorder = new SolidColorBrush(System.Windows.Media.Color.FromArgb(220, 0, 210, 100));
-        // Dark scrim + white ring so the badge reads on white previews (QR) and dark shots alike.
-        var ringBg = new SolidColorBrush(System.Windows.Media.Color.FromArgb(170, 12, 12, 14));
-        var ringBorder = new SolidColorBrush(System.Windows.Media.Color.FromArgb(230, 255, 255, 255));
+        var selectedBg = new SolidColorBrush(Theme.GallerySelectionAccent);
+        var selectedBorder = new SolidColorBrush(Theme.GallerySelectionAccent);
+        // Scrim + ring so the badge reads on white previews (QR) and dark shots alike.
+        var ringBg = new SolidColorBrush(Theme.GalleryBadgeScrim);
+        var ringBorder = new SolidColorBrush(Theme.GalleryBadgeRing);
 
         var badge = new Border
         {

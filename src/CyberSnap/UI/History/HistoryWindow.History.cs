@@ -724,7 +724,7 @@ public partial class HistoryWindow
         shell.InfoPanel.Children.Add(timeStatusBlock);
 
         RefreshHistoryCardTextMetadata(vm);
-        AddCategoryTint(shell.Root, System.Windows.Media.Color.FromRgb(100, 180, 255));
+        AddCategoryTint(shell.Root, Theme.GalleryImageAccent);
         return shell.Card;
     }
 
@@ -761,7 +761,6 @@ public partial class HistoryWindow
                 ? vm.TimeAgo
                 : $"{vm.TimeAgo} · {visibleStatus}";
             vm.TimeStatusTextBlock.Text = timeAndStatus;
-            vm.TimeStatusTextBlock.ToolTip = timeAndStatus;
             AutomationProperties.SetName(vm.TimeStatusTextBlock, LocalizationService.Translate(
                 string.IsNullOrWhiteSpace(visibleStatus)
                     ? "Gallery capture time"

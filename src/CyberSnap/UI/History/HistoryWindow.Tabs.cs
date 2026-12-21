@@ -9,6 +9,7 @@ using Button = System.Windows.Controls.Button;
 using FontFamily = System.Windows.Media.FontFamily;
 using Image = System.Windows.Controls.Image;
 using Orientation = System.Windows.Controls.Orientation;
+using WpfPoint = System.Windows.Point;
 
 namespace CyberSnap.UI;
 
@@ -30,11 +31,26 @@ public partial class HistoryWindow
     ];
 
     private readonly List<Button> _galleryTabButtons = new();
+    private readonly System.Windows.Threading.DispatcherTimer _tabHoverRevealTimer = new()
+    {
+        Interval = TimeSpan.FromMilliseconds(TabStripHoverReveal.HoverRevealDelayMs)
+    };
+    private int _pendingTabRevealIndex = -1;
+    private bool _suppressTabRevealUntilMove;
+    private WpfPoint? _tabRevealOrigin;
 
     private void BuildGalleryTabs()
     {
         GalleryTabStrip.Children.Clear();
         _galleryTabButtons.Clear();
+
+        // Hover auto-reveal for clipped tabs, following the suite contract:
+        // delayed reveal, cancellation on scroll, and anti-ping-pong suppression
+        // until the pointer moves again.
+        _tabHoverRevealTimer.Tick += (_, _) => OnTabHoverRevealTick();
+        GalleryTabScroller.MouseMove += (_, e) => OnGalleryTabStripMouseMove(e.GetPosition(GalleryTabScroller));
+        GalleryTabScroller.MouseLeave += (_, _) => ResetTabHoverReveal();
+        GalleryTabScroller.ScrollChanged += (_, e) => OnGalleryTabScrollChanged(e);
 
         for (int i = 0; i < GalleryTabs.Length; i++)
         {
@@ -66,13 +82,81 @@ public partial class HistoryWindow
             {
                 if (HistoryCategoryCombo.SelectedIndex != index)
                     btn.Background = Theme.Brush(Theme.TabHoverBg);
+                QueueTabHoverReveal(index);
             };
-            btn.MouseLeave += (_, _) => RefreshGalleryTabVisual(index);
+            btn.MouseLeave += (_, _) =>
+            {
+                RefreshGalleryTabVisual(index);
+                ResetTabHoverReveal();
+            };
             _galleryTabButtons.Add(btn);
             GalleryTabStrip.Children.Add(btn);
         }
 
         UpdateGalleryTabCounts();
+    }
+
+    private void QueueTabHoverReveal(int index)
+    {
+        _tabHoverRevealTimer.Stop();
+        _pendingTabRevealIndex = -1;
+        if (_suppressTabRevealUntilMove)
+            return;
+
+        _pendingTabRevealIndex = index;
+        _tabHoverRevealTimer.Start();
+    }
+
+    private void ResetTabHoverReveal()
+    {
+        _tabHoverRevealTimer.Stop();
+        _pendingTabRevealIndex = -1;
+    }
+
+    private void OnTabHoverRevealTick()
+    {
+        _tabHoverRevealTimer.Stop();
+        var index = _pendingTabRevealIndex;
+        _pendingTabRevealIndex = -1;
+        if (index < 0 || index >= _galleryTabButtons.Count || _suppressTabRevealUntilMove)
+            return;
+
+        var btn = _galleryTabButtons[index];
+        if (!btn.IsMouseOver)
+            return;
+
+        var bounds = btn.TransformToAncestor(GalleryTabScroller).TransformBounds(new Rect(btn.RenderSize));
+        var delta = TabStripHoverReveal.ComputeClippedTabScrollDelta(
+            bounds.Left, bounds.Right, 0, GalleryTabScroller.ViewportWidth);
+        if (delta == 0)
+            return;
+
+        _suppressTabRevealUntilMove = true;
+        _tabRevealOrigin = Mouse.GetPosition(GalleryTabScroller);
+        GalleryTabScroller.ScrollToHorizontalOffset(GalleryTabScroller.HorizontalOffset + delta);
+    }
+
+    private void OnGalleryTabStripMouseMove(WpfPoint position)
+    {
+        if (!_suppressTabRevealUntilMove || _tabRevealOrigin is null)
+            return;
+
+        if (Math.Abs(position.X - _tabRevealOrigin.Value.X) < TabStripHoverReveal.MoveThreshold &&
+            Math.Abs(position.Y - _tabRevealOrigin.Value.Y) < TabStripHoverReveal.MoveThreshold)
+            return;
+
+        _suppressTabRevealUntilMove = false;
+        _tabRevealOrigin = null;
+    }
+
+    private void OnGalleryTabScrollChanged(ScrollChangedEventArgs e)
+    {
+        if (Math.Abs(e.HorizontalChange) < 0.5)
+            return;
+
+        ResetTabHoverReveal();
+        _suppressTabRevealUntilMove = true;
+        _tabRevealOrigin = Mouse.GetPosition(GalleryTabScroller);
     }
 
     private void GalleryTab_Click(object sender, RoutedEventArgs e)
