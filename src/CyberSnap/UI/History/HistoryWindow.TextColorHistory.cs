@@ -660,51 +660,6 @@ public partial class HistoryWindow
         return card;
     }
 
-    private void AppendSectionHeaderIfNeeded(StackPanel target, DateTime date, ref DateTime? lastRenderedDate)
-    {
-        if (lastRenderedDate == date)
-            return;
-
-        if (target.Children.Count > 1)
-        {
-            target.Children.Add(new Border
-            {
-                Height = 1,
-                Background = Theme.Brush(Theme.BorderSubtle),
-                Margin = new Thickness(6, 26, 6, 0)
-            });
-        }
-
-        var dateLabel = new TextBlock
-        {
-            Text = FormatHistoryGroupLabel(date).ToUpperInvariant(),
-            FontSize = 12,
-            FontWeight = FontWeights.Bold,
-            FontFamily = new System.Windows.Media.FontFamily(UiChrome.PreferredFamilyName),
-            Foreground = Theme.Brush(Theme.Accent),
-            VerticalAlignment = System.Windows.VerticalAlignment.Center,
-            Opacity = 0.9,
-        };
-        target.Children.Add(new Border
-        {
-            Background = Theme.Brush(Theme.AccentSubtle),
-            CornerRadius = new CornerRadius(7),
-            Padding = new Thickness(14, 6, 14, 6),
-            Margin = new Thickness(6, 18, 0, 12),
-            HorizontalAlignment = System.Windows.HorizontalAlignment.Left,
-            Child = dateLabel
-        });
-
-        lastRenderedDate = date;
-    }
-
-    private static bool ColorMatchesQuery(ColorHistoryEntry entry, string query)
-    {
-        var searchable = BuildColorSearchText(entry);
-        var terms = query.Split(new[] { ' ', '\t', ',', '/', '-', '_' }, StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries);
-        return terms.All(term => searchable.Contains(term, StringComparison.OrdinalIgnoreCase));
-    }
-
     private bool ColorMatchesCachedTerms(ColorHistoryEntry entry, IReadOnlyList<string> terms)
     {
         var searchable = GetColorSearchText(entry);
@@ -786,17 +741,6 @@ public partial class HistoryWindow
 
     private static bool IsHistoryCardActivationKey(KeyEventArgs e)
         => e.Key is Key.Enter or Key.Return or Key.Space;
-
-    private static void UpdateShowMoreTextButtonLabel(Button button, bool expanded)
-    {
-        var name = expanded ? "Show less text" : "Show more text";
-        var helpText = expanded
-            ? "Collapse this text history item."
-            : "Expand this text history item.";
-        button.ToolTip = helpText;
-        AutomationProperties.SetName(button, name);
-        AutomationProperties.SetHelpText(button, helpText);
-    }
 
     private static string FormatColorHexForDisplay(string hex)
     {

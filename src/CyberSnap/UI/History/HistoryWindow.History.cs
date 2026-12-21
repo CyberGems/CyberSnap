@@ -41,7 +41,6 @@ public partial class HistoryWindow
     private List<HistoryItemVM> _lastImmediateSearchResults = new();
     private int _historyRenderCount;
     private int _gifRenderCount;
-    private bool _imageSearchRowAutoHidden;
     private bool _suppressHistorySearchBoxTextEvents;
     private const int HistoryPageSize = 60;
     private const int HistoryInitialPageSize = 18;
@@ -373,7 +372,6 @@ public partial class HistoryWindow
         HistoryStack.Children.Clear();
         HideHistoryEmptyState();
         HistoryCountText.Text = LocalizationService.Translate("Loading captures...");
-        _imageSearchRowAutoHidden = false;
         _lastImmediateSearchQuery = "";
         _lastImmediateSearchSources = ImageSearchSourceOptions.None;
         _lastImmediateSearchExactMatch = false;
@@ -1013,30 +1011,6 @@ public partial class HistoryWindow
         return count;
     }
 
-    private static int CountAllSelectedCardsInVisualTree(System.Windows.DependencyObject root)
-    {
-        var count = 0;
-        WalkVisualBorders(root, border =>
-        {
-            if (border.Tag is HistoryItemVM vm && vm.IsSelected)
-                count++;
-            else if (border.Tag is true)
-                count++;
-        });
-        return count;
-    }
-
-    private static int CountSelectedCardsInVisualTree(System.Windows.DependencyObject root)
-    {
-        var count = 0;
-        WalkVisualBorders(root, border =>
-        {
-            if (border.Tag is HistoryItemVM vm && vm.IsSelected)
-                count++;
-        });
-        return count;
-    }
-
     private static void WalkVisualBorders(System.Windows.DependencyObject parent, Action<Border> action)
     {
         if (parent is Border b)
@@ -1049,17 +1023,6 @@ public partial class HistoryWindow
         var childrenCount = System.Windows.Media.VisualTreeHelper.GetChildrenCount(parent);
         for (int i = 0; i < childrenCount; i++)
             WalkVisualBorders(System.Windows.Media.VisualTreeHelper.GetChild(parent, i), action);
-    }
-
-    private static List<HistoryEntry> GetSelectedEntriesFromVisualTree(System.Windows.DependencyObject root)
-    {
-        var entries = new List<HistoryEntry>();
-        WalkVisualBorders(root, border =>
-        {
-            if (border.Tag is HistoryItemVM vm && vm.IsSelected)
-                entries.Add(vm.Entry);
-        });
-        return entries;
     }
 
     private void ClearCurrentHistorySelections()
@@ -1416,39 +1379,6 @@ public partial class HistoryWindow
         SetHistoryDeleteStatus($"{LocalizationService.Translate("Delete canceled")}. {LocalizationService.Translate("Kept")} {selectedCount} {LocalizationService.Translate("selected")} {categoryLabel}.");
         UpdateHistoryActionButtons();
         return false;
-    }
-
-    private bool ConfirmDeleteAllStep(int step, int totalCount, string categoryLabel)
-    {
-        if (ThemedConfirmDialog.Confirm(this, BuildDeleteAllConfirmationTitle(step, totalCount, categoryLabel), BuildDeleteAllConfirmationMessage(step, totalCount, categoryLabel), "Delete", "Cancel"))
-            return true;
-
-        var cancelMsg = LocalizationService.Translate("Delete canceled");
-        var kept = LocalizationService.Translate("Kept");
-        SetHistoryDeleteStatus($"{cancelMsg}. {kept} {totalCount} {categoryLabel}.");
-        UpdateHistoryActionButtons();
-        return false;
-    }
-
-    private static string BuildDeleteAllConfirmationTitle(int step, int totalCount, string categoryLabel)
-    {
-        var del = LocalizationService.Translate("Delete");
-        return $"{del} {totalCount} {categoryLabel}";
-    }
-
-    private static string BuildDeleteAllConfirmationMessage(int step, int totalCount, string categoryLabel)
-    {
-        var confirmation = LocalizationService.Translate("Confirmation").ToUpperInvariant();
-        var of = LocalizationService.Translate("of").ToUpperInvariant();
-        var confirmStep = $"\n\n── {confirmation} {step} {of} 2 ──";
-        return step switch
-        {
-            1 => string.Format(LocalizationService.Translate("This will permanently delete ALL {0} thumbnails and physical files from disk."), categoryLabel) +
-                 $"\n\n{confirmStep}",
-            2 => string.Format(LocalizationService.Translate("This cannot be undone. All {0} will be permanently deleted from disk and the Gallery."), categoryLabel) +
-                 $"\n\n{confirmStep}",
-            _ => ""
-        };
     }
 
     /// <summary>Live state of one gallery date group (collapsible header + cards).</summary>

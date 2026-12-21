@@ -594,7 +594,7 @@ public partial class HistoryWindow : Window
             catch (Exception ex)
             {
                 AppDiagnostics.LogError("history.image-search-index-changed", ex);
-                SetImageSearchLoading(false, forceIndexed: true);
+                SetImageSearchLoading(false);
                 HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
             }
         });
@@ -616,7 +616,7 @@ public partial class HistoryWindow : Window
             catch (Exception ex)
             {
                 AppDiagnostics.LogError("history.image-search-status", ex);
-                SetImageSearchLoading(false, forceIndexed: true);
+                SetImageSearchLoading(false);
                 HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
             }
         });
@@ -838,18 +838,6 @@ public partial class HistoryWindow : Window
         ScheduleHistoryTabLoad(preserveTransientState: false);
     }
 
-    private void HistoryCategoryCombo_PreviewMouseLeftButtonDown(object sender, System.Windows.Input.MouseButtonEventArgs e)
-    {
-        if (sender is not System.Windows.Controls.ComboBox comboBox)
-            return;
-
-        if (comboBox.IsDropDownOpen)
-            return;
-
-        comboBox.IsDropDownOpen = true;
-        e.Handled = true;
-    }
-
     private int _lastLoadedHistoryCategory = -1;
 
     private void LoadCurrentHistoryTab(bool preserveTransientState = false)
@@ -942,46 +930,8 @@ public partial class HistoryWindow : Window
 
     private void UpdateCategoryCounts()
     {
-        if (HistoryCategoryCombo == null || HistoryCategoryCombo.Items.Count < 6)
-            return;
-
-        var lang = _settingsService.Settings.InterfaceLanguage;
-        var allBase = LocalizationService.Translate(lang, "All");
-        var imagesBase = LocalizationService.Translate(lang, "Images");
-        var textBase = LocalizationService.Translate(lang, "Text");
-        var mediaBase = LocalizationService.Translate(lang, "Videos/GIFs");
-        var colorsBase = LocalizationService.Translate(lang, "Colors");
-        var codesBase = LocalizationService.Translate(lang, "Codes");
-
-        var imagesCount = _historyService.ImageEntries.Count;
-        var textCount = _historyService.OcrEntries.Count;
-        var mediaCount = _historyService.MediaEntries.Count;
-        var colorsCount = _historyService.ColorEntries.Count;
-        var codesCount = _historyService.CodeEntries.Count;
-        var totalCount = imagesCount + textCount + mediaCount + colorsCount + codesCount;
-
-        if (HistoryCategoryCombo.Items[0] is ComboBoxItem item0)
-            item0.Content = $"{allBase} ({totalCount})";
-        if (HistoryCategoryCombo.Items[1] is ComboBoxItem item1)
-            item1.Content = $"{imagesBase} ({imagesCount})";
-        if (HistoryCategoryCombo.Items[2] is ComboBoxItem item2)
-            item2.Content = $"{mediaBase} ({mediaCount})";
-        if (HistoryCategoryCombo.Items[3] is ComboBoxItem item3)
-            item3.Content = $"{textBase} ({textCount})";
-        if (HistoryCategoryCombo.Items[4] is ComboBoxItem item4)
-            item4.Content = $"{colorsBase} ({colorsCount})";
-        if (HistoryCategoryCombo.Items[5] is ComboBoxItem item5)
-            item5.Content = $"{codesBase} ({codesCount})";
-
-        var selectedIndex = HistoryCategoryCombo.SelectedIndex;
-        if (selectedIndex >= 0)
-        {
-            HistoryCategoryCombo.SelectionChanged -= HistoryCategoryCombo_Changed;
-            HistoryCategoryCombo.SelectedIndex = -1;
-            HistoryCategoryCombo.SelectedIndex = selectedIndex;
-            HistoryCategoryCombo.SelectionChanged += HistoryCategoryCombo_Changed;
-        }
-
+        // The category combo is only a collapsed state holder; the tab strip is
+        // the visible control, so its counts are the only ones that need refresh.
         UpdateGalleryTabCounts();
     }
 }

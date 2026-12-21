@@ -741,24 +741,6 @@ public sealed partial class HistoryService : IDisposable
         NotifyChanged();
     }
 
-    public void ClearAll()
-    {
-        lock (_gate)
-        {
-            foreach (var e in _entries)
-            {
-                TryDeleteHistoryFile_NoLock(e.FilePath, "clear all");
-                TryDeleteManagedThumbnail_NoLock(e.FilePath);
-            }
-            _entries.Clear();
-            _entriesByPath.Clear();
-            InvalidateFilteredCache();
-            MarkEntriesRewrite_NoLock();
-            ScheduleFlush_NoLock();
-        }
-        NotifyChanged();
-    }
-
     private void ClearEntriesByKind_NoLock(HistoryKind kind)
     {
         var removedPaths = new List<string>();

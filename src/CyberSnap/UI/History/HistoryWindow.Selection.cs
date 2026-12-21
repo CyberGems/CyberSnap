@@ -235,21 +235,6 @@ public partial class HistoryWindow
         _ => false
     };
 
-    private static object? EntryForSelectableCard(Border card, GalleryCategory cat)
-    {
-        if (card.Tag is OcrHistoryEntry or ColorHistoryEntry or CodeHistoryEntry)
-            return card.Tag;
-        if (card.DataContext is OcrHistoryEntry or ColorHistoryEntry or CodeHistoryEntry)
-        {
-            // Text tab uses Tag=true + DataContext=entry; Colors/Codes use Tag=entry|null.
-            if (cat == GalleryCategory.Text)
-                return card.DataContext;
-            // For Colors/Codes, Tag is authoritative when present; DataContext identifies the entry.
-            return card.DataContext;
-        }
-        return null;
-    }
-
     private void SyncSelectableCardFromStore(Border card)
     {
         var cat = CurrentGalleryCategory();

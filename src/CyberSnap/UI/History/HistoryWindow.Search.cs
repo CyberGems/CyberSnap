@@ -45,13 +45,13 @@ public partial class HistoryWindow
         {
             EnsureMaterializedImageHistoryItems(_historyRenderCount <= 0 ? ImageHistoryPageSize : _historyRenderCount);
             ApplyImmediateImageFilter(query, sources, exactMatch);
-            SetImageSearchLoading(false, forceIndexed: true);
+            SetImageSearchLoading(false);
             return;
         }
 
         // Show a lightweight local result set immediately, then refine with the indexed search.
         ApplyImmediateImageFilter(query, sources, exactMatch);
-        SetImageSearchLoading(true, forceIndexed: true);
+        SetImageSearchLoading(true);
         _searchFilterCts = new CancellationTokenSource();
         _ = ApplyIndexedImageSearchAsync(++_searchFilterVersion, query, sources, _searchFilterCts.Token);
     }
@@ -84,10 +84,8 @@ public partial class HistoryWindow
         foreach (var item in _filteredHistoryItems)
             visibleBytes += GetHistoryItemFileSize(item);
 
-        var uploadFilterActive = false;
         var searchEnabled = sources != ImageSearchSourceOptions.None;
         var usingSearch = searchEnabled && !string.IsNullOrWhiteSpace(query);
-        var usingSearchAndUploadFilter = false;
         var pendingThumbnailMatches = usingSearch && rankedItems.Count > 0 && filteredItems.Count == 0;
         var pendingThumbnailMatchCount = usingSearch
             ? Math.Max(0, rankedItems.Count - filteredItems.Count)
@@ -100,11 +98,7 @@ public partial class HistoryWindow
         }
         else if (usingSearch)
         {
-            HistoryCountText.Text = FormatImageSearchMatchCountText(_filteredHistoryItems.Count, uploadFilterActive, sizeStr);
-        }
-        else if (uploadFilterActive)
-        {
-            HistoryCountText.Text = FormatImageUploadFilterCountText(_filteredHistoryItems.Count, totalCount, sizeStr);
+            HistoryCountText.Text = FormatImageSearchMatchCountText(_filteredHistoryItems.Count, sizeStr);
         }
         else
         {
@@ -121,12 +115,8 @@ public partial class HistoryWindow
                 ShowHistoryEmptyState("Search sources are off", "Enable file name or OCR search to use this query.");
             else if (pendingThumbnailMatches)
                 ShowHistoryEmptyState("Loading matching screenshots", "Thumbnail previews are loading. Results will appear shortly.");
-            else if (usingSearchAndUploadFilter)
-                ShowHistoryEmptyState("No captures match this search and filter", "Search and upload filters matched 0 saved captures.");
             else if (usingSearch)
                 ShowHistoryEmptyState("No captures match your search", "Search matched 0 saved captures.");
-            else if (uploadFilterActive)
-                ShowHistoryEmptyState("No captures match this filter", "Filter matched 0 saved captures.");
             else
                 ShowHistoryEmptyState("No captures yet", "Screenshots will appear here after capture.");
         }
@@ -232,7 +222,7 @@ public partial class HistoryWindow
             {
                 var matchingImagePaths = rankedEntries.Select(x => x.FilePath).ToHashSet(StringComparer.OrdinalIgnoreCase);
                 ApplyUnifiedFilter(query, matchingImagePaths);
-                SetImageSearchLoading(false, forceIndexed: true);
+                SetImageSearchLoading(false);
                 UpdateImageSearchActionButtons();
                 UpdateHistoryActionButtons();
                 return;
@@ -259,7 +249,6 @@ public partial class HistoryWindow
             var filteredItems = FilterSearchResultsForLoadedThumbnails(filtered, query);
             var pendingThumbnailMatches = filtered.Count > 0 && filteredItems.Count == 0;
             var pendingThumbnailMatchCount = Math.Max(0, filtered.Count - filteredItems.Count);
-            var uploadFilterActive = false;
             long visibleBytes = 0;
             foreach (var item in filteredItems)
                 visibleBytes += GetHistoryItemFileSize(item);
@@ -273,12 +262,10 @@ public partial class HistoryWindow
             var sizeStr = FormatStorageSize(visibleBytes);
             HistoryCountText.Text = pendingThumbnailMatchCount > 0
                 ? FormatImageSearchVisibleCountText(_filteredHistoryItems.Count, filtered.Count, sizeStr)
-                : FormatImageSearchMatchCountText(_filteredHistoryItems.Count, uploadFilterActive, sizeStr);
+                : FormatImageSearchMatchCountText(_filteredHistoryItems.Count, sizeStr);
 
             if (_filteredHistoryItems.Count == 0 && pendingThumbnailMatches)
                 ShowHistoryEmptyState("Loading matching captures", "Thumbnail previews are loading. Results will appear shortly.");
-            else if (_filteredHistoryItems.Count == 0 && uploadFilterActive)
-                ShowHistoryEmptyState("No captures match this search and filter", "Search and upload filters matched 0 saved captures.");
             else if (_filteredHistoryItems.Count == 0)
                 ShowHistoryEmptyState("No captures match your search", "Search matched 0 saved captures.");
             else
@@ -289,7 +276,7 @@ public partial class HistoryWindow
             else if (_useVirtualizedImageHistory)
                 UpdateVirtualizedHistoryViewport();
             UpdateImageSearchStatus();
-            SetImageSearchLoading(false, forceIndexed: true);
+            SetImageSearchLoading(false);
             UpdateImageSearchActionButtons();
             UpdateHistoryActionButtons();
         }
@@ -304,7 +291,7 @@ public partial class HistoryWindow
         finally
         {
             if (version == _searchFilterVersion)
-                SetImageSearchLoading(false, forceIndexed: true);
+                SetImageSearchLoading(false);
 
             if (version == _searchFilterVersion && searchFailed)
                 HistorySearchStatusText.Text = LocalizationService.Translate("Search failed");
@@ -316,15 +303,9 @@ public partial class HistoryWindow
         return $"{visibleCount} {LocalizationService.Translate("visible of")} {matchedCount} {LocalizationService.Translate("search matches")} · {sizeText}";
     }
 
-    private static string FormatImageSearchMatchCountText(int matchedCount, bool uploadFilterActive, string sizeText)
+    private static string FormatImageSearchMatchCountText(int matchedCount, string sizeText)
     {
         return $"{matchedCount} {LocalizationService.Translate("search matches")} · {sizeText}";
-    }
-
-    private static string FormatImageUploadFilterCountText(int filteredCount, int totalCount, string sizeText)
-    {
-        var captureLabel = totalCount == 1 ? "capture" : "captures";
-        return $"{filteredCount} of {totalCount} {captureLabel} shown by filter · {sizeText}";
     }
 
     private List<HistoryItemVM> FilterSearchResultsForLoadedThumbnails(List<HistoryItemVM> rankedItems, string query)
@@ -428,7 +409,7 @@ public partial class HistoryWindow
         HistorySearchStatusText.Text = "";
     }
 
-    private void SetImageSearchLoading(bool isLoading, bool forceIndexed = false)
+    private void SetImageSearchLoading(bool isLoading)
     {
         ImageSearchLoadingBar.Visibility = isLoading ? Visibility.Visible : Visibility.Collapsed;
         if (HistoryCategoryCombo.SelectedIndex == 0)
@@ -441,7 +422,7 @@ public partial class HistoryWindow
         _searchFilterCts?.Cancel();
         _searchFilterCts?.Dispose();
         _searchFilterCts = null;
-        SetImageSearchLoading(false, forceIndexed: true);
+        SetImageSearchLoading(false);
     }
 
     private bool CanReuseImmediateSearchScope(string normalizedQuery, ImageSearchSourceOptions sources, bool exactMatch)
@@ -467,7 +448,7 @@ public partial class HistoryWindow
         var isText = HistoryCategoryCombo.SelectedIndex == 3;
         var isColors = HistoryCategoryCombo.SelectedIndex == 4;
         var isCodes = HistoryCategoryCombo.SelectedIndex == 5;
-        var showSearch = (isImages && _settingsService.Settings.ShowImageSearchBar && !_imageSearchRowAutoHidden) ||
+        var showSearch = (isImages && _settingsService.Settings.ShowImageSearchBar) ||
                          isMedia ||
                          isText ||
                          isColors ||
@@ -515,14 +496,5 @@ public partial class HistoryWindow
 
         RefreshSearchMenuLabels();
         RefreshHistoryGroupHeaderLabels();
-    }
-
-    private void SetImageSearchRowAutoHidden(bool hidden)
-    {
-        if (_imageSearchRowAutoHidden == hidden)
-            return;
-
-        _imageSearchRowAutoHidden = hidden;
-        UpdateImageSearchUi();
     }
 }
