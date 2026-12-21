@@ -21,8 +21,10 @@ namespace CyberSnap.Helpers;
 public static class StreamlineIcons
 {
     private const int ViewBoxSize = 20;
+    private const double RenderInsetRatio = 0.06;
     private const int GdiBitmapCacheLimit = 256;
     private static readonly ConcurrentDictionary<string, BitmapSource?> WpfCache = new();
+    private static readonly ConcurrentDictionary<string, ImageSource?> VectorImageCache = new();
     private static readonly ConcurrentDictionary<string, Geometry?> GeometryCache = new();
     private static readonly ConcurrentDictionary<string, Bitmap> GdiBitmapCache = new();
 
@@ -145,6 +147,45 @@ public static class StreamlineIcons
             return null;
 
         return GeometryCache.GetOrAdd($"{id}|{active}", _ => ParseGeometry(pathData));
+    }
+
+    /// <summary>
+    /// Vector image source for WPF images: crisp at any DPI, unlike the fixed-size
+    /// 96-DPI bitmaps from <see cref="RenderWpf"/>. Keeps the same 6% inset so the
+    /// icon size does not change.
+    /// </summary>
+    public static ImageSource? CreateWpfImageSource(string id, DrawingColor color, bool active = false)
+    {
+        var key = $"{id}|{active}|{color.ToArgb()}";
+        return VectorImageCache.GetOrAdd(key, _ => BuildWpfImageSource(id, color, active));
+    }
+
+    private static ImageSource? BuildWpfImageSource(string id, DrawingColor color, bool active)
+    {
+        var geometry = GetGeometry(id, active);
+        if (geometry is null)
+            return null;
+
+        var brush = new SolidColorBrush(MediaColor.FromArgb(color.A, color.R, color.G, color.B));
+        brush.Freeze();
+
+        var scale = 1 - RenderInsetRatio * 2;
+        var offset = ViewBoxSize * RenderInsetRatio;
+
+        var group = new DrawingGroup();
+        using (var context = group.Open())
+        {
+            // The transparent rectangle keeps every icon in the same 20-unit viewbox.
+            context.DrawRectangle(MediaBrushes.Transparent, null, new MediaRect(0, 0, ViewBoxSize, ViewBoxSize));
+            context.PushTransform(new MatrixTransform(scale, 0, 0, scale, offset, offset));
+            context.DrawGeometry(brush, null, geometry);
+            context.Pop();
+        }
+        group.Freeze();
+
+        var image = new DrawingImage(group);
+        image.Freeze();
+        return image;
     }
 
     private static BitmapSource? RenderWpfUncached(string id, DrawingColor color, int size, bool active)

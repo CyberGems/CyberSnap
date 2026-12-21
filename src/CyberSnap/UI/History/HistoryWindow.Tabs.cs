@@ -123,7 +123,7 @@ public partial class HistoryWindow
             var row = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             row.Children.Add(new Image
             {
-                Source = FluentIcons.RenderWpf(iconId, iconColor, 14),
+                Source = FluentIcons.CreateWpfImageSource(iconId, iconColor),
                 Width = 14,
                 Height = 14,
                 Stretch = Stretch.Uniform,

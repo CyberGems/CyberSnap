@@ -182,8 +182,8 @@ public partial class HistoryWindow
         var c = isDefault ? Theme.TextSecondary : Theme.Accent;
         if (ImageSearchFilterIcon is not null)
         {
-            ImageSearchFilterIcon.Source = FluentIcons.RenderWpf(
-                "filter", System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B), 16);
+            ImageSearchFilterIcon.Source = FluentIcons.CreateWpfImageSource(
+                "filter", System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B));
             ImageSearchFilterIcon.Opacity = isDefault ? 0.55 : 1;
         }
     }
