@@ -81,7 +81,7 @@ public sealed partial class RecordingControlBarWindow
         StopBtn.MouseLeave += StopBtn_MouseLeave;
 
         ModeChevron.Stroke = Theme.Brush(Theme.TextPrimary);
-        StopHoldFill.Background = Theme.Brush(Color.FromArgb(140, StopRed.R, StopRed.G, StopRed.B));
+        StopHoldFill.Background = Theme.Brush(Theme.WithAlpha(Theme.RecordingStop, 140));
         UpdateModeChevronVisual();
     }
 
@@ -466,18 +466,16 @@ public sealed partial class RecordingControlBarWindow
         Color wash;
         if (_isPaused)
         {
-            var muted = Theme.TextMuted;
-            wash = Color.FromArgb(28, muted.R, muted.G, muted.B);
+            wash = Theme.WithAlpha(Theme.TextMuted, 28);
         }
         else
         {
-            wash = Color.FromArgb((byte)(Theme.IsDark ? 48 : 36), _accent.R, _accent.G, _accent.B);
+            wash = Theme.WithAlpha(_accent, Theme.IsDark ? (byte)48 : (byte)36);
         }
 
         Root.Background = Theme.Brush(ToMediaColor(UiChrome.SurfaceTier1));
         OuterShell.Background = Theme.Brush(wash);
-        EdgeRing.Background = Theme.Brush(Color.FromArgb(
-            _isPaused ? (byte)70 : (byte)160, _accent.R, _accent.G, _accent.B));
+        EdgeRing.Background = Theme.Brush(Theme.WithAlpha(_accent, _isPaused ? (byte)70 : (byte)160));
         MiniShineRing.Stroke = Theme.Brush(MiniShineStrokeColor());
     }
 
@@ -486,10 +484,8 @@ public sealed partial class RecordingControlBarWindow
         // Paused reads as muted slate in every theme: near-white is invisible on the
         // light surface, so use a darker slate there.
         if (_isPaused)
-            return Theme.IsDark
-                ? Color.FromArgb(170, 210, 215, 222)
-                : Color.FromArgb(170, 110, 120, 132);
-        return Color.FromArgb(150, _accent.R, _accent.G, _accent.B);
+            return Theme.RecordingPausedShine;
+        return Theme.WithAlpha(_accent, 150);
     }
 
     private void AnimateMiniSlide()
@@ -630,9 +626,7 @@ public sealed partial class RecordingControlBarWindow
 
     private void TintGrip(byte alpha)
     {
-        var gripColor = ToMediaColor(UiChrome.SurfaceTextPrimary);
-        var brush = Theme.Brush(Color.FromArgb(
-            alpha, gripColor.R, gripColor.G, gripColor.B));
+        var brush = Theme.Brush(Theme.WithAlpha(Theme.CaptureTextPrimary, alpha));
         foreach (var child in GripDots.Children)
         {
             if (child is Ellipse dot)
