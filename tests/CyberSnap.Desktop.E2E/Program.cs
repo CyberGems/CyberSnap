@@ -709,7 +709,10 @@ internal static class Program
             InterfaceLanguage = "en",
             // Keep the Gallery recovery scan inside the isolated profile
             // instead of walking the user's real Pictures folder.
-            SaveDirectory = Path.Combine(profile, "captures")
+            SaveDirectory = Path.Combine(profile, "captures"),
+            // The Gallery click hands media to the Trimmer. Pin the action so the
+            // test keeps covering that flow whatever the shipped default is.
+            HistoryClickAction = 0
         };
         Directory.CreateDirectory(profile);
         // The Gallery recovery scan walks this folder, so it must exist and
