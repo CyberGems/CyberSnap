@@ -295,14 +295,12 @@ public partial class HistoryWindow
                 {
                     var files = new System.Collections.Specialized.StringCollection { entry.FilePath };
                     System.Windows.Clipboard.SetFileDropList(files);
-                    ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate(entry.Kind == HistoryKind.Video ? "Video copied to clipboard" : "GIF copied to clipboard"));
                 }
                 else
                 {
                     using var bmp = BitmapPerf.LoadDetached(entry.FilePath);
                     if (!ClipboardService.CopyToClipboard(bmp, entry.FilePath))
                         throw new InvalidOperationException(LocalizationService.Translate("Clipboard copy failed."));
-                    ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Image copied"));
                 }
                 return true;
             }
@@ -813,13 +811,13 @@ public partial class HistoryWindow
 
     private static bool CopyTextToClipboard(string text)
     {
-        try { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); return true; }
+        try { ClipboardService.CopyTextToClipboard(text); return true; }
         catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); return false; }
     }
 
     private static bool CopyColorToClipboard(string hex)
     {
-        try { ClipboardService.CopyTextToClipboard(hex); ToastWindow.Show(LocalizationService.Translate("Copied"), string.Format(LocalizationService.Translate("{0} copied"), hex)); return true; }
+        try { ClipboardService.CopyTextToClipboard(hex); return true; }
         catch (Exception ex) { ToastWindow.ShowError(LocalizationService.Translate("Copy failed"), ex.Message); return false; }
     }
 
