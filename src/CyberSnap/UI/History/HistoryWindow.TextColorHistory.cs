@@ -312,7 +312,7 @@ public partial class HistoryWindow
         };
         // Add container BEFORE AttachCardMenu so the action button sits on top (Z-order)
         textArea.Children.Add(ocrContainer);
-        AttachCardMenu(card, root, () => { ClipboardService.CopyTextToClipboard(text); ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied")); }, () => DeleteOcrEntryFromTextTab(entry), Theme.GalleryTextAccent, () => OcrResultWindow.ShowResult(text, _settingsService));
+        AttachCardMenu(card, root, () => CopyTextToClipboard(text), () => DeleteOcrEntryFromTextTab(entry), Theme.GalleryTextAccent, () => OcrResultWindow.ShowResult(text, _settingsService));
         Grid.SetRow(textArea, 0);
         root.Children.Add(textArea);
 
@@ -343,8 +343,8 @@ public partial class HistoryWindow
                 ToggleSelection();
                 return;
             }
-            ClipboardService.CopyTextToClipboard(capturedText);
-            ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
+            if (CopyTextToClipboard(capturedText))
+                ShowCopiedBadge(card);
         };
 
         void ToggleSelection()
@@ -375,8 +375,8 @@ public partial class HistoryWindow
             }
             else
             {
-                ClipboardService.CopyTextToClipboard(capturedText);
-                ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Text copied"));
+                if (CopyTextToClipboard(capturedText))
+                    ShowCopiedBadge(card);
             }
         };
 
@@ -632,6 +632,7 @@ public partial class HistoryWindow
             {
                 ClipboardService.CopyTextToClipboard(capturedHex);
                 ToastWindow.Show(LocalizationService.Translate("Copied"), capturedHex);
+                ShowCopiedBadge(card);
             }
             catch (Exception ex)
             {

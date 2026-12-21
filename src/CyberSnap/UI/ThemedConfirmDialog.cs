@@ -622,9 +622,11 @@ internal sealed class ThemedConfirmDialog : Window
             button.Foreground = Theme.Brush(Theme.TextSecondary);
             button.MouseEnter += (_, _) =>
             {
-                button.Background = Theme.Brush(Theme.AccentSubtle);
-                button.BorderBrush = Theme.Brush(accent);
-                button.Foreground = Theme.Brush(accent);
+                // Cancel stays neutral even in a danger dialog: inheriting the
+                // red accent made the safe choice look like a second warning.
+                button.Background = Theme.Brush(Theme.BgHover);
+                button.BorderBrush = Theme.Brush(Theme.HoverBorder);
+                button.Foreground = Theme.Brush(Theme.TextPrimary);
             };
             button.MouseLeave += (_, _) =>
             {

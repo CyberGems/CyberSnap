@@ -275,19 +275,21 @@ public partial class HistoryWindow
                 if (!File.Exists(filePath))
                 {
                     ShowHistoryFileMissingError(filePath);
-                    return;
+                    return false;
                 }
 
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
                 ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("GIF copied to clipboard"));
+                return true;
             }
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     LocalizationService.Translate("CyberSnap could not copy this GIF item. Try again from Config -> Gallery, or open the saved GIF manually.") + $"\n{ex.Message}",
                     filePath);
+                return false;
             }
         });
 
@@ -329,19 +331,21 @@ public partial class HistoryWindow
                 if (!File.Exists(filePath))
                 {
                     ShowHistoryFileMissingError(filePath);
-                    return;
+                    return false;
                 }
 
                 var files = new System.Collections.Specialized.StringCollection();
                 files.Add(filePath);
                 System.Windows.Clipboard.SetFileDropList(files);
                 ToastWindow.Show(LocalizationService.Translate("Copied"), LocalizationService.Translate("Video copied to clipboard"));
+                return true;
             }
             catch (Exception ex)
             {
                 ToastWindow.ShowError(LocalizationService.Translate("Copy failed"),
                     LocalizationService.Translate("CyberSnap could not copy this video item. Try again from Config -> Gallery, or open the saved video manually.") + $"\n{ex.Message}",
                     filePath);
+                return false;
             }
         });
 
