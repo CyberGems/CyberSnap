@@ -1167,6 +1167,7 @@ public partial class HistoryWindow
 
             CancelImageSearchWork();
             if (searchActive && (cat == GalleryCategory.All || cat == GalleryCategory.Images ||
+                                 cat == GalleryCategory.Media ||
                                  cat == GalleryCategory.Text || cat == GalleryCategory.Colors ||
                                  cat == GalleryCategory.Codes))
             {
@@ -1810,22 +1811,4 @@ public partial class HistoryWindow
 
     private static long GetHistoryItemFileSize(HistoryItemVM item) =>
         item.Entry.FileSizeBytes > 0 ? item.Entry.FileSizeBytes : TryGetFileLength(item.Entry.FilePath);
-
-    private static string FormatFileBackedHistoryCountText(
-        int visibleCount,
-        int totalCount,
-        string singularLabel,
-        string pluralLabel,
-        string sizeText,
-        bool filterActive)
-    {
-        if (filterActive)
-        {
-            var totalLabel = totalCount == 1 ? singularLabel : pluralLabel;
-            return $"{visibleCount} of {totalCount} {totalLabel} shown by filter · {sizeText}";
-        }
-
-        var visibleLabel = visibleCount == 1 ? singularLabel : pluralLabel;
-        return $"{visibleCount} {visibleLabel} · {sizeText}";
-    }
 }

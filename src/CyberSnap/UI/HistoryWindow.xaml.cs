@@ -179,6 +179,7 @@ public partial class HistoryWindow : Window
             _ocrSearchDebounceTimer.Stop();
             _colorSearchDebounceTimer.Stop();
             _codeSearchDebounceTimer.Stop();
+            _mediaSearchDebounceTimer.Stop();
             _historyMonitorTimer.Stop();
         };
 
@@ -265,7 +266,7 @@ public partial class HistoryWindow : Window
         _colorSearchQuery = "";
         _codeSearchQuery = "";
 
-        if (!_historyLoadInProgress && _historyImageCacheReady)
+        if (!_historyLoadInProgress)
             TryNavigateToPendingItem();
     }
 
@@ -274,10 +275,21 @@ public partial class HistoryWindow : Window
         var path = _pendingNavigateToPath;
         if (path == null) return;
 
-        if (_historyLoadInProgress || !_historyImageCacheReady || _allImageHistoryEntries.Count == 0)
+        // A running load re-enters here from its finally block, so waiting is enough:
+        // re-posting unconditionally turned an empty Gallery into an endless dispatcher loop.
+        if (_historyLoadInProgress)
+            return;
+
+        if (!_historyImageCacheReady)
         {
-            Dispatcher.BeginInvoke(new Action(() => TryNavigateToPendingItem()),
-                System.Windows.Threading.DispatcherPriority.Background);
+            // No load to wait for: schedule one, and it will navigate when it finishes.
+            ScheduleHistoryTabLoad(preserveTransientState: true);
+            return;
+        }
+
+        if (_allImageHistoryEntries.Count == 0)
+        {
+            _pendingNavigateToPath = null;
             return;
         }
 
@@ -864,6 +876,7 @@ public partial class HistoryWindow : Window
             _ocrSearchQuery = "";
             _colorSearchQuery = "";
             _codeSearchQuery = "";
+            _mediaSearchQuery = "";
             _imageSearchQuery = "";
             if (ImageSearchBox != null) ImageSearchBox.Text = "";
         }

@@ -345,7 +345,9 @@ public partial class HistoryWindow
                 {
                     _ = Dispatcher.BeginInvoke(() =>
                     {
-                        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex != 0)
+                        // Both All and Images show thumbnail-filtered results; the other
+                        // tabs have their own search path.
+                        if (!IsLoaded || HistoryTab.IsChecked != true || HistoryCategoryCombo.SelectedIndex > 1)
                             return;
 
                         if (string.IsNullOrWhiteSpace(_imageSearchQuery))
@@ -476,11 +478,13 @@ public partial class HistoryWindow
 
             var expectedText = isImages
                 ? _imageSearchQuery
-                : isText
-                    ? _ocrSearchQuery
-                    : isColors
-                        ? _colorSearchQuery
-                        : _codeSearchQuery;
+                : isMedia
+                    ? _mediaSearchQuery
+                    : isText
+                        ? _ocrSearchQuery
+                        : isColors
+                            ? _colorSearchQuery
+                            : _codeSearchQuery;
             if (!string.Equals(ImageSearchBox.Text, expectedText, StringComparison.Ordinal))
             {
                 _suppressHistorySearchBoxTextEvents = true;
