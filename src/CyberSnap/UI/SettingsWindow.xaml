@@ -1276,7 +1276,7 @@
 
                 <!-- Sidebar footer (suite standard): the saved pill collapses to zero when
                      idle so the separator hairline sits back against the close button;
-                     on each settings write the line flashes green and the pill fades in
+                     on each settings write the line flashes in the active accent and the pill fades in
                      centered between the hairline and the button. -->
                 <StackPanel Grid.Row="2" Margin="0,12,0,0">
                     <Grid Height="1" IsHitTestVisible="False">
@@ -1297,7 +1297,7 @@
                                 <TranslateTransform x:Name="SettingsSavedPillSlide" Y="3"/>
                             </StackPanel.RenderTransform>
                             <Ellipse Width="7" Height="7" VerticalAlignment="Center"
-                                     Fill="{DynamicResource ThemeSuccessBrush}" Margin="0,0,7,0"/>
+                                     Fill="{DynamicResource ThemeAccentBrush}" Margin="0,0,7,0"/>
                             <TextBlock x:Name="SettingsSavedPillText" Text="Saved"
                                        FontSize="10" FontWeight="Bold"
                                        FontFamily="Segoe UI Variable Text"

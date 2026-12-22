@@ -300,18 +300,19 @@ public static class Theme
         resources["ThemeCloseButtonBorderHoverBrush"] = Brush(CloseButtonBorderHover);
     }
 
-    /// <summary>Horizontal green flash painted over the settings sidebar separator.</summary>
-    public static LinearGradientBrush SavedPulseBrush()
+    /// <summary>Horizontal accent-tinted flash painted over the settings sidebar separator.</summary>
+    public static LinearGradientBrush SavedPulseBrush() => SavedPulseBrushFor(Accent);
+
+    internal static LinearGradientBrush SavedPulseBrushFor(Color accent)
     {
-        var s = Success;
         var b = new LinearGradientBrush
         {
             StartPoint = new System.Windows.Point(0, 0.5),
             EndPoint = new System.Windows.Point(1, 0.5),
         };
-        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, s.R, s.G, s.B), 0.0));
-        b.GradientStops.Add(new GradientStop(Color.FromArgb(217, s.R, s.G, s.B), 0.5));
-        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, s.R, s.G, s.B), 1.0));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 0.0));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(217, accent.R, accent.G, accent.B), 0.5));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, accent.R, accent.G, accent.B), 1.0));
         b.Freeze();
         return b;
     }
