@@ -797,13 +797,12 @@ public partial class CyberSnapTitleBar : UserControl
             // stay reachable from the title bar and the Alt+M gesture.
             if (OwnerWindow is VideoTrimmerWindow trimmerWin)
             {
-                MenuItem AddTrimmerItem(string label, string iconId, Action action, string shortcut = "")
+                MenuItem AddTrimmerItem(string label, string iconId, Action action)
                 {
                     var item = new MenuItem
                     {
                         Header = LocalizationService.Translate(label),
-                        Icon = Helpers.FluentIcons.CreateWpfMenuIcon(iconId),
-                        InputGestureText = shortcut
+                        Icon = Helpers.FluentIcons.CreateWpfMenuIcon(iconId)
                     };
                     item.Click += (_, _) =>
                     {
@@ -815,8 +814,8 @@ public partial class CyberSnapTitleBar : UserControl
                 }
 
                 var exportAudioItem = AddTrimmerItem("Export audio...", "export", trimmerWin.ExportAudioFromMoreMenu);
-                var saveAsItem = AddTrimmerItem("Save as...", "save", trimmerWin.SaveAsFromMoreMenu, "Ctrl+S");
-                var trimItem = AddTrimmerItem("Trim", "cut", trimmerWin.TrimOverwriteFromMoreMenu, "Ctrl+T");
+                var saveAsItem = AddTrimmerItem("Save as...", "save", trimmerWin.SaveAsFromMoreMenu);
+                var trimItem = AddTrimmerItem("Trim", "cut", trimmerWin.TrimOverwriteFromMoreMenu);
                 menu.Items.Add(new Separator());
                 var copyFileItem = AddTrimmerItem("Copy file", "copy", trimmerWin.CopyFileFromMoreMenu);
                 var showInFolderItem = AddTrimmerItem("Show in folder", "folder", trimmerWin.ShowInFolderFromMoreMenu);
@@ -826,8 +825,7 @@ public partial class CyberSnapTitleBar : UserControl
                 var preciseToggle = new MenuItem
                 {
                     Header = LocalizationService.Translate("Precise cut"),
-                    IsCheckable = true,
-                    InputGestureText = "P"
+                    IsCheckable = true
                 };
                 preciseToggle.Click += (_, _) =>
                 {
@@ -839,8 +837,7 @@ public partial class CyberSnapTitleBar : UserControl
                 var loopToggle = new MenuItem
                 {
                     Header = LocalizationService.Translate("Loop playback"),
-                    IsCheckable = true,
-                    InputGestureText = "L"
+                    IsCheckable = true
                 };
                 loopToggle.Click += (_, _) =>
                 {
