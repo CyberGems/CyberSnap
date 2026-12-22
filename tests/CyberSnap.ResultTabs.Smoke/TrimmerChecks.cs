@@ -150,6 +150,16 @@ internal static partial class Program
             volume.IsExportMuted = false;
             Assert(volumeSlider.Value == 0.25, "unmuting restores the volume thumb position");
             volume.IsExportMuted = true;
+            Pump();
+            double volumeWidth = volumeSlider.ActualWidth;
+            bool trackClicked = volumeWidth > 20
+                && (bool)Call(volume, "TrySetVolumeFromMousePosition", new Point(volumeWidth - 6, 8))!;
+            Pump();
+            Assert(trackClicked && !volume.IsExportMuted && volume.Volume > 0.95
+                && Math.Abs(volumeSlider.Value - volume.Volume) < 0.01,
+                "clicking the track while muted unmutes at the clicked position");
+            volume.Volume = 0.25;
+            volume.IsExportMuted = true;
             Call(window, "EvaluateCropState");
             var sequence = Field(window, "_mp4Sequence");
             string cacheDirectory = GetField<string>(sequence, "_framesDirectory");
@@ -357,9 +367,33 @@ internal static partial class Program
             Call(window, "ActivateSessionAt", 0);
             AwaitTrimmer(window);
 
+            // The active file at this point has no audio track, so switch to the
+            // blue video to render the muted volume thumb in every theme.
+            Call(window, "ActivateSessionAt", 1);
+            AwaitTrimmer(window);
+            volume.Volume = 0.25;
+            volume.IsExportMuted = true;
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
+            {
+                settings.Settings.InterfaceLanguage = "en";
+                LocalizationService.ApplyTo(window, "en");
+                Theme.SetMode(mode);
+                Theme.ApplyTo(Application.Current.Resources);
+                window.ApplyTheme();
+                UiScale.Set(1.0);
+                UiScale.ApplyToWindow(window, (FrameworkElement)window.Content, true);
+                window.Width = 720;
+                window.Height = 604;
+                Pump();
+                Render(window, renderDirectory, "trimmer-volume-muted-" + mode + ".png");
+            }
+            Call(window, "ActivateSessionAt", 0);
+            AwaitTrimmer(window);
+            volume.Volume = 0.25;
+            volume.IsExportMuted = true;
             foreach (string language in new[] { "en", "es" })
             foreach (double scale in new[] { 1.0, 1.4 })
-            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Light })
+            foreach (var mode in new[] { AppThemeMode.Dark, AppThemeMode.Grayscale, AppThemeMode.Light })
             {
                 settings.Settings.InterfaceLanguage = language;
                 LocalizationService.ApplyTo(window, language);
