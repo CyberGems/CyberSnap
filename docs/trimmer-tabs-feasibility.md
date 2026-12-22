@@ -18,7 +18,7 @@ Pending recording posters are discarded when a file must queue during an export 
 
 Each export captures an immutable `TrimmerExportJob` containing its session, source/output paths, trim bounds, audio options, cut mode, and language. Exports are serialized. The document lock covers encoding, cancellation, releasing the player, atomic file replacement, and reload. Files arriving during that work append tabs without replacing the exporting session.
 
-Both overwrite and Save As New encode into an owned staging file. Overwrite uses `File.Replace`; Save As New moves the completed file to its destination. An output open in another tab is rejected. Save As New loads the copy into the originating tab.
+Both overwrite and Save as... encode into an owned staging file. Overwrite uses `File.Replace`; Save as... moves the completed file to its destination. An output open in another tab is rejected. Save as... loads the new file into the originating tab.
 
 ## Closing and temporary recordings
 

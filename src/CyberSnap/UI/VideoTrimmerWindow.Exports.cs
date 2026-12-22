@@ -2,6 +2,7 @@ using System.IO;
 using System.Threading;
 using System.Threading.Tasks;
 using System.Windows;
+using CyberSnap.Capture;
 using CyberSnap.Helpers;
 using CyberSnap.Services;
 
@@ -124,8 +125,11 @@ public partial class VideoTrimmerWindow
             else File.Move(job.OutputPath, destination, overwrite: true);
             LoadMediaFile(destination);
             if (Application.Current is App app) app.RefreshHistoryWindowIfOpen();
-            ToastWindow.Show(LocalizationService.Translate(job.Language, overwrite ? "Video trimmed" : "Video saved"),
-                LocalizationService.Translate(job.Language, overwrite ? "Original file overwritten successfully." : "Trimmed copy saved successfully."), destination);
+            bool gif = job.SourcePath.EndsWith(".gif", StringComparison.OrdinalIgnoreCase);
+            string titleKey = overwrite ? (gif ? "GIF trimmed" : "Video trimmed") : (gif ? "GIF saved" : "Video saved");
+            string bodyKey = overwrite ? "Original file overwritten successfully." : "Saved as a new file and opened in this tab.";
+            ToastWindow.Show(LocalizationService.Translate(job.Language, titleKey),
+                LocalizationService.Translate(job.Language, bodyKey), destination);
             return true;
         }
         catch (OperationCanceledException) when (ct.IsCancellationRequested) { return false; }
@@ -143,6 +147,142 @@ public partial class VideoTrimmerWindow
                 if (!_closeAfterExport && _gifSequence is null && _mp4Sequence is null) LoadActiveSession();
             }
             finally { EndExport(); }
+        }
+    }
+
+    private async void MenuExportAudio_Click(object sender, RoutedEventArgs e) => await ExportAudioWithDialogAsync();
+
+    private async Task ExportAudioWithDialogAsync()
+    {
+        if (_isExporting || !_previewReady) return;
+        CommitPendingTimeInputs();
+        if (!IsSegmentValid()) return;
+        string lang = _settingsService.Settings.InterfaceLanguage;
+        if (_isGif || !_hasAudioTrack)
+        {
+            ShowBanner(LocalizationService.Translate(lang,
+                _isGif ? "GIF files do not contain audio" : "No audio track in this file"));
+            return;
+        }
+        string stem = Path.GetFileNameWithoutExtension(_mediaFilePath);
+        var dialog = new Microsoft.Win32.SaveFileDialog
+        {
+            Title = LocalizationService.Translate(lang, "Export audio"),
+            InitialDirectory = Path.GetDirectoryName(_mediaFilePath),
+            FileName = stem + "_audio",
+            DefaultExt = ".wav",
+            Filter = "WAV (*.wav)|*.wav|MP3 (*.mp3)|*.mp3"
+        };
+        _documentPromptOpen = true;
+        bool? accepted;
+        try { accepted = dialog.ShowDialog(this); }
+        finally { _documentPromptOpen = false; }
+        if (accepted != true) return;
+        string destination = NormalizeAudioDestination(dialog.FileName, dialog.FilterIndex);
+        await ExportAudioAsync(destination);
+    }
+
+    internal static string NormalizeAudioDestination(string fileName, int filterIndex)
+    {
+        string extension = Path.GetExtension(fileName);
+        if (string.Equals(extension, ".wav", StringComparison.OrdinalIgnoreCase)
+            || string.Equals(extension, ".mp3", StringComparison.OrdinalIgnoreCase))
+            return fileName;
+        return fileName + (filterIndex == 2 ? ".mp3" : ".wav");
+    }
+
+    internal static string BuildAudioExportArguments(string input, string output, double start, double end, bool mp3)
+    {
+        var invariant = System.Globalization.CultureInfo.InvariantCulture;
+        string rangeStart = start.ToString("0.000", invariant);
+        string rangeEnd = end.ToString("0.000", invariant);
+        string codec = mp3 ? "-c:a libmp3lame -q:a 2" : "-c:a pcm_s16le";
+        return $"-y -ss {rangeStart} -to {rangeEnd} -i \"{input}\" -vn -map 0:a:0 {codec} \"{output}\"";
+    }
+
+    private async Task<bool> ExportAudioAsync(string destination)
+    {
+        if (_isExporting || !_previewReady) return false;
+        CommitPendingTimeInputs();
+        if (!IsSegmentValid()) return false;
+        string lang = _settingsService.Settings.InterfaceLanguage;
+        if (_isGif || !_hasAudioTrack)
+        {
+            ShowBanner(LocalizationService.Translate(lang,
+                _isGif ? "GIF files do not contain audio" : "No audio track in this file"));
+            return false;
+        }
+        destination = Path.GetFullPath(destination);
+        string givenExtension = Path.GetExtension(destination);
+        bool mp3 = string.Equals(givenExtension, ".mp3", StringComparison.OrdinalIgnoreCase);
+        bool wav = string.Equals(givenExtension, ".wav", StringComparison.OrdinalIgnoreCase);
+        // An existing file extension that is not an audio format is never an audio
+        // destination, so a video passed by mistake cannot be overwritten.
+        if (givenExtension.Length > 0 && !mp3 && !wav) return false;
+        if (_sessions.Any(s => string.Equals(s.FilePath, destination, StringComparison.OrdinalIgnoreCase)))
+        {
+            ShowBanner(LocalizationService.Translate(lang, "Choose a destination other than the open file."));
+            return false;
+        }
+        string extension = mp3 ? ".mp3" : ".wav";
+        if (givenExtension.Length == 0) destination += extension;
+        bool DestinationIsOpenFile() => _sessions.Any(s =>
+            string.Equals(s.FilePath, destination, StringComparison.OrdinalIgnoreCase));
+        if (DestinationIsOpenFile())
+        {
+            ShowBanner(LocalizationService.Translate(lang, "Choose a destination other than the open file."));
+            return false;
+        }
+        string? ffmpeg = VideoRecorder.FindFfmpeg();
+        if (ffmpeg == null)
+        {
+            ThemedConfirmDialog.Alert(this, LocalizationService.Translate(lang, "Error"),
+                LocalizationService.Translate(lang, "FFmpeg binary not found."), error: true);
+            return false;
+        }
+        if (!File.Exists(_mediaFilePath))
+        {
+            ThemedConfirmDialog.Alert(this, LocalizationService.Translate(lang, "Error"),
+                LocalizationService.Translate(lang, "The source file no longer exists."), error: true);
+            return false;
+        }
+        CaptureSession();
+        string source = _mediaFilePath;
+        double start = _startTimeSeconds, end = _endTimeSeconds;
+        string staging = Path.Combine(Path.GetDirectoryName(destination)!,
+            $"cybersnap-audio-{Guid.NewGuid():N}{extension}");
+        string args = BuildAudioExportArguments(source, staging, start, end, mp3);
+        double expectedSeconds = Math.Max(end - start, 0.05);
+        BeginExport();
+        var ct = _exportCts!.Token;
+        var progress = new Progress<double>(f => { if (_isExporting) UpdateExportProgress(f); });
+        try
+        {
+            if (!await RunFfmpegPassAsync(ffmpeg, args, expectedSeconds, progress, lang, ct, "Audio export failed"))
+                return false;
+            await WaitForDocumentPromptAsync(ct);
+            ct.ThrowIfCancellationRequested();
+            if (DestinationIsOpenFile())
+            {
+                ShowBanner(LocalizationService.Translate(lang, "Choose a destination other than the open file."));
+                return false;
+            }
+            File.Move(staging, destination, overwrite: true);
+            ToastWindow.Show(LocalizationService.Translate(lang, "Audio exported"),
+                LocalizationService.Translate(lang, "Audio track saved successfully."), destination);
+            return true;
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested) { return false; }
+        catch (Exception ex)
+        {
+            AppDiagnostics.LogError("trimmer.export-audio", ex);
+            ThemedConfirmDialog.Alert(this, LocalizationService.Translate(lang, "Error"), ex.Message, error: true);
+            return false;
+        }
+        finally
+        {
+            TryDeleteFile(staging);
+            EndExport();
         }
     }
 

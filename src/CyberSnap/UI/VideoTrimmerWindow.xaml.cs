@@ -152,7 +152,7 @@ namespace CyberSnap.UI
             TrimmerTitleBar.Title = LocalizationService.Translate(lang, WindowTitles.Trimmer);
             TrimmerTitleBar.RefreshLocalization();
             CopyFileBtn.Content = LocalizationService.Translate(lang, "Copy");
-            SaveAsNewBtn.Content = LocalizationService.Translate(lang, "Save As New");
+            SaveAsNewBtn.Content = LocalizationService.Translate(lang, "Save as...");
             TrimBtn.Content = LocalizationService.Translate(lang, "Trim");
             ResetBtn.Content = LocalizationService.Translate(lang, "Reset");
             PropsBtn.Content = LocalizationService.Translate(lang, "Properties");
@@ -352,7 +352,7 @@ namespace CyberSnap.UI
 
         /// <summary>
         /// Detaches live playback and releases decoded frames + the audio player
-        /// before a reload/overwrite. Shared by Trim / Save As New / file switch
+        /// before a reload/overwrite. Shared by Trim / Save as... / file switch
         /// so the three paths cannot diverge.
         /// </summary>
         private void TeardownPreviewForReload()
@@ -429,10 +429,12 @@ namespace CyberSnap.UI
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
 
             Mp4FrameSequence? sequence = null;
+            bool hasAudioTrack = false;
             Exception? loadError = null;
             try
             {
                 sequence = await Mp4FrameSequence.OpenAsync(path, _fps, previewCt);
+                hasAudioTrack = await MediaHasAudioTrackAsync(path, previewCt);
             }
             catch (OperationCanceledException)
             {
@@ -461,6 +463,7 @@ namespace CyberSnap.UI
                 return;
             }
 
+            ApplyAudioTrackState(hasAudioTrack);
             ApplyLoadedMp4Preview(sequence!, lang, loadVersion);
         }
 
@@ -954,15 +957,9 @@ namespace CyberSnap.UI
                 return;
             }
 
-            _hasAudioTrack = MediaHasAudioTrack(_mediaFilePath);
-            if (!_hasAudioTrack)
-            {
-                VolumeControl.SetNoAudioMode();
-                return;
-            }
-
-            VolumeControl.HasAudioTrack = true;
-            SyncMediaAudio();
+            // Audio detection runs asynchronously with the preview load. Keep
+            // the control hidden until the probe confirms an audio stream.
+            VolumeControl.HasAudioTrack = false;
         }
 
         private void SyncMediaAudio()
@@ -1003,7 +1000,25 @@ namespace CyberSnap.UI
             ShowBanner(msg);
         }
 
-        private static bool MediaHasAudioTrack(string mediaPath) => MediaProbe.HasAudioTrack(mediaPath);
+        private static Task<bool> MediaHasAudioTrackAsync(string mediaPath, CancellationToken ct) =>
+            MediaProbe.HasAudioTrackAsync(mediaPath, ct);
+
+        private void ApplyAudioTrackState(bool hasAudioTrack)
+        {
+            _hasAudioTrack = hasAudioTrack;
+            if (_isGif)
+                return;
+
+            if (!hasAudioTrack)
+            {
+                VolumeControl.SetNoAudioMode();
+                return;
+            }
+
+            VolumeControl.HasAudioTrack = true;
+            VolumeControl.UpdateTooltips();
+            SyncMediaAudio();
+        }
 
         private static string BuildTrimArguments(
             string input,
@@ -2048,7 +2063,7 @@ namespace CyberSnap.UI
                 LocalizationService.Translate(lang, "Step Forward"), "→ · Shift+→ +1s");
             CopyFileBtn.ToolTip = LocalizationService.Translate(lang, "Copy the original file (without audio when muted)");
             SaveAsNewBtn.ToolTip = HotkeyToolTipContent.WithShortcut(
-                LocalizationService.Translate(lang, "Save the trimmed segment as a new file, keeping the original"), "Ctrl+S");
+                LocalizationService.Translate(lang, "Save the trimmed segment as a new file and open it in this tab"), "Ctrl+S");
             TrimBtn.ToolTip = HotkeyToolTipContent.WithShortcut(
                 LocalizationService.Translate(lang, "Overwrite the original file with the trimmed version"), "Ctrl+T");
             ResetBtn.ToolTip = HotkeyToolTipContent.WithShortcut(
@@ -2490,7 +2505,8 @@ namespace CyberSnap.UI
             double expectedSeconds,
             IProgress<double> progress,
             string lang,
-            CancellationToken ct)
+            CancellationToken ct,
+            string failureKey = "Trim failed")
         {
             var psi = new ProcessStartInfo
             {
@@ -2541,8 +2557,8 @@ namespace CyberSnap.UI
                 {
                     AppDiagnostics.LogError("ffmpeg.trim-fail", new Exception(err));
                     ThemedConfirmDialog.Alert(this,
-                        LocalizationService.Translate(lang, "Trim failed"),
-                        $"{LocalizationService.Translate(lang, "Trim failed")} ({process.ExitCode}): {err}",
+                        LocalizationService.Translate(lang, failureKey),
+                        $"{LocalizationService.Translate(lang, failureKey)} ({process.ExitCode}): {err}",
                         error: true);
                     return false;
                 }
@@ -2588,16 +2604,21 @@ namespace CyberSnap.UI
             MenuCopyFile.Header = LocalizationService.Translate(lang, "Copy file");
             MenuOpenInGallery.Header = LocalizationService.Translate(lang, "Open in Gallery");
             MenuTrim.Header = LocalizationService.Translate(lang, "Trim");
-            MenuSaveCopyAs.Header = LocalizationService.Translate(lang, "Save copy as...");
+            MenuSaveAs.Header = LocalizationService.Translate(lang, "Save as...");
+            MenuExportAudio.Header = LocalizationService.Translate(lang, "Export audio...");
             MenuClose.Header = LocalizationService.Translate(lang, "Close");
 
             bool fileReady = !string.IsNullOrEmpty(_mediaFilePath) && File.Exists(_mediaFilePath);
-            MenuCopyFile.IsEnabled = fileReady;
-            MenuOpenInGallery.IsEnabled = fileReady;
-            MenuShowInFolder.IsEnabled = fileReady;
-
-            // Enable/disable Trim based on modifications
-            MenuTrim.IsEnabled = IsCropModified() && IsSegmentValid() && !_isExporting;
+            bool canAct = fileReady && !_isExporting;
+            MenuCopyFile.IsEnabled = canAct;
+            MenuOpenInGallery.IsEnabled = canAct;
+            MenuShowInFolder.IsEnabled = canAct;
+            MenuSaveAs.IsEnabled = canAct && _previewReady && IsSegmentValid();
+            MenuExportAudio.IsEnabled = canAct && _previewReady
+                && !_isGif && _hasAudioTrack && IsSegmentValid();
+            MenuTrim.IsEnabled = canAct && _previewReady && IsCropModified() && IsSegmentValid();
+            // Closing and file actions wait for the running export to settle.
+            MenuClose.IsEnabled = !_isExporting;
         }
 
         private void MenuShowInFolder_Click(object sender, RoutedEventArgs e)
@@ -2736,7 +2757,7 @@ namespace CyberSnap.UI
             TrimBtn_Click(sender, e);
         }
 
-        private void MenuSaveCopyAs_Click(object sender, RoutedEventArgs e)
+        private void MenuSaveAs_Click(object sender, RoutedEventArgs e)
         {
             SaveAsNewBtn_Click(sender, e);
         }
