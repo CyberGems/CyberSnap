@@ -114,7 +114,7 @@ internal static class Program
             // Real input: choose the Light theme card by its accessible name.
             // It is a radio card, so the selection pattern is the direct UIA
             // action; a mouse click needs a clickable point and is flakier.
-            var lightCard = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(30));
+            var lightCard = WaitForElement(automation, ResolveWindow, "Light", TimeSpan.FromSeconds(30));
             if (lightCard.Patterns.SelectionItem.PatternOrDefault is { } selectCard)
                 selectCard.Select();
             else
@@ -122,7 +122,7 @@ internal static class Program
             Thread.Sleep(1500); // let the debounced settings write flush
 
             // The click must also change the running UI, not only a variable.
-            var selected = WaitForElement(automation, ResolveWindow, "Light theme", TimeSpan.FromSeconds(10));
+            var selected = WaitForElement(automation, ResolveWindow, "Light", TimeSpan.FromSeconds(10));
             Assert(IsSelected(selected), "The Light theme card should be selected after clicking it.");
 
             // The More menu is the real entry point to the other windows, so
@@ -181,7 +181,7 @@ internal static class Program
             // Re-resolve on every pass, like the first launch: a frameless
             // window found by caption can stay empty while it populates.
             AutomationElement? ResolveSecondWindow() => WindowByTitle(automation2, second.ProcessId, "Configuration");
-            var light = WaitForElement(automation2, ResolveSecondWindow, "Light theme", TimeSpan.FromSeconds(30));
+            var light = WaitForElement(automation2, ResolveSecondWindow, "Light", TimeSpan.FromSeconds(30));
             Assert(light.Patterns.SelectionItem.PatternOrDefault is not null ||
                    light.Patterns.Selection.PatternOrDefault is not null,
                    "Light theme card should expose a selection pattern");
