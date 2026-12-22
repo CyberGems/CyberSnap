@@ -287,6 +287,25 @@ public sealed class TintTests
         Assert.Equal(System.Windows.Media.Color.FromArgb(160, tint.Light.R, tint.Light.G, tint.Light.B), lightBorder);
     }
 
+    [Theory]
+    [MemberData(nameof(TintIds))]
+    public void TheSavedSeparatorPulseFollowsTheTint(string id)
+    {
+        var tint = Tints.Resolve(id);
+        foreach (var color in new[] { tint.Dark, tint.Light })
+        {
+            var brush = Theme.SavedPulseBrushFor(color);
+            Assert.True(brush.IsFrozen);
+            Assert.Equal(3, brush.GradientStops.Count);
+            Assert.Equal(0.0, brush.GradientStops[0].Offset);
+            Assert.Equal(System.Windows.Media.Color.FromArgb(0, color.R, color.G, color.B), brush.GradientStops[0].Color);
+            Assert.Equal(0.5, brush.GradientStops[1].Offset);
+            Assert.Equal(System.Windows.Media.Color.FromArgb(217, color.R, color.G, color.B), brush.GradientStops[1].Color);
+            Assert.Equal(1.0, brush.GradientStops[2].Offset);
+            Assert.Equal(System.Windows.Media.Color.FromArgb(0, color.R, color.G, color.B), brush.GradientStops[2].Color);
+        }
+    }
+
     [Fact]
     public void TheChosenTintSurvivesASettingsRoundTrip()
     {
