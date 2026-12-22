@@ -44,6 +44,24 @@ internal static partial class Program
                 Assert(host.Children.Count == CyberSnap.UI.Tints.All.Length,
                     $"settings lists all {CyberSnap.UI.Tints.All.Length} accent swatches");
 
+                // Each swatch is colour-only, so its shared tooltip and accessible
+                // name must both carry the localized tint name.
+                foreach (RadioButton swatch in host.Children.OfType<RadioButton>())
+                {
+                    var id = (string)swatch.Tag!;
+                    var label = LocalizationService.Translate(id);
+                    Assert(swatch.ToolTip?.ToString() == label,
+                        $"the {id} swatch exposes its localized name as its tooltip");
+                    Assert(System.Windows.Automation.AutomationProperties.GetName(swatch) == label,
+                        $"the {id} swatch exposes the same name to assistive tech");
+                }
+
+                // Theme and tint live in one shared card with the standard titles
+                // and helpers; the theme cards no longer sit in their own row.
+                Assert(Element<FrameworkElement>(window, "ThemeSettingRow").Parent
+                        == Element<FrameworkElement>(window, "TintSettingRow").Parent,
+                    "theme and accent tint share one card container");
+
                 var checkedSwatches = host.Children.OfType<RadioButton>().Where(r => r.IsChecked == true).ToList();
                 Assert(checkedSwatches.Count == 1 && (string?)checkedSwatches[0].Tag == "coral",
                     "settings preselects the stored tint");
@@ -148,6 +166,13 @@ internal static partial class Program
                 var wizardChecked = wizardHost.Children.OfType<RadioButton>().Where(r => r.IsChecked == true).ToList();
                 Assert(wizardChecked.Count == 1 && (string?)wizardChecked[0].Tag == "rose",
                     "the wizard preselects the stored tint");
+                foreach (RadioButton swatch in wizardHost.Children.OfType<RadioButton>())
+                {
+                    var id = (string)swatch.Tag!;
+                    var label = LocalizationService.Translate(id);
+                    Assert(swatch.ToolTip?.ToString() == label,
+                        $"the wizard {id} swatch exposes its localized name as its tooltip");
+                }
                 settings.Settings.ThemeMode = AppThemeMode.Grayscale;
                 Theme.SetMode(AppThemeMode.Grayscale);
                 Call(wizard, "UpdateWizTintAvailability"); Pump();

@@ -254,7 +254,7 @@ public partial class SetupWizard : Window
                 IsChecked = string.Equals(tint.Id, selectedTint, StringComparison.OrdinalIgnoreCase),
                 Tag = tint.Id,
             };
-            AutomationProperties.SetName(swatch, LocalizationService.Translate(tint.Id));
+            swatch.RefreshLocalization();
             swatch.Checked += WizTintSwatch_Checked;
             WizTintSwatchHost.Children.Add(swatch);
             _tintSwatches.Add(swatch);
@@ -821,8 +821,10 @@ public partial class SetupWizard : Window
         Step1SubText.Text = T("Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.");
         Step1HintText.Text = T("You can change everything later in Settings.");
         LangHeaderText.Text = T("Language");
-        ThemeHeaderText.Text = T("Theme");
-        TintHeaderText.Text = T("Accent tint");
+        ThemeHeaderText.Text = T("Interface Theme");
+        ThemeHelperText.Text = T("Toggle between CyberSnap, Gray, Light and System Theme");
+        TintHeaderText.Text = T("Theme accent color");
+        TintHelperText.Text = T("Choose the main color that defines the overall tone");
 
         Step2TitleText.Text = T("Capture and saving");
         Step2SubText.Text = T("Choose your main shortcut and what happens after each capture.");
@@ -866,10 +868,7 @@ public partial class SetupWizard : Window
         AutomationProperties.SetName(RetrySaveBtn, T("Retry"));
 
         foreach (var swatch in _tintSwatches)
-        {
-            if (swatch.Tag is string id)
-                AutomationProperties.SetName(swatch, T(id));
-        }
+            swatch.RefreshLocalization();
 
         if (!WizHotkeyTextBox.IsKeyboardFocusWithin)
         {

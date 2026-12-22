@@ -1,9 +1,11 @@
 using System.Windows;
+using System.Windows.Automation;
 using System.Windows.Controls;
 using System.Windows.Markup;
 using System.Windows.Media;
 using System.Windows.Shapes;
 using CyberSnap.Models;
+using CyberSnap.Services;
 using RadioButton = System.Windows.Controls.RadioButton;
 using Brushes = System.Windows.Media.Brushes;
 using WpfColor = System.Windows.Media.Color;
@@ -61,12 +63,31 @@ internal sealed class TintSwatch : RadioButton
 
         Checked += (_, _) => Refresh();
         Unchecked += (_, _) => Refresh();
-        Loaded += (_, _) => Refresh();
+        Loaded += (_, _) =>
+        {
+            Refresh();
+            RefreshLocalization();
+        };
         Theme.ModeChanged += OnThemeChanged;
         Unloaded += (_, _) => Theme.ModeChanged -= OnThemeChanged;
+        RefreshLocalization();
     }
 
     private void OnThemeChanged() => Dispatcher.BeginInvoke(Refresh);
+
+    /// <summary>
+    /// Applies the localized tint name to the accessible name and the shared
+    /// tooltip, and caches the catalog key so a language switch re-translates it.
+    /// The swatch shows colour only, so the tooltip is its visible name.
+    /// </summary>
+    internal void RefreshLocalization()
+    {
+        var label = LocalizationService.Translate(TintId);
+        LocalizationService.SetSourceAutomationName(this, TintId);
+        LocalizationService.SetSourceToolTip(this, TintId);
+        AutomationProperties.SetName(this, label);
+        ToolTip = label;
+    }
 
     /// <summary>Repaints both the swatch and its selection ring for the live theme.</summary>
     internal void Refresh()
@@ -90,7 +111,11 @@ internal sealed class TintSwatch : RadioButton
 
     private static void OnVisualInputChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
-        if (d is TintSwatch swatch) swatch.Refresh();
+        if (d is TintSwatch swatch)
+        {
+            swatch.Refresh();
+            swatch.RefreshLocalization();
+        }
     }
 
     protected override void OnPropertyChanged(DependencyPropertyChangedEventArgs e)

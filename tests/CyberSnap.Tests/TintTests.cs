@@ -48,6 +48,46 @@ public sealed class TintTests
     private static (byte R, byte G, byte B) Rgb(System.Windows.Media.Color color) =>
         (color.R, color.G, color.B);
 
+    private static (double L, double A, double B) ToLab((byte R, byte G, byte B) color)
+    {
+        static double Linear(byte value)
+        {
+            var channel = value / 255.0;
+            return channel <= 0.04045 ? channel / 12.92 : Math.Pow((channel + 0.055) / 1.055, 2.4);
+        }
+        static double F(double t) => t > 0.008856 ? Math.Cbrt(t) : 7.787 * t + 16.0 / 116.0;
+
+        var r = Linear(color.R);
+        var g = Linear(color.G);
+        var b = Linear(color.B);
+        var x = (r * 0.4124564 + g * 0.3575761 + b * 0.1804375) / 0.95047;
+        var y = r * 0.2126729 + g * 0.7151522 + b * 0.0721750;
+        var z = (r * 0.0193339 + g * 0.1191920 + b * 0.9503041) / 1.08883;
+        var fx = F(x);
+        var fy = F(y);
+        var fz = F(z);
+        return (116 * fy - 16, 500 * (fx - fy), 200 * (fy - fz));
+    }
+
+    private static double DeltaE76((byte R, byte G, byte B) a, (byte R, byte G, byte B) b)
+    {
+        var first = ToLab(a);
+        var second = ToLab(b);
+        var dl = first.L - second.L;
+        var da = first.A - second.A;
+        var db = first.B - second.B;
+        return Math.Sqrt(dl * dl + da * da + db * db);
+    }
+
+    private static double Saturation((byte R, byte G, byte B) color)
+    {
+        var max = Math.Max(color.R, Math.Max(color.G, color.B)) / 255.0;
+        var min = Math.Min(color.R, Math.Min(color.G, color.B)) / 255.0;
+        if (max - min < 1e-9) return 0;
+        var lightness = (max + min) / 2;
+        return (max - min) / (1 - Math.Abs(2 * lightness - 1));
+    }
+
     [Fact]
     public void EveryTintIdIsUniqueAndTheDefaultIsFirst()
     {
@@ -56,6 +96,43 @@ public sealed class TintTests
         Assert.DoesNotContain(Tints.All, t => t.Id == "teal");
         Assert.Equal(Tints.DefaultId, Tints.Resolve("teal").Id);
         Assert.Equal(Tints.All.Length, Tints.All.Select(t => t.Id).Distinct().Count());
+    }
+
+    [Fact]
+    public void TheTintSetMatchesTheCanonicalOrder()
+    {
+        Assert.Equal(
+            new[] { "cyan", "blue", "violet", "pink", "rose", "red", "coral", "amber", "green", "silver" },
+            Tints.All.Select(t => t.Id));
+    }
+
+    [Fact]
+    public void EveryPairOfTintsIsVisiblyDifferentOnBothFaces()
+    {
+        foreach (var first in Tints.All)
+        {
+            foreach (var second in Tints.All)
+            {
+                if (string.CompareOrdinal(first.Id, second.Id) >= 0) continue;
+                var dark = DeltaE76(Rgb(first.Dark), Rgb(second.Dark));
+                var light = DeltaE76(Rgb(first.Light), Rgb(second.Light));
+                Assert.True(dark >= 20, $"{first.Id} and {second.Id} are only {dark:F1} apart on the dark face");
+                Assert.True(light >= 20, $"{first.Id} and {second.Id} are only {light:F1} apart on the light face");
+            }
+        }
+    }
+
+    [Fact]
+    public void ChromaticTintsStaySaturatedOnBothFaces()
+    {
+        foreach (var tint in Tints.All)
+        {
+            if (tint.Id == "silver") continue;
+            var dark = Saturation(Rgb(tint.Dark));
+            var light = Saturation(Rgb(tint.Light));
+            Assert.True(dark >= 0.35, $"{tint.Id} dark saturation is {dark:P0}");
+            Assert.True(light >= 0.35, $"{tint.Id} light saturation is {light:P0}");
+        }
     }
 
     [Theory]

@@ -3085,71 +3085,51 @@
                                           Services:LocalizationService.SourceToolTip="Choose your preferred language for CyberSnap."
                                           SelectionChanged="InterfaceLanguageCombo_SelectionChanged"/>
                             </Grid>
-                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
-                            <!-- App Theme — refined side-by-side row (icon + copy | ThemeCards).
-                                 CardWidth/margins start at the design baseline; UpdateThemeCardLayoutForScale()
-                                 fits them into the real content width under LayoutTransform. -->
-                            <Grid x:Name="ThemeSettingRow" Style="{StaticResource SettingRow}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*" MinWidth="120"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource SettingIconFrame}" VerticalAlignment="Center">
-                                    <TextBlock Text="&#xE793;" Style="{StaticResource SettingIconGlyph}"/>
-                                </Border>
-                                <StackPanel x:Name="ThemeSettingTextHost" Grid.Column="1" VerticalAlignment="Center"
-                                            MaxWidth="280" HorizontalAlignment="Left" Margin="0,0,12,0">
-                                    <TextBlock Text="App theme" Style="{StaticResource SettingTitle}" Services:LocalizationService.SourceText="App theme"/>
-                                    <TextBlock Text="Choose the signature CyberSnap look, dark, light, or follow your Windows theme." Style="{StaticResource SettingDescription}" Services:LocalizationService.SourceText="Choose the signature CyberSnap look, dark, light, or follow your Windows theme." TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <StackPanel x:Name="ThemeCardsHost" Grid.Column="2" Orientation="Horizontal"
-                                            VerticalAlignment="Center">
+                        </StackPanel>
+                    </Border>
+                    <!-- Theme and accent tint share one card; titles and helpers sit
+                         above each picker, with the swatch row centred under the cards. -->
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
+                            <StackPanel x:Name="ThemeSettingRow">
+                                <TextBlock Text="Interface Theme" Style="{StaticResource SettingTitle}" Services:LocalizationService.SourceText="Interface Theme"/>
+                                <TextBlock Text="Toggle between CyberSnap, Gray, Light and System Theme" Style="{StaticResource SettingDescription}" Services:LocalizationService.SourceText="Toggle between CyberSnap, Gray, Light and System Theme" TextWrapping="Wrap"/>
+                                <StackPanel x:Name="ThemeCardsHost" Orientation="Horizontal"
+                                            HorizontalAlignment="Center" Margin="0,12,0,0"
+                                            AutomationProperties.Name="Interface Theme"
+                                            Services:LocalizationService.SourceAutomationName="Interface Theme">
                                     <controls:ThemeCard x:Name="ThemeDarkRadio" Caption="CyberSnap"
-                                                 ThemeMode="Dark" CardWidth="104" GroupName="AppTheme" Margin="0,0,14,0"
+                                                 ThemeMode="Dark" CardWidth="132" GroupName="AppTheme" Margin="0,0,14,0"
                                                  IsDefaultTheme="True"
-                                                 AutomationProperties.Name="CyberSnap theme"
                                                  ToolTip="Always use the signature CyberSnap theme."
                                                  Checked="AppThemeRadio_Changed"/>
                                     <controls:ThemeCard x:Name="ThemeGrayscaleRadio" Caption="Gray"
-                                                 ThemeMode="Grayscale" CardWidth="104" GroupName="AppTheme" Margin="0,0,14,0"
-                                                 AutomationProperties.Name="Gray"
+                                                 ThemeMode="Grayscale" CardWidth="132" GroupName="AppTheme" Margin="0,0,14,0"
                                                  ToolTip="Sober, monochrome dark theme."
                                                  Checked="AppThemeRadio_Changed"/>
                                     <controls:ThemeCard x:Name="ThemeLightRadio" Caption="Light"
-                                                 ThemeMode="Light" CardWidth="104" GroupName="AppTheme" Margin="0,0,14,0"
-                                                 AutomationProperties.Name="Light theme"
+                                                 ThemeMode="Light" CardWidth="132" GroupName="AppTheme" Margin="0,0,14,0"
                                                  ToolTip="Always use the light theme."
                                                  Checked="AppThemeRadio_Changed"/>
                                     <controls:ThemeCard x:Name="ThemeSystemRadio" Caption="System"
-                                                 ThemeMode="System" CardWidth="104" GroupName="AppTheme"
-                                                 AutomationProperties.Name="System theme"
+                                                 ThemeMode="System" CardWidth="132" GroupName="AppTheme"
                                                  ToolTip="Follows Windows: CyberSnap when dark, Light when light."
                                                  Checked="AppThemeRadio_Changed"/>
                                 </StackPanel>
-                            </Grid>
-                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
-                            <!-- Accent tint — one swatch per palette entry (also active on Gray). -->
-                            <Grid x:Name="TintSettingRow" Style="{StaticResource SettingRow}">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource SettingIconFrame}" VerticalAlignment="Center">
-                                    <TextBlock Text="&#xE790;" Style="{StaticResource SettingIconGlyph}"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0" MaxWidth="280"
-                                            HorizontalAlignment="Left">
-                                    <TextBlock Text="Accent tint" Style="{StaticResource SettingTitle}" Services:LocalizationService.SourceText="Accent tint"/>
-                                    <TextBlock x:Name="TintSettingHint" Text="Paint the app in a different accent. Pick Silver for monochrome gray." Style="{StaticResource SettingDescription}" Services:LocalizationService.SourceText="Paint the app in a different accent. Pick Silver for monochrome gray." TextWrapping="Wrap"/>
-                                </StackPanel>
-                                <StackPanel x:Name="TintSwatchHost" Grid.Column="2" Orientation="Horizontal"
-                                            VerticalAlignment="Center"
-                                            AutomationProperties.Name="Accent tint"
-                                            Services:LocalizationService.SourceAutomationName="Accent tint"/>
-                            </Grid>
-                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,9,0,9"/>
+                            </StackPanel>
+                            <Border Height="1" Background="{DynamicResource ThemeSeparatorBrush}" Margin="0,12,0,12"/>
+                            <StackPanel x:Name="TintSettingRow">
+                                <TextBlock Text="Theme accent color" Style="{StaticResource SettingTitle}" Services:LocalizationService.SourceText="Theme accent color"/>
+                                <TextBlock x:Name="TintSettingHint" Text="Choose the main color that defines the overall tone" Style="{StaticResource SettingDescription}" Services:LocalizationService.SourceText="Choose the main color that defines the overall tone" TextWrapping="Wrap"/>
+                                <StackPanel x:Name="TintSwatchHost" Orientation="Horizontal"
+                                            HorizontalAlignment="Center" Margin="0,12,0,0"
+                                            AutomationProperties.Name="Theme accent color"
+                                            Services:LocalizationService.SourceAutomationName="Theme accent color"/>
+                            </StackPanel>
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource Card}">
+                        <StackPanel>
                             <!-- UI Scale — Width mirrors language combo so right edges stay aligned. -->
                             <Grid Style="{StaticResource SettingRow}">
                                 <Grid.ColumnDefinitions>

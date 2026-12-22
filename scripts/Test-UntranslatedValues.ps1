@@ -72,8 +72,8 @@ $allowed = [System.Collections.Generic.HashSet[string]]::new([string[]]@(
     # Placeholder-only keys and keys whose English form is a punctuation variant
     # of an already translated sibling ("Editor..." next to "Editor").
     'Editor...', 'key 0',
-    # Lowercase "notification" is the same word in French.
-    'notification',
+    # Lowercase "notification" is the same word in French; tint id "pink" is the same word in German.
+    'notification', 'pink',
     # Pure placeholders and URLs.
     'OCR {0}', 'Monitor {0} ({1})', 'Recording ready hint',
     'https://cybersnap.cybergems.org', '(optional)'

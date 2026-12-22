@@ -179,7 +179,7 @@ Most screenshot tools either do too little or bury features behind a paywall. Cy
 - **Tray Guidance**: The first-run tip demonstrates dragging the icon from the overflow area onto the taskbar, with a static guide when Windows animations are disabled.
 - **6 Languages + Auto**: English, Spanish, German, French, Italian and Portuguese (Brazil) ship at full key coverage. German, French, Italian and Portuguese wording still awaits native-speaker review. Auto follows the Windows display language.
 - **3 Themes + System**: CyberSnap, Gray and Light, plus System to follow Windows (CyberSnap when dark, Light when light). Gray includes a neutral checkerboard and matching Color Picker and Ruler controls.
-- **8 Accent Tints**: Choose Cyan, Coral, Blue, Violet, Green, Amber, Rose or Silver under Settings → General → Interface. Tints recolor windows, the editor, Gallery, widget, recording bar, preview and result windows, with tones tuned for each theme; Silver gives a monochrome gray look.
+- **10 Accent Tints**: Choose Cyan, Blue, Violet, Pink, Rose, Red, Coral, Amber, Green or Silver under Settings → General → Interface. Tints recolor windows, the editor, Gallery, widget, recording bar, preview and result windows, with tones tuned for each theme; Silver gives a monochrome gray look.
 - **Adjustable UI Scale**: Adapt to any display
 - **Mixed-DPI Monitors**: Settings and Gallery open centered on the selected monitor, and notifications use the configured position from their first appearance
 
