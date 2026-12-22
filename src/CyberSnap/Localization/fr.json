@@ -1996,6 +1996,7 @@
   "GIF files do not contain audio": "Les fichiers GIF ne contiennent pas d'audio",
   "Click to toggle time display": "Cliquez pour basculer l'affichage du temps",
   "Click to seek · Double-click to edit": "Cliquez pour vous déplacer · Double-clic pour modifier",
+  "Loop playback": "Lecture en boucle",
   "Loop on": "Boucle activée",
   "Loop off": "Boucle désactivée",
   "Enable loop": "Activer la boucle",

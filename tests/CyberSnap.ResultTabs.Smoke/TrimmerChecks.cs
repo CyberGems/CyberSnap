@@ -122,6 +122,36 @@ internal static partial class Program
             Assert((string)Element<MenuItem>(window, "MenuSaveAs").Header == LocalizationService.Translate("en", "Save as...")
                 && (string)Element<Button>(window, "SaveAsNewBtn").Content == LocalizationService.Translate("en", "Save as..."),
                 "Trimmer labels the save action as Save as");
+            var titleBar = (CyberSnapTitleBar)window.FindName("TrimmerTitleBar");
+            var burger = (Button)titleBar.FindName("BurgerBtn");
+            var moreMenu = burger.ContextMenu!;
+            moreMenu.PlacementTarget = burger;
+            moreMenu.IsOpen = true; Pump();
+            MenuItem MoreRow(string key) => moreMenu.Items.OfType<MenuItem>()
+                .First(i => (string)i.Header == LocalizationService.Translate("en", key));
+            Assert(new[] { "Export audio...", "Save as...", "Trim", "Copy file", "Show in folder", "Open in Gallery", "Precise cut", "Loop playback" }
+                .All(key => moreMenu.Items.OfType<MenuItem>().Any(i => (string)i.Header == LocalizationService.Translate("en", key))),
+                "More menu lists the Trimmer file actions and quick toggles");
+            Assert(MoreRow("Export audio...").IsEnabled && MoreRow("Save as...").IsEnabled
+                && MoreRow("Copy file").IsEnabled && MoreRow("Show in folder").IsEnabled && MoreRow("Open in Gallery").IsEnabled
+                && !MoreRow("Trim").IsEnabled,
+                "More menu enables file actions for a loaded video and keeps Trim off until cropped");
+            bool preciseBefore = GetField<bool>(window, "_preciseCut");
+            Assert(MoreRow("Precise cut").IsChecked == preciseBefore
+                && MoreRow("Loop playback").IsChecked == GetField<bool>(window, "_loopEnabled"),
+                "More menu checkmarks mirror the Precise cut and Loop toggles");
+            typeof(MenuItem).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(MoreRow("Precise cut"), null);
+            Pump();
+            Assert(GetField<bool>(window, "_preciseCut") == !preciseBefore
+                && Element<ToggleButton>(window, "PreciseCutToggleBtn").IsChecked == !preciseBefore,
+                "More menu Precise cut toggle updates the Trimmer control");
+            moreMenu.IsOpen = true; Pump();
+            typeof(MenuItem).GetMethod("OnClick", BindingFlags.Instance | BindingFlags.NonPublic)!
+                .Invoke(MoreRow("Precise cut"), null);
+            Pump();
+            Assert(GetField<bool>(window, "_preciseCut") == preciseBefore,
+                "More menu Precise cut toggle restores the previous state");
             Assert(Element<PreviewTabStrip>(window, "TrimmerTabStrip").Visibility == Visibility.Collapsed, "Trimmer hides tabs for one file");
             var redSession = Field(window, "_active");
             SetField(window, "_startTimeSeconds", 0.4);
@@ -168,6 +198,9 @@ internal static partial class Program
             AwaitTrimmer(window);
             Call(window, "PreviewArea_ContextMenuOpening", window, null!);
             Assert(!Element<MenuItem>(window, "MenuExportAudio").IsEnabled, "context menu disables audio export for a GIF");
+            moreMenu.IsOpen = true; Pump();
+            Assert(!MoreRow("Export audio...").IsEnabled, "More menu disables audio export for a GIF");
+            moreMenu.IsOpen = false; Pump();
             string gifAudio = Path.Combine(temp, "gif-audio.wav");
             var gifAudioExport = (Task<bool>)Call(window, "ExportAudioAsync", gifAudio)!;
             Assert(!gifAudioExport.GetAwaiter().GetResult() && !File.Exists(gifAudio), "audio export rejects a GIF without an audio track");
@@ -216,6 +249,12 @@ internal static partial class Program
             Assert(new[] { "MenuShowInFolder", "MenuCopyFile", "MenuOpenInGallery", "MenuTrim", "MenuSaveAs", "MenuExportAudio", "MenuClose" }
                 .All(name => !Element<MenuItem>(window, name).IsEnabled),
                 "context menu disables every action while an export is running");
+            moreMenu.IsOpen = true; Pump();
+            Assert(!MoreRow("Export audio...").IsEnabled && !MoreRow("Save as...").IsEnabled
+                && !MoreRow("Trim").IsEnabled && !MoreRow("Copy file").IsEnabled
+                && !MoreRow("Precise cut").IsEnabled && !MoreRow("Loop playback").IsEnabled,
+                "More menu disables Trimmer actions while an export is running");
+            moreMenu.IsOpen = false; Pump();
             VideoTrimmerWindow.ShowFile(blue, settings);
             Call(window, "ActivateSessionAt", 1);
             Assert(TrimmerSessions(window).Count == 3 && ReferenceEquals(Field(window, "_active"), redSession), "incoming files queue as tabs without replacing the exporting session");

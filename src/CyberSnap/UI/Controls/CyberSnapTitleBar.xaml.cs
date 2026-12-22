@@ -793,6 +793,77 @@ public partial class CyberSnapTitleBar : UserControl
                 menu.Items.Add(new Separator());
             }
 
+            // Trimmer: file actions and quick toggles live in the More menu so they
+            // stay reachable from the title bar and the Alt+M gesture.
+            if (OwnerWindow is VideoTrimmerWindow trimmerWin)
+            {
+                MenuItem AddTrimmerItem(string label, string iconId, Action action, string shortcut = "")
+                {
+                    var item = new MenuItem
+                    {
+                        Header = LocalizationService.Translate(label),
+                        Icon = Helpers.FluentIcons.CreateWpfMenuIcon(iconId),
+                        InputGestureText = shortcut
+                    };
+                    item.Click += (_, _) =>
+                    {
+                        menu.IsOpen = false;
+                        action();
+                    };
+                    menu.Items.Add(item);
+                    return item;
+                }
+
+                var exportAudioItem = AddTrimmerItem("Export audio...", "export", trimmerWin.ExportAudioFromMoreMenu);
+                var saveAsItem = AddTrimmerItem("Save as...", "save", trimmerWin.SaveAsFromMoreMenu, "Ctrl+S");
+                var trimItem = AddTrimmerItem("Trim", "cut", trimmerWin.TrimOverwriteFromMoreMenu, "Ctrl+T");
+                menu.Items.Add(new Separator());
+                var copyFileItem = AddTrimmerItem("Copy file", "copy", trimmerWin.CopyFileFromMoreMenu);
+                var showInFolderItem = AddTrimmerItem("Show in folder", "folder", trimmerWin.ShowInFolderFromMoreMenu);
+                var openInGalleryItem = AddTrimmerItem("Open in Gallery", "history", trimmerWin.OpenInGalleryFromMoreMenu);
+                menu.Items.Add(new Separator());
+
+                var preciseToggle = new MenuItem
+                {
+                    Header = LocalizationService.Translate("Precise cut"),
+                    IsCheckable = true,
+                    InputGestureText = "P"
+                };
+                preciseToggle.Click += (_, _) =>
+                {
+                    menu.IsOpen = false;
+                    trimmerWin.SetPreciseCutFromMenu(preciseToggle.IsChecked);
+                };
+                menu.Items.Add(preciseToggle);
+
+                var loopToggle = new MenuItem
+                {
+                    Header = LocalizationService.Translate("Loop playback"),
+                    IsCheckable = true,
+                    InputGestureText = "L"
+                };
+                loopToggle.Click += (_, _) =>
+                {
+                    menu.IsOpen = false;
+                    trimmerWin.SetLoopFromMenu(loopToggle.IsChecked);
+                };
+                menu.Items.Add(loopToggle);
+
+                menu.Items.Add(new Separator());
+
+                menu.Opened += (_, _) =>
+                {
+                    exportAudioItem.IsEnabled = trimmerWin.CanExportAudioFromMenu;
+                    saveAsItem.IsEnabled = trimmerWin.CanSaveAsFromMenu;
+                    trimItem.IsEnabled = trimmerWin.CanTrimOverwriteFromMenu;
+                    copyFileItem.IsEnabled = showInFolderItem.IsEnabled = openInGalleryItem.IsEnabled
+                        = trimmerWin.CanUseFileActionsFromMenu;
+                    preciseToggle.IsEnabled = loopToggle.IsEnabled = trimmerWin.CanChangeOptionsFromMenu;
+                    preciseToggle.IsChecked = trimmerWin.PreciseCutFromMenu;
+                    loopToggle.IsChecked = trimmerWin.LoopFromMenu;
+                };
+            }
+
             var configItem = new MenuItem
             {
                 Header = LocalizationService.Translate("Configuration..."),

@@ -1295,7 +1295,9 @@ namespace CyberSnap.UI
             if (_videoDurationSeconds > 0.05)
                 summary += $" · {segmentSeconds / _videoDurationSeconds * 100:0}%";
 
-            long estimate = EstimateOutputBytes(segmentSeconds);
+            // Precise cut re-encodes the video, so a size prorated from the source
+            // file can be far off; only show the estimate for stream-copy trims.
+            long estimate = _preciseCut ? 0 : EstimateOutputBytes(segmentSeconds);
             if (estimate > 0)
                 summary += $" · ~{FormatBytes(estimate)}";
 
@@ -2034,6 +2036,7 @@ namespace CyberSnap.UI
 
             if (Application.Current is App app)
                 app.PersistVideoTrimmerPreciseCut(_preciseCut);
+            UpdateTimeStatus();
 
             string lang = _settingsService.Settings.InterfaceLanguage;
             string msg = _preciseCut
@@ -2608,17 +2611,58 @@ namespace CyberSnap.UI
             MenuExportAudio.Header = LocalizationService.Translate(lang, "Export audio...");
             MenuClose.Header = LocalizationService.Translate(lang, "Close");
 
-            bool fileReady = !string.IsNullOrEmpty(_mediaFilePath) && File.Exists(_mediaFilePath);
-            bool canAct = fileReady && !_isExporting;
-            MenuCopyFile.IsEnabled = canAct;
-            MenuOpenInGallery.IsEnabled = canAct;
-            MenuShowInFolder.IsEnabled = canAct;
-            MenuSaveAs.IsEnabled = canAct && _previewReady && IsSegmentValid();
-            MenuExportAudio.IsEnabled = canAct && _previewReady
-                && !_isGif && _hasAudioTrack && IsSegmentValid();
-            MenuTrim.IsEnabled = canAct && _previewReady && IsCropModified() && IsSegmentValid();
+            MenuCopyFile.IsEnabled = CanUseFileActionsFromMenu;
+            MenuOpenInGallery.IsEnabled = CanUseFileActionsFromMenu;
+            MenuShowInFolder.IsEnabled = CanUseFileActionsFromMenu;
+            MenuSaveAs.IsEnabled = CanSaveAsFromMenu;
+            MenuExportAudio.IsEnabled = CanExportAudioFromMenu;
+            MenuTrim.IsEnabled = CanTrimOverwriteFromMenu;
             // Closing and file actions wait for the running export to settle.
             MenuClose.IsEnabled = !_isExporting;
+        }
+
+        // Shared state for the preview context menu and the title-bar More menu.
+        internal bool CanUseFileActionsFromMenu => !string.IsNullOrEmpty(_mediaFilePath)
+            && File.Exists(_mediaFilePath) && !_isExporting;
+
+        internal bool CanSaveAsFromMenu => CanUseFileActionsFromMenu && _previewReady && IsSegmentValid();
+
+        internal bool CanExportAudioFromMenu => CanUseFileActionsFromMenu && _previewReady
+            && !_isGif && _hasAudioTrack && IsSegmentValid();
+
+        internal bool CanTrimOverwriteFromMenu => CanUseFileActionsFromMenu && _previewReady
+            && IsCropModified() && IsSegmentValid();
+
+        internal bool CanChangeOptionsFromMenu => _previewReady && !_isExporting;
+
+        internal bool PreciseCutFromMenu => _preciseCut;
+
+        internal bool LoopFromMenu => _loopEnabled;
+
+        internal void ExportAudioFromMoreMenu() => MenuExportAudio_Click(this, new RoutedEventArgs());
+
+        internal void SaveAsFromMoreMenu() => MenuSaveAs_Click(this, new RoutedEventArgs());
+
+        internal void TrimOverwriteFromMoreMenu() => MenuTrim_Click(this, new RoutedEventArgs());
+
+        internal void CopyFileFromMoreMenu() => MenuCopyFile_Click(this, new RoutedEventArgs());
+
+        internal void ShowInFolderFromMoreMenu() => MenuShowInFolder_Click(this, new RoutedEventArgs());
+
+        internal void OpenInGalleryFromMoreMenu() => MenuOpenInGallery_Click(this, new RoutedEventArgs());
+
+        internal void SetPreciseCutFromMenu(bool enabled)
+        {
+            if (_isExporting || _preciseCut == enabled) return;
+            PreciseCutToggleBtn.IsChecked = enabled;
+            PreciseCutToggleBtn_Click(PreciseCutToggleBtn, new RoutedEventArgs());
+        }
+
+        internal void SetLoopFromMenu(bool enabled)
+        {
+            if (_isExporting || _loopEnabled == enabled) return;
+            LoopToggleBtn.IsChecked = enabled;
+            LoopToggleBtn_Click(LoopToggleBtn, new RoutedEventArgs());
         }
 
         private void MenuShowInFolder_Click(object sender, RoutedEventArgs e)
