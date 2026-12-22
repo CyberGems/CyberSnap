@@ -322,7 +322,7 @@ public static class Theme
     /// IsDark/IsGray state (which Refresh() drives before every capture).
     /// </summary>
     public readonly record struct ThemePalette(
-        Color Background, Color Surface, Color Accent, Color TextLine, Color TextMuted,
+        Color Background, Color Sidebar, Color Surface, Color Accent, Color TextLine, Color TextMuted,
         Color Danger, Color Success);
 
     // Pure palette builder: same formulas as the P()-based properties above, but
@@ -334,6 +334,7 @@ public static class Theme
         Color Pick(Color gray, Color dark, Color light) => isGray ? gray : (isDark ? dark : light);
         return new ThemePalette(
             Background: Pick(C(22, 24, 27), C(13, 15, 23), C(223, 226, 234)),
+            Sidebar:    Pick(C(17, 19, 22), C(9, 11, 18), C(229, 232, 240)),
             Surface:    Pick(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246)),
             Accent:     Pick(_tint.Dark, _tint.Dark, _tint.Light),
             TextLine:   Pick(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26)),

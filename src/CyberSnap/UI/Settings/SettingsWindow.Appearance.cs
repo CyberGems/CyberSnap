@@ -46,8 +46,8 @@ public partial class SettingsWindow
         RefreshToastButtonLayoutDesigner();
     }
 
-    // Design baseline for the refined side-by-side theme picker (Settings at 100% scale).
-    private const double ThemeCardDesignWidth = 104;
+    // Design baseline for the unified theme and tint card (Settings at 100% scale).
+    private const double ThemeCardDesignWidth = 132;
     private const double ThemeCardDesignGap = 14;
     private bool _themeCardLayoutHooked;
 
@@ -80,19 +80,14 @@ public partial class SettingsWindow
             contentLayoutW = Math.Max(300, winW / scale - 150 - 24);
         }
 
-        // Inside the Interface card: panel padding + card padding (~14*2).
+        // Inside the appearance card: panel padding + card padding (~14*2).
         var padL = panel?.Padding.Left ?? 18;
         var padR = panel?.Padding.Right ?? 18;
         var innerW = Math.Max(200, contentLayoutW - padL - padR - 28);
 
-        // Label column: shrink MaxWidth at high scale so cards keep a usable strip.
-        var labelMax = Math.Clamp(280 / scale, 120, 280);
-        if (ThemeSettingTextHost is not null && Math.Abs(ThemeSettingTextHost.MaxWidth - labelMax) > 0.5)
-            ThemeSettingTextHost.MaxWidth = labelMax;
-
-        // Cards get whatever remains after icon (~36) + label reserve + spacing.
-        var labelReserve = Math.Min(labelMax, Math.Max(120, innerW * 0.32));
-        var cardsBudget = Math.Max(160, innerW - 36 - labelReserve - 12);
+        // The row is centred and no longer shares space with a label column, so
+        // the four cards get the full inner width up to the design visual size.
+        var cardsBudget = Math.Max(160, innerW - 4);
 
         // 4 cards + 3 gaps, keep design gap/width ratio.
         const double gapRatio = ThemeCardDesignGap / ThemeCardDesignWidth;
@@ -916,18 +911,14 @@ public partial class SettingsWindow
                 IsChecked = string.Equals(tint.Id, _settingsService.Settings.AccentTint, StringComparison.OrdinalIgnoreCase),
                 Tag = tint.Id,
             };
-            // A swatch is a colour with no visible label, so the tint name is the
-            // accessible name. No tooltip: it would only repeat that name.
-            swatch.SetValue(System.Windows.Automation.AutomationProperties.NameProperty, TintLabel(tint.Id));
+            // A swatch shows colour only, so the shared tooltip and the accessible
+            // name both carry the localized tint name (cached catalog key included).
+            swatch.RefreshLocalization();
             swatch.Checked += TintSwatch_Checked;
             TintSwatchHost.Children.Add(swatch);
         }
         UpdateTintAvailability();
     }
-
-    /// <summary>The localized name of a tint, falling back to its id if keyed out.</summary>
-    private static string TintLabel(string id) =>
-        Services.LocalizationService.Translate(id);
 
     /// <summary>Keeps all tint swatches interactive across Dark, Grayscale and Light.</summary>
     private void UpdateTintAvailability()

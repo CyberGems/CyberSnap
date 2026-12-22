@@ -230,6 +230,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // Keep settings search reachable in the sidebar across themes, languages and UI scales.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--settings-search-only'], { stdio: 'inherit' });
 
+// Theme and accent tint share one card and every swatch exposes its localized name.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--accent-tint-only'], { stdio: 'inherit' });
+
 // The annotation editor follows the active accent tint and live theme changes.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--editor-tint-only'], { stdio: 'inherit' });
 
