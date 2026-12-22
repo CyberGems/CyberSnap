@@ -13,12 +13,14 @@ public partial class TrayPinTipWindow : Window
     private const int TailSize = 10;
     private readonly SettingsService _settingsService;
     private readonly TrayIcon _trayIcon;
+    private readonly bool _automatic;
     private bool _closing;
 
-    public TrayPinTipWindow(SettingsService settingsService, TrayIcon trayIcon)
+    public TrayPinTipWindow(SettingsService settingsService, TrayIcon trayIcon, bool automatic)
     {
         _settingsService = settingsService;
         _trayIcon = trayIcon;
+        _automatic = automatic;
         InitializeComponent();
 
         Theme.Refresh();
@@ -26,6 +28,8 @@ public partial class TrayPinTipWindow : Window
         if (Application.Current != null)
             Theme.ApplyTo(Application.Current.Resources);
 
+        DontShowAgainCheck.Visibility = automatic ? Visibility.Visible : Visibility.Collapsed;
+        DontShowAgainCheck.IsChecked = automatic;
         RefreshLocalization();
 
         TipIcon.Source = ThemedLogo.Square(24);
@@ -219,7 +223,7 @@ public partial class TrayPinTipWindow : Window
         _closing = true;
         try
         {
-            if (markSeen && DontShowAgainCheck.IsChecked != false)
+            if (markSeen && _automatic && DontShowAgainCheck.IsChecked == true)
                 MarkSeen();
             Close();
         }
