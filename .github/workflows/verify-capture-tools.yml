@@ -113,5 +113,11 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-monitors-only
       - name: Check existing widget foreground following
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-active-only
+      - name: Install FFmpeg for the Trimmer checks
+        shell: pwsh
+        run: |
+          $destination = Join-Path $env:RUNNER_TEMP 'ffmpeg'
+          ./scripts/Get-BundledFfmpeg.ps1 -Destination $destination
+          $destination | Out-File -FilePath $env:GITHUB_PATH -Append
       - name: "Check the Video & GIF Trimmer sessions, exports and layout"
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --trimmer-only
