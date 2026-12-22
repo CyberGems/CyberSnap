@@ -111,7 +111,7 @@ public static class ShortcutsCatalog
         new("trimmer.loop", new[] { "L" }, "Toggle loop"),
         new("trimmer.precise", new[] { "P" }, "Precise cut"),
         new("trimmer.reset", new[] { "R" }, "Reset trim"),
-        new("trimmer.saveAsNew", new[] { "Ctrl+S" }, "Save As New"),
+        new("trimmer.saveAsNew", new[] { "Ctrl+S" }, "Save as..."),
         new("trimmer.trim", new[] { "Ctrl+T", "Ctrl+Enter" }, "Trim"),
         new("trimmer.closeSession", new[] { "Esc" }, "Close trim session"),
         new("trimmer.closeTab", new[] { "Ctrl+W" }, "Close tab"),

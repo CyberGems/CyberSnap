@@ -10,6 +10,13 @@ on:
       - 'src/CyberSnap.AppModel/**'
       - 'src/CyberSnap/UI/CapturePreviewDialog*'
       - 'src/CyberSnap/UI/CaptureWidgetWindow*'
+      - 'src/CyberSnap/UI/VideoTrimmerWindow*'
+      - 'src/CyberSnap/UI/Controls/MediaVolumeControl*'
+      - 'src/CyberSnap/UI/PreviewTabStrip*'
+      - 'src/CyberSnap/Helpers/MediaProbe.cs'
+      - 'src/CyberSnap/Helpers/AudioWaveform.cs'
+      - 'src/CyberSnap/Helpers/Mp4FrameSequence.cs'
+      - 'src/CyberSnap/Helpers/GifFrameSequence.cs'
       - 'src/CyberSnap/UI/Settings/SettingsWindow.Preferences.cs'
       - 'src/CyberSnap/UI/Settings/SettingsWindow.Widget.cs'
       - 'src/CyberSnap/Helpers/WidgetPreferences.cs'
@@ -106,3 +113,5 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-monitors-only
       - name: Check existing widget foreground following
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-active-only
+      - name: "Check the Video & GIF Trimmer sessions, exports and layout"
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --trimmer-only

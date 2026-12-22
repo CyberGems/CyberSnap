@@ -174,7 +174,6 @@
                     Width="118"
                     Margin="0,0,2,0"
                     VerticalAlignment="Center"
-                    Value="{Binding Volume, ElementName=Root, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
                     ValueChanged="VolumeSlider_ValueChanged"
                     PreviewMouseDown="VolumeSlider_PreviewMouseDown"
                     PreviewMouseMove="VolumeSlider_PreviewMouseMove"

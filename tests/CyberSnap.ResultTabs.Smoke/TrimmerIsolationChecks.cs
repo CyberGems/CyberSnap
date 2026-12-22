@@ -117,6 +117,7 @@ internal static partial class Program
             AwaitTrimmer(window);
             var firstSession = Field(window, "_active");
             var volume = Element<MediaVolumeControl>(window, "VolumeControl");
+            var volumeSlider = (Slider)volume.FindName("VolumeSlider");
             var viewport = Element<ScrollViewer>(window, "ZoomViewport");
             SetTrimMarkers(window, 1.1, 1.9);
             volume.Volume = 0.25;
@@ -136,6 +137,17 @@ internal static partial class Program
             double panX = viewport.HorizontalOffset, panY = viewport.VerticalOffset;
             EditTrimTime(window, start: false, "1.8");
 
+            // The first tab's toggles persist as user defaults. Reset those defaults
+            // deterministically so the second tab proves it inherits nothing from the
+            // first tab's live state instead of depending on the debounce timing.
+            Call(window, "FlushAudioPreferences");
+            settings.Settings.VideoTrimmerVolume = 1;
+            settings.Settings.VideoTrimmerExportMuted = false;
+            settings.Settings.VideoTrimmerPreciseCut = false;
+            settings.Settings.VideoTrimmerLoopEnabled = true;
+            settings.Settings.VideoTrimmerDetailedTimeDisplay = true;
+            settings.Save();
+
             VideoTrimmerWindow.ShowFile(second, settings);
             AwaitTrimmer(window);
             Assert((double)Property(firstSession, "End") == 1.8 && Element<TextBox>(window, "EndTimeInput").Visibility == Visibility.Collapsed,
@@ -147,6 +159,8 @@ internal static partial class Program
                 "a second MP4 starts with its own export and playback choices");
             VideoTrimmerWindow.ShowFile(silent, settings);
             AwaitTrimmer(window);
+            Assert(!volume.HasAudioTrack && volumeSlider.Value == 0,
+                "a video without audio keeps the volume thumb at the start");
             SetTrimMarkers(window, 0.2, 1.2);
             Call(window, "SeekToSeconds", 0.7);
 
@@ -251,7 +265,7 @@ internal static partial class Program
             Assert(Math.Abs(attenuation - 20 * Math.Log10(0.6)) < 0.8,
                 "exported audio uses the second video's volume, without inheriting the first video's mute");
             Assert(hashes.All(pair => SHA256.HashData(File.ReadAllBytes(pair.Key)).SequenceEqual(pair.Value)),
-                "independent Save As New exports preserve all three source files byte for byte");
+                "independent Save as exports preserve all three source files byte for byte");
             var secondCopyHash = SHA256.HashData(File.ReadAllBytes(secondCopy));
 
             Call(window, "ActivateSessionAt", 2);

@@ -54,8 +54,8 @@ public partial class MediaVolumeControl : UserControl
             typeof(RoutedEventHandler),
             typeof(MediaVolumeControl));
 
-    private bool _isSliderDragging;
     private bool _isTrackDrag;
+    private bool _isSyncingSlider;
     private Border? _trackFill;
 
     public MediaVolumeControl()
@@ -63,6 +63,7 @@ public partial class MediaVolumeControl : UserControl
         InitializeComponent();
         UpdateSpeakerIcon();
         UpdateTooltips();
+        SyncSlider();
     }
 
     public double Volume
@@ -107,6 +108,7 @@ public partial class MediaVolumeControl : UserControl
         {
             control.UpdateSpeakerIcon();
             control.UpdateTooltips();
+            control.SyncSlider();
             control.RaiseEvent(new RoutedEventArgs(VolumeChangedEvent, control));
         }
     }
@@ -117,6 +119,7 @@ public partial class MediaVolumeControl : UserControl
         {
             control.UpdateSpeakerIcon();
             control.UpdateTooltips();
+            control.SyncSlider();
             control.RaiseEvent(new RoutedEventArgs(ExportMuteChangedEvent, control));
         }
     }
@@ -124,7 +127,10 @@ public partial class MediaVolumeControl : UserControl
     private static void OnHasAudioTrackChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
     {
         if (d is MediaVolumeControl control)
+        {
             control.UpdateAvailability();
+            control.SyncSlider();
+        }
     }
 
     private static void OnInterfaceLanguageChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
@@ -186,11 +192,57 @@ public partial class MediaVolumeControl : UserControl
     {
         IsExportMuted = !IsExportMuted;
     }
+    /// <summary>
+    /// Shows the thumb at the start of the track while muted or without audio,
+    /// and restores the remembered Volume when audio is active again.
+    /// </summary>
+    private void SyncSlider()
+    {
+        double display = IsExportMuted || !HasAudioTrack ? 0.0 : Volume;
+        if (Math.Abs(VolumeSlider.Value - display) < 1e-6)
+        {
+            UpdateTrackFill();
+            return;
+        }
+
+        _isSyncingSlider = true;
+        try
+        {
+            VolumeSlider.Value = display;
+        }
+        finally
+        {
+            _isSyncingSlider = false;
+        }
+        UpdateTrackFill();
+    }
+
     private void VolumeSlider_ValueChanged(object sender,
         RoutedPropertyChangedEventArgs<double> e)
     {
-        if (_isSliderDragging && IsExportMuted && Volume > 0.001)
+        if (_isSyncingSlider || !HasAudioTrack)
+        {
+            UpdateTrackFill();
+            return;
+        }
+
+        double value = VolumeSlider.Value;
+
+        // Dragging or clicking the track while muted unmutes at that position.
+        if (IsExportMuted)
+        {
+            if (value <= 0.001)
+            {
+                UpdateTrackFill();
+                return;
+            }
+
             IsExportMuted = false;
+        }
+
+        if (Math.Abs(Volume - value) > 1e-6)
+            Volume = value;
+
         UpdateTrackFill();
     }
 
@@ -209,9 +261,10 @@ public partial class MediaVolumeControl : UserControl
             return;
 
         // Template Grid carries Margin 6,0,8,0 around the full slider width.
+        double display = VolumeSlider.Value;
         double gridW = Math.Max(0, VolumeSlider.ActualWidth - 14);
         double travel = Math.Max(0, gridW - 12);
-        _trackFill.Width = Volume <= 0 || travel <= 0 ? 0 : 6 + Volume * travel;
+        _trackFill.Width = display <= 0 || travel <= 0 ? 0 : 6 + display * travel;
     }
 
     private void VolumeSlider_PreviewMouseDown(object sender, MouseButtonEventArgs e)
@@ -221,7 +274,6 @@ public partial class MediaVolumeControl : UserControl
 
         if (IsInsideThumb(e.OriginalSource as DependencyObject))
         {
-            _isSliderDragging = true;
             _isTrackDrag = false;
             return;
         }
@@ -229,7 +281,6 @@ public partial class MediaVolumeControl : UserControl
         if (TrySetVolumeFromMousePosition(e.GetPosition(VolumeSlider)))
         {
             e.Handled = true;
-            _isSliderDragging = true;
             _isTrackDrag = true;
             VolumeSlider.CaptureMouse();
         }
@@ -249,7 +300,6 @@ public partial class MediaVolumeControl : UserControl
         if (_isTrackDrag && VolumeSlider.IsMouseCaptured)
             VolumeSlider.ReleaseMouseCapture();
 
-        _isSliderDragging = false;
         _isTrackDrag = false;
     }
 

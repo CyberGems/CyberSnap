@@ -3,6 +3,8 @@ using System.Diagnostics;
 using System.Globalization;
 using System.IO;
 using System.Text.Json;
+using System.Threading;
+using System.Threading.Tasks;
 using CyberSnap.Capture;
 
 namespace CyberSnap.Helpers;
@@ -205,10 +207,38 @@ internal static class MediaProbe
     /// <summary>True when the file has at least one audio stream.</summary>
     public static bool HasAudioTrack(string mediaPath)
     {
-        string? ffprobe = FindFfprobe();
-        if (ffprobe == null || !File.Exists(mediaPath))
+        if (!File.Exists(mediaPath))
             return false;
 
+        bool? probed = null;
+        string? ffprobe = FindFfprobe();
+        if (ffprobe != null)
+            probed = TryProbeAudioTrack(ffprobe, mediaPath);
+
+        // Older installs bundled only ffmpeg.exe; its stream list carries the
+        // same audio stream entries as ffprobe.
+        return probed ?? HasAudioTrackViaFfmpeg(mediaPath);
+    }
+
+    /// <summary>Async variant used by the Trimmer so probing never blocks the UI thread.</summary>
+    public static async Task<bool> HasAudioTrackAsync(string mediaPath, CancellationToken ct = default)
+    {
+        if (!File.Exists(mediaPath))
+            return false;
+
+        bool? probed = null;
+        string? ffprobe = FindFfprobe();
+        if (ffprobe != null)
+            probed = await TryProbeAudioTrackAsync(ffprobe, mediaPath, ct).ConfigureAwait(false);
+
+        if (probed.HasValue)
+            return probed.Value;
+
+        return await HasAudioTrackViaFfmpegAsync(mediaPath, ct).ConfigureAwait(false);
+    }
+
+    private static bool? TryProbeAudioTrack(string ffprobe, string mediaPath)
+    {
         try
         {
             using var process = Process.Start(new ProcessStartInfo
@@ -221,15 +251,149 @@ internal static class MediaProbe
             });
 
             if (process == null)
-                return false;
+                return null;
 
             string output = process.StandardOutput.ReadToEnd().Trim();
             process.WaitForExit(5000);
+            if (process.ExitCode != 0)
+                return null;
+
             return !string.IsNullOrWhiteSpace(output);
         }
         catch
         {
+            return null;
+        }
+    }
+
+    private static async Task<bool?> TryProbeAudioTrackAsync(string ffprobe, string mediaPath, CancellationToken ct)
+    {
+        Process? process = null;
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(5000);
+            process = Process.Start(new ProcessStartInfo
+            {
+                FileName = ffprobe,
+                Arguments = $"-v error -select_streams a -show_entries stream=index -of csv=p=0 \"{mediaPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true
+            });
+            if (process == null)
+                return null;
+
+            string output = await process.StandardOutput.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            if (process.ExitCode != 0)
+                return null;
+
+            return !string.IsNullOrWhiteSpace(output);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            TryKillProcess(process);
+            throw;
+        }
+        catch
+        {
+            TryKillProcess(process);
+            return null;
+        }
+        finally
+        {
+            process?.Dispose();
+        }
+    }
+
+    /// <summary>Audio detection from ffmpeg metadata for installs without ffprobe.</summary>
+    internal static bool HasAudioTrackViaFfmpeg(string mediaPath)
+    {
+        string? ffmpeg = VideoRecorder.FindFfmpeg();
+        if (ffmpeg == null || !File.Exists(mediaPath))
             return false;
+
+        try
+        {
+            using var process = Process.Start(new ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = $"-hide_banner -i \"{mediaPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true
+            });
+
+            if (process == null)
+                return false;
+
+            // ffmpeg exits with code 1 (no output file requested) after printing the metadata.
+            string stderr = process.StandardError.ReadToEnd();
+            process.WaitForExit(5000);
+            return HasAudioStreamInLog(stderr);
+        }
+        catch
+        {
+            return false;
+        }
+    }
+
+    internal static async Task<bool> HasAudioTrackViaFfmpegAsync(string mediaPath, CancellationToken ct = default)
+    {
+        string? ffmpeg = VideoRecorder.FindFfmpeg();
+        if (ffmpeg == null || !File.Exists(mediaPath))
+            return false;
+
+        Process? process = null;
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(5000);
+            process = Process.Start(new ProcessStartInfo
+            {
+                FileName = ffmpeg,
+                Arguments = $"-hide_banner -i \"{mediaPath}\"",
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true
+            });
+            if (process == null)
+                return false;
+
+            string stderr = await process.StandardError.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            return HasAudioStreamInLog(stderr);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            TryKillProcess(process);
+            throw;
+        }
+        catch
+        {
+            TryKillProcess(process);
+            return false;
+        }
+        finally
+        {
+            process?.Dispose();
+        }
+    }
+
+    private static bool HasAudioStreamInLog(string stderr) =>
+        System.Text.RegularExpressions.Regex.IsMatch(stderr, @"Stream #\d+:\d+[^\r\n]*:\s*Audio:");
+
+    private static void TryKillProcess(Process? process)
+    {
+        try
+        {
+            if (process is { HasExited: false })
+                process.Kill(entireProcessTree: true);
+        }
+        catch
+        {
+            // The process may have exited between the check and the kill.
         }
     }
 

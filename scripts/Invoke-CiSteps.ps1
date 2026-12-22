@@ -64,7 +64,8 @@ $allSteps = @(
     @{ Name = 'widget-cursor-following';  Flag = '--widget-follow-cursor-only' },
     @{ Name = 'widget-preferences';       Flag = '--widget-preferences-only' },
     @{ Name = 'widget-monitors';          Flag = '--widget-monitors-only' },
-    @{ Name = 'widget-active';            Flag = '--widget-active-only' }
+    @{ Name = 'widget-active';            Flag = '--widget-active-only' },
+    @{ Name = 'trimmer';                  Flag = '--trimmer-only' }
 )
 
 # The localization guards run in CI before the smoke project and catch missing

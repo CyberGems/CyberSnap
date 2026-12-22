@@ -97,6 +97,12 @@ internal static partial class Program
             RunFixtureFfmpeg(ffmpeg, "-f", "lavfi", "-i", $"color=c={color}:size=320x180:rate=10", "-f", "lavfi", "-i", $"sine=frequency={tone}:sample_rate=44100",
                 "-t", "2.4", "-c:v", "libx264", "-pix_fmt", "yuv420p", "-g", "10", "-c:a", "aac", "-shortest", path);
         RunFixtureFfmpeg(ffmpeg, "-f", "lavfi", "-i", "color=c=green:size=160x120:rate=10", "-t", "2.4", "-loop", "0", gif);
+        Assert(MediaProbe.HasAudioTrack(red) && MediaProbe.HasAudioTrackAsync(red).GetAwaiter().GetResult()
+            && !MediaProbe.HasAudioTrack(gif) && !MediaProbe.HasAudioTrackAsync(gif).GetAwaiter().GetResult(),
+            "media probe detects audio presence for video and GIF fixtures");
+        Assert(MediaProbe.HasAudioTrackViaFfmpeg(red) && MediaProbe.HasAudioTrackViaFfmpegAsync(red).GetAwaiter().GetResult()
+            && !MediaProbe.HasAudioTrackViaFfmpeg(gif) && !MediaProbe.HasAudioTrackViaFfmpegAsync(gif).GetAwaiter().GetResult(),
+            "ffmpeg metadata fallback detects audio without ffprobe");
         var redHash = SHA256.HashData(File.ReadAllBytes(red));
         var blueHash = SHA256.HashData(File.ReadAllBytes(blue));
         settings.Settings.InterfaceLanguage = "en";
@@ -109,6 +115,13 @@ internal static partial class Program
         try
         {
             AwaitTrimmer(window);
+            Call(window, "PreviewArea_ContextMenuOpening", window, null!);
+            Assert(Element<MenuItem>(window, "MenuExportAudio").IsEnabled
+                && (string)Element<MenuItem>(window, "MenuExportAudio").Header == LocalizationService.Translate("en", "Export audio..."),
+                "context menu offers audio export for a video with an audio track");
+            Assert((string)Element<MenuItem>(window, "MenuSaveAs").Header == LocalizationService.Translate("en", "Save as...")
+                && (string)Element<Button>(window, "SaveAsNewBtn").Content == LocalizationService.Translate("en", "Save as..."),
+                "Trimmer labels the save action as Save as");
             Assert(Element<PreviewTabStrip>(window, "TrimmerTabStrip").Visibility == Visibility.Collapsed, "Trimmer hides tabs for one file");
             var redSession = Field(window, "_active");
             SetField(window, "_startTimeSeconds", 0.4);
@@ -129,7 +142,13 @@ internal static partial class Program
             Pump();
             double panX = viewport.HorizontalOffset, panY = viewport.VerticalOffset;
             var volume = Element<MediaVolumeControl>(window, "VolumeControl");
+            var volumeSlider = (Slider)volume.FindName("VolumeSlider");
             volume.Volume = 0.25;
+            volume.IsExportMuted = true;
+            Assert(volumeSlider.Value == 0 && volume.Volume == 0.25,
+                "muting moves the volume thumb to the start and keeps the saved volume");
+            volume.IsExportMuted = false;
+            Assert(volumeSlider.Value == 0.25, "unmuting restores the volume thumb position");
             volume.IsExportMuted = true;
             Call(window, "EvaluateCropState");
             var sequence = Field(window, "_mp4Sequence");
@@ -137,6 +156,11 @@ internal static partial class Program
 
             Assert(ReferenceEquals(window, VideoTrimmerWindow.ShowFile(gif, settings)), "MP4 and GIF reuse one Trimmer window");
             AwaitTrimmer(window);
+            Call(window, "PreviewArea_ContextMenuOpening", window, null!);
+            Assert(!Element<MenuItem>(window, "MenuExportAudio").IsEnabled, "context menu disables audio export for a GIF");
+            string gifAudio = Path.Combine(temp, "gif-audio.wav");
+            var gifAudioExport = (Task<bool>)Call(window, "ExportAudioAsync", gifAudio)!;
+            Assert(!gifAudioExport.GetAwaiter().GetResult() && !File.Exists(gifAudio), "audio export rejects a GIF without an audio track");
             Assert(!Directory.Exists(cacheDirectory) && Field(window, "_mp4Sequence") is null, "switching releases the outgoing MP4 frames and cache");
             Assert(Element<PreviewTabStrip>(window, "TrimmerTabStrip").Visibility == Visibility.Visible, "Trimmer shows its shared tab strip for multiple files");
             Assert(GetField<double>(window, "_startTimeSeconds") == 0 && volume.Volume != 0.25, "new GIF starts with isolated trim and audio preferences");
@@ -148,7 +172,7 @@ internal static partial class Program
             Assert(Math.Abs(GetField<double>(window, "_startTimeSeconds") - 0.4) < 0.001 && Math.Abs(GetField<double>(window, "_endTimeSeconds") - 1.8) < 0.001,
                 "MP4 restores its trim range");
             Assert(Math.Abs((double)Call(window, "GetCurrentTimelineSeconds")! - 0.7) < 0.03 && !(bool)Call(window, "IsPlaying")!, "MP4 restores its playhead and pause state");
-            Assert(volume.Volume == 0.25 && volume.IsExportMuted && !GetField<bool>(window, "_loopEnabled") && GetField<bool>(window, "_preciseCut"), "MP4 restores its audio, loop and precise-cut choices");
+            Assert(volume.Volume == 0.25 && volume.IsExportMuted && volumeSlider.Value == 0 && !GetField<bool>(window, "_loopEnabled") && GetField<bool>(window, "_preciseCut"), "MP4 restores its audio, loop and precise-cut choices");
             Assert(Equals(volume.ToolTip, LocalizationService.Translate("en", "Drag to adjust volume. The speaker button mutes; muted audio is excluded from exports.")),
                 "returning from a GIF restores the MP4 audio tooltip");
             Assert(GetField<double>(window, "_currentZoom") == 4 && Element<ToggleButton>(window, "SetStartBtn").IsChecked == true,
@@ -156,9 +180,32 @@ internal static partial class Program
             Assert(Math.Abs(viewport.HorizontalOffset - panX) < 1 && Math.Abs(viewport.VerticalOffset - panY) < 1
                 && !GetField<bool>(window, "_detailedTimeDisplay"), "MP4 restores pan and time-display preferences");
 
+            string wavAudio = Path.Combine(temp, "red-audio.wav");
+            var wavTask = (Task<bool>)Call(window, "ExportAudioAsync", wavAudio)!;
+            AwaitCondition(() => wavTask.IsCompleted, "WAV audio export timed out");
+            var wavProbe = ProbeFixture(ffmpeg, wavAudio);
+            Assert(wavTask.GetAwaiter().GetResult() && Math.Abs(wavProbe.Duration - 1.4) < 0.2 && wavProbe.Audio,
+                "audio export saves the selected range as WAV with audio");
+            string mp3Audio = Path.Combine(temp, "red-audio.mp3");
+            var mp3Task = (Task<bool>)Call(window, "ExportAudioAsync", mp3Audio)!;
+            AwaitCondition(() => mp3Task.IsCompleted, "MP3 audio export timed out");
+            var mp3Probe = ProbeFixture(ffmpeg, mp3Audio);
+            Assert(mp3Task.GetAwaiter().GetResult() && Math.Abs(mp3Probe.Duration - 1.4) < 0.25 && mp3Probe.Audio,
+                "audio export saves the selected range as MP3 with audio");
+            var selfAudio = (Task<bool>)Call(window, "ExportAudioAsync", red)!;
+            AwaitCondition(() => selfAudio.IsCompleted, "audio export to the open file did not settle");
+            Assert(!selfAudio.GetAwaiter().GetResult() && GetField<string>(window, "_mediaFilePath") == red
+                && SHA256.HashData(File.ReadAllBytes(red)).SequenceEqual(redHash),
+                "audio export keeps the open video unchanged and rejects replacing it");
+            Assert(!Directory.GetFiles(temp, "cybersnap-audio-*").Any(), "audio export leaves no staging file behind");
+
             string saved = Path.Combine(temp, "red-trimmed.mp4");
             var export = (Task<bool>)Call(window, "ExportToFileAsync", saved)!;
             Assert(GetField<bool>(window, "_isExporting") && !Element<PreviewTabStrip>(window, "TrimmerTabStrip").IsEnabled, "export freezes the active document through replacement and reload");
+            Call(window, "PreviewArea_ContextMenuOpening", window, null!);
+            Assert(new[] { "MenuShowInFolder", "MenuCopyFile", "MenuOpenInGallery", "MenuTrim", "MenuSaveAs", "MenuExportAudio", "MenuClose" }
+                .All(name => !Element<MenuItem>(window, name).IsEnabled),
+                "context menu disables every action while an export is running");
             VideoTrimmerWindow.ShowFile(blue, settings);
             Call(window, "ActivateSessionAt", 1);
             Assert(TrimmerSessions(window).Count == 3 && ReferenceEquals(Field(window, "_active"), redSession), "incoming files queue as tabs without replacing the exporting session");
@@ -169,10 +216,10 @@ internal static partial class Program
             AwaitCondition(() => export.IsCompleted, "MP4 export timed out");
             Assert(export.GetAwaiter().GetResult(), "MP4 export completes against its originating session");
             AwaitTrimmer(window);
-            Assert(GetField<string>(window, "_mediaFilePath") == saved && TrimmerSessions(window).Count == 3, "Save As New reloads the copy in the originating tab");
+            Assert(GetField<string>(window, "_mediaFilePath") == saved && TrimmerSessions(window).Count == 3, "Save as reloads the new file in the originating tab");
             var probe = ProbeFixture(ffmpeg, saved);
             Assert(Math.Abs(probe.Duration - 1.4) < 0.15 && !probe.Audio, "real MP4 export preserves selected duration and mute");
-            Assert(SHA256.HashData(File.ReadAllBytes(red)).SequenceEqual(redHash) && SHA256.HashData(File.ReadAllBytes(blue)).SequenceEqual(blueHash), "Save As New and queued tabs preserve both original files");
+            Assert(SHA256.HashData(File.ReadAllBytes(red)).SequenceEqual(redHash) && SHA256.HashData(File.ReadAllBytes(blue)).SequenceEqual(blueHash), "Save as and queued tabs preserve both original files");
             string still = Path.Combine(temp, "export-frame.png");
             RunFixtureFfmpeg(ffmpeg, "-i", saved, "-frames:v", "1", still);
             using (var bitmap = new System.Drawing.Bitmap(still))

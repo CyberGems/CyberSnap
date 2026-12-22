@@ -184,17 +184,11 @@ public partial class VideoTrimmerWindow
             TimeSlider.Value = TimeSlider.Maximum = 0;
             GifPreviewImage.Source = _active.Poster;
             GifPreviewImage.Visibility = _active.Poster is null ? Visibility.Collapsed : Visibility.Visible;
-            _hasAudioTrack = !_isGif && MediaHasAudioTrack(_mediaFilePath);
+            _hasAudioTrack = false;
             VolumeControl.Volume = _active.Volume;
             VolumeControl.IsExportMuted = _active.ExportMuted;
             if (_isGif) VolumeControl.SetGifMode();
-            else if (!_hasAudioTrack) VolumeControl.SetNoAudioMode();
-            else
-            {
-                VolumeControl.HasAudioTrack = true;
-                VolumeControl.UpdateTooltips();
-                SyncMediaAudio();
-            }
+            else VolumeControl.HasAudioTrack = false;
             _loopEnabled = _active.Loop;
             _preciseCut = _active.Precise;
             _detailedTimeDisplay = _active.DetailedTime;
