@@ -1032,8 +1032,8 @@ internal sealed class ColorPickerPopup : ContentControl
             double tx = centerX + dist * Math.Cos(angle);
             double ty = centerY - dist * Math.Sin(angle);
 
-            dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.Black, 2.5), new System.Windows.Point(tx, ty), 5, 5);
-            dc.DrawEllipse(null, new System.Windows.Media.Pen(System.Windows.Media.Brushes.White, 1.5), new System.Windows.Point(tx, ty), 5, 5);
+            dc.DrawEllipse(null, new System.Windows.Media.Pen(Theme.Brush(Theme.OverlayBlack), 2.5), new System.Windows.Point(tx, ty), 5, 5);
+            dc.DrawEllipse(null, new System.Windows.Media.Pen(Theme.Brush(Theme.OverlayWhite), 1.5), new System.Windows.Point(tx, ty), 5, 5);
 
             if (IsKeyboardFocused && radius > 4)
             {
@@ -1233,7 +1233,7 @@ internal sealed class ColorPickerPopup : ContentControl
             dc.DrawRoundedRectangle(brush, null, new Rect(0, 0, w, h), 4, 4);
 
             double ty = (1.0 - _value) * h;
-            dc.DrawRectangle(System.Windows.Media.Brushes.White, new System.Windows.Media.Pen(System.Windows.Media.Brushes.Black, 1), new Rect(-2, ty - 2, w + 4, 4));
+            dc.DrawRectangle(Theme.Brush(Theme.OverlayWhite), new System.Windows.Media.Pen(Theme.Brush(Theme.OverlayBlack), 1), new Rect(-2, ty - 2, w + 4, 4));
 
             if (IsKeyboardFocused)
             {

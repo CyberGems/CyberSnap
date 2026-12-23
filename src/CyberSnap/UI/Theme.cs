@@ -339,6 +339,15 @@ public static class Theme
     public static Color ColorPickerShadowInk => C(0, 0, 0);
     public static Color ColorPickerAccentHoverInk => IsDark ? C(0, 0, 0) : C(255, 255, 255);
 
+    // Spectrum stops for the custom-color gradient preview in the editor toolbar.
+    public static Color SpectrumRed => C(255, 0, 0);
+    public static Color SpectrumOrange => C(255, 165, 0);
+    public static Color SpectrumYellow => C(255, 255, 0);
+    public static Color SpectrumGreen => C(0, 128, 0);
+    public static Color SpectrumCyan => C(0, 255, 255);
+    public static Color SpectrumBlue => C(0, 0, 255);
+    public static Color SpectrumPurple => C(128, 0, 128);
+
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     public static void ApplyTo(System.Windows.ResourceDictionary resources)
