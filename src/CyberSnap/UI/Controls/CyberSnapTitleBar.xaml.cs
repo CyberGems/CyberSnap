@@ -371,7 +371,7 @@ public partial class CyberSnapTitleBar : UserControl
     {
         if (PinIcon == null) return;
         var pinColor = IsPinActive
-            ? System.Drawing.Color.FromArgb(230, 220, 92, 92)
+            ? UiChrome.ToDrawingColor(Theme.TitleBarPinActive)
             : System.Drawing.Color.FromArgb(190, Theme.TextSecondary.R, Theme.TextSecondary.G, Theme.TextSecondary.B);
         PinIcon.Source = Helpers.FluentIcons.RenderWpf("pin", pinColor, 18, active: true);
         PinBtn.ToolTip = LocalizationService.Translate(IsPinActive ? "Unpin" : "Pin");
@@ -969,7 +969,7 @@ public partial class CyberSnapTitleBar : UserControl
         var item = new MenuItem
         {
             Header = LocalizationService.Translate("Donate"),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("heart", colorOverride: System.Windows.Media.Color.FromRgb(244, 63, 94)),
+            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("heart", colorOverride: Theme.HeartAccent),
         };
         item.Click += (_, _) =>
         {
@@ -1405,7 +1405,7 @@ public partial class CyberSnapTitleBar : UserControl
         System.Drawing.Color.FromArgb(255, Theme.ChromeHoverInk.R, Theme.ChromeHoverInk.G, Theme.ChromeHoverInk.B);
 
     private static System.Drawing.Color TitleBarCloseHoverIconColor =>
-        System.Drawing.Color.FromArgb(255, 255, 255, 255);
+        UiChrome.ToDrawingColor(Theme.OverlayWhite);
 
     private void BurgerBtn_Click(object sender, RoutedEventArgs e)
     {

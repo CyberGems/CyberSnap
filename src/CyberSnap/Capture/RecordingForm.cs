@@ -97,11 +97,11 @@ public sealed partial class RecordingForm : Form
     private DateTime? _pauseStartTime;
     private TimeSpan _totalPausedDuration;
 
-    private static readonly Color RecordingLiveAccent = Color.FromArgb(239, 68, 68);
-    private static readonly Color RecordingPausedAccent = Color.FromArgb(245, 158, 11);
+    private static readonly Color RecordingLiveAccent = UiChrome.ToDrawingColor(Theme.RecordingStop);
+    private static readonly Color RecordingPausedAccent = UiChrome.ToDrawingColor(Theme.WarningAccent);
 
     // TransparencyKey color - any color that won't appear in UI
-    private static readonly Color TransKey = Color.FromArgb(1, 2, 3);
+    private static readonly Color TransKey = UiChrome.ToDrawingColor(Theme.CaptureTransKey);
 
     // Cached GDI objects for paint
     private readonly Font _readoutFont = UiChrome.ChromeFont(9f, FontStyle.Bold);
@@ -723,7 +723,7 @@ public sealed partial class RecordingForm : Form
             // Dim everything outside the selection area (same as RegionOverlayForm)
             var state = g.Save();
             g.ExcludeClip(_selection);
-            using var dimBrush = new SolidBrush(Color.FromArgb(80, 0, 0, 0));
+            using var dimBrush = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureRecordingDim));
             g.FillRectangle(dimBrush, ClientRectangle);
             g.Restore(state);
 
@@ -776,7 +776,7 @@ public sealed partial class RecordingForm : Form
             {
                 var state = g.Save();
                 g.ExcludeClip(_recordRegion);
-                using var dimBrush = new SolidBrush(Color.FromArgb(80, 0, 0, 0));
+                using var dimBrush = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureRecordingDim));
                 g.FillRectangle(dimBrush, ClientRectangle);
                 g.Restore(state);
             }
@@ -878,7 +878,7 @@ public sealed partial class RecordingForm : Form
 
         // ── Dark understroke for contrast on light backgrounds ──
         using (var underPath = CreateRoundedRectPath(frameRect, cornerRadius))
-        using (var underPen = new Pen(Color.FromArgb(100, 0, 0, 0), solidWidth + 1.5f * scale))
+        using (var underPen = new Pen(UiChrome.ToDrawingColor(Theme.CaptureRecordingUnderstroke), solidWidth + 1.5f * scale))
         {
             underPen.LineJoin = LineJoin.Round;
             g.DrawPath(underPen, underPath);
@@ -894,7 +894,7 @@ public sealed partial class RecordingForm : Form
 
         // ── White dashed overlay ──
         using (var dashPath = CreateRoundedRectPath(frameRect, cornerRadius))
-        using (var dashPen = new Pen(Color.FromArgb(220, 255, 255, 255), dashWidth))
+        using (var dashPen = new Pen(UiChrome.ToDrawingColor(Theme.CaptureRecordingDash), dashWidth))
         {
             dashPen.DashStyle = DashStyle.Dash;
             dashPen.DashPattern = new[] { 6f, 4f };
@@ -992,7 +992,7 @@ public sealed partial class RecordingForm : Form
 
         using var glowBrush = new SolidBrush(Color.FromArgb(50, accent));
         using var ringBrush = new SolidBrush(accent);
-        using var coreBrush = new SolidBrush(Color.White);
+        using var coreBrush = new SolidBrush(UiChrome.OverlayWhite);
 
         foreach (var c in centers)
         {

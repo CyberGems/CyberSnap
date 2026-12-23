@@ -670,9 +670,7 @@ public partial class HistoryWindow
         {
             Text = $" \u00B7 {timeAgo}",
             FontSize = 10,
-            Foreground = Theme.Brush(Theme.IsDark
-                ? System.Windows.Media.Color.FromArgb(76, 255, 255, 255)
-                : System.Windows.Media.Color.FromArgb(100, 0, 0, 0))
+            Foreground = Theme.Brush(Theme.GalleryCardMetaText)
         });
         return tb;
     }

@@ -101,10 +101,9 @@ public sealed class StandaloneRulerForm : Form
         };
         _chipTooltip.Draw += (_, e) =>
         {
-            var isDark = Theme.IsDark;
-            using var bgBrush = new SolidBrush(isDark ? Color.FromArgb(30, 33, 34) : Color.FromArgb(240, 240, 240));
-            using var borderPen = new Pen(isDark ? Color.FromArgb(60, 255, 255, 255) : Color.FromArgb(40, 0, 0, 0));
-            var fgColor = isDark ? Color.FromArgb(240, 240, 245) : Color.FromArgb(24, 24, 24);
+            using var bgBrush = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureChipTooltipBackground));
+            using var borderPen = new Pen(UiChrome.ToDrawingColor(Theme.CaptureChipTooltipBorder));
+            var fgColor = UiChrome.ToDrawingColor(Theme.CaptureChipTooltipText);
 
             e.Graphics.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.AntiAlias;
             var r = new Rectangle(0, 0, e.Bounds.Width - 1, e.Bounds.Height - 1);

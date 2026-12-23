@@ -130,7 +130,7 @@ public static class ToolListBuilder
         editorToolsPanel?.Children.Clear();
         var s = settingsService.Settings;
         // Icon color for rendering Fluent glyphs to bitmaps
-        var iconColor = Theme.IsDark ? System.Drawing.Color.FromArgb(225, 255, 255, 255) : System.Drawing.Color.FromArgb(210, 0, 0, 0);
+        var iconColor = UiChrome.ToDrawingColor(Theme.ToolListIcon);
 
         void AddSubHeader(StackPanel targetPanel, string textKey)
         {
@@ -317,7 +317,7 @@ public static class ToolListBuilder
                                 {
                                     timer.Stop();
                                     capturedBox.Text = LocalizationService.Translate("Taken");
-                                    hkBox.Foreground = System.Windows.Media.Brushes.Red;
+                                    hkBox.Foreground = Theme.Brush(Theme.HotkeyErrorForeground);
                                     hkBox.FontWeight = FontWeights.Bold;
                                     tipText.Text = LocalizationService.Translate("This hotkey is registered by another application.");
                                     ShowAdvisory(tooltip);
@@ -647,7 +647,7 @@ public static class ToolListBuilder
         mod == 0 && vk != Native.User32.VK_SNAPSHOT;
 
     private static readonly System.Windows.Media.SolidColorBrush HotkeyWarningBrush =
-        new(System.Windows.Media.Color.FromRgb(245, 158, 11));
+        new(Theme.WarningAccent);
 
     private static void ShowReservedEditorChordWarning(TextBox hkBox, TextBox capturedBox,
         System.Windows.Controls.ToolTip tooltip, TextBlock tipText, string messageKey, string chord)
@@ -693,7 +693,7 @@ public static class ToolListBuilder
         if (!canRegister)
         {
             capturedBox.Text = LocalizationService.Translate("Taken");
-            hkBox.Foreground = System.Windows.Media.Brushes.Red;
+            hkBox.Foreground = Theme.Brush(Theme.HotkeyErrorForeground);
             hkBox.FontWeight = FontWeights.Bold;
             tipText.Text = LocalizationService.Translate("This hotkey is registered by another application.");
             ShowAdvisory(tooltip);

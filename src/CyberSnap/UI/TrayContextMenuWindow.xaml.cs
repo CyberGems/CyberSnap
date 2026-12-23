@@ -1009,7 +1009,7 @@ public partial class TrayContextMenuWindow : Window
     {
         try
         {
-            DonateIcon.Source = FluentIcons.RenderWpf("heart", System.Drawing.Color.FromArgb(244, 63, 94), 20);
+            DonateIcon.Source = FluentIcons.RenderWpf("heart", UiChrome.ToDrawingColor(Theme.HeartAccent), 20);
             DismissAboutHeaderToolTip();
         }
         catch { }

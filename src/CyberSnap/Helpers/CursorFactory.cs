@@ -4,6 +4,7 @@ using System.Drawing.Drawing2D;
 using System.Drawing.Imaging;
 using System.Runtime.InteropServices;
 using System.Windows.Forms;
+using CyberSnap.UI;
 using Microsoft.Win32.SafeHandles;
 
 namespace CyberSnap.Helpers;
@@ -15,9 +16,9 @@ internal static class CursorFactory
     private static readonly ConcurrentDictionary<(bool Closed, int DpiBucket), Cursor> GrabCache = new();
     private static readonly ConcurrentDictionary<(bool Closed, int DpiBucket), System.Windows.Input.Cursor> WpfGrabCache = new();
 
-    private static readonly Color GrabCreaseDark = Color.FromArgb(0xFF, 0x38, 0x38, 0x38);
-    private static readonly Color GrabCreaseMid = Color.FromArgb(0xFF, 0x78, 0x78, 0x78);
-    private static readonly Color GrabCreaseLight = Color.FromArgb(0xFF, 0xC8, 0xC8, 0xC8);
+    private static readonly Color GrabCreaseDark = UiChrome.ToDrawingColor(Theme.CursorGrabCreaseDark);
+    private static readonly Color GrabCreaseMid = UiChrome.ToDrawingColor(Theme.CursorGrabCreaseMid);
+    private static readonly Color GrabCreaseLight = UiChrome.ToDrawingColor(Theme.CursorGrabCreaseLight);
 
     // 120 DPI (125%): pixel-matched 18x18 open hand and 14x14 closed fist inside a 32x32 cursor.
     // Both anchor their 7px wrist base at x=13..19, y=24 with a shared palm hotspot at (16, 17).
@@ -365,7 +366,7 @@ internal static class CursorFactory
             EndCap = LineCap.Round,
             LineJoin = LineJoin.Round,
         };
-        using var creasePen = new Pen(Color.FromArgb(215, 0, 0, 0), 0.78f)
+        using var creasePen = new Pen(Color.FromArgb(215, UiChrome.OverlayBlack), 0.78f)
         {
             StartCap = LineCap.Round,
             EndCap = LineCap.Round,
@@ -522,7 +523,7 @@ internal static class CursorFactory
         int offset = (size - iconSize) / 2;
 
         // Shadow offset by 1px down-right — dark version first
-        var shadow = StreamlineIcons.RenderBitmap("eraser", Color.FromArgb(160, 0, 0, 0), iconSize, active: true);
+        var shadow = StreamlineIcons.RenderBitmap("eraser", Color.FromArgb(160, UiChrome.OverlayBlack), iconSize, active: true);
         if (shadow != null)
         {
             g.DrawImage(shadow, offset + 1, offset + 1, iconSize, iconSize);
@@ -530,7 +531,7 @@ internal static class CursorFactory
         }
 
         // White main icon (nearly opaque for crispness)
-        var icon = StreamlineIcons.RenderBitmap("eraser", Color.FromArgb(245, 255, 255, 255), iconSize, active: true);
+        var icon = StreamlineIcons.RenderBitmap("eraser", Color.FromArgb(245, UiChrome.OverlayWhite), iconSize, active: true);
         if (icon != null)
         {
             g.DrawImage(icon, offset, offset, iconSize, iconSize);
@@ -600,14 +601,14 @@ internal static class CursorFactory
         g.SmoothingMode = SmoothingMode.AntiAlias;
         g.PixelOffsetMode = PixelOffsetMode.HighQuality;
 
-        var shadow = StreamlineIcons.RenderBitmap("picker", Color.FromArgb(160, 0, 0, 0), iconSize, active: true);
+        var shadow = StreamlineIcons.RenderBitmap("picker", Color.FromArgb(160, UiChrome.OverlayBlack), iconSize, active: true);
         if (shadow != null)
         {
             g.DrawImage(shadow, offset + 1, offset + 1, iconSize, iconSize);
             shadow.Dispose();
         }
 
-        var icon = StreamlineIcons.RenderBitmap("picker", Color.FromArgb(245, 255, 255, 255), iconSize, active: true);
+        var icon = StreamlineIcons.RenderBitmap("picker", Color.FromArgb(245, UiChrome.OverlayWhite), iconSize, active: true);
         if (icon != null)
         {
             g.DrawImage(icon, offset, offset, iconSize, iconSize);
@@ -688,13 +689,13 @@ internal static class CursorFactory
 
         // Soft dark halo for contrast on light backgrounds — kept thinner/lighter so it
         // doesn't grey out the arms. White stroke is fully opaque for maximum brightness.
-        using (var halo = new Pen(Color.FromArgb(110, 0, 0, 0), 2.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        using (var halo = new Pen(Color.FromArgb(110, UiChrome.OverlayBlack), 2.8f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             Arms(g, halo);
-        using (var line = new Pen(Color.FromArgb(255, 255, 255, 255), 1.55f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
+        using (var line = new Pen(UiChrome.OverlayWhite, 1.55f) { StartCap = LineCap.Round, EndCap = LineCap.Round })
             Arms(g, line);
 
         // Bright center pip marks the hotspot without filling the gap.
-        using (var pip = new SolidBrush(Color.FromArgb(255, 255, 255, 255)))
+        using (var pip = new SolidBrush(UiChrome.OverlayWhite))
             g.FillEllipse(pip, c - 0.8f, c - 0.8f, 1.6f, 1.6f);
 
         IntPtr hIcon = bmp.GetHicon();
@@ -761,10 +762,10 @@ internal static class CursorFactory
         const float sweepDeg = 280f;
         var box = new RectangleF(c - r, c - r, r * 2f, r * 2f);
 
-        using (var halo = new Pen(Color.FromArgb(240, 0, 0, 0), 3.4f)
+        using (var halo = new Pen(Color.FromArgb(240, UiChrome.OverlayBlack), 3.4f)
                { StartCap = LineCap.Round, EndCap = LineCap.Round })
             g.DrawArc(halo, box, startDeg, sweepDeg);
-        using (var pen = new Pen(Color.White, 1.85f)
+        using (var pen = new Pen(UiChrome.OverlayWhite, 1.85f)
                { StartCap = LineCap.Round, EndCap = LineCap.Round })
             g.DrawArc(pen, box, startDeg, sweepDeg);
 
@@ -775,8 +776,8 @@ internal static class CursorFactory
         }
 
         PointF From(float deg, float delta) => On(deg + delta);
-        using var outline = new SolidBrush(Color.FromArgb(240, 0, 0, 0));
-        using var fill = new SolidBrush(Color.White);
+        using var outline = new SolidBrush(Color.FromArgb(240, UiChrome.OverlayBlack));
+        using var fill = new SolidBrush(UiChrome.OverlayWhite);
         PaintCursorArrowHead(g, outline, From(startDeg, 18f), On(startDeg), 6.4f);
         PaintCursorArrowHead(g, fill, From(startDeg, 18f), On(startDeg), 5.3f);
         float endDeg = startDeg + sweepDeg;

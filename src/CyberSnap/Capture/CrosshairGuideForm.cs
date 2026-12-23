@@ -1,6 +1,7 @@
 ﻿using System.Drawing;
 using System.Drawing.Imaging;
 using System.Windows.Forms;
+using CyberSnap.Helpers;
 
 namespace CyberSnap.Capture;
 
@@ -115,7 +116,7 @@ public sealed class CrosshairGuideForm : Form
         }
 
         _brush ??= new SolidBrush(_lineColor);
-        var shadowColor = Color.FromArgb(30, 0, 0, 0);
+        var shadowColor = Color.FromArgb(30, UiChrome.OverlayBlack);
         using var shadowBrush = new SolidBrush(shadowColor);
         using (var g = Graphics.FromImage(_surface))
         {

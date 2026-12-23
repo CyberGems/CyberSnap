@@ -1113,7 +1113,7 @@ public partial class SettingsWindow
     private static Bitmap CreateTestBitmap()
     {
         var bmp = new Bitmap(1, 1, PixelFormat.Format32bppArgb);
-        bmp.SetPixel(0, 0, Color.FromArgb(255, 0, 200, 255));
+        bmp.SetPixel(0, 0, CyberSnap.Helpers.UiChrome.ToDrawingColor(Theme.SettingsUploadTestImage));
         return bmp;
     }
 }

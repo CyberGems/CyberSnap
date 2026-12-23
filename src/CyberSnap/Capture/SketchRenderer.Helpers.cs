@@ -1,5 +1,6 @@
 ﻿using System.Drawing;
 using System.Drawing.Drawing2D;
+using CyberSnap.Helpers;
 
 namespace CyberSnap.Capture;
 
@@ -14,15 +15,15 @@ public static partial class SketchRenderer
         (1, 1, 62),
         (0, 0, 78),
     };
-    private static readonly Color ShadowColor = Color.FromArgb(78, 0, 0, 0);
+    private static readonly Color ShadowColor = Color.FromArgb(78, UiChrome.OverlayBlack);
 
     // Pre-cached brushes for the four fixed SoftShadowSteps alphas — avoids re-alloc per call.
     private static readonly SolidBrush[] SoftShadowBrushes =
     {
-        new(Color.FromArgb(22, 0, 0, 0)),
-        new(Color.FromArgb(38, 0, 0, 0)),
-        new(Color.FromArgb(62, 0, 0, 0)),
-        new(Color.FromArgb(78, 0, 0, 0)),
+        new(Color.FromArgb(22, UiChrome.OverlayBlack)),
+        new(Color.FromArgb(38, UiChrome.OverlayBlack)),
+        new(Color.FromArgb(62, UiChrome.OverlayBlack)),
+        new(Color.FromArgb(78, UiChrome.OverlayBlack)),
     };
 
     // Shadow pens are black with one of 4 fixed alphas; thickness varies by caller's annotation width.

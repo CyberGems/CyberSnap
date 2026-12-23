@@ -333,17 +333,13 @@ public partial class CaptureWidgetWindow : Window
         
         // Match the contextual menu surface in grayscale while preserving the established
         // CyberSnap dark/light backgrounds.
-        var bg = Theme.IsGray
-            ? Theme.BgSecondary
-            : Theme.IsDark
-                ? System.Windows.Media.Color.FromRgb(13, 15, 26)
-                : System.Windows.Media.Color.FromRgb(223, 226, 234);
+        var bg = Theme.CaptureWidgetBackground;
         var accent = Theme.Accent;
         var text = Theme.TextPrimary;
         var textMuted = Theme.TextSecondary;
         // The widget sits on the desktop, so its edges follow the active tint like the
         // tray menu's hairline: neutral on the gray face, and neutral when idle on light.
-        var border = Theme.IsDark ? Theme.AccentEdgeAt(32) : System.Windows.Media.Color.FromArgb(22, 0, 0, 0);
+        var border = Theme.CaptureWidgetBorderIdle;
         var borderActive = Theme.AccentEdgeAt(Theme.IsDark ? (byte)128 : (byte)80);
         var peekGripBg = Theme.AccentEdgeAt(38);
 

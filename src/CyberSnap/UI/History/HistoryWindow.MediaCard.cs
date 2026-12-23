@@ -717,7 +717,7 @@ public partial class HistoryWindow
         iconGrid.Children.Add(new Image
         {
             Source = Helpers.FluentIcons.CreateWpfImageSource(
-                "more", System.Drawing.Color.FromArgb(200, 8, 8, 10)),
+                "more", UiChrome.ToDrawingColor(Theme.GalleryMoreIconShadow)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0.8, 0.8, 0, 0),
             IsHitTestVisible = false,
@@ -725,7 +725,7 @@ public partial class HistoryWindow
         iconGrid.Children.Add(new Image
         {
             Source = Helpers.FluentIcons.CreateWpfImageSource(
-                "more", System.Drawing.Color.FromArgb(230, 238, 241, 245)),
+                "more", UiChrome.ToDrawingColor(Theme.GalleryMoreIconStroke)),
             Stretch = Stretch.Uniform,
             Margin = new Thickness(0, 0, 0.8, 0.8),
             IsHitTestVisible = false,
@@ -735,9 +735,9 @@ public partial class HistoryWindow
         {
             CornerRadius = new CornerRadius(6),
             Background = new SolidColorBrush(accent.HasValue
-                ? System.Windows.Media.Color.FromArgb(190, accent.Value.R, accent.Value.G, accent.Value.B)
-                : System.Windows.Media.Color.FromArgb(175, 12, 12, 14)),
-            BorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, 255, 255, 255)),
+                ? Theme.WithAlpha(accent.Value, 190)
+                : Theme.GalleryBadgeScrimFallback),
+            BorderBrush = new SolidColorBrush(Theme.GalleryBadgeBorder),
             BorderThickness = new Thickness(1),
             Opacity = 0,
             IsHitTestVisible = false,

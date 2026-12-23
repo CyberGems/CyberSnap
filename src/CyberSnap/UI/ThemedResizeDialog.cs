@@ -316,7 +316,7 @@ internal sealed class ThemedResizeDialog : Window
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(8),
             Background = Theme.Brush(FieldBackground),
-            BorderBrush = Theme.Brush(Theme.IsDark ? WpfColor.FromArgb(20, 255, 255, 255) : WpfColor.FromArgb(12, 0, 0, 0)),
+            BorderBrush = Theme.Brush(Theme.DialogFieldBorder),
             BorderThickness = new Thickness(1)
         };
 
@@ -836,11 +836,11 @@ internal sealed class ThemedResizeDialog : Window
         }
         else if (alteration > 0)
         {
-            _alterationValText.Foreground = new SolidColorBrush(WpfColor.FromRgb(46, 204, 113)); // Light green
+            _alterationValText.Foreground = new SolidColorBrush(Theme.DialogPositiveInk); // Light green
         }
         else
         {
-            _alterationValText.Foreground = new SolidColorBrush(WpfColor.FromRgb(241, 196, 15));  // Yellow
+            _alterationValText.Foreground = new SolidColorBrush(Theme.DialogCautionInk);  // Yellow
         }
 
         _resultValText.Text = $"{_width} × {_height} PX";
@@ -1539,18 +1539,13 @@ internal sealed class ThemedResizeDialog : Window
     private static System.Drawing.Color ToDrawingColor(WpfColor color, byte alpha) =>
         System.Drawing.Color.FromArgb(alpha, color.R, color.G, color.B);
 
-    private static WpfColor PanelBackground =>
-        Theme.IsDark ? WpfColor.FromRgb(15, 17, 26) : WpfColor.FromRgb(245, 246, 248);
+    private static WpfColor PanelBackground => Theme.DialogPanelBackground;
 
-    private static WpfColor FieldBackground =>
-        Theme.IsDark ? WpfColor.FromRgb(22, 26, 38) : WpfColor.FromRgb(255, 255, 255);
+    private static WpfColor FieldBackground => Theme.ResizeDialogFieldBackground;
 
-    private static WpfColor TrackOff =>
-        Theme.IsDark ? WpfColor.FromRgb(48, 54, 74) : WpfColor.FromRgb(206, 210, 220);
+    private static WpfColor TrackOff => Theme.ResizeDialogTrackOff;
 
-    private static WpfColor SecondaryButtonBg =>
-        Theme.IsDark ? WpfColor.FromRgb(26, 30, 46) : WpfColor.FromRgb(249, 249, 249);
+    private static WpfColor SecondaryButtonBg => Theme.DialogSecondaryButtonBg;
 
-    private static WpfColor SecondaryButtonBorder =>
-        Theme.IsDark ? WpfColor.FromArgb(32, 255, 255, 255) : WpfColor.FromArgb(26, 0, 0, 0);
+    private static WpfColor SecondaryButtonBorder => Theme.DialogSecondaryButtonBorder;
 }

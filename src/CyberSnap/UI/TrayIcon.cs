@@ -560,9 +560,9 @@ public sealed class TrayIcon : IDisposable
         int d = Math.Max(5, (int)Math.Round(Math.Min(bmp.Width, bmp.Height) * 0.34));
         int x = (bmp.Width - d) / 2;
         int y = (bmp.Height - d) / 2;
-        using var white = new SolidBrush(Color.White);
+        using var white = new SolidBrush(UiChrome.OverlayWhite);
         g.FillEllipse(white, x - 1, y - 1, d + 2, d + 2);
-        using var red = new SolidBrush(Color.FromArgb(239, 68, 68));
+        using var red = new SolidBrush(UiChrome.ToDrawingColor(Theme.StatusDanger));
         g.FillEllipse(red, x, y, d, d);
         var result = CreateOwnedIcon(bmp);
         baseIcon.Dispose();
@@ -573,10 +573,10 @@ public sealed class TrayIcon : IDisposable
     {
         int size = SystemInformation.SmallIconSize.Width;
         if (size <= 0) size = 16;
-        var strokeColor = Theme.IsDark ? Color.White : Color.Black;
+        var strokeColor = Theme.IsDark ? UiChrome.OverlayWhite : UiChrome.OverlayBlack;
         var bmp = new Bitmap(size, size, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using var g = Graphics.FromImage(bmp);
-        g.Clear(Color.FromArgb(0, 0, 0, 0));
+        g.Clear(UiChrome.Transparent);
         using var pen = new Pen(strokeColor, Math.Max(1.5f, size / 10f));
         g.SmoothingMode = SmoothingMode.AntiAlias;
         float half = size / 2f;
@@ -590,7 +590,7 @@ public sealed class TrayIcon : IDisposable
             int y = (size - d) / 2;
             using var halo = new SolidBrush(strokeColor);
             g.FillEllipse(halo, x - 1, y - 1, d + 2, d + 2);
-            using var red = new SolidBrush(Color.FromArgb(239, 68, 68));
+            using var red = new SolidBrush(UiChrome.ToDrawingColor(Theme.StatusDanger));
             g.FillEllipse(red, x, y, d, d);
         }
         return CreateOwnedIcon(bmp);
@@ -610,7 +610,7 @@ public sealed class TrayIcon : IDisposable
 
     private static Icon CreateOwnedIcon(Bitmap bitmap)
     {
-        IntPtr hbmColor = bitmap.GetHbitmap(Color.FromArgb(0, 0, 0, 0));
+        IntPtr hbmColor = bitmap.GetHbitmap(UiChrome.Transparent);
         IntPtr hbmMask = Native.Gdi32.CreateBitmap(bitmap.Width, bitmap.Height, 1, 1, IntPtr.Zero);
 
         var iconInfo = new Native.User32.ICONINFO

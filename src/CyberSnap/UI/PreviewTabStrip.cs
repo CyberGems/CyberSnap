@@ -62,7 +62,7 @@ public sealed class PreviewTabStrip : UserControl
         Focusable = false;
         // Transparent (not null) so empty bar space is hit-testable and right-click
         // does not fall through the layered preview window.
-        Background = new SolidColorBrush(System.Windows.Media.Color.FromArgb(1, 13, 15, 23));
+        Background = new SolidColorBrush(Theme.PreviewTabStripHitArea);
         _host = new StackPanel
         {
             Orientation = Orientation.Horizontal,

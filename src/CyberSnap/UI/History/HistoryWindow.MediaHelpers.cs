@@ -223,11 +223,11 @@ public partial class HistoryWindow
             g.SmoothingMode = SmoothingMode.AntiAlias;
             g.Clear(ToDrawingColor(Theme.BgSecondary));
 
-            using var badgeBg = new SolidBrush(System.Drawing.Color.FromArgb(180, 0, 0, 0));
+            using var badgeBg = new SolidBrush(System.Drawing.Color.FromArgb(180, UiChrome.OverlayBlack));
             var badgeRect = new RectangleF(bmp.Width / 2f - 46, bmp.Height / 2f - 22, 92, 44);
             g.FillRoundedRectangle(badgeBg, badgeRect, 10);
 
-            using var badgeText = new SolidBrush(System.Drawing.Color.FromArgb(235, 255, 255, 255));
+            using var badgeText = new SolidBrush(System.Drawing.Color.FromArgb(235, UiChrome.OverlayWhite));
             using var font = new System.Drawing.Font(System.Drawing.SystemFonts.DefaultFont.FontFamily, 13f, System.Drawing.FontStyle.Bold, GraphicsUnit.Point);
             var text = "VIDEO";
             var size = g.MeasureString(text, font);

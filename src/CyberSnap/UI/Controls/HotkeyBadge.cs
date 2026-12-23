@@ -222,14 +222,7 @@ public sealed class HotkeyBadge : Border
             return found;
 
         // Same values as Theme for dark / light; guarantees a visible keycap.
-        bool dark = Theme.IsDark;
-        var color = (background, dark) switch
-        {
-            (true, true) => System.Windows.Media.Color.FromArgb(20, 255, 255, 255),
-            (true, false) => System.Windows.Media.Color.FromArgb(16, 0, 0, 0),
-            (false, true) => System.Windows.Media.Color.FromArgb(41, 255, 255, 255),
-            (false, false) => System.Windows.Media.Color.FromArgb(32, 0, 0, 0),
-        };
+        var color = background ? Theme.KeycapBackground : Theme.KeycapBorder;
         var brush = new SolidColorBrush(color);
         brush.Freeze();
         return brush;
@@ -239,8 +232,8 @@ public sealed class HotkeyBadge : Border
     {
         // Dark translucent keycap readable on accent fills, both themes.
         var color = background
-            ? System.Windows.Media.Color.FromArgb(89, 0, 0, 0)
-            : System.Windows.Media.Color.FromArgb(153, 0, 0, 0);
+            ? Theme.KeycapGlassBackground
+            : Theme.KeycapGlassBorder;
         var darkBrush = new SolidColorBrush(color);
         darkBrush.Freeze();
         return darkBrush;

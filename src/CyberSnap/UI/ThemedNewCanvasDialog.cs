@@ -239,7 +239,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         {
             FontSize = 11,
             FontWeight = FontWeights.SemiBold,
-            Foreground = Theme.Brush(System.Windows.Media.Color.FromRgb(248, 113, 113)),
+            Foreground = Theme.Brush(Theme.DialogValidationError),
             TextWrapping = TextWrapping.Wrap,
             TextAlignment = TextAlignment.Left,
             Margin = new Thickness(0, 8, 0, 0),
@@ -761,18 +761,10 @@ internal sealed class ThemedNewCanvasDialog : Window
     }
 
     // Theme constants matching ThemedResizeDialog
-    private static WpfColor PanelBackground => Theme.IsDark
-        ? WpfColor.FromArgb(255, 28, 30, 43)
-        : WpfColor.FromArgb(255, 248, 249, 252);
-    private static WpfColor FieldBackground => Theme.IsDark
-        ? WpfColor.FromArgb(255, 20, 22, 33)
-        : WpfColor.FromArgb(255, 238, 240, 245);
-    private static WpfColor SecondaryButtonBg => Theme.IsDark
-        ? WpfColor.FromArgb(255, 48, 50, 66)
-        : WpfColor.FromArgb(255, 228, 230, 237);
-    private static WpfColor SecondaryButtonBorder => Theme.IsDark
-        ? WpfColor.FromArgb(40, 255, 255, 255)
-        : WpfColor.FromArgb(30, 0, 0, 0);
+    private static WpfColor PanelBackground => Theme.NewCanvasDialogPanelBackground;
+    private static WpfColor FieldBackground => Theme.NewCanvasDialogFieldBackground;
+    private static WpfColor SecondaryButtonBg => Theme.NewCanvasDialogSecondaryButtonBg;
+    private static WpfColor SecondaryButtonBorder => Theme.NewCanvasDialogSecondaryButtonBorder;
 
     private static WpfColor WithAlpha(WpfColor color, byte alpha) =>
         WpfColor.FromArgb(alpha, color.R, color.G, color.B);

@@ -31,7 +31,7 @@ public sealed class PickerMagnifierForm : Form
     private Bitmap? _magnifier;
     private string _hex = "000000";
     private string _rgb = "0, 0, 0";
-    private Color _picked = Color.Black;
+    private Color _picked = UiChrome.OverlayBlack;
     private Size _lastSurfaceSize = Size.Empty;
     private bool _lastShowInfo = true;
     private Bitmap? _lastMagnifier;
@@ -53,9 +53,9 @@ public sealed class PickerMagnifierForm : Form
 
     private static readonly (int dx, int dy, SolidBrush brush)[] LensShadowPasses =
     {
-        (2, 3, new SolidBrush(Color.FromArgb(16, 0, 0, 0))),
-        (1, 2, new SolidBrush(Color.FromArgb(30, 0, 0, 0))),
-        (0, 1, new SolidBrush(Color.FromArgb(44, 0, 0, 0))),
+        (2, 3, new SolidBrush(Color.FromArgb(16, UiChrome.OverlayBlack))),
+        (1, 2, new SolidBrush(Color.FromArgb(30, UiChrome.OverlayBlack))),
+        (0, 1, new SolidBrush(Color.FromArgb(44, UiChrome.OverlayBlack))),
     };
 
     public PickerMagnifierForm()
@@ -268,8 +268,8 @@ public sealed class PickerMagnifierForm : Form
         var ringRect = new Rectangle(cx - half, cy - half, cellPx, cellPx);
 
         Color ringColor = IsLightColor(_picked)
-            ? Color.FromArgb(220, 0, 0, 0)
-            : Color.FromArgb(220, 255, 255, 255);
+            ? Color.FromArgb(220, UiChrome.OverlayBlack)
+            : Color.FromArgb(220, UiChrome.OverlayWhite);
 
         using var ringPen = new Pen(ringColor, 2f);
         g.DrawRectangle(ringPen, ringRect.X, ringRect.Y, ringRect.Width - 1, ringRect.Height - 1);
@@ -297,8 +297,8 @@ public sealed class PickerMagnifierForm : Form
         using (var swatchFill = new SolidBrush(_picked))
         {
             g.FillPath(swatchFill, swatchPath);
-            using var outerBorder = new Pen(Color.FromArgb(140, 255, 255, 255), 1.2f);
-            using var innerBorder = new Pen(Color.FromArgb(100, 0, 0, 0), 1f);
+            using var outerBorder = new Pen(Color.FromArgb(140, UiChrome.OverlayWhite), 1.2f);
+            using var innerBorder = new Pen(Color.FromArgb(100, UiChrome.OverlayBlack), 1f);
             g.DrawPath(outerBorder, swatchPath);
             g.DrawPath(innerBorder, swatchPath);
         }

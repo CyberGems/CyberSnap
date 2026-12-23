@@ -814,9 +814,7 @@ internal sealed class ColorDetailWindow : Window
     /// Neutral swatch edge so very dark/light picked colors stay visible on
     /// any card background. Deliberately gray, never the accent tint.
     /// </summary>
-    private static WpfColor NeutralSwatchBorder() => Theme.IsDark
-        ? WpfColor.FromArgb(64, 255, 255, 255)
-        : WpfColor.FromArgb(48, 0, 0, 0);
+    private static WpfColor NeutralSwatchBorder() => Theme.ColorDetailSwatchBorder;
 
     /// <summary>
     /// Ghost button mirroring the OCR ghost buttons: neutral at rest, accent

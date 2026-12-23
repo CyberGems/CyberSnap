@@ -557,7 +557,7 @@ internal static class SelectionSizeReadout
 
         using (var shadowPath = WindowsDockRenderer.RoundedRect(
                    new RectangleF(rect.X, rect.Y + 1.5f, rect.Width, rect.Height), radius))
-        using (var shadowBrush = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
+        using (var shadowBrush = new SolidBrush(Color.FromArgb(70, UiChrome.OverlayBlack)))
             g.FillPath(shadowBrush, shadowPath);
 
         using (var path = WindowsDockRenderer.RoundedRect(rect, radius))

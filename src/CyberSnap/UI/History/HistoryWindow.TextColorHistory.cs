@@ -15,15 +15,9 @@ namespace CyberSnap.UI;
 
 public partial class HistoryWindow
 {
-    private static System.Windows.Media.Brush HistoryCardIdleBrush => Theme.Brush(Theme.IsDark
-        ? System.Windows.Media.Color.FromArgb(14, 255, 255, 255)
-        : System.Windows.Media.Color.FromArgb(10, 0, 0, 0));
-    private static System.Windows.Media.Brush HistoryCardHoverBrush => Theme.Brush(Theme.IsDark
-        ? System.Windows.Media.Color.FromArgb(26, 255, 255, 255)
-        : System.Windows.Media.Color.FromArgb(18, 0, 0, 0));
-    private static System.Windows.Media.Brush HistoryCardFocusBrush => Theme.Brush(Theme.IsDark
-        ? System.Windows.Media.Color.FromArgb(150, 255, 255, 255)
-        : System.Windows.Media.Color.FromArgb(80, 0, 0, 0));
+    private static System.Windows.Media.Brush HistoryCardIdleBrush => Theme.Brush(Theme.GalleryCardIdle);
+    private static System.Windows.Media.Brush HistoryCardHoverBrush => Theme.Brush(Theme.GalleryCardHover);
+    private static System.Windows.Media.Brush HistoryCardFocusBrush => Theme.Brush(Theme.GalleryCardFocus);
 
     private void ClearHistoryCardCaches()
     {
@@ -480,7 +474,7 @@ public partial class HistoryWindow
 
         var swatchColor = hasValidColor
             ? System.Windows.Media.Color.FromRgb(r, g, b)
-            : System.Windows.Media.Color.FromArgb(0, 0, 0, 0);
+            : Theme.Transparent;
 
         var badgeColor = Theme.GalleryColorAccent;
         var normalBorderBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(90, badgeColor.R, badgeColor.G, badgeColor.B));

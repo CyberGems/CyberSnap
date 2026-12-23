@@ -3,146 +3,16 @@
     "5E6672": 1,
     "FFFFFF": 1
   },
-  "src/CyberSnap/Capture/CrosshairGuideForm.cs": {
-    "1E000000": 1
-  },
-  "src/CyberSnap/Capture/LiveSelectionAdornerForm.cs": {
-    "B4000000": 1
-  },
-  "src/CyberSnap/Capture/PickerMagnifierForm.cs": {
-    "10000000": 1,
-    "1E000000": 1,
-    "2C000000": 1,
-    "64000000": 1,
-    "8CFFFFFF": 1,
-    "DC000000": 1,
-    "DCFFFFFF": 1
-  },
-  "src/CyberSnap/Capture/QuickStartGuide.cs": {
-    "D2EBEBF0": 1,
-    "DCFFFFFF": 1
-  },
-  "src/CyberSnap/Capture/RecordingForm.cs": {
-    "010203": 1,
-    "50000000": 2,
-    "64000000": 1,
-    "DCFFFFFF": 1,
-    "EF4444": 1,
-    "F59E0B": 1
-  },
-  "src/CyberSnap/Capture/RulerRenderer.cs": {
-    "006ECD": 1,
-    "00C8D7": 1,
-    "181818": 1,
-    "1A1B1F": 1,
-    "D2000000": 1,
-    "F0F0F5": 1,
-    "F0FFFFFF": 1
-  },
-  "src/CyberSnap/Capture/ScrollingCaptureForm.cs": {
-    "010203": 2,
-    "50000000": 1,
-    "FF07121C": 1,
-    "FFBD7011": 1,
-    "FFD48218": 1,
-    "FFFF5050": 1
-  },
-  "src/CyberSnap/Capture/SelectionFrameRenderer.cs": {
-    "00FFFF": 1,
-    "22000000": 1,
-    "F8FFFFFF": 1
-  },
-  "src/CyberSnap/Capture/SelectionSizeReadout.cs": {
-    "46000000": 1
-  },
-  "src/CyberSnap/Capture/SketchRenderer.cs": {
-    "3E000000": 1
-  },
-  "src/CyberSnap/Capture/SketchRenderer.Helpers.cs": {
-    "16000000": 1,
-    "26000000": 1,
-    "3E000000": 1,
-    "4E000000": 2
-  },
-  "src/CyberSnap/Capture/StandaloneRulerForm.cs": {
-    "181818": 1,
-    "1E2122": 1,
-    "28000000": 1,
-    "3CFFFFFF": 1,
-    "F0F0F0": 1,
-    "F0F0F5": 1
-  },
-  "src/CyberSnap/Helpers/CursorFactory.cs": {
-    "6E000000": 1,
-    "A0000000": 2,
-    "D7000000": 1,
-    "F0000000": 2,
-    "F5FFFFFF": 2,
-    "FF383838": 1,
-    "FF787878": 1,
-    "FFC8C8C8": 1,
-    "FFFFFFFF": 2
-  },
-  "src/CyberSnap/Helpers/TextAnnotationPainter.cs": {
-    "19000000": 1,
-    "32000000": 1,
-    "37000000": 1,
-    "3C000000": 1,
-    "5A000000": 1,
-    "78B4B4B4": 1,
-    "A0000000": 1
-  },
-  "src/CyberSnap/Helpers/WindowsHandleRenderer.cs": {
-    "37000000": 1,
-    "46000000": 1,
-    "64000000": 1
-  },
-  "src/CyberSnap/Helpers/WindowsMenuRenderer.cs": {
-    "EF4444": 1
-  },
-  "src/CyberSnap/Models/AppSettings.cs": {
-    "0088FF": 1,
-    "00FFFF": 1
-  },
   "src/CyberSnap/UI/AboutWindow.xaml": {
     "F43F5E": 1
-  },
-  "src/CyberSnap/UI/CapturePreviewDialog.Background.cs": {
-    "333337": 1,
-    "EAEDF5": 1
   },
   "src/CyberSnap/UI/CapturePreviewDialog.xaml": {
     "00FFFFFF": 2,
     "15FFFFFF": 2,
     "45FFFFFF": 1
   },
-  "src/CyberSnap/UI/CapturePreviewDialog.xaml.cs": {
-    "50FFFFFF": 1
-  },
   "src/CyberSnap/UI/CaptureWidgetWindow.xaml": {
     "000000": 1
-  },
-  "src/CyberSnap/UI/CaptureWidgetWindow.xaml.cs": {
-    "0D0F1A": 1,
-    "16000000": 1,
-    "DFE2EA": 1
-  },
-  "src/CyberSnap/UI/ColorDetailWindow.cs": {
-    "30000000": 1,
-    "40FFFFFF": 1
-  },
-  "src/CyberSnap/UI/Controls/CyberSnapTitleBar.xaml.cs": {
-    "E6DC5C5C": 1,
-    "F43F5E": 1,
-    "FFFFFFFF": 1
-  },
-  "src/CyberSnap/UI/Controls/HotkeyBadge.cs": {
-    "10000000": 1,
-    "14FFFFFF": 1,
-    "20000000": 1,
-    "29FFFFFF": 1,
-    "59000000": 1,
-    "99000000": 1
   },
   "src/CyberSnap/UI/Controls/MediaVolumeControl.xaml": {
     "18FFFFFF": 1,
@@ -150,33 +20,6 @@
     "3300E5CC": 1,
     "FF00E5CC": 1,
     "FF686868": 1
-  },
-  "src/CyberSnap/UI/Controls/TintSwatch.cs": {
-    "1A1A1A": 1,
-    "FFFFFF": 1
-  },
-  "src/CyberSnap/UI/History/HistoryWindow.AllHistory.cs": {
-    "4CFFFFFF": 1,
-    "64000000": 1
-  },
-  "src/CyberSnap/UI/History/HistoryWindow.MediaCard.cs": {
-    "5AFFFFFF": 1,
-    "AF0C0C0E": 1,
-    "C808080A": 1,
-    "E6EEF1F5": 1
-  },
-  "src/CyberSnap/UI/History/HistoryWindow.MediaHelpers.cs": {
-    "B4000000": 1,
-    "EBFFFFFF": 1
-  },
-  "src/CyberSnap/UI/History/HistoryWindow.TextColorHistory.cs": {
-    "00000000": 1,
-    "0A000000": 1,
-    "0EFFFFFF": 1,
-    "12000000": 1,
-    "1AFFFFFF": 1,
-    "50000000": 1,
-    "96FFFFFF": 1
   },
   "src/CyberSnap/UI/MediaPropertiesWindow.xaml": {
     "0CFFFFFF": 1,
@@ -196,102 +39,15 @@
     "14FFFFFF": 1,
     "2800FFFF": 1
   },
-  "src/CyberSnap/UI/OcrResultWindow.xaml.cs": {
-    "56FFE000": 1,
-    "91FFE000": 1
-  },
-  "src/CyberSnap/UI/PreviewTabStrip.cs": {
-    "010D0F17": 1
-  },
-  "src/CyberSnap/UI/Settings/SettingsWindow.Preferences.cs": {
-    "40808080": 1
-  },
-  "src/CyberSnap/UI/Settings/SettingsWindow.Upload.cs": {
-    "FF00C8FF": 1
-  },
   "src/CyberSnap/UI/SettingsWindow.xaml": {
     "00FFFF": 1
-  },
-  "src/CyberSnap/UI/SetupWizard.xaml.cs": {
-    "F59E0B": 1
-  },
-  "src/CyberSnap/UI/ThemedConfirmDialog.cs": {
-    "0F111A": 1,
-    "12000000": 1,
-    "1A000000": 1,
-    "1A1E2E": 1,
-    "1CFFFFFF": 1,
-    "20FFFFFF": 1,
-    "BD291B": 1,
-    "F5F6F8": 1,
-    "F9F9F9": 1,
-    "FF4664": 1
-  },
-  "src/CyberSnap/UI/ThemedNewCanvasDialog.cs": {
-    "1E000000": 1,
-    "28FFFFFF": 1,
-    "F87171": 1,
-    "FF141621": 1,
-    "FF1C1E2B": 1,
-    "FF303242": 1,
-    "FFE4E6ED": 1,
-    "FFEEF0F5": 1,
-    "FFF8F9FC": 1
-  },
-  "src/CyberSnap/UI/ThemedPdfExportDialog.cs": {
-    "0A0B12": 1,
-    "0C000000": 1,
-    "0F111A": 1,
-    "0F1E2E": 1,
-    "14FFFFFF": 1,
-    "1A000000": 1,
-    "1A1E2E": 1,
-    "20FFFFFF": 1,
-    "2E3242": 1,
-    "DBDEE4": 1,
-    "DC808080": 1,
-    "EDEFF3": 1,
-    "F5F6F8": 1,
-    "F9F9F9": 1
-  },
-  "src/CyberSnap/UI/ThemedResizeDialog.cs": {
-    "0C000000": 1,
-    "0F111A": 1,
-    "14FFFFFF": 1,
-    "161A26": 1,
-    "1A000000": 1,
-    "1A1E2E": 1,
-    "20FFFFFF": 1,
-    "2ECC71": 1,
-    "30364A": 1,
-    "CED2DC": 1,
-    "F1C40F": 1,
-    "F5F6F8": 1,
-    "F9F9F9": 1,
-    "FFFFFF": 1
   },
   "src/CyberSnap/UI/ToastWindow.xaml": {
     "A8000000": 1
   },
-  "src/CyberSnap/UI/ToastWindow.xaml.cs": {
-    "3C1C1C": 1,
-    "FFF0F0": 1
-  },
-  "src/CyberSnap/UI/ToolListBuilder.cs": {
-    "D2000000": 1,
-    "E1FFFFFF": 1,
-    "F59E0B": 1
-  },
   "src/CyberSnap/UI/TrayContextMenuWindow.xaml": {
     "15EF4444": 1,
     "25EF4444": 1
-  },
-  "src/CyberSnap/UI/TrayContextMenuWindow.xaml.cs": {
-    "F43F5E": 1
-  },
-  "src/CyberSnap/UI/TrayIcon.cs": {
-    "00000000": 2,
-    "EF4444": 2
   },
   "src/CyberSnap/UI/TrayPinAnimationControl.xaml": {
     "00FFFFFF": 1,
@@ -310,11 +66,5 @@
     "FF000000": 1,
     "FF22C55E": 1,
     "FFFFFFFF": 4
-  },
-  "src/CyberSnap/UI/VideoTrimmerWindow.xaml.cs": {
-    "22C55E": 1,
-    "3222C55E": 1,
-    "32F59E0B": 1,
-    "F59E0B": 1
   }
 }

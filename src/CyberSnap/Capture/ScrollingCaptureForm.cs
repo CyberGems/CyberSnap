@@ -436,7 +436,7 @@ public sealed partial class ScrollingCaptureForm : Form
 
     // ─── Control bar — starts capturing instantly (same as recording) ──
 
-    private static readonly Color TransKey = Color.FromArgb(1, 2, 3);
+    private static readonly Color TransKey = UiChrome.ToDrawingColor(Theme.CaptureTransKey);
 
     private static void PersistScrollingCaptureMode(ScrollingCaptureMode mode)
     {
@@ -1065,7 +1065,7 @@ public sealed partial class ScrollingCaptureForm : Form
             {
                 var state = g.Save();
                 g.ExcludeClip(_selection);
-                using var dimBrush = new SolidBrush(Color.FromArgb(80, 0, 0, 0));
+                using var dimBrush = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureRecordingDim));
                 g.FillRectangle(dimBrush, ClientRectangle);
                 g.Restore(state);
             }
@@ -1447,11 +1447,11 @@ public sealed partial class ScrollingCaptureForm : Form
         private static Color DoneAccent =>
             UiChrome.IsGray
                 ? ScrollAccent
-                : Color.FromArgb(255, 0xBD, 0x70, 0x11);
+                : UiChrome.ToDrawingColor(Theme.ScrollCaptureDoneAccent);
         private static Color DoneAccentHover =>
             UiChrome.IsGray
                 ? ScrollAccentHover
-                : Color.FromArgb(255, 0xD4, 0x82, 0x18);
+                : UiChrome.ToDrawingColor(Theme.ScrollCaptureDoneAccentHover);
         private const float BarShineThicknessScale = 1f;
 
         private static int BarHeight => UiChrome.ScaleInt(58);
@@ -1524,7 +1524,7 @@ public sealed partial class ScrollingCaptureForm : Form
             ShowInTaskbar = false;
             TopMost = true;
             StartPosition = FormStartPosition.Manual;
-            BackColor = Color.FromArgb(1, 2, 3);
+            BackColor = UiChrome.ToDrawingColor(Theme.CaptureTransKey);
             TransparencyKey = BackColor;
             KeyPreview = true;
             DoubleBuffered = true;
@@ -1747,7 +1747,7 @@ public sealed partial class ScrollingCaptureForm : Form
                     Math.Min(255, accent.R + 80),
                     Math.Min(255, accent.G + 80),
                     Math.Min(255, accent.B + 80));
-                var center = UiChrome.IsDark ? Color.White : accent;
+                var center = UiChrome.IsDark ? UiChrome.OverlayWhite : accent;
                 WindowsDockRenderer.PaintBorderShine(
                     g, barRect, CornerR, _barShinePhase, accent, core, 1f, BarShineThicknessScale, center);
             }
@@ -1780,7 +1780,7 @@ public sealed partial class ScrollingCaptureForm : Form
 
             bool cancelHovered = _hoveredRect == _cancelBtnRect;
             var cancelColor = cancelHovered
-                ? Color.FromArgb(255, 255, 80, 80)
+                ? UiChrome.ToDrawingColor(Theme.RecordingCancelHover)
                 : UiChrome.SurfaceTextPrimary;
             DrawIconBtn(g, _cancelBtnRect, "close", cancelHovered, cancelColor);
 
@@ -1858,7 +1858,7 @@ public sealed partial class ScrollingCaptureForm : Form
             using var path = WindowsDockRenderer.RoundedRect(rectF, r.Height / 2f);
             using (var brush = new SolidBrush(Color.FromArgb(a, fill)))
                 g.FillPath(brush, path);
-            using (var border = new Pen(Color.FromArgb((int)((hovered ? 220 : 160) * appear), Color.White), 1f))
+            using (var border = new Pen(Color.FromArgb((int)((hovered ? 220 : 160) * appear), UiChrome.OverlayWhite), 1f))
                 g.DrawPath(border, path);
 
             var ink = Color.FromArgb(a, GetButtonTextColor(fill));
@@ -1894,7 +1894,7 @@ public sealed partial class ScrollingCaptureForm : Form
             using var path = WindowsDockRenderer.RoundedRect(rectF, rect.Height / 2f);
             using (var brush = new SolidBrush(ScrollAccent))
                 g.FillPath(brush, path);
-            using (var border = new Pen(Color.FromArgb(160, Color.White), 1f))
+            using (var border = new Pen(Color.FromArgb(160, UiChrome.OverlayWhite), 1f))
                 g.DrawPath(border, path);
             using var textBrush = new SolidBrush(GetButtonTextColor(ScrollAccent));
             g.DrawString(_frameCount.ToString(System.Globalization.CultureInfo.InvariantCulture),
@@ -1909,7 +1909,7 @@ public sealed partial class ScrollingCaptureForm : Form
             using var path = WindowsDockRenderer.RoundedRect(rectF, CornerR);
             using (var brush = new SolidBrush(fill))
                 g.FillPath(brush, path);
-            using (var border = new Pen(Color.FromArgb(hovered ? 220 : 160, Color.White), 1f))
+            using (var border = new Pen(Color.FromArgb(hovered ? 220 : 160, UiChrome.OverlayWhite), 1f))
                 g.DrawPath(border, path);
 
             using var pen = new Pen(GetButtonTextColor(fill), UiChrome.ScaleFloat(2.6f))
@@ -1932,8 +1932,8 @@ public sealed partial class ScrollingCaptureForm : Form
         {
             int luminance = (299 * fill.R + 587 * fill.G + 114 * fill.B) / 1000;
             return luminance >= 150
-                ? Color.FromArgb(255, 7, 18, 28)
-                : Color.White;
+                ? UiChrome.ToDrawingColor(Theme.CaptureButtonTextDark)
+                : UiChrome.OverlayWhite;
         }
 
         private void DrawIconBtn(Graphics g, Rectangle r, string iconId, bool hovered, Color iconColor)
