@@ -3978,9 +3978,23 @@ internal sealed class EditorColorButton : Button
 
         if (IsCustomButton && !HasCustomColor)
         {
-            using (var brush = new LinearGradientBrush(inner, Color.Red, Color.Blue, 0f))
+            using (var brush = new LinearGradientBrush(
+                inner,
+                UiChrome.ToDrawingColor(Theme.SpectrumRed),
+                UiChrome.ToDrawingColor(Theme.SpectrumBlue),
+                0f))
             {
-                Color[] colors = { Color.Red, Color.Orange, Color.Yellow, Color.Green, Color.Cyan, Color.Blue, Color.Purple, Color.Red };
+                Color[] colors =
+                {
+                    UiChrome.ToDrawingColor(Theme.SpectrumRed),
+                    UiChrome.ToDrawingColor(Theme.SpectrumOrange),
+                    UiChrome.ToDrawingColor(Theme.SpectrumYellow),
+                    UiChrome.ToDrawingColor(Theme.SpectrumGreen),
+                    UiChrome.ToDrawingColor(Theme.SpectrumCyan),
+                    UiChrome.ToDrawingColor(Theme.SpectrumBlue),
+                    UiChrome.ToDrawingColor(Theme.SpectrumPurple),
+                    UiChrome.ToDrawingColor(Theme.SpectrumRed),
+                };
                 float[] positions = { 0.0f, 0.14f, 0.28f, 0.42f, 0.57f, 0.71f, 0.85f, 1.0f };
                 var blend = new ColorBlend();
                 blend.Colors = colors;
@@ -4018,8 +4032,17 @@ internal sealed class EditorColorButton : Button
             path.AddPolygon(pts);
             using var brush = new LinearGradientBrush(
                 new Rectangle(inner.Right - triSize, inner.Bottom - triSize, triSize, triSize),
-                Color.Red, Color.Blue, 45f);
-            Color[] colors = { Color.Red, Color.Yellow, Color.Green, Color.Blue, Color.Purple };
+                UiChrome.ToDrawingColor(Theme.SpectrumRed),
+                UiChrome.ToDrawingColor(Theme.SpectrumBlue),
+                45f);
+            Color[] colors =
+            {
+                UiChrome.ToDrawingColor(Theme.SpectrumRed),
+                UiChrome.ToDrawingColor(Theme.SpectrumYellow),
+                UiChrome.ToDrawingColor(Theme.SpectrumGreen),
+                UiChrome.ToDrawingColor(Theme.SpectrumBlue),
+                UiChrome.ToDrawingColor(Theme.SpectrumPurple),
+            };
             float[] positions = { 0.0f, 0.25f, 0.5f, 0.75f, 1.0f };
             brush.InterpolationColors = new ColorBlend { Colors = colors, Positions = positions };
             g.FillPath(brush, path);
