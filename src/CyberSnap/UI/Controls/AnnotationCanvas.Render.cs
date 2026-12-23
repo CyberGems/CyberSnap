@@ -345,8 +345,8 @@ public sealed partial class AnnotationCanvas
             float hSize = ((screenW < 28 || screenH < 28) ? 6f : 8f) / z;
             float hHalf = hSize / 2f;
 
-            using var shadowBrush = new SolidBrush(Color.FromArgb(50, 0, 0, 0));
-            using var whiteBrush  = new SolidBrush(Color.White);
+            using var shadowBrush = new SolidBrush(Color.FromArgb(50, UiChrome.OverlayBlack));
+            using var whiteBrush  = new SolidBrush(UiChrome.OverlayWhite);
             using var handlePen   = new Pen(accentColor, 1.5f / z);
 
             void DrawHandle(float cx, float cy)
@@ -472,7 +472,7 @@ public sealed partial class AnnotationCanvas
         }
 
         // Dashed selection border + resize handles
-        using (var dashPen = new Pen(Color.FromArgb(180, 255, 255, 255), 1f) { DashStyle = DashStyle.Dash })
+        using (var dashPen = new Pen(Color.FromArgb(180, UiChrome.OverlayWhite), 1f) { DashStyle = DashStyle.Dash })
             g.DrawRectangle(dashPen, textRect.X, textRect.Y, textRect.Width, textRect.Height);
 
         DrawInlineTextHandles(g, textRect);
@@ -487,7 +487,7 @@ public sealed partial class AnnotationCanvas
             float lineH = TextAnnotationPainter.GetFont(_textFontFamily, _textFontSize, _textBold, _textItalic).GetHeight(g);
             float blinkAlpha = (float)(Math.Sin(Environment.TickCount64 / 400.0 * Math.PI) * 0.5 + 0.5);
             int alpha = (int)(blinkAlpha * 220);
-            using var caretPen = new Pen(Color.FromArgb(alpha, 255, 255, 255), 1.6f);
+            using var caretPen = new Pen(Color.FromArgb(alpha, UiChrome.OverlayWhite), 1.6f);
             g.DrawLine(caretPen, caret.X, caret.Y + 1, caret.X, caret.Y + lineH - 1);
         }
     }
@@ -541,7 +541,7 @@ public sealed partial class AnnotationCanvas
         foreach (var p in pts)
         {
             var h = new RectangleF(p.X - 4, p.Y - 4, 8, 8);
-            using var fill = new SolidBrush(Color.FromArgb(240, 255, 255, 255));
+            using var fill = new SolidBrush(Color.FromArgb(240, UiChrome.OverlayWhite));
             using var border = new Pen(Color.FromArgb(200, EditorColors.Accent), 1f);
             g.FillRectangle(fill, h);
             g.DrawRectangle(border, h.X, h.Y, h.Width, h.Height);
@@ -553,7 +553,7 @@ public sealed partial class AnnotationCanvas
     {
         if (_baseBitmap is null || !ShowCaptureFrame) return;
         var rect = ImageToScreenRect(new RectangleF(0, 0, _baseBitmap.Width, _baseBitmap.Height));
-        using var shadow = new Pen(Color.FromArgb(110, 0, 0, 0), 3f);
+        using var shadow = new Pen(Color.FromArgb(110, UiChrome.OverlayBlack), 3f);
         using var pen = new Pen(Color.FromArgb(115, EditorColors.Accent), 1f);
         g.DrawRectangle(shadow, rect.X - 1, rect.Y - 1, rect.Width + 2, rect.Height + 2);
         g.DrawRectangle(pen, rect.X, rect.Y, rect.Width, rect.Height);
@@ -784,7 +784,7 @@ public sealed partial class AnnotationCanvas
         if (hovered && enabled)
         {
             using var shPath = RoundedRectPath(rect.X, rect.Y + 1.5f, rect.Width, rect.Height, 8f);
-            using var shBrush = new SolidBrush(Color.FromArgb(40, 0, 0, 0));
+            using var shBrush = new SolidBrush(Color.FromArgb(40, UiChrome.OverlayBlack));
             g.FillPath(shBrush, shPath);
         }
         using var bgBrush = new SolidBrush(bg);
@@ -1069,11 +1069,11 @@ public sealed partial class AnnotationCanvas
         
         // Multi-layered card drop shadow for depth
         using (var shPath1 = RoundedRectPath(rect.X, rect.Y + 4, rect.Width, rect.Height, 16f))
-        using (var shBrush1 = new SolidBrush(Color.FromArgb(45, 0, 0, 0)))
+        using (var shBrush1 = new SolidBrush(Color.FromArgb(45, UiChrome.OverlayBlack)))
             g.FillPath(shBrush1, shPath1);
 
         using (var shPath2 = RoundedRectPath(rect.X, rect.Y + 8, rect.Width, rect.Height, 16f))
-        using (var shBrush2 = new SolidBrush(Color.FromArgb(30, 0, 0, 0)))
+        using (var shBrush2 = new SolidBrush(Color.FromArgb(30, UiChrome.OverlayBlack)))
             g.FillPath(shBrush2, shPath2);
 
         using var path = RoundedRectPath(rect.X, rect.Y, rect.Width, rect.Height, 16f);
@@ -1148,7 +1148,7 @@ public sealed partial class AnnotationCanvas
 
         using var normalPen = new Pen(Color.FromArgb(160, EditorColors.Accent), 1f) { DashPattern = new float[] { 4, 4 } };
         using var hoverPen = new Pen(EditorColors.Accent, 1.5f);
-        using var shadowPen = new Pen(Color.FromArgb(80, 0, 0, 0), 1f);
+        using var shadowPen = new Pen(Color.FromArgb(80, UiChrome.OverlayBlack), 1f);
 
         // Draw horizontal guides
         for (int i = 0; i < _horizontalGuides.Count; i++)

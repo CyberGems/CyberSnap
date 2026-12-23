@@ -61,10 +61,10 @@ public sealed partial class AnnotationCanvas
     // ── Step number badge ──────────────────────────────────────────────────
 
     private static Font? _stepNumberFont;
-    private static readonly SolidBrush StepNumberShadowBrush = new(Color.FromArgb(50, 0, 0, 0));
-    private static readonly Pen StepNumberInnerEdgePen = new(Color.FromArgb(40, 255, 255, 255), 1f);
-    private static readonly SolidBrush StepNumberDarkText = new(Color.FromArgb(20, 20, 20));
-    private static readonly SolidBrush StepNumberLightText = new(Color.FromArgb(255, 255, 255));
+    private static readonly SolidBrush StepNumberShadowBrush = new(Color.FromArgb(50, UiChrome.OverlayBlack));
+    private static readonly Pen StepNumberInnerEdgePen = new(Color.FromArgb(40, UiChrome.OverlayWhite), 1f);
+    private static readonly SolidBrush StepNumberDarkText = new(UiChrome.ToDrawingColor(Theme.AnnotationDarkInk));
+    private static readonly SolidBrush StepNumberLightText = new(UiChrome.OverlayWhite);
 
     private static void PaintStepNumber(Graphics g, Point pos, int num, Color color, float opacity = 1f)
     {
@@ -99,13 +99,13 @@ public sealed partial class AnnotationCanvas
             // Translucent ghost preview — fade every layer uniformly so the badge reads as
             // "about to be placed" rather than committed.
             int a = (int)Math.Clamp(255 * opacity, 0, 255);
-            using var shadow = new SolidBrush(Color.FromArgb((int)(50 * opacity), 0, 0, 0));
+            using var shadow = new SolidBrush(Color.FromArgb((int)(50 * opacity), UiChrome.OverlayBlack));
             using var bg = new SolidBrush(Color.FromArgb(a, color.R, color.G, color.B));
-            using var edge = new Pen(Color.FromArgb((int)(40 * opacity), 255, 255, 255), 1f);
+            using var edge = new Pen(Color.FromArgb((int)(40 * opacity), UiChrome.OverlayWhite), 1f);
             g.FillPath(shadow, shadowPath);
             g.FillPath(bg, bgPath);
             g.DrawPath(edge, bgPath);
-            var tc = luma > 140 ? Color.FromArgb(a, 20, 20, 20) : Color.FromArgb(a, 255, 255, 255);
+            var tc = luma > 140 ? Color.FromArgb(a, UiChrome.ToDrawingColor(Theme.AnnotationDarkInk)) : Color.FromArgb(a, UiChrome.OverlayWhite);
             using var textBrush = new SolidBrush(tc);
             g.DrawString(text, font, textBrush, rect.X + (rect.Width - sz.Width) / 2f, rect.Y + (rect.Height - sz.Height) / 2f);
         }

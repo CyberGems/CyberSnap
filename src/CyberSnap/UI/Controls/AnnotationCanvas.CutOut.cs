@@ -341,10 +341,10 @@ public sealed partial class AnnotationCanvas
         var imgRect = ImageToScreenRect(new RectangleF(0, 0, _baseBitmap.Width, _baseBitmap.Height));
         var stripScreen = ImageToScreenRect(_cutOutRect);
 
-        using (var dark = new SolidBrush(Color.FromArgb(140, 0, 0, 0)))
+        using (var dark = new SolidBrush(Color.FromArgb(140, UiChrome.OverlayBlack)))
             g.FillRectangle(dark, stripScreen);
 
-        using (var shadowPen = new Pen(Color.FromArgb(120, 0, 0, 0), 1.5f))
+        using (var shadowPen = new Pen(Color.FromArgb(120, UiChrome.OverlayBlack), 1.5f))
         using (var borderPen = new Pen(EditorColors.Accent, 1.5f) { DashStyle = DashStyle.Dash })
         {
             if (_cutOutHorizontal)
@@ -374,7 +374,7 @@ public sealed partial class AnnotationCanvas
     private void DrawCutOutHandles(Graphics g, RectangleF rect)
     {
         var accent = EditorColors.Accent;
-        var shadow = Color.FromArgb(100, 0, 0, 0);
+        var shadow = Color.FromArgb(100, UiChrome.OverlayBlack);
         using var thickPen = new Pen(accent, 3.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         using var shadowPen = new Pen(shadow, 5.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         const float barLen = 14f;
