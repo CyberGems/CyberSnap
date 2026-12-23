@@ -315,6 +315,7 @@
                 </Grid.RowDefinitions>
 
                 <controls:CyberSnapTitleBar x:Name="SettingsTitleBar" Grid.Row="0"
+                                            IconKind="History"
                                             Title="CyberSnap · Gallery"
                                             CloseRequested="TitleBar_CloseRequested"/>
 

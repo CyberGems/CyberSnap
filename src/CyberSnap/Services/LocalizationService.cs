@@ -393,7 +393,7 @@ public static class LocalizationService
         var current = element;
         while (current != null)
         {
-            current = System.Windows.Media.VisualTreeHelper.GetParent(current);
+            current = Helpers.VisualTreeWalk.GetParent(current);
             if (current is System.Windows.Controls.ComboBox)
                 return true;
         }
@@ -405,7 +405,7 @@ public static class LocalizationService
         var current = element;
         while (current != null)
         {
-            current = System.Windows.Media.VisualTreeHelper.GetParent(current);
+            current = Helpers.VisualTreeWalk.GetParent(current);
             if (current is System.Windows.Controls.ComboBoxItem)
                 return true;
         }

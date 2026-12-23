@@ -1235,6 +1235,8 @@ public partial class SettingsWindow : Window
     {
         if (SettingsFooterLogo != null)
             SettingsFooterLogo.Opacity = 1;
+        if (SettingsFooterWordmark != null)
+            SettingsFooterWordmark.Opacity = 1;
         if (SettingsFooterVersionText != null)
         {
             SettingsFooterVersionText.Opacity = 1;
@@ -1251,6 +1253,8 @@ public partial class SettingsWindow : Window
     {
         if (SettingsFooterLogo != null)
             SettingsFooterLogo.Opacity = 0.85;
+        if (SettingsFooterWordmark != null)
+            SettingsFooterWordmark.Opacity = 0.85;
         if (SettingsFooterVersionText != null)
         {
             SettingsFooterVersionText.Opacity = 0.75;

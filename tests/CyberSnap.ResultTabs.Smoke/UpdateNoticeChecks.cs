@@ -39,7 +39,9 @@ internal static partial class Program
                     Assert(window.Foreground is System.Windows.Media.SolidColorBrush ink && ink.Color == Theme.TextPrimary,
                         "notice renders with the active theme resources");
                     Assert(list.Items.Count == noteCount, "all release highlights remain available");
-                    Assert(window.Title.StartsWith("CyberSnap") && VisualDescendants(window).OfType<TextBlock>().Any(t => t.Text == "CyberSnap"),
+                    Assert(window.Title.StartsWith("CyberSnap")
+                        && (VisualDescendants(window).OfType<TextBlock>().Any(t => t.Text == "CyberSnap")
+                            || VisualDescendants(window).OfType<CyberSnap.UI.Controls.BrandWordmark>().Any()),
                         "update notice identifies the app visually and to window automation");
                     Assert(scroll.ScrollableHeight > 0 && scroll.ComputedVerticalScrollBarVisibility == Visibility.Visible,
                         "long release notes have a visible vertical scrollbar");

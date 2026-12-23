@@ -663,6 +663,7 @@
 
             <Grid Grid.Row="0">
                 <controls:CyberSnapTitleBar x:Name="TrimmerTitleBar"
+                                            IconKind="Trimmer"
                                             Title="CyberSnap · Video &amp; GIF Trimmer"
                                             CloseRequested="TitleBar_CloseRequested"/>
                 <!-- Centered Filename with LED Overlay -->

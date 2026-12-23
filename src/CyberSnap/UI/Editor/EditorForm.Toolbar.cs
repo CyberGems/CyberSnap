@@ -736,16 +736,7 @@ public sealed partial class EditorForm
             }
         };
 
-        // Load logo bitmap from Editor.ico (high-res for scaling)
-        if (_brandBitmap == null)
-        {
-            try
-            {
-                using var ico = WindowIcons.WinForms(WindowIconKind.Editor, 64);
-                _brandBitmap = ico.ToBitmap();
-            }
-            catch { }
-        }
+        RebuildBrandBitmap();
 
         _editorTitleButton.Paint += (_, e) =>
         {

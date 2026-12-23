@@ -56,7 +56,7 @@ public sealed class PinSourceWindow : Window
         // from the Border below. A second, native WindowChrome region can retain
         // the old monitor's pixel width during DPI adoption and crop the right side.
         var panel = new StackPanel();
-        _titleBar = new CyberSnapTitleBar { Title = Title };
+        _titleBar = new CyberSnapTitleBar { Title = Title, IconKind = BrandIconKind.Main };
         _titleBar.CloseRequested += (_, _) => Close();
         panel.Children.Add(_titleBar);
         var body = new StackPanel { Margin = new Thickness(22, 12, 22, 22) };

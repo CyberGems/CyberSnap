@@ -55,7 +55,7 @@ internal static partial class Program
                         Assert(Math.Abs(window.ActualWidth - width) < 1,
                             "the About fixture uses the requested width after monitor centering: " + context);
                         var intro = AboutBounds(Element<Border>(window, "AboutIntroCard"), window);
-                        var logo = AboutBounds(Element<Image>(window, "AboutLogoImage"), window);
+                        var logo = AboutBounds(Element<FrameworkElement>(window, "AboutLogoImage"), window);
                         var description = Element<TextBlock>(window, "AboutDescriptionText");
                         var copy = AboutBounds(description, window);
                         Assert(Math.Abs(copy.Left - logo.Left) < 1 && copy.Top > logo.Bottom && intro.Contains(copy),

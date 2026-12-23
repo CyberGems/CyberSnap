@@ -99,6 +99,7 @@
                 </Grid.RowDefinitions>
 
                 <controls:CyberSnapTitleBar x:Name="AchievementsTitleBar" Grid.Row="0"
+                                            IconKind="Achievements"
                                             Title="CyberSnap · Achievements"
                                             CloseRequested="TitleBar_CloseRequested"/>
 

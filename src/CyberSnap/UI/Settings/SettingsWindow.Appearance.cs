@@ -19,6 +19,7 @@ public partial class SettingsWindow
     private void ApplyThemeColors()
     {
         Theme.Refresh();
+        Theme.ApplyTo(Resources);
         Theme.ApplyTo(Application.Current.Resources);
         Resources["ThemeTextPrimaryBrush"] = Theme.Brush(Theme.TextPrimary);
         Resources["ThemeTextSecondaryBrush"] = Theme.Brush(Theme.TextSecondary);
@@ -855,7 +856,7 @@ public partial class SettingsWindow
         var label = UpdateService.GetCurrentVersionLabel();
         var display = label.StartsWith('v') ? label[1..] : label;
         if (SettingsFooterVersionText != null)
-            SettingsFooterVersionText.Text = $"CyberSnap {display}";
+            SettingsFooterVersionText.Text = display;
     }
 
     private void UpdateWindowTitle()

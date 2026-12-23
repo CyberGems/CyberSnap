@@ -79,6 +79,7 @@
 
             <controls:CyberSnapTitleBar x:Name="PropsTitleBar"
                                         Grid.Row="0"
+                                        IconKind="Trimmer"
                                         Title="Properties"
                                         CloseRequested="TitleBar_CloseRequested"/>
 

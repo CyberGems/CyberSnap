@@ -3,6 +3,7 @@ using System.Windows.Controls;
 using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
+using CyberSnap.Helpers;
 using CyberSnap.Services;
 using UserControl = System.Windows.Controls.UserControl;
 using MouseEventArgs = System.Windows.Input.MouseEventArgs;
@@ -328,7 +329,7 @@ public partial class MediaVolumeControl : UserControl
             if (source is Thumb)
                 return true;
 
-            source = VisualTreeHelper.GetParent(source);
+            source = VisualTreeWalk.GetParent(source);
         }
 
         return false;

@@ -219,7 +219,7 @@ public partial class TrayContextMenuWindow : Window
 
     private void LoadLocalizedLabels(CaptureMode captureMode)
     {
-        TitleTextBlock.Text = $"CyberSnap  {UpdateService.GetCurrentVersionLabel()}";
+        TitleTextBlock.Text = UpdateService.GetCurrentVersionLabel();
 
         RefreshUpdateBadge();
         SetTooltip(AboutHeaderBtn, T("About tooltip"));
@@ -288,8 +288,6 @@ public partial class TrayContextMenuWindow : Window
         var fgColor = Theme.TextPrimary;
         // Primary capture matches the widget: accent cyan so it reads as the default action.
         var accentColor = Theme.Accent;
-
-        AppLogoImage.Source = ThemedLogo.SquareSaturated(20, 0.4);
 
         AreaCaptureRing.Fill = new SolidColorBrush(accentColor);
         AreaCaptureCenter.Fill = new SolidColorBrush(accentColor);
@@ -1198,8 +1196,8 @@ public partial class TrayContextMenuWindow : Window
             System.Windows.Controls.ToolTipService.SetIsEnabled(AboutHeaderBtn, true);
             AboutHeaderBtn.Background = System.Windows.Media.Brushes.Transparent;
             TitleTextBlock.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
-            AppLogoImage.Source = ThemedLogo.Square(20);
             AppLogoImage.Opacity = 1;
+            TrayBrandWordmark.Opacity = 1;
         }
         catch { }
     }
@@ -1210,8 +1208,8 @@ public partial class TrayContextMenuWindow : Window
         {
             AboutHeaderBtn.Background = System.Windows.Media.Brushes.Transparent;
             TitleTextBlock.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextSecondaryBrush");
-            AppLogoImage.Source = ThemedLogo.SquareSaturated(20, 0.4);
-            AppLogoImage.Opacity = 0.75;
+            AppLogoImage.Opacity = 0.82;
+            TrayBrandWordmark.Opacity = 0.88;
             DismissAboutHeaderToolTip();
         }
         catch { }

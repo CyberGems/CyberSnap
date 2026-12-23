@@ -393,7 +393,7 @@ namespace CyberSnap.UI
 
         private static System.Windows.Controls.Button? FindAncestorButton(DependencyObject? start)
         {
-            for (var current = start; current != null; current = VisualTreeHelper.GetParent(current))
+            for (var current = start; current != null; current = VisualTreeWalk.GetParent(current))
             {
                 if (current is System.Windows.Controls.Button button)
                     return button;

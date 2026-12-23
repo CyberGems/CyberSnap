@@ -814,6 +814,18 @@ public sealed partial class EditorForm : Form, IMessageFilter
         _coordsPanel.Visible = show;
     }
 
+    private void RebuildBrandBitmap()
+    {
+        var previous = _brandBitmap;
+        _brandBitmap = BrandIconPainter.Render(
+            BrandIconKind.Editor,
+            64,
+            Theme.IsDark,
+            Theme.IsGray,
+            Theme.TintId);
+        previous?.Dispose();
+    }
+
     public void ApplyTheme()
     {
         if (InvokeRequired)
@@ -823,6 +835,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
 
         BackColor = EditorColors.BgPrimary;
+        RebuildBrandBitmap();
         foreach (var document in _documents)
         {
             var canvas = document.Canvas;

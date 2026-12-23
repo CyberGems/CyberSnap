@@ -98,7 +98,7 @@ public partial class HistoryWindow : Window
             {
                 if (ReferenceEquals(d, ImageSearchRow))
                     return;
-                d = VisualTreeHelper.GetParent(d);
+                d = VisualTreeWalk.GetParent(d);
             }
             Keyboard.ClearFocus();
         };

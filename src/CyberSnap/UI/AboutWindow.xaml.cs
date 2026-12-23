@@ -56,6 +56,7 @@ public partial class AboutWindow : Window
     public void ApplyThemeColors()
     {
         Theme.Refresh();
+        Theme.ApplyTo(Resources);
         Resources["ThemeTextPrimaryBrush"] = Theme.Brush(Theme.TextPrimary);
         Resources["ThemeTextSecondaryBrush"] = Theme.Brush(Theme.TextSecondary);
         Resources["ThemeMutedBrush"] = Theme.Brush(Theme.TextMuted);
@@ -73,7 +74,7 @@ public partial class AboutWindow : Window
         OuterBorder.BorderBrush = Theme.Brush(Theme.WindowBorder);
         Icon = WindowIcons.Wpf(WindowIconKind.About);
         if (_aboutLogoGlow != null)
-            _aboutLogoGlow.Color = Theme.BrandAccent;
+            _aboutLogoGlow.Color = Theme.BrandBright;
         Foreground = Theme.Brush(Theme.TextPrimary);
         UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: false);
         ApplyThemeToVisualTree(OuterBorder);
@@ -146,7 +147,7 @@ public partial class AboutWindow : Window
     {
         var glow = new DropShadowEffect
         {
-            Color = Theme.Accent,
+            Color = Theme.BrandBright,
             Direction = 0,
             ShadowDepth = 0,
             BlurRadius = 18,

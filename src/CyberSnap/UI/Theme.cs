@@ -55,6 +55,14 @@ public static class Theme
     public static Color Accent => TintFace;
     /// <summary>Signature brand cyan (theme-aware) reserved for app identity elements such as the About logo glow.</summary>
     public static Color BrandAccent => IsDark ? Tints.All[0].Dark : Tints.All[0].Light;
+    public static BrandPalette BrandPalette => BrandPalettes.Resolve(IsDark, IsGray, _tint.Id);
+    public static Color BrandBase => BrandPalette.Base;
+    public static Color BrandMid => BrandPalette.Mid;
+    public static Color BrandBright => BrandPalette.Bright;
+    public static Color BrandLine => BrandPalette.Line;
+    public static Color BrandTab => BrandPalette.Tab;
+    public static Color BrandIconAccent => BrandPalettes.ResolveIconAccent(IsDark, IsGray, BrandPalette);
+    public static Color BrandWordmarkSuffix => BrandPalettes.ResolveWordmarkSuffix(BrandBright, TextPrimary);
     /// <summary>Text on <see cref="Accent"/> fills. Dark accents use dark ink; pale-face tints use white.</summary>
     public static Color AccentForeground => IsDark ? _tint.DarkInk : _tint.LightInk;
     public static Color AccentSubtle => WithAlpha(TintFace, IsGray ? (byte)22 : (byte)(IsDark ? 20 : 18));
@@ -264,6 +272,13 @@ public static class Theme
         resources["ThemeWindowBorderBrush"] = Brush(WindowBorder);
         resources["ThemeSeparatorBrush"] = Brush(Separator);
         resources["ThemeAccentBrush"] = Brush(Accent);
+        resources["ThemeBrandBaseBrush"] = Brush(BrandBase);
+        resources["ThemeBrandMidBrush"] = Brush(BrandMid);
+        resources["ThemeBrandBrightBrush"] = Brush(BrandBright);
+        resources["ThemeBrandLineBrush"] = Brush(BrandLine);
+        resources["ThemeBrandTabBrush"] = Brush(BrandTab);
+        resources["ThemeBrandIconAccentBrush"] = Brush(BrandIconAccent);
+        resources["ThemeBrandWordmarkSuffixBrush"] = Brush(BrandWordmarkSuffix);
         resources["ThemeChromeHoverInkBrush"] = Brush(ChromeHoverInk);
         resources["ThemeAccentForegroundBrush"] = Brush(AccentForeground);
         // Accent-button ink: the accent reads on the dark and grey shells, but on
