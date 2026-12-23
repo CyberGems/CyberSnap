@@ -18,7 +18,25 @@ public partial class TrayPinAnimationControl : UserControl
     public TrayPinAnimationControl()
     {
         InitializeComponent();
+        ApplyThemeColors();
         _storyboard = Resources["PinAnimationStoryboard"] as Storyboard;
+    }
+
+    private void ApplyThemeColors()
+    {
+        var glowMask = new RadialGradientBrush
+        {
+            GradientOrigin = new System.Windows.Point(0.78, 0.18),
+            Center = new System.Windows.Point(0.78, 0.18),
+            RadiusX = 0.75,
+            RadiusY = 0.75,
+        };
+        glowMask.GradientStops.Add(new GradientStop(Theme.OverlayWhite, 0));
+        glowMask.GradientStops.Add(new GradientStop(Theme.WithAlpha(Theme.OverlayWhite, 0), 1));
+        glowMask.Freeze();
+        AccentGlow.OpacityMask = glowMask;
+        CursorPath.Fill = Theme.Brush(Theme.OverlayWhite);
+        CursorPath.Stroke = Theme.Brush(Theme.TrayPinCursorStroke);
     }
 
     private void UserControl_Loaded(object sender, RoutedEventArgs e)

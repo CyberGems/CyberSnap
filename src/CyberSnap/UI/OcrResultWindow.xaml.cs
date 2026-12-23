@@ -197,6 +197,10 @@ public partial class OcrResultWindow : Window
         Resources["ThemeBgHoverBrush"] = Theme.Brush(Theme.BgHover);
         Resources["TranslationTintBrush"] = Theme.Brush(Theme.AccentSubtle);
         Resources["TranslationTintBorderBrush"] = Theme.Brush(Theme.AccentHover);
+        Resources["TranslationShimmerBrush"] = Theme.Brush(Theme.OcrTranslationShimmer);
+        Resources["TranslationLoadingOverlayBrush"] = Theme.Brush(Theme.OcrTranslationLoadingOverlay);
+        Resources["TranslationSkeletonStrongBrush"] = Theme.Brush(Theme.OcrSkeletonStrong);
+        Resources["TranslationSkeletonSoftBrush"] = Theme.Brush(Theme.OcrSkeletonSoft);
         OcrCheckerboardHost.Background = Theme.CreateCheckerboardBrush();
         OcrPreviewFrame.Background = Theme.Brush(Theme.BgSecondary);
         Icon = WindowIcons.Wpf(WindowIconKind.Ocr);

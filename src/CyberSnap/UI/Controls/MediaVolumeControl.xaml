@@ -6,11 +6,6 @@
              MinWidth="150">
 
     <UserControl.Resources>
-        <SolidColorBrush x:Key="VolumeTrackFillBrush" Color="#FF00E5CC"/>
-        <SolidColorBrush x:Key="VolumeTrackBgBrush" Color="#3300E5CC"/>
-        <SolidColorBrush x:Key="VolumeTrackMutedFillBrush" Color="#FF686868"/>
-        <SolidColorBrush x:Key="VolumeTrackMutedBgBrush" Color="#18FFFFFF"/>
-
         <Style x:Key="VolumeTrackDecreaseButton" TargetType="RepeatButton">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="IsTabStop" Value="False"/>
@@ -131,7 +126,7 @@
             <Style TargetType="Border">
                 <Style.Triggers>
                     <Trigger Property="IsMouseOver" Value="True">
-                        <Setter Property="Background" Value="#22FFFFFF"/>
+                        <Setter Property="Background" Value="{DynamicResource VolumeTrackHoverBrush}"/>
                     </Trigger>
                     <DataTrigger Binding="{Binding IsExportMuted, ElementName=Root}" Value="True">
                         <Setter Property="Opacity" Value="0.72"/>

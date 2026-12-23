@@ -288,14 +288,7 @@
             ClipToBounds="True">
         <Grid>
             <!-- Subtle top-right accent glow -->
-            <Border Background="{DynamicResource ThemeAccentSubtleBrush}" Opacity="0.85">
-                <Border.OpacityMask>
-                    <RadialGradientBrush GradientOrigin="0.78,0.18" Center="0.78,0.18" RadiusX="0.75" RadiusY="0.75">
-                        <GradientStop Color="#FFFFFFFF" Offset="0"/>
-                        <GradientStop Color="#00FFFFFF" Offset="1"/>
-                    </RadialGradientBrush>
-                </Border.OpacityMask>
-            </Border>
+            <Border x:Name="AccentGlow" Background="{DynamicResource ThemeAccentSubtleBrush}" Opacity="0.85"/>
 
             <!-- Bottom taskbar strip -->
             <Border Height="32"
@@ -475,8 +468,6 @@
                       Canvas.Left="100" Canvas.Top="26"
                       Width="17" Height="19"
                       Data="M 3,2 L 3,16.2 L 6.6,12.7 L 9.2,18.1 L 11.6,17 L 9,11.7 L 14.2,11.3 Z"
-                      Fill="#FFFFFF"
-                      Stroke="#111827"
                       StrokeThickness="1.7"
                       StrokeLineJoin="Round"
                       StrokeStartLineCap="Round"

@@ -182,6 +182,16 @@ namespace CyberSnap.UI
             Resources["ThemeAccentSubtleBrush"] = Theme.Brush(Theme.AccentSubtle);
             Resources["ThemeAccentHoverBrush"] = Theme.Brush(Theme.AccentHover);
             Resources["ThemeSeparatorBrush"] = Theme.Brush(Theme.Separator);
+            Resources["ThemeTrimmerLedGreenBrush"] = GreenLedBrush;
+            Resources["ThemeTrimmerLedGreenAuraBrush"] = GreenLedAuraBrush;
+            Resources["ThemeTrimmerLedHighlightBrush"] = Theme.Brush(Theme.TrimmerLedHighlight);
+            Resources["ThemeTrimmerHandleMarkBrush"] = Theme.Brush(Theme.TrimmerHandleMark);
+            Resources["ThemeTrimmerHandleHoverBorderBrush"] = Theme.Brush(Theme.TrimmerHandleHoverBorder);
+            Resources["ThemeTrimmerHandleDraggingFillBrush"] = Theme.Brush(Theme.TrimmerHandleDraggingFill);
+            Resources["ThemeTrimmerCutSegmentBrush"] = Theme.Brush(Theme.TrimmerCutSegment);
+            Resources["ThemeTrimmerKeepSegmentBrush"] = Theme.Brush(Theme.TrimmerKeepSegment);
+            PreviewFrame.Background = Theme.Brush(Theme.OverlayBlack);
+            ProgressOverlay.Background = Theme.Brush(Theme.TrimmerProgressOverlay);
             Waveform.BarBrush = Theme.Brush(Theme.TextSecondary);
             VolumeControl.RefreshThemeBrushes();
             Icon = WindowIcons.Wpf(WindowIconKind.Trimmer);

@@ -344,6 +344,7 @@ public partial class CaptureWidgetWindow : Window
         var peekGripBg = Theme.AccentEdgeAt(38);
 
         Resources["WidgetBg"] = new SolidColorBrush(bg);
+        Resources["WidgetShadowColor"] = Theme.OverlayBlack;
         Resources["WidgetAccent"] = new SolidColorBrush(accent);
         Resources["WidgetText"] = new SolidColorBrush(text);
         Resources["WidgetTextMuted"] = new SolidColorBrush(textMuted);

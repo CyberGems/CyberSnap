@@ -14,16 +14,6 @@
         Icon="pack://application:,,,/Assets/Icons/Trimmer.ico">
 
     <Window.Resources>
-        <SolidColorBrush x:Key="ThemeTextPrimaryBrush" Color="#FFF0F0F0"/>
-        <SolidColorBrush x:Key="ThemeTextSecondaryBrush" Color="#FF9A9A9A"/>
-        <SolidColorBrush x:Key="ThemeCardBrush" Color="#FF2D2D2D"/>
-        <SolidColorBrush x:Key="ThemeInputBackgroundBrush" Color="#FF1E1E1E"/>
-        <SolidColorBrush x:Key="ThemeInputBorderBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeWindowBorderBrush" Color="#12FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentBrush" Color="#FFFFFFFF"/>
-        <SolidColorBrush x:Key="ThemeAccentSubtleBrush" Color="#15FFFFFF"/>
-        <SolidColorBrush x:Key="ThemeSeparatorBrush" Color="#0CFFFFFF"/>
-
         <Style x:Key="PropsButtonStyle" TargetType="Button">
             <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>

@@ -168,6 +168,7 @@ public partial class ToastWindow : Window
         TitleText.Foreground = Theme.Brush(Theme.TextPrimary);
         BodyText.Foreground = Theme.Brush(Theme.TextSecondary);
         ProgressGlow.Color = Theme.Accent;
+        InlineIconBadgeCircle.Fill = Theme.Brush(Theme.ToastBadgeBackdrop);
         InlinePreviewHost.Background = Theme.Brush(Theme.BgSecondary);
         InlinePreviewHost.BorderBrush = Theme.Brush(Theme.BorderSubtle);
         PreviewActionsDivider.Background = Theme.Brush(Theme.Separator);
