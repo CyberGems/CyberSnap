@@ -504,7 +504,7 @@
                                 Width="44"
                                 Height="24"
                                 CornerRadius="12"
-                                Background="#5E6672"
+                                Background="{DynamicResource ThemeCheckboxTrackBrush}"
                                 BorderBrush="Transparent"
                                 BorderThickness="1"
                                 SnapsToDevicePixels="True">
@@ -514,7 +514,7 @@
                                   Margin="3,0,0,0"
                                   HorizontalAlignment="Left"
                                   VerticalAlignment="Center">
-                                <Ellipse x:Name="Dot" Fill="#FFFFFF"/>
+                                <Ellipse x:Name="Dot" Fill="{DynamicResource ThemeCheckboxThumbBrush}"/>
                                 <Path x:Name="Check"
                                       Data="M5,9.5 L8,12.5 L13,6"
                                       Stroke="{DynamicResource ThemeAccentForegroundBrush}"

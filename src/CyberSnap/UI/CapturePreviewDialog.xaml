@@ -919,11 +919,11 @@
                                                Opacity="0">
                                         <Rectangle.Fill>
                                             <LinearGradientBrush x:Name="CtaSheenBrush" StartPoint="0,0" EndPoint="1,0">
-                                                <GradientStop Color="#00FFFFFF" Offset="0.0"/>
-                                                <GradientStop x:Name="CtaSheenStopEdge1" Color="#15FFFFFF" Offset="0.25"/>
-                                                <GradientStop x:Name="CtaSheenStopMid" Color="#45FFFFFF" Offset="0.5"/>
-                                                <GradientStop x:Name="CtaSheenStopEdge2" Color="#15FFFFFF" Offset="0.75"/>
-                                                <GradientStop Color="#00FFFFFF" Offset="1.0"/>
+                                                <GradientStop x:Name="CtaSheenStopStart" Offset="0.0"/>
+                                                <GradientStop x:Name="CtaSheenStopEdge1" Offset="0.25"/>
+                                                <GradientStop x:Name="CtaSheenStopMid" Offset="0.5"/>
+                                                <GradientStop x:Name="CtaSheenStopEdge2" Offset="0.75"/>
+                                                <GradientStop x:Name="CtaSheenStopEnd" Offset="1.0"/>
                                             </LinearGradientBrush>
                                         </Rectangle.Fill>
                                         <Rectangle.RenderTransform>

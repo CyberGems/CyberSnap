@@ -65,7 +65,7 @@
                 <Border.Effect>
                     <!-- Soft neutral drop shadow (SnagIt-like). Needs the transparent halo from
                          ShadowMargin to render; tune BlurRadius/Opacity/ShadowDepth to taste. -->
-                    <DropShadowEffect Color="#000000" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.5"/>
+                    <DropShadowEffect Color="{DynamicResource WidgetShadowColor}" BlurRadius="16" ShadowDepth="3" Direction="270" Opacity="0.5"/>
                 </Border.Effect>
 
                 <Grid>

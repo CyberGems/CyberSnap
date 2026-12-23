@@ -122,6 +122,9 @@ public static class Theme
     public static Color DangerBorder => IsDark ? CA(239, 68, 68, 136) : CA(185, 28, 28, 72);
     public static Color DangerSubtleHover => IsDark ? CA(185, 28, 28, 112) : CA(185, 28, 28, 36);
     public static Color DangerBorderHover => IsDark ? CA(248, 113, 113, 160) : CA(185, 28, 28, 110);
+    // Tray quick-panel exit button hover and press washes.
+    public static Color TrayDangerHover => CA(239, 68, 68, 0x15);
+    public static Color TrayDangerPressed => CA(239, 68, 68, 0x25);
     // Warning surface, used by notice banners such as the PrtSc hint.
     public static Color WarningSurface => IsDark ? C(36, 32, 14) : C(255, 248, 231);
     public static Color WarningBorder => IsDark ? C(69, 59, 24) : C(240, 214, 160);
@@ -222,6 +225,7 @@ public static class Theme
     // Gray/Light: translucent active-accent outline used by the shell's 1px border.
     public static Color ToastBorder => ToastBorderFor(Accent, ToastBg, IsGray, IsDark);
     public static Color ToastErrorBackground => D(C(60, 28, 28), C(255, 240, 240));
+    public static Color ToastBadgeBackdrop => CA(0, 0, 0, 168);
     internal static Color ToastBorderFor(Color accent, Color toastBg, bool isGray, bool isDark) =>
         !isGray && isDark
             ? Mix(accent, toastBg, 0.66)
@@ -427,6 +431,10 @@ public static class Theme
     public static Color ColorDetailSwatchBorder => D(CA(255, 255, 255, 64), CA(0, 0, 0, 48));
     public static Color OcrSearchHighlight => CA(255, 224, 0, 86);
     public static Color OcrSearchHighlightActive => CA(255, 224, 0, 145);
+    public static Color OcrTranslationShimmer => CA(255, 255, 255, 20);
+    public static Color OcrTranslationLoadingOverlay => CA(255, 255, 255, 13);
+    public static Color OcrSkeletonStrong => CA(255, 255, 255, 18);
+    public static Color OcrSkeletonSoft => CA(255, 255, 255, 14);
     public static Color SettingsRadioInactiveDot => CA(128, 128, 128, 64);
     public static Color SettingsUploadTestImage => C(0, 200, 255);
     public static Color TintSwatchCheckedRing => IsDark ? OverlayWhite : C(26, 26, 26);
@@ -434,6 +442,20 @@ public static class Theme
     public static Color TitleBarPinActive => CA(220, 92, 92, 230);
     public static Color KeycapGlassBackground => CA(0, 0, 0, 89);
     public static Color KeycapGlassBorder => CA(0, 0, 0, 153);
+    public static Color MediaVolumeMutedFill => C(104, 104, 104);
+    public static Color MediaVolumeMutedBackground => CA(255, 255, 255, 24);
+    public static Color MediaVolumeHoverBackground => CA(255, 255, 255, 34);
+    public static Color CheckboxTrackOff => C(94, 102, 114);
+    public static Color TrayPinCursorStroke => C(17, 24, 39);
+
+    // Video trimmer chrome over the black preview surface.
+    public static Color TrimmerHandleMark => CA(0, 0, 0, 51);
+    public static Color TrimmerHandleHoverBorder => CA(255, 255, 255, 128);
+    public static Color TrimmerHandleDraggingFill => C(255, 255, 255);
+    public static Color TrimmerLedHighlight => CA(255, 255, 255, 200);
+    public static Color TrimmerProgressOverlay => CA(0, 0, 0, 176);
+    public static Color TrimmerCutSegment => CA(211, 47, 47, 153);
+    public static Color TrimmerKeepSegment => CA(56, 142, 60, 153);
 
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
@@ -466,6 +488,12 @@ public static class Theme
         resources["ThemeTabActiveBrush"] = Brush(TabActiveBg);
         resources["ThemeWindowBorderBrush"] = Brush(WindowBorder);
         resources["ThemeSeparatorBrush"] = Brush(Separator);
+        resources["ThemeAccentColor"] = Accent;
+        resources["ThemeCheckboxTrackBrush"] = Brush(CheckboxTrackOff);
+        resources["ThemeCheckboxThumbBrush"] = Brush(OverlayWhite);
+        resources["ThemeHeartAccentBrush"] = Brush(HeartAccent);
+        resources["ThemeTrayDangerHoverBrush"] = Brush(TrayDangerHover);
+        resources["ThemeTrayDangerPressedBrush"] = Brush(TrayDangerPressed);
         resources["ThemeAccentBrush"] = Brush(Accent);
         resources["ThemeBrandBaseBrush"] = Brush(BrandBase);
         resources["ThemeBrandMidBrush"] = Brush(BrandMid);

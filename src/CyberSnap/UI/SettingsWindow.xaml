@@ -156,7 +156,7 @@
                                     HorizontalAlignment="Left" VerticalAlignment="Center" Margin="0,0,0,0"
                                     Opacity="0">
                                 <Border.Effect>
-                                    <DropShadowEffect Color="#00FFFF" BlurRadius="6" ShadowDepth="0" Opacity="0.8"/>
+                                    <DropShadowEffect Color="{DynamicResource ThemeAccentColor}" BlurRadius="6" ShadowDepth="0" Opacity="0.8"/>
                                 </Border.Effect>
                             </Border>
                         </Grid>

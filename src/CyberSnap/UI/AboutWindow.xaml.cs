@@ -517,7 +517,7 @@ public partial class AboutWindow : Window
         {
             AboutFooterDocsBody.SetResourceReference(Shape.StrokeProperty, brushKey);
         }
-        // Donate heart keeps its #F43F5E fill in both states (same as CyberWall).
+        // Donate heart keeps the Theme.HeartAccent fill in both states (same as CyberWall).
     }
 
     private void ResetFooterVisuals()

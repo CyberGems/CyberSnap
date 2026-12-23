@@ -62,6 +62,7 @@ public partial class MediaVolumeControl : UserControl
     public MediaVolumeControl()
     {
         InitializeComponent();
+        RefreshThemeBrushes();
         UpdateSpeakerIcon();
         UpdateTooltips();
         SyncSlider();
@@ -187,6 +188,9 @@ public partial class MediaVolumeControl : UserControl
     {
         Resources["VolumeTrackFillBrush"] = Theme.Brush(Theme.Accent);
         Resources["VolumeTrackBgBrush"] = Theme.Brush(Theme.AccentSubtle);
+        Resources["VolumeTrackMutedFillBrush"] = Theme.Brush(Theme.MediaVolumeMutedFill);
+        Resources["VolumeTrackMutedBgBrush"] = Theme.Brush(Theme.MediaVolumeMutedBackground);
+        Resources["VolumeTrackHoverBrush"] = Theme.Brush(Theme.MediaVolumeHoverBackground);
     }
 
     private void MuteBtn_Click(object sender, RoutedEventArgs e)

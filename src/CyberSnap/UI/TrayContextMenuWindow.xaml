@@ -95,8 +95,7 @@
         </Style>
 
         <!-- Exit button style — chromeless at rest (icon is the only red element); hover/press
-             reclaim the original soft red wash (#15EF4444 / #25EF4444) the user already likes,
-             without any accent/danger border. -->
+             reclaim the original soft red wash the user already likes, without any accent/danger border. -->
         <Style x:Key="BottomDangerButtonStyle" TargetType="Button" BasedOn="{StaticResource BottomButtonStyle}">
             <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
             <Setter Property="Template">
@@ -112,10 +111,10 @@
                         </Border>
                         <ControlTemplate.Triggers>
                             <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#15EF4444"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTrayDangerHoverBrush}"/>
                             </Trigger>
                             <Trigger Property="IsPressed" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="#25EF4444"/>
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTrayDangerPressedBrush}"/>
                             </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>

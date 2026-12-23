@@ -17,14 +17,7 @@
         PreviewKeyDown="Window_PreviewKeyDown">
 
     <Window.Resources>
-        <!-- The theme brushes come from the app-level palette (Theme.ApplyTo);
-             ApplyTheme() refreshes this window's copy at runtime. Only brushes
-             with no app-level token are defined here. -->
-        <SolidColorBrush x:Key="TranslationShimmerBrush" Color="#14FFFFFF"/>
-        <!-- Accent tint for the translated-output box (overridden per-theme in ApplyTheme) -->
-        <SolidColorBrush x:Key="TranslationTintBrush" Color="#1400FFFF"/>
-        <SolidColorBrush x:Key="TranslationTintBorderBrush" Color="#2800FFFF"/>
-
+        <!-- Theme-driven brushes are populated by ApplyTheme from Theme tokens. -->
         <Style x:Key="OcrThumbStyle" TargetType="{x:Type Thumb}">
             <Setter Property="OverridesDefaultStyle" Value="True"/>
             <Setter Property="Focusable" Value="False"/>
@@ -849,18 +842,18 @@
                         </TextBox.Resources>
                     </TextBox>
                     <Border x:Name="TranslationLoadingOverlay"
-                            Background="#0DFFFFFF"
+                            Background="{DynamicResource TranslationLoadingOverlayBrush}"
                             CornerRadius="6"
                             Margin="6"
                             Visibility="Collapsed"
                             ClipToBounds="True"
                             IsHitTestVisible="False">
                         <Grid>
-                            <Rectangle x:Name="TranslationShimmerRect" Fill="{StaticResource TranslationShimmerBrush}" RadiusX="6" RadiusY="6"/>
+                            <Rectangle x:Name="TranslationShimmerRect" Fill="{DynamicResource TranslationShimmerBrush}" RadiusX="6" RadiusY="6"/>
                             <StackPanel Margin="12,8,12,8" VerticalAlignment="Center">
-                                <Border Height="10" Width="150" CornerRadius="5" Background="#12FFFFFF" HorizontalAlignment="Left"/>
-                                <Border Height="8" Margin="0,8,0,0" CornerRadius="4" Background="#0EFFFFFF"/>
-                                <Border Height="8" Margin="0,6,42,0" CornerRadius="4" Background="#0EFFFFFF"/>
+                                <Border Height="10" Width="150" CornerRadius="5" Background="{DynamicResource TranslationSkeletonStrongBrush}" HorizontalAlignment="Left"/>
+                                <Border Height="8" Margin="0,8,0,0" CornerRadius="4" Background="{DynamicResource TranslationSkeletonSoftBrush}"/>
+                                <Border Height="8" Margin="0,6,42,0" CornerRadius="4" Background="{DynamicResource TranslationSkeletonSoftBrush}"/>
                                 <ProgressBar x:Name="TranslateProgressBar"
                                              Height="3"
                                              Margin="0,10,0,0"
