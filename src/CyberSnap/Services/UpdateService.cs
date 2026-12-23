@@ -128,6 +128,12 @@ public static class UpdateService
                 var sha = digest?.StartsWith("sha256:", StringComparison.OrdinalIgnoreCase) == true
                     ? digest["sha256:".Length..]
                     : ReadString(item, "sha256");
+                // Without a full SHA-256 the package cannot be verified, so
+                // leave Asset null: the notice reports no compatible package
+                // and DownloadPendingUpdateAsync returns before downloading.
+                // Never fall back to size or magic bytes at download time.
+                if (!IsValidSha256Hex(sha))
+                    continue;
                 asset = new UpdateAsset(expected, url, size, sha, portable);
                 break;
             }
@@ -142,6 +148,9 @@ public static class UpdateService
         element.TryGetProperty(property, out var value) && value.ValueKind == JsonValueKind.String
             ? value.GetString()
             : null;
+
+    internal static bool IsValidSha256Hex(string? value) =>
+        value is { Length: 64 } && value.All(Uri.IsHexDigit);
 
     internal static async Task<string> DownloadUpdateAsync(
         UpdateAsset asset, string folder, IProgress<UpdateDownloadProgress> progress, CancellationToken cancellationToken)
@@ -184,8 +193,9 @@ public static class UpdateService
 
             if (downloaded == 0 || total is long size && downloaded != size)
                 throw new InvalidDataException("Update is empty or incomplete.");
-            if (asset.Sha256 is not null &&
-                !string.Equals(Convert.ToHexString(hash.GetHashAndReset()), asset.Sha256, StringComparison.OrdinalIgnoreCase))
+            if (!IsValidSha256Hex(asset.Sha256))
+                throw new InvalidDataException("The release did not provide a valid SHA-256 digest for this update.");
+            if (!string.Equals(Convert.ToHexString(hash.GetHashAndReset()), asset.Sha256, StringComparison.OrdinalIgnoreCase))
                 throw new InvalidDataException("Update checksum does not match GitHub release metadata.");
 
             await using (var file = File.OpenRead(partial))

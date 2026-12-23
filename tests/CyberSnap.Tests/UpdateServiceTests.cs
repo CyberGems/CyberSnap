@@ -35,6 +35,24 @@ public class UpdateServiceTests
         Assert.EndsWith($"/releases/tag/{Tag}", update.ReleaseUrl);
     }
 
+    [Theory]
+    [InlineData("sha256:abc", null, false)]
+    [InlineData("sha256:0123456789abcdef", null, false)]
+    [InlineData(null, null, false)]
+    [InlineData("sha256:0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", null, true)]
+    [InlineData(null, "0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef", true)]
+    public void OnlyAValidDigestMakesThePackageDownloadable(
+        string? digest, string? legacySha256, bool expectAsset)
+    {
+        var update = UpdateService.ReadRelease(
+            ReleaseWithDigest(Setup, digest, legacySha256), new Version(2, 3, 3), portable: false, "win-x64");
+
+        Assert.True(update.IsUpdateAvailable);
+        Assert.Equal(expectAsset, update.Asset is not null);
+        if (expectAsset)
+            Assert.True(UpdateService.IsValidSha256Hex(update.Asset!.Sha256));
+    }
+
     [Fact]
     public void MatchesAnInstalledVersionWithAnImplicitZeroRevision()
     {
@@ -94,4 +112,21 @@ public class UpdateServiceTests
             digest = $"sha256:{new string('a', 64)}"
         })
     });
+
+    private static string ReleaseWithDigest(string name, string? digest, string? legacySha256) =>
+        JsonSerializer.Serialize(new
+        {
+            tag_name = Tag,
+            assets = new[]
+            {
+                new Dictionary<string, object?>
+                {
+                    ["name"] = name,
+                    ["browser_download_url"] = $"https://github.com/CyberGems/CyberSnap/releases/download/{Tag}/{name}",
+                    ["size"] = 100,
+                    ["digest"] = digest,
+                    ["sha256"] = legacySha256
+                }
+            }
+        });
 }
