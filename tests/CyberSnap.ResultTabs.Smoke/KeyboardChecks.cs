@@ -156,11 +156,101 @@ internal static partial class Program
             Pump();
             Assert(canvas.ActiveTool == AnnotationCanvas.CanvasTool.Move,
                 $"Escape did not deselect the tool (still {canvas.ActiveTool}, initial {initialTool})");
+
+            CheckEditorInlineTextEditing(editor, canvas);
         }
         finally
         {
             instance.SetValue(null, null);
             Pump();
         }
+    }
+
+    private static void CheckEditorInlineTextEditing(EditorForm editor, AnnotationCanvas canvas)
+    {
+        // Start a live inline text annotation through the same private entry the canvas uses.
+        canvas.ActiveTool = AnnotationCanvas.CanvasTool.Text;
+        var begin = typeof(AnnotationCanvas).GetMethod("BeginInlineText", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        begin.Invoke(canvas, new object[] { new System.Drawing.Point(20, 20), null! });
+        Pump();
+        Assert(canvas.IsEditingText, "the editor enters inline text editing");
+        var box = (Forms.TextBox)Field(canvas, "_inlineTextBox")!;
+
+        // Standard text-editing chords must fall through to the focused TextBox instead of
+        // copying the canvas, selecting all annotations, or switching tools.
+        var processCmdKey = typeof(EditorForm).GetMethod("ProcessCmdKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        foreach (var chord in new[] { Forms.Keys.Control | Forms.Keys.C, Forms.Keys.Control | Forms.Keys.V,
+                     Forms.Keys.Control | Forms.Keys.A, Forms.Keys.Control | Forms.Keys.Z })
+        {
+            var msg = new Forms.Message();
+            bool handled = (bool)processCmdKey.Invoke(editor, new object[] { msg, chord })!;
+            Assert(!handled, $"the editor does not hijack {chord} while typing text");
+        }
+        var processKeyPreview = typeof(EditorForm).GetMethod("ProcessKeyPreview", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var digitMsg = new Forms.Message { Msg = 0x0100, WParam = (IntPtr)(int)Forms.Keys.D1 };
+        bool digitHandled = (bool)processKeyPreview.Invoke(editor, new object[] { digitMsg })!;
+        Assert(!digitHandled && canvas.ActiveTool == AnnotationCanvas.CanvasTool.Text && canvas.IsEditingText,
+            "Text editing chords and digit tool shortcuts keep the inline field and Text tool active");
+
+        // The inline box and the emoji search field get the suite-styled context menu.
+        var menu = box.ContextMenuStrip;
+        Assert(menu is not null, "the inline text box has the Cybersnap context menu");
+        var items = new List<Forms.ToolStripMenuItem>();
+        foreach (Forms.ToolStripItem item in menu!.Items)
+            if (item is Forms.ToolStripMenuItem menuItem)
+                items.Add(menuItem);
+        var expected = new[] { "Undo", "Redo", "Cut", "Copy", "Paste", "Select all", "Delete" };
+        foreach (string key in expected)
+        {
+            string label = LocalizationService.Translate(key);
+            Forms.ToolStripMenuItem? found = null;
+            foreach (var item in items)
+                if (item.Text == label) { found = item; break; }
+            Assert(found is not null && found.Image is not null, $"the text context menu includes {key} with an icon");
+        }
+        box.Text = "hello world";
+        box.SelectionStart = 0;
+        box.SelectionLength = 5;
+        menu.Show(box, new System.Drawing.Point(0, 0));
+        Pump();
+        Forms.ToolStripMenuItem Item(string key)
+        {
+            string label = LocalizationService.Translate(key);
+            foreach (var item in items)
+                if (item.Text == label) return item;
+            throw new InvalidOperationException($"missing menu item {key}");
+        }
+        Assert(Item("Cut").Enabled && Item("Copy").Enabled && Item("Delete").Enabled && Item("Select all").Enabled,
+            "selection enables Cut, Copy, Delete and Select all in the text menu");
+        Assert(!Item("Redo").Enabled, "Redo is disabled with no redo history");
+        menu.Close();
+        Item("Select all").PerformClick();
+        Assert(box.SelectionLength == box.TextLength, "Select all acts on the field that opened the menu");
+        Item("Delete").PerformClick();
+        Assert(box.TextLength == 0, "Delete clears the selected field text");
+
+        // Committing pending text before output/close turns the painted edit into a real annotation.
+        box.Text = "Saved note";
+        bool committed = canvas.CommitPendingText();
+        Pump();
+        Assert(committed && !canvas.IsEditingText && canvas.Annotations.Count == 1
+            && canvas.Annotations[0] is CyberSnap.Models.TextAnnotation { Text: "Saved note" } && canvas.IsDirty,
+            "pending inline text commits into an annotation and marks the document dirty");
+
+        // RenderFinal (copy/share/export paths) also flushes typed-but-uncommitted text.
+        canvas.ActiveTool = AnnotationCanvas.CanvasTool.Text;
+        begin.Invoke(canvas, new object[] { new System.Drawing.Point(60, 60), null! });
+        Pump();
+        var renderBox = (Forms.TextBox)Field(canvas, "_inlineTextBox")!;
+        renderBox.Text = "Rendered note";
+        using (var rendered = canvas.RenderFinal())
+            Assert(rendered.Width == 128 && rendered.Height == 128 && canvas.Annotations.Count == 2
+                && canvas.Annotations[1] is CyberSnap.Models.TextAnnotation { Text: "Rendered note" },
+                "RenderFinal flushes pending text before copying or exporting");
+
+        using var emoji = new CyberSnap.UI.Editor.EmojiPickerPopup(canvas);
+        var emojiSearch = (Forms.TextBox)Field(emoji, "_search")!;
+        Assert(emojiSearch.ContextMenuStrip is not null,
+            "the emoji search field uses the same Cybersnap text context menu");
     }
 }

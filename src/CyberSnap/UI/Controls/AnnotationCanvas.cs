@@ -1947,6 +1947,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     /// <summary>Returns a fresh bitmap with all current annotations baked in.</summary>
     public Bitmap RenderFinal()
     {
+        // Typed-but-uncommitted text must be part of the output, not only a paint preview.
+        CommitPendingText();
         var output = new Bitmap(_baseBitmap.Width, _baseBitmap.Height, PixelFormat.Format32bppPArgb);
         using var g = Graphics.FromImage(output);
         g.CompositingMode = CompositingMode.SourceCopy;
@@ -1981,6 +1983,16 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     [System.ComponentModel.Browsable(false)]
     [System.ComponentModel.DesignerSerializationVisibility(System.ComponentModel.DesignerSerializationVisibility.Hidden)]
     public bool IsEditingText => _inlineTextBox is not null;
+
+    /// <summary>Commits any in-progress inline text annotation into the document. Safe to call
+    /// before save/copy/export/close so typed text is never dropped. Returns true when an edit
+    /// was pending and got committed.</summary>
+    public bool CommitPendingText()
+    {
+        if (_inlineTextBox is null) return false;
+        CommitOrCancelInlineText(commit: true);
+        return true;
+    }
 
     internal void DeleteSelected()
     {
@@ -2017,6 +2029,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
             _checkerboardBrush?.Dispose();
             ClearEditHistory();
             _emojiRenderer.Dispose();
+            _inlineTextFont?.Dispose();
+            _inlineTextFont = null;
             _blurScratch?.Dispose();
             _baseBitmap?.Dispose();
         }

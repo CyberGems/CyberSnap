@@ -67,6 +67,7 @@ public sealed partial class AnnotationCanvas
 
     // Inline text editor
     private TextBox? _inlineTextBox;
+    private Font? _inlineTextFont;
     private Point _inlineTextOrigin;
     // (re-edit state lives in TextToolbar partial: _textEditIndex / _textEditOriginal)
     private bool _inlineTextSelecting;
@@ -954,6 +955,7 @@ public sealed partial class AnnotationCanvas
             int nx = e.X - _textGripDragOffset.X;
             int ny = e.Y - _textGripDragOffset.Y;
             _inlineTextOrigin = ScreenToImage(new Point(nx, ny));
+            PositionInlineIme();
             Invalidate();
             return;
         }
@@ -972,6 +974,7 @@ public sealed partial class AnnotationCanvas
                 _textFontSize = ns;
                 UpdateInlineTextBoxStyle();
                 TextFontSizeChanged?.Invoke(ns);
+                PositionInlineIme();
                 Invalidate();
             }
             return;
@@ -2690,13 +2693,16 @@ public sealed partial class AnnotationCanvas
             TabStop = false,
             Text = text,
         };
+        WinFormsTextFieldContextMenu.Attach(_inlineTextBox);
         _inlineTextBox.KeyDown += InlineTextBox_KeyDown;
-        _inlineTextBox.TextChanged += (_, _) => Invalidate();
+        _inlineTextBox.KeyUp += (_, _) => PositionInlineIme();
+        _inlineTextBox.TextChanged += (_, _) => { Invalidate(); PositionInlineIme(); };
         Controls.Add(_inlineTextBox);
         UpdateInlineTextBoxStyle();
         _inlineTextBox.Focus();
         _inlineTextBox.SelectionStart = _inlineTextBox.TextLength;
         _inlineTextBox.SelectionLength = 0;
+        PositionInlineIme();
         Invalidate();
         OnStateChanged(); // refresh status-bar hint for live text editing
     }
@@ -2780,6 +2786,8 @@ public sealed partial class AnnotationCanvas
         Controls.Remove(_inlineTextBox);
         _inlineTextBox.Dispose();
         _inlineTextBox = null;
+        _inlineTextFont?.Dispose();
+        _inlineTextFont = null;
 
         _renderSkipAnnotationIndex = -1;
 

@@ -20,6 +20,7 @@ public static class TextAnnotationPainter
     private static readonly SolidBrush BgShadowBrush = new(Color.FromArgb(55, 0, 0, 0));
     private static readonly Pen BgStrokePen = new(Color.FromArgb(60, 0, 0, 0), 1.25f);
     private static readonly Dictionary<(string, float, FontStyle), Font> FontCache = new();
+    private const int FontCacheLimit = 256;
 
     public static string PlaceholderText =>
         LocalizationService.Translate("Type here...");
@@ -39,6 +40,12 @@ public static class TextAnnotationPainter
         catch
         {
             font = new Font(FontFamily.GenericSansSerif, sizePx, style, GraphicsUnit.Pixel);
+        }
+        if (FontCache.Count >= FontCacheLimit)
+        {
+            foreach (var cachedFont in FontCache.Values)
+                cachedFont.Dispose();
+            FontCache.Clear();
         }
         FontCache[key] = font;
         return font;

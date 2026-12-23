@@ -216,6 +216,7 @@ public sealed partial class EditorForm
         var previous = _activeDocument;
         if (previous is not null && !previous.Canvas.IsDisposed)
         {
+            previous.Canvas.CommitPendingText();
             DetachCanvas(previous.Canvas);
             _canvasInner?.Controls.Remove(previous.Canvas);
             previous.Canvas.Visible = false;
@@ -353,6 +354,7 @@ public sealed partial class EditorForm
 
     private bool CloseActiveTab()
     {
+        _canvas.CommitPendingText();
         if (_documents.Count <= 1)
         {
             if (_canvas.IsDefaultBlank && !_canvas.IsDirty)
@@ -690,6 +692,8 @@ public sealed partial class EditorForm
     {
         foreach (var doc in _documents.ToList())
         {
+            if (!doc.Canvas.IsDisposed)
+                doc.Canvas.CommitPendingText();
             if (!doc.IsDirty) continue;
             ActivateDocument(doc);
             if (!PromptSaveChanges())
