@@ -45,10 +45,10 @@ namespace CyberSnap.UI
         private bool _loopEnabled = true;
         private bool _preciseCut;
 
-        private static readonly SolidColorBrush GreenLedBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(34, 197, 94));
-        private static readonly SolidColorBrush GreenLedAuraBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 34, 197, 94));
-        private static readonly SolidColorBrush OrangeLedBrush = new SolidColorBrush(System.Windows.Media.Color.FromRgb(245, 158, 11));
-        private static readonly SolidColorBrush OrangeLedAuraBrush = new SolidColorBrush(System.Windows.Media.Color.FromArgb(50, 245, 158, 11));
+        private static readonly SolidColorBrush GreenLedBrush = new(Theme.StatusGreen);
+        private static readonly SolidColorBrush GreenLedAuraBrush = new(Theme.WithAlpha(Theme.StatusGreen, 50));
+        private static readonly SolidColorBrush OrangeLedBrush = new(Theme.WarningAccent);
+        private static readonly SolidColorBrush OrangeLedAuraBrush = new(Theme.WithAlpha(Theme.WarningAccent, 50));
 
         private DispatcherTimer? _bannerTimer;
         private int _bannerTicks;

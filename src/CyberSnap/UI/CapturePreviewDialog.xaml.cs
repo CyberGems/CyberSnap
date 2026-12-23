@@ -1148,7 +1148,7 @@ namespace CyberSnap.UI
             var accent = Theme.Accent;
             try
             {
-                CtaSheenStopMid.Color = System.Windows.Media.Color.FromArgb(80, 255, 255, 255);
+                CtaSheenStopMid.Color = Theme.WithAlpha(Theme.OverlayWhite, 80);
                 CtaSheenStopEdge1.Color = System.Windows.Media.Color.FromArgb(32, accent.R, accent.G, accent.B);
                 CtaSheenStopEdge2.Color = System.Windows.Media.Color.FromArgb(32, accent.R, accent.G, accent.B);
             }

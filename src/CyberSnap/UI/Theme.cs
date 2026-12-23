@@ -19,6 +19,15 @@ public static class Theme
     // Palette selector: grey takes priority, else the usual dark/light ternary.
     private static Color P(Color gray, Color dark, Color light) => IsGray ? gray : (IsDark ? dark : light);
 
+    // Dark/light pair where the grayscale face keeps the dark value, matching the
+    // existing IsDark ternaries these tokens replace.
+    private static Color D(Color dark, Color light) => IsDark ? dark : light;
+
+    // Defaults persisted by AppSettings. Const values inline at the call site and
+    // do not trigger the theme's static initialization while settings load.
+    public const int DefaultToolColorArgb = unchecked((int)0xFF0088FF);
+    public const int DefaultEditorToolColorArgb = unchecked((int)0xFF00FFFF);
+
     // Backgrounds - Cyberpunk deep blues (grey: neutral charcoals)
     public static Color BgPrimary => P(C(22, 24, 27), C(13, 15, 23), C(223, 226, 234));
     public static Color BgSecondary => P(C(29, 32, 35), C(18, 20, 31), C(230, 233, 241));
@@ -26,6 +35,7 @@ public static class Theme
     public static Color BgHover => P(C(46, 50, 55), C(33, 38, 58), C(214, 218, 229));
     public static Color BgCard => P(C(36, 39, 43), C(23, 26, 40), C(236, 239, 246));
     public static Color BgOverlay => IsDark ? CA(0, 0, 0, 160) : CA(0, 0, 0, 100);
+    public static Color Transparent => CA(0, 0, 0, 0);
 
     // Text
     public static Color TextPrimary => P(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26));
@@ -118,6 +128,12 @@ public static class Theme
     public static Color WarningInk => IsDark ? C(245, 158, 11) : C(180, 83, 9);
     public static Color WarningText => IsDark ? C(255, 255, 255) : C(92, 61, 0);
     public static Color WarningTextMuted => IsDark ? C(255, 223, 185) : C(122, 82, 0);
+    // Fixed semantic accents for icons, badges and warning glyphs outside the window palette.
+    public static Color WarningAccent => C(245, 158, 11);
+    public static Color HotkeyErrorForeground => C(255, 0, 0);
+    public static Color StatusDanger => C(239, 68, 68);
+    public static Color StatusGreen => C(34, 197, 94);
+    public static Color HeartAccent => C(244, 63, 94);
     // Chrome hover (titlebar + floating bars): the glyph brightens to the theme's
     // brightest text in the default dark theme (the suite's whitish standard),
     // while grayscale and light use the active accent tint.
@@ -143,6 +159,14 @@ public static class Theme
     public static Color GallerySelectionInk => AccentForeground;
     public static Color GalleryBadgeScrim => IsDark ? CA(12, 12, 14, 170) : CA(255, 255, 255, 235);
     public static Color GalleryBadgeRing => IsDark ? CA(255, 255, 255, 230) : CA(0, 0, 0, 140);
+    public static Color GalleryCardMetaText => IsDark ? CA(255, 255, 255, 76) : CA(0, 0, 0, 100);
+    public static Color GalleryCardIdle => IsDark ? CA(255, 255, 255, 14) : CA(0, 0, 0, 10);
+    public static Color GalleryCardHover => IsDark ? CA(255, 255, 255, 26) : CA(0, 0, 0, 18);
+    public static Color GalleryCardFocus => IsDark ? CA(255, 255, 255, 150) : CA(0, 0, 0, 80);
+    public static Color GalleryMoreIconShadow => CA(8, 8, 10, 200);
+    public static Color GalleryMoreIconStroke => CA(238, 241, 245, 230);
+    public static Color GalleryBadgeScrimFallback => CA(12, 12, 14, 175);
+    public static Color GalleryBadgeBorder => CA(255, 255, 255, 90);
 
     // Window chrome
     public static Color TitleBar => P(C(18, 20, 23), C(10, 12, 18), C(220, 223, 232));
@@ -197,6 +221,7 @@ public static class Theme
     // (composites cleanly) but restrained so the padding-ring edge reads elegant, not neon.
     // Gray/Light: translucent active-accent outline used by the shell's 1px border.
     public static Color ToastBorder => ToastBorderFor(Accent, ToastBg, IsGray, IsDark);
+    public static Color ToastErrorBackground => D(C(60, 28, 28), C(255, 240, 240));
     internal static Color ToastBorderFor(Color accent, Color toastBg, bool isGray, bool isDark) =>
         !isGray && isDark
             ? Mix(accent, toastBg, 0.66)
@@ -258,6 +283,26 @@ public static class Theme
     public static Color CaptureToolGreen => C(0, 200, 0);
     public static Color CaptureToolBlue => C(0, 136, 255);
     public static Color CaptureToolWhite => C(255, 255, 255);
+    public static Color CaptureTransKey => C(1, 2, 3);
+    public static Color CaptureCyan => C(0, 255, 255);
+    public static Color CaptureRecordingDim => CA(0, 0, 0, 80);
+    public static Color CaptureRecordingUnderstroke => CA(0, 0, 0, 100);
+    public static Color CaptureRecordingDash => CA(255, 255, 255, 220);
+    public static Color CaptureBubbleRim => D(CA(235, 235, 240, 210), CA(255, 255, 255, 220));
+    public static Color CaptureChipTooltipBackground => D(C(30, 33, 34), C(240, 240, 240));
+    public static Color CaptureChipTooltipBorder => D(CA(255, 255, 255, 60), CA(0, 0, 0, 40));
+    public static Color CaptureChipTooltipText => D(C(240, 240, 245), C(24, 24, 24));
+    public static Color ScrollCaptureDoneAccent => C(189, 112, 17);
+    public static Color ScrollCaptureDoneAccentHover => C(212, 130, 24);
+    public static Color CaptureButtonTextDark => C(7, 18, 28);
+    public static Color CaptureWidgetBackground => IsGray ? BgSecondary : D(C(13, 15, 26), C(223, 226, 234));
+    public static Color CaptureWidgetBorderIdle => IsDark ? AccentEdgeAt(32) : CA(0, 0, 0, 22);
+
+    // Standalone ruler chrome, preserving the values calibrated for both screenshot faces.
+    public static Color RulerTextFor(bool isDark) => IsGray ? TextPrimary : (isDark ? C(240, 240, 245) : C(24, 24, 24));
+    public static Color RulerPillFor(bool isDark) => IsGray ? BgElevated : (isDark ? C(26, 27, 31) : CaptureSurfaceElevated);
+    public static Color RulerAccentFor(bool isDark) => IsGray ? Accent : (isDark ? C(0, 200, 215) : C(0, 110, 205));
+    public static Color RulerHaloFor(bool isDark) => isDark ? CA(0, 0, 0, 210) : CA(255, 255, 255, 240);
 
     // Achievements neon rail and medal palette. These content colors identify milestones
     // and medal tiers, with the rail cyan re-toned on the light face for contrast.
@@ -312,6 +357,12 @@ public static class Theme
     public static Color AnnotationPink => C(236, 72, 153);
     public static Color AnnotationSlate => C(148, 163, 184);
     public static Color AnnotationBlack => C(0, 0, 0);
+    public static Color AnnotationPlaceholder => CA(180, 180, 180, 120);
+
+    // Cursor artwork creases for the hand/grab cursors.
+    public static Color CursorGrabCreaseDark => C(56, 56, 56);
+    public static Color CursorGrabCreaseMid => C(120, 120, 120);
+    public static Color CursorGrabCreaseLight => C(200, 200, 200);
 
     // Editor chrome states. WinForms custom controls read these through EditorColors,
     // which converts each token to System.Drawing.Color.
@@ -347,6 +398,42 @@ public static class Theme
     public static Color SpectrumCyan => C(0, 255, 255);
     public static Color SpectrumBlue => C(0, 0, 255);
     public static Color SpectrumPurple => C(128, 0, 128);
+
+    // Themed dialog chrome shared by the confirm, PDF export, resize and new-canvas dialogs.
+    public static Color DialogPanelBackground => D(C(15, 17, 26), C(245, 246, 248));
+    public static Color DialogSecondaryButtonBg => D(C(26, 30, 46), C(249, 249, 249));
+    public static Color DialogSecondaryButtonBorder => D(CA(255, 255, 255, 32), CA(0, 0, 0, 26));
+    public static Color DialogSeparator => D(CA(255, 255, 255, 28), CA(0, 0, 0, 18));
+    public static Color DialogDangerAccent => D(C(255, 70, 100), C(189, 41, 27));
+    public static Color DialogFieldBorder => D(CA(255, 255, 255, 20), CA(0, 0, 0, 12));
+    public static Color DialogCloseIcon => CA(128, 128, 128, 220);
+    public static Color DialogValidationError => C(248, 113, 113);
+    public static Color DialogPositiveInk => C(46, 204, 113);
+    public static Color DialogCautionInk => C(241, 196, 15);
+    public static Color PdfExportFieldBackground => D(C(10, 11, 18), C(237, 239, 243));
+    public static Color PdfExportTrackOff => D(C(46, 50, 66), C(219, 222, 228));
+    public static Color PdfExportBadgeInk => C(15, 30, 46);
+    public static Color NewCanvasDialogPanelBackground => D(C(28, 30, 43), C(248, 249, 252));
+    public static Color NewCanvasDialogFieldBackground => D(C(20, 22, 33), C(238, 240, 245));
+    public static Color NewCanvasDialogSecondaryButtonBg => D(C(48, 50, 66), C(228, 230, 237));
+    public static Color NewCanvasDialogSecondaryButtonBorder => D(CA(255, 255, 255, 40), CA(0, 0, 0, 30));
+    public static Color ResizeDialogFieldBackground => D(C(22, 26, 38), C(255, 255, 255));
+    public static Color ResizeDialogTrackOff => D(C(48, 54, 74), C(206, 210, 220));
+
+    // Preview, widget, OCR and small settings surfaces.
+    public static Color PreviewBackgroundDark => C(51, 51, 55);
+    public static Color PreviewBackgroundLight => C(234, 237, 245);
+    public static Color PreviewTabStripHitArea => CA(13, 15, 23, 1);
+    public static Color ColorDetailSwatchBorder => D(CA(255, 255, 255, 64), CA(0, 0, 0, 48));
+    public static Color OcrSearchHighlight => CA(255, 224, 0, 86);
+    public static Color OcrSearchHighlightActive => CA(255, 224, 0, 145);
+    public static Color SettingsRadioInactiveDot => CA(128, 128, 128, 64);
+    public static Color SettingsUploadTestImage => C(0, 200, 255);
+    public static Color TintSwatchCheckedRing => IsDark ? OverlayWhite : C(26, 26, 26);
+    public static Color ToolListIcon => D(CA(255, 255, 255, 225), CA(0, 0, 0, 210));
+    public static Color TitleBarPinActive => CA(220, 92, 92, 230);
+    public static Color KeycapGlassBackground => CA(0, 0, 0, 89);
+    public static Color KeycapGlassBorder => CA(0, 0, 0, 153);
 
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 

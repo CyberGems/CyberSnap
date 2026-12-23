@@ -482,7 +482,7 @@ public partial class SetupWizard : Window
                     {
                         _blockedDetectTimer!.Stop();
                         WizHotkeyTextBox.Text = LocalizationService.Translate("Taken");
-                        WizHotkeyTextBox.Foreground = Brushes.Red;
+                        WizHotkeyTextBox.Foreground = Theme.Brush(Theme.HotkeyErrorForeground);
                         WizHotkeyTextBox.FontWeight = FontWeights.Bold;
                         _tooltip.Content = LocalizationService.Translate("This hotkey is registered by another application.");
                         ShowWizAdvisory();
@@ -609,7 +609,7 @@ public partial class SetupWizard : Window
             or Key.LeftShift or Key.RightShift or Key.LWin or Key.RWin;
 
     private static readonly SolidColorBrush HotkeyWarningBrush =
-        new(Color.FromRgb(245, 158, 11));
+        new(Theme.WarningAccent);
 
     private void ShowModifierRequiredWarning()
     {
@@ -638,7 +638,7 @@ public partial class SetupWizard : Window
         if (!canRegister)
         {
             WizHotkeyTextBox.Text = LocalizationService.Translate("Taken");
-            WizHotkeyTextBox.Foreground = Brushes.Red;
+            WizHotkeyTextBox.Foreground = Theme.Brush(Theme.HotkeyErrorForeground);
             WizHotkeyTextBox.FontWeight = FontWeights.Bold;
             _tooltip.Content = LocalizationService.Translate("This hotkey is registered by another application.");
             ShowWizAdvisory();

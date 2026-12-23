@@ -373,8 +373,7 @@ internal sealed class ThemedConfirmDialog : Window
         // Row 3: hairline separator.
         var separator = new Border
         {
-            Background = Theme.Brush(
-                Theme.IsDark ? WpfColor.FromArgb(28, 255, 255, 255) : WpfColor.FromArgb(18, 0, 0, 0))
+            Background = Theme.Brush(Theme.DialogSeparator)
         };
         Grid.SetRow(separator, 3);
         root.Children.Add(separator);
@@ -746,7 +745,7 @@ internal sealed class ThemedConfirmDialog : Window
 
     private static WpfColor AccentFor(Kind kind) => kind switch
     {
-        Kind.Danger or Kind.Error => Theme.IsDark ? WpfColor.FromRgb(255, 70, 100) : WpfColor.FromRgb(189, 41, 27),
+        Kind.Danger or Kind.Error => Theme.DialogDangerAccent,
         Kind.SavePrompt => Theme.Accent,
         _ => Theme.Accent
     };
@@ -761,12 +760,9 @@ internal sealed class ThemedConfirmDialog : Window
     private static System.Drawing.Color ToDrawingColor(WpfColor color, byte alpha) =>
         System.Drawing.Color.FromArgb(alpha, color.R, color.G, color.B);
 
-    private static WpfColor PanelBackground =>
-        Theme.IsDark ? WpfColor.FromRgb(15, 17, 26) : WpfColor.FromRgb(245, 246, 248);
+    private static WpfColor PanelBackground => Theme.DialogPanelBackground;
 
-    private static WpfColor SecondaryButtonBg =>
-        Theme.IsDark ? WpfColor.FromRgb(26, 30, 46) : WpfColor.FromRgb(249, 249, 249);
+    private static WpfColor SecondaryButtonBg => Theme.DialogSecondaryButtonBg;
 
-    private static WpfColor SecondaryButtonBorder =>
-        Theme.IsDark ? WpfColor.FromArgb(32, 255, 255, 255) : WpfColor.FromArgb(26, 0, 0, 0);
+    private static WpfColor SecondaryButtonBorder => Theme.DialogSecondaryButtonBorder;
 }

@@ -1,13 +1,14 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
 using CyberSnap.Helpers;
+using CyberSnap.UI;
 
 namespace CyberSnap.Capture;
 
 internal static class SelectionFrameRenderer
 {
-    private static readonly Color FillTint = Color.FromArgb(34, 0, 0, 0);
-    private static readonly Color Stroke = Color.FromArgb(248, 255, 255, 255);
+    private static readonly Color FillTint = Color.FromArgb(34, UiChrome.OverlayBlack);
+    private static readonly Color Stroke = Color.FromArgb(248, UiChrome.OverlayWhite);
     private static readonly SolidBrush FillBrush = new(FillTint);
     private static readonly Pen RectangleStrokePen = new(Stroke, 2f) { LineJoin = LineJoin.Miter };
     private static readonly Pen PathStrokePen = new(Stroke, 2f)
@@ -141,7 +142,7 @@ internal static class SelectionFrameRenderer
         var dashSmoothing = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
         using (var whiteDashPen = new Pen(
-            Color.FromArgb(provisional ? 190 : 255, Color.White),
+            Color.FromArgb(provisional ? 190 : 255, UiChrome.OverlayWhite),
             Math.Max(1.25f, scale)))
         {
             whiteDashPen.DashStyle = DashStyle.Dash;
@@ -225,7 +226,7 @@ internal static class SelectionFrameRenderer
         var oldSmoothing = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
 
-        var accent = Color.FromArgb(0x00, 0xFF, 0xFF); // #00FFFF — matches the widget capture icon cyan
+        var accent = UiChrome.ToDrawingColor(Theme.CaptureCyan); // matches the widget capture icon cyan
         float scale = Math.Max(1f, (float)UiChrome.UiScale);
         float dotRadius = 4.5f * scale;     // main dot radius
         float glowRadius = dotRadius + 3f * scale;
@@ -233,7 +234,7 @@ internal static class SelectionFrameRenderer
 
         using var glowBrush = new SolidBrush(Color.FromArgb(50, accent));
         using var ringBrush = new SolidBrush(accent);
-        using var coreBrush = new SolidBrush(Color.White);
+        using var coreBrush = new SolidBrush(UiChrome.OverlayWhite);
 
         // Only draw the 4 mid-edge circular dots. Indices 4-7 are Top, Left, Right, Bottom.
         for (int i = 4; i < 8; i++)

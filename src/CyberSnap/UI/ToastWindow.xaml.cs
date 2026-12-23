@@ -444,7 +444,7 @@ public partial class ToastWindow : Window
         if (spec.IsError)
         {
             var red = Theme.Danger;
-            var errorFill = Theme.IsDark ? Color.FromRgb(60, 28, 28) : Color.FromRgb(255, 240, 240);
+            var errorFill = Theme.ToastErrorBackground;
             Root.Background = Theme.Brush(errorFill);
             ProgressBar.Background = Theme.Brush(Color.FromArgb(180, red.R, red.G, red.B));
             TitleText.Foreground = Theme.Brush(red);

@@ -5,6 +5,7 @@ using System.Text;
 using CyberSnap.Capture;
 using CyberSnap.Models;
 using CyberSnap.Services;
+using CyberSnap.UI;
 
 namespace CyberSnap.Helpers;
 
@@ -14,11 +15,11 @@ namespace CyberSnap.Helpers;
 /// </summary>
 public static class TextAnnotationPainter
 {
-    private static readonly SolidBrush ShadowBrush1 = new(Color.FromArgb(50, 0, 0, 0));
-    private static readonly SolidBrush ShadowBrush2 = new(Color.FromArgb(25, 0, 0, 0));
-    private static readonly SolidBrush StrokeBrush = new(Color.FromArgb(90, 0, 0, 0));
-    private static readonly SolidBrush BgShadowBrush = new(Color.FromArgb(55, 0, 0, 0));
-    private static readonly Pen BgStrokePen = new(Color.FromArgb(60, 0, 0, 0), 1.25f);
+    private static readonly SolidBrush ShadowBrush1 = new(Color.FromArgb(50, UiChrome.OverlayBlack));
+    private static readonly SolidBrush ShadowBrush2 = new(Color.FromArgb(25, UiChrome.OverlayBlack));
+    private static readonly SolidBrush StrokeBrush = new(Color.FromArgb(90, UiChrome.OverlayBlack));
+    private static readonly SolidBrush BgShadowBrush = new(Color.FromArgb(55, UiChrome.OverlayBlack));
+    private static readonly Pen BgStrokePen = new(Color.FromArgb(60, UiChrome.OverlayBlack), 1.25f);
     private static readonly Dictionary<(string, float, FontStyle), Font> FontCache = new();
     private const int FontCacheLimit = 256;
 
@@ -346,12 +347,12 @@ public static class TextAnnotationPainter
             g.FillPath(fill, bgPath);
             if (stroke)
                 g.DrawPath(BgStrokePen, bgPath);
-            drawColor = Color.White;
+            drawColor = UiChrome.OverlayWhite;
         }
 
         if (isPlaceholder)
         {
-            using var ph = new SolidBrush(Color.FromArgb(120, 180, 180, 180));
+            using var ph = new SolidBrush(UiChrome.ToDrawingColor(Theme.AnnotationPlaceholder));
             float y = pos.Y;
             foreach (var line in lines)
             {
@@ -411,7 +412,7 @@ public static class TextAnnotationPainter
             path.AddString(line, font.FontFamily, (int)font.Style, em,
                 new PointF(x, y), StringFormat.GenericTypographic);
             float penW = Math.Clamp(em * 0.08f, 1.1f, 4f);
-            using var pen = new Pen(Color.FromArgb(160, 0, 0, 0), penW) { LineJoin = LineJoin.Round };
+            using var pen = new Pen(Color.FromArgb(160, UiChrome.OverlayBlack), penW) { LineJoin = LineJoin.Round };
             g.DrawPath(pen, path);
             using var fill = new SolidBrush(color);
             g.FillPath(fill, path);

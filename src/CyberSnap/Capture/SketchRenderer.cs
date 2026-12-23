@@ -1,5 +1,6 @@
 using System.Drawing;
 using System.Drawing.Drawing2D;
+using CyberSnap.Helpers;
 
 namespace CyberSnap.Capture;
 
@@ -103,7 +104,7 @@ public static partial class SketchRenderer
         if (strokeShadow)
         {
             DrawSoftLineShadow(g, from, shaftEnd, strokeWidth);
-            DrawArrowhead(g, new PointF(to.X + 2, to.Y + 2), nx, ny, len, Color.FromArgb(62, 0, 0, 0), strokeWidth, seed + 3000);
+            DrawArrowhead(g, new PointF(to.X + 2, to.Y + 2), nx, ny, len, Color.FromArgb(62, UiChrome.OverlayBlack), strokeWidth, seed + 3000);
         }
 
         g.DrawLine(GetRoundCapPen(color, strokeWidth), from, shaftEnd);

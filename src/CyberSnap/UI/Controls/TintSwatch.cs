@@ -97,7 +97,7 @@ internal sealed class TintSwatch : RadioButton
 
         _fill.Fill = new SolidColorBrush(color);
         _ring.Stroke = IsChecked == true
-            ? new SolidColorBrush(Theme.IsDark ? WpfColor.FromRgb(255, 255, 255) : WpfColor.FromRgb(26, 26, 26))
+            ? new SolidColorBrush(Theme.TintSwatchCheckedRing)
             : Brushes.Transparent;
         _ring.Visibility = IsChecked == true ? Visibility.Visible : Visibility.Collapsed;
     }

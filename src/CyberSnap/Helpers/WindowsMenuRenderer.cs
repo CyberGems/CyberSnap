@@ -132,7 +132,7 @@ public static class WindowsMenuRenderer
     {
         text = CyberSnap.Services.LocalizationService.Translate(text);
 
-        var dangerColor = Color.FromArgb(239, 68, 68);
+        var dangerColor = ToDrawingColor(CyberSnap.UI.Theme.StatusDanger);
         // dangerIconOnly: paint the glyph red for scanning but keep the text in the
         // normal foreground (requested for the annotation Delete menu item).
         var color = customColor ?? (danger && !dangerIconOnly

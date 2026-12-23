@@ -14,7 +14,7 @@ public static class WindowsHandleRenderer
     /// plus does not sit on top of the corner handles.</summary>
     public const int CenterPlusMinSize = 24;
 
-    private static readonly SolidBrush HandleShadowBrush = new(Color.FromArgb(55, 0, 0, 0));
+    private static readonly SolidBrush HandleShadowBrush = new(Color.FromArgb(55, UiChrome.OverlayBlack));
     private static SolidBrush? _handleFillBrush;
     private static int _handleFillKey;
 
@@ -42,7 +42,7 @@ public static class WindowsHandleRenderer
         float arm = 5.25f * px;
         var old = g.SmoothingMode;
         g.SmoothingMode = SmoothingMode.AntiAlias;
-        using (var halo = new Pen(Color.FromArgb(100, 0, 0, 0), 2.15f * px)
+        using (var halo = new Pen(Color.FromArgb(100, UiChrome.OverlayBlack), 2.15f * px)
                { StartCap = LineCap.Round, EndCap = LineCap.Round })
         {
             g.DrawLine(halo, center.X - arm, center.Y, center.X + arm, center.Y);
@@ -90,7 +90,7 @@ public static class WindowsHandleRenderer
             (corners[0].Y + corners[1].Y + corners[2].Y + corners[3].Y) / 4f);
 
         float dotR = 2.45f * px;
-        using (var white = new SolidBrush(Color.White))
+        using (var white = new SolidBrush(UiChrome.OverlayWhite))
         using (var rim = new Pen(Color.FromArgb(220, accent), 1.15f * px))
         {
             foreach (var c in corners)
@@ -136,7 +136,7 @@ public static class WindowsHandleRenderer
         using (var halo = new Pen(outline, 2.8f * px)
                { StartCap = LineCap.Round, EndCap = LineCap.Round })
             g.DrawArc(halo, box, arcStart, arcSweep);
-        using (var pen = new Pen(Color.White, 1.7f * px)
+        using (var pen = new Pen(UiChrome.OverlayWhite, 1.7f * px)
                { StartCap = LineCap.Round, EndCap = LineCap.Round })
             g.DrawArc(pen, box, arcStart, arcSweep);
 
@@ -174,7 +174,7 @@ public static class WindowsHandleRenderer
             };
             g.FillPolygon(outline, inflated);
         }
-        using var fill = new SolidBrush(Color.White);
+        using var fill = new SolidBrush(UiChrome.OverlayWhite);
         g.FillPolygon(fill, tri);
     }
 
@@ -183,13 +183,13 @@ public static class WindowsHandleRenderer
         float outer = 5.4f * px;
         float mid = 3.5f * px;
         float inner = 1.55f * px;
-        using (var halo = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
+        using (var halo = new SolidBrush(Color.FromArgb(70, UiChrome.OverlayBlack)))
             g.FillEllipse(halo, c.X - outer - 0.6f * px, c.Y - outer - 0.2f * px, (outer + 0.8f * px) * 2, (outer + 0.8f * px) * 2);
-        using (var white = new SolidBrush(Color.White))
+        using (var white = new SolidBrush(UiChrome.OverlayWhite))
             g.FillEllipse(white, c.X - outer, c.Y - outer, outer * 2, outer * 2);
         using (var ring = new SolidBrush(Color.FromArgb(235, accent)))
             g.FillEllipse(ring, c.X - mid, c.Y - mid, mid * 2, mid * 2);
-        using (var pip = new SolidBrush(Color.White))
+        using (var pip = new SolidBrush(UiChrome.OverlayWhite))
             g.FillEllipse(pip, c.X - inner, c.Y - inner, inner * 2, inner * 2);
     }
 

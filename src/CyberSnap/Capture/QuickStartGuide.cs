@@ -820,9 +820,7 @@ public sealed class QuickStartGuide : Form
             g.FillPath(bg, path);
 
             // Light rim like the reference bubble (readable on dark chrome)
-            Color rim = UiChrome.IsDark
-                ? Color.FromArgb(210, 235, 235, 240)
-                : Color.FromArgb(220, 255, 255, 255);
+            Color rim = UiChrome.ToDrawingColor(CyberSnap.UI.Theme.CaptureBubbleRim);
             using (var rimPen = new Pen(rim, 2.2f) { LineJoin = LineJoin.Round, Alignment = PenAlignment.Inset })
                 g.DrawPath(rimPen, path);
 

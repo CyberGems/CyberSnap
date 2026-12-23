@@ -378,7 +378,7 @@ public partial class SettingsWindow
     {
         var accentBrush = (System.Windows.Media.Brush)Resources["ThemeAccentBrush"];
         var dotActiveBrush = accentBrush;
-        var dotInactiveBrush = new System.Windows.Media.SolidColorBrush(System.Windows.Media.Color.FromArgb(64, 128, 128, 128));
+        var dotInactiveBrush = new System.Windows.Media.SolidColorBrush(Theme.SettingsRadioInactiveDot);
 
         var blocks = new[]
         {

@@ -82,20 +82,12 @@ public static class RulerRenderer
 
     public static void EnsureChrome(bool isDark)
     {
-        var text = Theme.IsGray ? UiChrome.ToDrawingColor(Theme.TextPrimary) : isDark
-            ? Color.FromArgb(240, 240, 245)
-            : Color.FromArgb(24, 24, 24);
-        var pill = Theme.IsGray ? UiChrome.ToDrawingColor(Theme.BgElevated) : isDark
-            ? Color.FromArgb(26, 27, 31)
-            : Helpers.UiChrome.SurfaceElevated;
-        var accent = Theme.IsGray ? UiChrome.AccentColor : isDark
-            ? Color.FromArgb(0, 200, 215)
-            : Color.FromArgb(0, 110, 205);
+        var text = UiChrome.ToDrawingColor(Theme.RulerTextFor(isDark));
+        var pill = UiChrome.ToDrawingColor(Theme.RulerPillFor(isDark));
+        var accent = UiChrome.ToDrawingColor(Theme.RulerAccentFor(isDark));
         var border = Color.FromArgb(160, accent);
         // Contrast ring so the shaft stays readable on both light and dark screenshots.
-        var halo = isDark
-            ? Color.FromArgb(210, 0, 0, 0)
-            : Color.FromArgb(240, 255, 255, 255);
+        var halo = UiChrome.ToDrawingColor(Theme.RulerHaloFor(isDark));
         int key = HashCode.Combine(text.ToArgb(), pill.ToArgb(), border.ToArgb(), halo.ToArgb());
         if (_linePen != null && _themeKey == key) return;
 

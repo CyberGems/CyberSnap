@@ -72,8 +72,8 @@ public partial class CapturePreviewDialog
     }
 
     private static Color DefaultPreviewBackgroundColor(bool dark) => dark
-        ? Color.FromRgb(0x33, 0x33, 0x37)
-        : Color.FromRgb(0xEA, 0xED, 0xF5);
+        ? Theme.PreviewBackgroundDark
+        : Theme.PreviewBackgroundLight;
 
     private Color GetPreviewBackgroundColor(bool dark)
     {

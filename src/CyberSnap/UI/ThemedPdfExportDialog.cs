@@ -370,7 +370,7 @@ internal sealed class ThemedPdfExportDialog : Window
             Padding = new Thickness(16),
             CornerRadius = new CornerRadius(8),
             Background = Theme.Brush(FieldBackground),
-            BorderBrush = Theme.Brush(Theme.IsDark ? WpfColor.FromArgb(20, 255, 255, 255) : WpfColor.FromArgb(12, 0, 0, 0)),
+            BorderBrush = Theme.Brush(Theme.DialogFieldBorder),
             BorderThickness = new Thickness(1),
             VerticalAlignment = VerticalAlignment.Stretch
         };
@@ -851,7 +851,7 @@ internal sealed class ThemedPdfExportDialog : Window
             Cursor = WpfCursors.Hand,
             Child = new System.Windows.Controls.Image
             {
-                Source = FluentIcons.RenderWpf("close", System.Drawing.Color.FromArgb(220, 128, 128, 128), 14),
+                Source = FluentIcons.RenderWpf("close", UiChrome.ToDrawingColor(Theme.DialogCloseIcon), 14),
                 Width = 14,
                 Height = 14,
                 Stretch = Stretch.Uniform,
@@ -887,20 +887,15 @@ internal sealed class ThemedPdfExportDialog : Window
 
     private static WpfColor WithAlpha(WpfColor c, byte alpha) => WpfColor.FromArgb(alpha, c.R, c.G, c.B);
 
-    private static WpfColor PanelBackground =>
-        Theme.IsDark ? WpfColor.FromRgb(15, 17, 26) : WpfColor.FromRgb(245, 246, 248);
+    private static WpfColor PanelBackground => Theme.DialogPanelBackground;
 
-    private static WpfColor FieldBackground =>
-        Theme.IsDark ? WpfColor.FromRgb(10, 11, 18) : WpfColor.FromRgb(237, 239, 243);
+    private static WpfColor FieldBackground => Theme.PdfExportFieldBackground;
 
-    private static WpfColor SecondaryButtonBg =>
-        Theme.IsDark ? WpfColor.FromRgb(26, 30, 46) : WpfColor.FromRgb(249, 249, 249);
+    private static WpfColor SecondaryButtonBg => Theme.DialogSecondaryButtonBg;
 
-    private static WpfColor SecondaryButtonBorder =>
-        Theme.IsDark ? WpfColor.FromArgb(32, 255, 255, 255) : WpfColor.FromArgb(26, 0, 0, 0);
+    private static WpfColor SecondaryButtonBorder => Theme.DialogSecondaryButtonBorder;
 
-    private static WpfColor TrackOff =>
-        Theme.IsDark ? WpfColor.FromRgb(46, 50, 66) : WpfColor.FromRgb(219, 222, 228);
+    private static WpfColor TrackOff => Theme.PdfExportTrackOff;
 
     private void SetFallbackPreviewImage()
     {
@@ -909,7 +904,7 @@ internal sealed class ThemedPdfExportDialog : Window
             Text = Services.LocalizationService.Translate("IMAGE"),
             FontSize = 10,
             FontWeight = FontWeights.Bold,
-            Foreground = new SolidColorBrush(System.Windows.Media.Color.FromRgb(15, 30, 46)),
+            Foreground = new SolidColorBrush(Theme.PdfExportBadgeInk),
             HorizontalAlignment = WpfHorizontalAlignment.Center,
             VerticalAlignment = VerticalAlignment.Center
         };

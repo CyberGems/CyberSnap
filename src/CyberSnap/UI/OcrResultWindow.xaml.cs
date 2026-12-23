@@ -38,8 +38,8 @@ public partial class OcrResultWindow : Window
     private int _currentMatchIndex = -1;
     private bool _restoreOcrSelectionOnContextMenuClose;
     private ScrollViewer? _ocrTextScrollViewer;
-    private readonly SolidColorBrush _searchHighlightBrush = new(System.Windows.Media.Color.FromArgb(86, 255, 224, 0));
-    private readonly SolidColorBrush _activeSearchHighlightBrush = new(System.Windows.Media.Color.FromArgb(145, 255, 224, 0));
+    private readonly SolidColorBrush _searchHighlightBrush = new(Theme.OcrSearchHighlight);
+    private readonly SolidColorBrush _activeSearchHighlightBrush = new(Theme.OcrSearchHighlightActive);
 
     public OcrResultWindow(
         string ocrText,

@@ -18,8 +18,8 @@ internal sealed class LiveSelectionAdornerForm : Form
 
     private readonly Font _readoutFont = UiChrome.ChromeFont(9f, FontStyle.Bold);
     private readonly Font _hintFont = UiChrome.ChromeFont(UiChrome.ChromeHintSize);
-    private readonly SolidBrush _hintTextBrush = new(Color.White);
-    private readonly SolidBrush _hintStrokeBrush = new(Color.FromArgb(180, 0, 0, 0));
+    private readonly SolidBrush _hintTextBrush = new(UiChrome.OverlayWhite);
+    private readonly SolidBrush _hintStrokeBrush = new(Color.FromArgb(180, UiChrome.OverlayBlack));
 
     private Bitmap? _surface;
     private Graphics? _surfaceGraphics;
