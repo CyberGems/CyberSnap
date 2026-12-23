@@ -240,6 +240,38 @@ public static class Theme
     public static Color RecordingCancelHoverWash => CA(255, 80, 80, 40);
     public static Color RecordingPausedShine => IsDark ? CA(210, 215, 222, 170) : CA(110, 120, 132, 170);
 
+    // Annotation palette shared by the editor toolbar and color picker. These are content
+    // colors (the ink painted onto annotations), so they keep their hue on every face.
+    public static Color AnnotationCyan => C(0, 255, 255);
+    public static Color AnnotationBlue => C(0, 136, 255);
+    public static Color AnnotationPurple => C(168, 85, 247);
+    public static Color AnnotationRose => C(255, 45, 85);
+    public static Color AnnotationOrange => C(245, 158, 11);
+    public static Color AnnotationYellow => C(234, 179, 8);
+    public static Color AnnotationGreen => C(34, 197, 94);
+    public static Color AnnotationWhite => C(255, 255, 255);
+    public static Color AnnotationNavy => C(15, 23, 42);
+    public static Color AnnotationPink => C(236, 72, 153);
+    public static Color AnnotationSlate => C(148, 163, 184);
+    public static Color AnnotationBlack => C(0, 0, 0);
+
+    // Editor chrome states. WinForms custom controls read these through EditorColors,
+    // which converts each token to System.Drawing.Color.
+    public static Color EditorCanvasBackground => P(C(16, 17, 20), C(8, 10, 16), C(240, 242, 248));
+    public static Color EditorTextDisabled => P(C(132, 138, 146), C(88, 105, 128), C(160, 168, 180));
+    public static Color EditorBackgroundDisabled => P(C(22, 24, 27), C(16, 18, 28), C(235, 237, 244));
+    public static Color EditorBackgroundPressed => P(C(40, 44, 50), C(44, 50, 74), C(200, 206, 218));
+    public static Color EditorBorderDisabled => P(CA(255, 255, 255, 26), CA(255, 255, 255, 26), CA(0, 0, 0, 20));
+    public static Color EditorButtonBorder => IsDark ? BorderSubtle : CA(204, 214, 226, 180);
+    public static Color EditorBadgeBackground => IsDark ? CA(10, 14, 22, 220) : WithAlpha(BgCard, 235);
+    public static Color EditorSwatchOutline => IsDark ? CA(255, 255, 255, 140) : CA(0, 0, 0, 120);
+    public static Color EditorSwatchSeparator => IsDark ? CA(255, 255, 255, 100) : CA(0, 0, 0, 100);
+    public static Color EditorToggleOff => IsDark ? C(94, 102, 114) : C(170, 176, 186);
+    public static Color EditorToggleKnobInk => CA(15, 20, 28, 255);
+    public static Color EditorStatusLedHighlight => CA(255, 255, 255, 200);
+    public static Color EditorTitleBarCloseInk => C(255, 255, 255);
+    public static Color EditorToggleKnob => C(255, 255, 255);
+
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     public static void ApplyTo(System.Windows.ResourceDictionary resources)

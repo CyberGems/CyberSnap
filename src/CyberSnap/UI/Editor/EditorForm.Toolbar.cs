@@ -69,17 +69,17 @@ public sealed partial class EditorForm
 
     private static readonly Color[] PaletteColors =
     {
-        Color.FromArgb(0, 255, 255),
-        Color.FromArgb(0, 136, 255),
-        Color.FromArgb(168, 85, 247),
-        Color.FromArgb(255, 45, 85),
-        Color.FromArgb(245, 158, 11),
-        Color.FromArgb(234, 179, 8),
-        Color.FromArgb(34, 197, 94),
-        Color.White,
-        Color.FromArgb(236, 72, 153),
-        Color.FromArgb(148, 163, 184),
-        Color.Black,
+        UiChrome.ToDrawingColor(Theme.AnnotationCyan),
+        UiChrome.ToDrawingColor(Theme.AnnotationBlue),
+        UiChrome.ToDrawingColor(Theme.AnnotationPurple),
+        UiChrome.ToDrawingColor(Theme.AnnotationRose),
+        UiChrome.ToDrawingColor(Theme.AnnotationOrange),
+        UiChrome.ToDrawingColor(Theme.AnnotationYellow),
+        UiChrome.ToDrawingColor(Theme.AnnotationGreen),
+        UiChrome.ToDrawingColor(Theme.AnnotationWhite),
+        UiChrome.ToDrawingColor(Theme.AnnotationPink),
+        UiChrome.ToDrawingColor(Theme.AnnotationSlate),
+        UiChrome.ToDrawingColor(Theme.AnnotationBlack),
     };
 
     /// <summary>Cyan swatch — the palette chip selected when no persisted color is available.</summary>
@@ -2816,7 +2816,6 @@ internal static class EditorColors
     public static bool IsDark => CyberSnap.UI.Theme.IsDark;
     public static bool IsGray => CyberSnap.UI.Theme.IsGray;
 
-    private static Color P(Color gray, Color dark, Color light) => IsGray ? gray : (IsDark ? dark : light);
     private static Color FromTheme(System.Windows.Media.Color color) =>
         Color.FromArgb(color.A, color.R, color.G, color.B);
 
@@ -2827,7 +2826,7 @@ internal static class EditorColors
     public static Color BgCard => FromTheme(Theme.BgCard);
     public static Color BgHover => FromTheme(Theme.BgHover);
     // The checkerboard and canvas surround stay neutral and do not take the accent.
-    public static Color CanvasBg => P(Color.FromArgb(16, 17, 20), Color.FromArgb(8, 10, 16), Color.FromArgb(240, 242, 248));
+    public static Color CanvasBg => FromTheme(Theme.EditorCanvasBackground);
     public static Color TitleBar => BgPrimary;
     public static Color TextPrimary => FromTheme(Theme.TextPrimary);
     public static Color TextSecondary => FromTheme(Theme.TextSecondary);
@@ -2844,18 +2843,20 @@ internal static class EditorColors
     public static Color Success => FromTheme(Theme.Success);
     public static Color Warning => FromTheme(Theme.WarningInk);
 
-    // Neutral editor states that do not take the accent but still have to follow
-    // the active face instead of being frozen to one theme's literals.
-    public static Color TextDisabled => P(Color.FromArgb(132, 138, 146), Color.FromArgb(88, 105, 128), Color.FromArgb(160, 168, 180));
-    public static Color BgDisabled => P(Color.FromArgb(22, 24, 27), Color.FromArgb(16, 18, 28), Color.FromArgb(235, 237, 244));
-    public static Color BgPressed => P(Color.FromArgb(40, 44, 50), Color.FromArgb(44, 50, 74), Color.FromArgb(200, 206, 218));
-    public static Color BorderDisabled => P(Color.FromArgb(26, 255, 255, 255), Color.FromArgb(26, 255, 255, 255), Color.FromArgb(20, 0, 0, 0));
-    public static Color ButtonBorder => P(BorderSubtle, BorderSubtle, Color.FromArgb(180, 204, 214, 226));
-    public static Color BadgeBg => IsDark ? Color.FromArgb(220, 10, 14, 22) : Color.FromArgb(235, BgCard);
-    public static Color SwatchOutline => P(Color.FromArgb(140, 255, 255, 255), Color.FromArgb(140, 255, 255, 255), Color.FromArgb(120, 0, 0, 0));
-    public static Color SwatchSeparator => P(Color.FromArgb(100, 255, 255, 255), Color.FromArgb(100, 255, 255, 255), Color.FromArgb(100, 0, 0, 0));
-    public static Color ToggleOff => P(Color.FromArgb(94, 102, 114), Color.FromArgb(94, 102, 114), Color.FromArgb(170, 176, 186));
-    public static Color ToggleKnobInk => Color.FromArgb(15, 20, 28);
+    // Neutral editor states follow the active theme face instead of frozen literals.
+    public static Color TextDisabled => FromTheme(Theme.EditorTextDisabled);
+    public static Color BgDisabled => FromTheme(Theme.EditorBackgroundDisabled);
+    public static Color BgPressed => FromTheme(Theme.EditorBackgroundPressed);
+    public static Color BorderDisabled => FromTheme(Theme.EditorBorderDisabled);
+    public static Color ButtonBorder => FromTheme(Theme.EditorButtonBorder);
+    public static Color BadgeBg => FromTheme(Theme.EditorBadgeBackground);
+    public static Color SwatchOutline => FromTheme(Theme.EditorSwatchOutline);
+    public static Color SwatchSeparator => FromTheme(Theme.EditorSwatchSeparator);
+    public static Color ToggleOff => FromTheme(Theme.EditorToggleOff);
+    public static Color ToggleKnobInk => FromTheme(Theme.EditorToggleKnobInk);
+    public static Color ToggleKnob => FromTheme(Theme.EditorToggleKnob);
+    public static Color TitleBarCloseInk => FromTheme(Theme.EditorTitleBarCloseInk);
+    public static Color StatusLedHighlight => FromTheme(Theme.EditorStatusLedHighlight);
 
     public static void DrawStatusLed(Graphics g, float left, float centerY, bool dirty, bool hasSavedPath, float coreSize = 8f, float auraSize = 14f)
     {
@@ -2866,7 +2867,7 @@ internal static class EditorColors
             core = Accent;
         else
             core = Success;
-        var aura = Color.FromArgb(50, core.R, core.G, core.B);
+        var aura = Color.FromArgb(50, core);
 
         float ledX = left + (auraSize - coreSize) / 2f;
         float ledY = centerY - coreSize / 2f;
@@ -2874,7 +2875,7 @@ internal static class EditorColors
             g.FillEllipse(auraBrush, left, centerY - auraSize / 2f, auraSize, auraSize);
         using (var coreBrush = new SolidBrush(core))
             g.FillEllipse(coreBrush, ledX, ledY, coreSize, coreSize);
-        using (var spec = new SolidBrush(Color.FromArgb(200, 255, 255, 255)))
+        using (var spec = new SolidBrush(StatusLedHighlight))
             g.FillEllipse(spec, ledX + coreSize * 0.25f, ledY + coreSize * 0.25f, coreSize * 0.31f, coreSize * 0.31f);
     }
 }
@@ -3612,7 +3613,7 @@ internal sealed class EditorChromeButton : EditorButtonBase
     {
         // White X on the red wash — same contrast fix as the WPF title bar.
         if (Enabled && IsClose && (IsHoverActive || IsPressedActive))
-            return Color.White;
+            return EditorColors.TitleBarCloseInk;
         return base.ResolveContent(active);
     }
 
@@ -4812,7 +4813,7 @@ internal sealed class EditorToggleSwitch : Control
         float knobY = swY + (swHeight - knobSize) / 2f;
 
         var knobRect = new RectangleF(knobX, knobY, knobSize, knobSize);
-        using (var knobBrush = new SolidBrush(Color.White))
+        using (var knobBrush = new SolidBrush(EditorColors.ToggleKnob))
         {
             e.Graphics.FillEllipse(knobBrush, knobRect);
         }
