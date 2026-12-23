@@ -896,14 +896,14 @@ public sealed class SettingsService : IDisposable
             settings.UploadDailyCapOotb = 50;
 
         // Editor tool bindings are never rewritten, so bare F1 stays a normal tool key
-        // (Pick). The one exception is Ctrl+F1: About resolves it before tool and view
-        // hotkeys, so a profile saved before Settings refused the chord may still hold a
-        // binding that can never fire. Dropping it restores that row's default.
-        DropReservedEditorAboutChord(settings.EditorToolHotkeys);
-        DropReservedEditorAboutChord(settings.EditorViewHotkeys);
+        // (Pick). Chords resolved by the editor before tool and view hotkeys, however,
+        // would never fire, so profiles saved before Settings refused them drop those
+        // rows back to their defaults.
+        DropReservedEditorBindings(settings.EditorToolHotkeys);
+        DropReservedEditorBindings(settings.EditorViewHotkeys);
     }
 
-    private static void DropReservedEditorAboutChord(Dictionary<string, uint[]>? bindings)
+    private static void DropReservedEditorBindings(Dictionary<string, uint[]>? bindings)
     {
         if (bindings is null || bindings.Count == 0)
             return;
@@ -911,9 +911,11 @@ public sealed class SettingsService : IDisposable
         var reserved = new List<string>();
         foreach (var (id, value) in bindings)
         {
-            // 0x2 is MOD_CONTROL, 0x70 is VK_F1.
-            if (value is { Length: >= 2 } && value[0] == 0x2 && value[1] == 0x70)
+            if (value is { Length: >= 2 }
+                && UI.Editor.EditorToolHotkeyHelper.GetReservedEditorBindingMessage(value[0], value[1]) is not null)
+            {
                 reserved.Add(id);
+            }
         }
 
         foreach (var id in reserved)

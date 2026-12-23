@@ -49,14 +49,19 @@ internal static class EditorViewHotkeyHelper
 
     public static bool TryHandleViewHotkeys(AnnotationCanvas canvas, KeyEventArgs e)
     {
-        if (e.Control || e.Alt)
+        // The canvas OnKeyDown path also calls here, so enforce the reserved-chord guard
+        // in both entry points rather than only in EditorForm's key preview.
+        if (EditorToolHotkeyHelper.IsReservedEditorChord(e.KeyData))
             return false;
 
         var settings = SettingsService.LoadStatic();
         if (settings is null)
             return false;
 
-        uint mod = e.Shift ? Native.User32.MOD_SHIFT : 0u;
+        uint mod = 0;
+        if (e.Control) mod |= Native.User32.MOD_CONTROL;
+        if (e.Alt) mod |= Native.User32.MOD_ALT;
+        if (e.Shift) mod |= Native.User32.MOD_SHIFT;
         uint vk = unchecked((uint)e.KeyValue);
 
         if (MatchesViewHotkey(settings, "editorZoomIn", mod, vk))

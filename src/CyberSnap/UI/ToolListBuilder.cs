@@ -350,7 +350,7 @@ public static class ToolListBuilder
                     if (mod == 0 && vk == 0) return;
                     if (isEditorShortcut && EditorToolHotkeyHelper.GetReservedEditorBindingMessage(mod, vk) is { } reservedMessage)
                     {
-                        ShowReservedEditorChordWarning(hkBox, capturedBox, tooltip, tipText, reservedMessage);
+                        ShowReservedEditorChordWarning(hkBox, capturedBox, tooltip, tipText, reservedMessage, HotkeyFormatter.Format(mod, vk));
                         return;
                     }
                     if (!allowSingleKeyHotkeys && IsUnsafeModifierlessHotkey(mod, vk))
@@ -635,12 +635,12 @@ public static class ToolListBuilder
         new(System.Windows.Media.Color.FromRgb(245, 158, 11));
 
     private static void ShowReservedEditorChordWarning(TextBox hkBox, TextBox capturedBox,
-        System.Windows.Controls.ToolTip tooltip, TextBlock tipText, string messageKey)
+        System.Windows.Controls.ToolTip tooltip, TextBlock tipText, string messageKey, string chord)
     {
         capturedBox.Text = LocalizationService.Translate("Reserved");
         hkBox.Foreground = HotkeyWarningBrush;
         hkBox.FontWeight = FontWeights.SemiBold;
-        tipText.Text = LocalizationService.Translate(messageKey);
+        tipText.Text = string.Format(LocalizationService.Translate(messageKey), chord);
         ShowAdvisory(tooltip);
     }
 

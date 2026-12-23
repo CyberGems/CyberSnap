@@ -50,7 +50,13 @@ internal static class AnnotationTransforms
             CircleShapeAnnotation cs => cs with { Rect = ScaleRect(cs.Rect) },
             EraserFill ef => ef with { Rect = ScaleRect(ef.Rect) },
             EmojiAnnotation em => em with { Pos = ScalePt(em.Pos), Size = Math.Max(8f, em.Size * (float)Math.Max(sx, sy)) },
-            TextAnnotation ta => ta with { Pos = ScalePt(ta.Pos), FontSize = Math.Clamp(ta.FontSize * (float)Math.Max(sx, sy), 10f, 120f) },
+            TextAnnotation ta => ta with
+            {
+                Pos = ScalePt(ta.Pos),
+                FontSize = Math.Clamp(ta.FontSize * (float)Math.Max(sx, sy), 10f, 120f),
+                MaxWidth = ta.MaxWidth > 0 ? Math.Max(1f, ta.MaxWidth * (float)Math.Max(sx, sy)) : 0f
+            },
+            MagnifierAnnotation mg => mg with { Pos = ScalePt(mg.Pos), SrcRect = ScaleRect(mg.SrcRect) },
             StepNumberAnnotation sn => sn with { Pos = ScalePt(sn.Pos) },
             DrawStroke ds => ds with { Points = ds.Points.Select(p => ScalePt(p)).ToList() },
             CurvedArrowAnnotation ca => ca with { Points = ca.Points.Select(p => ScalePt(p)).ToList() },

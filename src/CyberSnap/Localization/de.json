@@ -1891,6 +1891,7 @@
   "Alt+↓ minimizes the editor. Choose another shortcut.": "Alt+↓ minimiert den Editor. Wähle ein anderes Tastenkürzel.",
   "Alt+M opens the editor menu. Choose another shortcut.": "Alt+M öffnet das Editor-Menü. Wähle ein anderes Tastenkürzel.",
   "Alt+F4 closes the editor. Choose another shortcut.": "Alt+F4 schließt den Editor. Wähle ein anderes Tastenkürzel.",
+  "{0} is already used by the editor. Choose another shortcut.": "{0} wird bereits vom Editor verwendet. Wähle ein anderes Tastenkürzel.",
   "This hotkey is registered by another application.": "Dieses Tastenkürzel ist bereits von einer anderen Anwendung belegt.",
   "Assign Print Screen (PrtSc) as the capture shortcut, replacing the default — works only if no other app is already using that key.": "Weist Druck (PrtSc) als Aufnahme-Kürzel zu und ersetzt den Standard. Funktioniert nur, wenn keine andere App die Taste bereits belegt.",
   "Print Screen assigned, but {0} may intercept it. Close it or change its shortcut.": "Druck-Taste zugewiesen, aber {0} könnte sie abfangen. Schließe die App oder ändere ihr Tastenkürzel.",

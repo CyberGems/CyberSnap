@@ -3412,7 +3412,11 @@ public sealed partial class AnnotationCanvas
             DrawStroke ds => GetPointsBounds(ds.Points, GetScaledStrokeWidth(ds.StrokeWidth)),
             TextAnnotation ta => TextAnnotationPainter.Measure(ta),
             StepNumberAnnotation sn => new RectangleF(sn.Pos.X - 16, sn.Pos.Y - 16, 32, 32),
-            EmojiAnnotation em => new RectangleF(em.Pos.X - em.Size / 2f, em.Pos.Y - em.Size / 2f, em.Size, em.Size),
+            EmojiAnnotation em => new RectangleF(
+                em.Pos.X,
+                em.Pos.Y,
+                (int)(em.Size * 1.4f) + 4,
+                (int)(em.Size * 1.4f) + 4),
             MagnifierAnnotation mg => GetMagnifierLensBounds(mg.Pos, mg.SrcRect),
             _ => RectangleF.Empty,
         };

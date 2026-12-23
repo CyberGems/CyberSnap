@@ -159,6 +159,8 @@ internal static partial class Program
 
             CheckEditorInlineTextEditing(editor, canvas);
             CheckEditorGuideHistory(canvas);
+            CheckEditorEmojiVisualBounds(canvas);
+            CheckEditorExportNonDestructive(editor, canvas);
         }
         finally
         {
@@ -348,5 +350,65 @@ internal static partial class Program
         Assert(canvas.HorizontalGuides.Count == 1
             && Math.Abs(canvas.HorizontalGuides[0] - expectedY) < 0.01f,
             "undo restores a guide removed by dragging it off the canvas");
+    }
+
+    private static void CheckEditorEmojiVisualBounds(AnnotationCanvas canvas)
+    {
+        // The selection/hover box must hug the painted emoji glyph: Pos top-left with
+        // the renderer's (size * 1.4) + 4 tile, not a centered Size x Size square.
+        var visualBounds = typeof(AnnotationCanvas)
+            .GetMethod("GetAnnotationVisualBounds", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var emojiBounds = (System.Drawing.RectangleF)visualBounds.Invoke(canvas,
+            [new CyberSnap.Models.EmojiAnnotation(new System.Drawing.Point(10, 20), "\U0001F600", 30f)])!;
+        float expectedSide = (int)(30f * 1.4f) + 4;
+        Assert(emojiBounds.X == 10f && emojiBounds.Y == 20f
+            && (int)emojiBounds.Width == (int)expectedSide && (int)emojiBounds.Height == (int)expectedSide,
+            $"the emoji visual bounds match the painted tile (got {emojiBounds})");
+    }
+
+    private static void CheckEditorExportNonDestructive(EditorForm editor, AnnotationCanvas canvas)
+    {
+        // Export writes a copy: annotations, undo history, dirty state and the project path survive.
+        int annotationsBeforeExport = canvas.Annotations.Count;
+        int undoCountBeforeExport = ((System.Collections.IList)Field(canvas, "_undoStack")).Count;
+        Assert(annotationsBeforeExport > 0 && canvas.IsDirty && undoCountBeforeExport > 0,
+            "the export fixture starts with annotations, undo history and a dirty document");
+
+        var savedPathProp = typeof(EditorForm)
+            .GetProperty("_savedFilePath", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        string? originalSavedPath = (string?)savedPathProp.GetValue(editor);
+        savedPathProp.SetValue(editor, Path.Combine(Path.GetTempPath(), "editor-export-fixture.csnp"));
+
+        string exportPath = Path.Combine(Path.GetTempPath(),
+            "editor-export-fixture-" + Guid.NewGuid().ToString("N") + ".png");
+        try
+        {
+            using var rendered = canvas.RenderFinal();
+            // Production export writes the rendered file first (SaveRenderedBitmap or
+            // SaveAsPdf) and then runs FinishSuccessfulSave for notifications/history.
+            typeof(EditorForm).GetMethod("SaveRenderedBitmap", BindingFlags.Static | BindingFlags.NonPublic)!
+                .Invoke(null, [rendered, exportPath]);
+            var finish = typeof(EditorForm).GetMethod("FinishSuccessfulSave",
+                BindingFlags.Instance | BindingFlags.NonPublic)!;
+            finish.Invoke(editor, [rendered, exportPath]);
+            Pump();
+
+            Assert(File.Exists(exportPath) && new FileInfo(exportPath).Length > 0,
+                "the export writes its PNG copy");
+            Assert(canvas.Annotations.Count == annotationsBeforeExport,
+                "export keeps the vector annotations");
+            Assert(canvas.IsDirty, "export does not mark the working document clean");
+            Assert(((string?)savedPathProp.GetValue(editor) ?? string.Empty).EndsWith(".csnp", StringComparison.OrdinalIgnoreCase),
+                "export does not rebind the project path to the exported file");
+            Assert(canvas.BaseBitmap.Width == 128 && canvas.BaseBitmap.Height == 128,
+                "export does not flatten the working bitmap");
+            Assert(((System.Collections.IList)Field(canvas, "_undoStack")).Count == undoCountBeforeExport,
+                "export keeps the undo history intact");
+        }
+        finally
+        {
+            savedPathProp.SetValue(editor, originalSavedPath);
+            if (File.Exists(exportPath)) File.Delete(exportPath);
+        }
     }
 }
