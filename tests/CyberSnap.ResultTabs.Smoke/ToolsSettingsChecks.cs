@@ -292,7 +292,7 @@ internal static partial class Program
         => string.Concat(text.Inlines.Select(inline => inline switch
         {
             Run run => run.Text,
-            InlineUIContainer { Child: StackPanel group } => string.Concat(group.Children.OfType<TextBlock>().Select(label => label.Text)) + " (^)",
+            InlineUIContainer { Child: Border } => " (^)",
             _ => string.Empty
         }));
 }
