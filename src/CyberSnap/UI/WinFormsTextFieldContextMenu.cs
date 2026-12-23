@@ -9,28 +9,31 @@ namespace CyberSnap.UI;
 /// Suite-standard styled context menu for WinForms text fields. Mirrors the WPF
 /// <see cref="TextFieldContextMenu"/>: Undo, Redo, Cut, Copy, Paste, Select all
 /// and Delete, localized, themed with the shared menu renderer, and acting on
-/// the field that opened the menu. Keyboard shortcuts keep working natively.
+/// the field that opened the menu.
+/// Plain TextBox controls use the Win32 EDIT class, which supports EM_UNDO but not
+/// EM_REDO (a RichEdit message). Both Undo and Redo therefore run on a per-field
+/// bounded snapshot history shared by the menu items and Ctrl+Z / Ctrl+Y, so menu
+/// and keyboard actions never diverge or silently do nothing.
 /// </summary>
 internal static class WinFormsTextFieldContextMenu
 {
-    private const int EmRedo = 0x0454;
-
-    [DllImport("user32.dll", CharSet = CharSet.Unicode)]
-    private static extern IntPtr SendMessage(IntPtr hWnd, int msg, IntPtr wParam, IntPtr lParam);
+    private const int HistoryCapacity = 100;
+    private static readonly TimeSpan TypingCoalesceWindow = TimeSpan.FromMilliseconds(800);
 
     public static void Attach(TextBoxBase field)
     {
         if (field is null || field.ContextMenuStrip is not null)
             return;
 
-        var history = new HistoryState();
+        var history = new HistoryState(SnapshotOf(field));
         var menu = Build(field, history);
         field.ContextMenuStrip = menu;
 
         field.KeyDown += (_, e) => TrackHistoryKey(field, history, e);
-        field.TextChanged += (_, _) => history.OnTextChanged();
+        field.TextChanged += (_, _) => history.OnTextChanged(field);
         field.Disposed += (_, _) =>
         {
+            history.Clear();
             try { menu.Dispose(); } catch { /* field already tearing down */ }
         };
     }
@@ -47,36 +50,48 @@ internal static class WinFormsTextFieldContextMenu
         var selectAll = WindowsMenuRenderer.Item("Select all", shortcut: "Ctrl+A", iconId: "select");
         var delete = WindowsMenuRenderer.Item("Delete", shortcut: "Del", iconId: "trash", danger: true, dangerIconOnly: true);
 
-        undo.Click += (_, _) =>
+        void UpdateStates()
         {
-            if (!field.CanUndo) return;
-            history.BeginAction();
-            field.Undo();
-            history.EndAction(field is RichTextBox rtb ? rtb.CanRedo : true);
-        };
-        redo.Click += (_, _) =>
+            bool hasSelection = field.SelectionLength > 0;
+            undo.Enabled = !field.ReadOnly && history.CanUndo;
+            redo.Enabled = !field.ReadOnly && history.CanRedo;
+            cut.Enabled = !field.ReadOnly && hasSelection;
+            copy.Enabled = hasSelection;
+            paste.Enabled = !field.ReadOnly && HasClipboardText();
+            selectAll.Enabled = field.TextLength > 0;
+            delete.Enabled = !field.ReadOnly && hasSelection;
+        }
+
+        undo.Click += (_, _) => { history.Undo(field); UpdateStates(); };
+        redo.Click += (_, _) => { history.Redo(field); UpdateStates(); };
+        cut.Click += (_, _) =>
         {
-            if (field is RichTextBox rtb)
-            {
-                if (!rtb.CanRedo) return;
-                history.BeginAction();
-                rtb.Redo();
-                history.EndAction(rtb.CanRedo);
-                return;
-            }
-            if (!history.CanRedo) return;
-            history.BeginAction();
-            SendMessage(field.Handle, EmRedo, IntPtr.Zero, IntPtr.Zero);
-            history.EndAction(false);
+            if (field.ReadOnly || field.SelectionLength == 0) return;
+            field.Focus();
+            field.Cut();
         };
-        cut.Click += (_, _) => { if (!field.ReadOnly && field.SelectionLength > 0) field.Cut(); };
-        copy.Click += (_, _) => { if (field.SelectionLength > 0) field.Copy(); };
-        paste.Click += (_, _) => { if (!field.ReadOnly && HasClipboardText()) field.Paste(); };
-        selectAll.Click += (_, _) => { if (field.TextLength > 0) field.SelectAll(); };
+        copy.Click += (_, _) =>
+        {
+            if (field.SelectionLength == 0) return;
+            field.Focus();
+            field.Copy();
+        };
+        paste.Click += (_, _) =>
+        {
+            if (field.ReadOnly || !HasClipboardText()) return;
+            field.Focus();
+            field.Paste();
+        };
+        selectAll.Click += (_, _) =>
+        {
+            field.Focus();
+            if (field.TextLength > 0) field.SelectAll();
+        };
         delete.Click += (_, _) =>
         {
-            if (!field.ReadOnly && field.SelectionLength > 0)
-                field.SelectedText = string.Empty;
+            if (field.ReadOnly || field.SelectionLength == 0) return;
+            field.Focus();
+            field.SelectedText = string.Empty;
         };
 
         menu.Items.Add(undo);
@@ -89,53 +104,29 @@ internal static class WinFormsTextFieldContextMenu
         menu.Items.Add(delete);
         WindowsMenuRenderer.NormalizeItemWidths(menu, 220);
 
-        menu.Opening += (_, _) =>
-        {
-            bool hasSelection = field.SelectionLength > 0;
-            undo.Enabled = field.CanUndo;
-            redo.Enabled = field is RichTextBox rich ? rich.CanRedo : history.CanRedo;
-            cut.Enabled = !field.ReadOnly && hasSelection;
-            copy.Enabled = hasSelection;
-            paste.Enabled = !field.ReadOnly && HasClipboardText();
-            selectAll.Enabled = field.TextLength > 0;
-            delete.Enabled = !field.ReadOnly && hasSelection;
-        };
+        menu.Opening += (_, _) => UpdateStates();
         return menu;
     }
 
     private static void TrackHistoryKey(TextBoxBase field, HistoryState history, KeyEventArgs e)
     {
         if (!e.Control) return;
-        if (e.KeyCode == Keys.Z && !e.Shift)
-        {
-            if (!field.CanUndo) return;
-            history.BeginAction();
-            field.BeginInvoke(new Action(() =>
-            {
-                if (field.IsDisposed) return;
-                history.EndAction(field is RichTextBox rtb ? rtb.CanRedo : true);
-            }));
-            return;
-        }
-        if (e.KeyCode != Keys.Y) return;
-        if (field is RichTextBox rich)
-        {
-            if (!rich.CanRedo) return;
-            history.BeginAction();
-            field.BeginInvoke(new Action(() =>
-            {
-                if (field.IsDisposed) return;
-                history.EndAction(rich.CanRedo);
-            }));
-            return;
-        }
-        if (!history.CanRedo) return;
-        history.BeginAction();
-        SendMessage(field.Handle, EmRedo, IntPtr.Zero, IntPtr.Zero);
-        history.EndAction(false);
+
+        bool isUndo = e.KeyCode == Keys.Z && !e.Shift;
+        bool isRedo = e.KeyCode == Keys.Y || (e.KeyCode == Keys.Z && e.Shift);
+        if (!isUndo && !isRedo) return;
+
+        // Always claim the chord while this handler owns the field's history:
+        // letting native EDIT undo also run would apply a second, untracked step.
         e.Handled = true;
         e.SuppressKeyPress = true;
+        if (field.ReadOnly) return;
+        if (isUndo) history.Undo(field);
+        else history.Redo(field);
     }
+
+    private static TextSnapshot SnapshotOf(TextBoxBase field) =>
+        new(field.Text, field.SelectionStart, field.SelectionLength);
 
     private static bool HasClipboardText()
     {
@@ -143,23 +134,92 @@ internal static class WinFormsTextFieldContextMenu
         catch (ExternalException) { return false; }
     }
 
+    private sealed record TextSnapshot(string Text, int SelectionStart, int SelectionLength);
+
     private sealed class HistoryState
     {
-        private bool _actionInProgress;
-        public bool CanRedo { get; private set; }
+        private readonly List<TextSnapshot> _undo = new();
+        private readonly List<TextSnapshot> _redo = new();
+        private TextSnapshot _current;
+        private bool _applying;
+        private DateTime _lastEditUtc = DateTime.MinValue;
 
-        public void BeginAction() => _actionInProgress = true;
+        public HistoryState(TextSnapshot initial) => _current = initial;
 
-        public void EndAction(bool canRedo)
+        public bool CanUndo => _undo.Count > 0;
+        public bool CanRedo => _redo.Count > 0;
+
+        public void OnTextChanged(TextBoxBase field)
         {
-            _actionInProgress = false;
-            CanRedo = canRedo;
+            if (_applying) return;
+
+            var now = DateTime.UtcNow;
+            int lengthDelta = Math.Abs(field.TextLength - _current.Text.Length);
+            bool continuousTyping = _undo.Count > 0
+                && now - _lastEditUtc < TypingCoalesceWindow
+                && lengthDelta <= 1
+                && field.SelectionLength == 0
+                && _current.SelectionLength == 0
+                && Math.Abs(field.SelectionStart - _current.SelectionStart) <= 1;
+
+            // Continuous typing shares one undo entry whose text is the start of the
+            // burst; larger edits (paste, cut, delete, selection replacement) get their own.
+            if (!continuousTyping)
+            {
+                _undo.Add(_current);
+                if (_undo.Count > HistoryCapacity) _undo.RemoveAt(0);
+            }
+            _redo.Clear();
+            _current = SnapshotOf(field);
+            _lastEditUtc = now;
         }
 
-        public void OnTextChanged()
+        public bool Undo(TextBoxBase field)
         {
-            if (!_actionInProgress)
-                CanRedo = false;
+            if (field.ReadOnly || _undo.Count == 0) return false;
+            _redo.Add(_current);
+            if (_redo.Count > HistoryCapacity) _redo.RemoveAt(0);
+            var target = _undo[^1];
+            _undo.RemoveAt(_undo.Count - 1);
+            ApplySnapshot(field, target);
+            return true;
+        }
+
+        public bool Redo(TextBoxBase field)
+        {
+            if (field.ReadOnly || _redo.Count == 0) return false;
+            _undo.Add(_current);
+            if (_undo.Count > HistoryCapacity) _undo.RemoveAt(0);
+            var target = _redo[^1];
+            _redo.RemoveAt(_redo.Count - 1);
+            ApplySnapshot(field, target);
+            return true;
+        }
+
+        public void Clear()
+        {
+            _undo.Clear();
+            _redo.Clear();
+        }
+
+        private void ApplySnapshot(TextBoxBase field, TextSnapshot snapshot)
+        {
+            _applying = true;
+            try
+            {
+                field.Focus();
+                field.Text = snapshot.Text;
+                int start = Math.Clamp(snapshot.SelectionStart, 0, field.TextLength);
+                int length = Math.Clamp(snapshot.SelectionLength, 0, field.TextLength - start);
+                field.SelectionStart = start;
+                field.SelectionLength = length;
+            }
+            finally
+            {
+                _applying = false;
+                _lastEditUtc = DateTime.MinValue;
+            }
+            _current = SnapshotOf(field);
         }
     }
 }
