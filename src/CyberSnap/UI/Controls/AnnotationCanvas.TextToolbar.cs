@@ -212,7 +212,7 @@ public sealed partial class AnnotationCanvas
         shadow.Inflate(3f, 3f);
         shadow.Offset(0, 2f);
         using (var sp = SketchRenderer.RoundedRect(shadow, 10f))
-        using (var sb = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+        using (var sb = new SolidBrush(Color.FromArgb(60, UiChrome.OverlayBlack)))
             g.FillPath(sb, sp);
 
         using var path = SketchRenderer.RoundedRect(rect, 8f);
@@ -268,7 +268,7 @@ public sealed partial class AnnotationCanvas
             {
                 var sr = rect;
                 sr.Offset(1.5f, 1.5f);
-                using (var sb = new SolidBrush(Color.FromArgb(alpha, 0, 0, 0)))
+                using (var sb = new SolidBrush(Color.FromArgb(alpha, UiChrome.OverlayBlack)))
                     g.DrawString("A", TbFontBold, sb, sr, TbCenter);
                 using (var fb = new SolidBrush(fg))
                     g.DrawString("A", TbFontBold, fb, rect, TbCenter);
@@ -407,7 +407,7 @@ public sealed partial class AnnotationCanvas
         _fontDropdownScroll = Math.Clamp(_fontDropdownScroll, 0, maxScroll);
 
         using (var sp = SketchRenderer.RoundedRect(new RectangleF(x, y + 2, w, h), 8f))
-        using (var sb = new SolidBrush(Color.FromArgb(70, 0, 0, 0)))
+        using (var sb = new SolidBrush(Color.FromArgb(70, UiChrome.OverlayBlack)))
             g.FillPath(sb, sp);
         using (var path = SketchRenderer.RoundedRect(_fontDropdownRect, 8f))
         {

@@ -2147,7 +2147,7 @@ public sealed partial class AnnotationCanvas
             var chipRect = new Rectangle(x, y, chipW, chipH);
 
             using (var shadowPath = EditorPaint.RoundedRect(new Rectangle(chipRect.X + 1, chipRect.Y + 2, chipRect.Width, chipRect.Height), 6))
-            using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+            using (var shadow = new SolidBrush(Color.FromArgb(60, UiChrome.OverlayBlack)))
                 g.FillPath(shadow, shadowPath);
 
             using (var path = EditorPaint.RoundedRect(chipRect, 6))
@@ -2285,14 +2285,14 @@ public sealed partial class AnnotationCanvas
         var imgRect = ImageToScreenRect(new RectangleF(0, 0, _baseBitmap.Width, _baseBitmap.Height));
         var cropScreen = ImageToScreenRect(_cropRect);
 
-        using (var dark = new SolidBrush(Color.FromArgb(140, 0, 0, 0)))
+        using (var dark = new SolidBrush(Color.FromArgb(140, UiChrome.OverlayBlack)))
         using (var region = new Region(imgRect))
         {
             region.Exclude(cropScreen);
             g.FillRegion(dark, region);
         }
 
-        using (var shadowPen = new Pen(Color.FromArgb(120, 0, 0, 0), 1.5f))
+        using (var shadowPen = new Pen(Color.FromArgb(120, UiChrome.OverlayBlack), 1.5f))
         using (var borderPen = new Pen(EditorColors.Accent, 1.5f) { DashStyle = DashStyle.Dash })
         {
             g.DrawRectangle(shadowPen, cropScreen.X + 1f, cropScreen.Y + 1f, cropScreen.Width, cropScreen.Height);
@@ -2308,7 +2308,7 @@ public sealed partial class AnnotationCanvas
     {
         // Modern premium crop handles: L-shaped corners and pill-shaped edge bars.
         var accent = EditorColors.Accent;
-        var shadow = Color.FromArgb(100, 0, 0, 0);
+        var shadow = Color.FromArgb(100, UiChrome.OverlayBlack);
 
         using var thickPen = new Pen(accent, 2.5f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
         using var shadowPen = new Pen(shadow, 4f) { StartCap = LineCap.Round, EndCap = LineCap.Round };
@@ -2550,7 +2550,7 @@ public sealed partial class AnnotationCanvas
 
         if (showPreview)
         {
-            using var previewShadow = new Pen(Color.FromArgb(120, 0, 0, 0), 2.5f) { DashStyle = DashStyle.Dash };
+            using var previewShadow = new Pen(Color.FromArgb(120, UiChrome.OverlayBlack), 2.5f) { DashStyle = DashStyle.Dash };
             using var previewPen = new Pen(Color.FromArgb(200, ResizeAccent), 1.35f) { DashStyle = DashStyle.Dash };
             g.DrawRectangle(previewShadow, liveRect.X + 1f, liveRect.Y + 1f, liveRect.Width, liveRect.Height);
             g.DrawRectangle(previewPen, liveRect.X, liveRect.Y, liveRect.Width, liveRect.Height);
