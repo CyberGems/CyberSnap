@@ -28,6 +28,12 @@ internal sealed class EditorDocument : IDisposable
 
     public int ScaleFactor { get; set; } = 1;
 
+    /// <summary>
+    /// Stable per-session number used for untitled tab titles (Untitled 1, Untitled 2...).
+    /// Zero for documents created with a saved file path unless they later become untitled.
+    /// </summary>
+    public int UntitledNumber { get; set; }
+
     public void ResetScaleBaseline()
     {
         if (Canvas.IsDisposed) return;
@@ -69,9 +75,12 @@ internal sealed class EditorDocument : IDisposable
         {
             if (!string.IsNullOrWhiteSpace(SavedFilePath))
                 return Path.GetFileName(SavedFilePath);
-            return LocalizationService.Translate("Untitled");
+            return FormatUntitledTitle(UntitledNumber);
         }
     }
+
+    public static string FormatUntitledTitle(int number) =>
+        string.Format(LocalizationService.Translate("Untitled {0}"), Math.Max(1, number));
 
     public void Dispose()
     {

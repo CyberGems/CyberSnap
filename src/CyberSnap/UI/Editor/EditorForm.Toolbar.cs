@@ -1975,9 +1975,9 @@ public sealed partial class EditorForm
             return;
         }
 
-        var fileName = string.IsNullOrWhiteSpace(_savedFilePath)
-            ? LocalizationService.Translate("Untitled")
-            : Path.GetFileName(_savedFilePath);
+        var fileName = _activeDocument is not null
+            ? _activeDocument.TabTitle
+            : LocalizationService.Translate("Untitled");
         
         var titleText = $"{fileName} ({width} x {height} px)";
 

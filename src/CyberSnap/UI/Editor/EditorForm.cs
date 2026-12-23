@@ -1014,6 +1014,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         bool performanceWarning = false)
     {
         _savedFilePath = savedFilePath;
+        EnsureUntitledNumber(_activeDocument);
         _canvas.ResetState(new Bitmap(captured));
         _activeDocument.ResetScaleBaseline();
         _suppressCloseConfirm = false;
