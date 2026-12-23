@@ -83,6 +83,8 @@ jobs:
         run: dotnet test tests/CyberSnap.Tests --configuration Release
       - name: Build smoke checks
         run: dotnet build tests/CyberSnap.ResultTabs.Smoke --configuration Release
+      - name: Check tools settings, Picker badge placement and tray localization
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --tools-only
       - name: Check tray tooltip format
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --tray-tooltip-only
       - name: Check every Settings search entry leads to a control
