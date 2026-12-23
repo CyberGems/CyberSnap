@@ -1958,6 +1958,49 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         return true;
     }
 
+    /// <summary>True when the selected annotation(s) can move to another layer position.</summary>
+    public bool CanReorderSelection(LayerOrderAction action)
+        => ReorderAnnotationsCommand.ComputeOrder(_annotations.Count, SelectedIndicesOrdered(), action) is not null;
+
+    /// <summary>
+    /// Moves the selected annotation(s) in z-order as one undoable edit and keeps the
+    /// same items selected afterwards. List order is paint order, so end = front.
+    /// </summary>
+    public void ReorderSelection(LayerOrderAction action)
+    {
+        var indices = SelectedIndicesOrdered();
+        if (indices.Count == 0 || ReorderAnnotationsCommand.ComputeOrder(_annotations.Count, indices, action) is null)
+            return;
+
+        var selectedItems = indices.Select(i => _annotations[i]).ToList();
+        Push(new ReorderAnnotationsCommand(indices, action));
+
+        _multiSelectedIndices.Clear();
+        if (selectedItems.Count == 1)
+        {
+            _selectedAnnotationIndex = _annotations.IndexOf(selectedItems[0]);
+        }
+        else
+        {
+            _selectedAnnotationIndex = -1;
+            foreach (var item in selectedItems)
+            {
+                int idx = _annotations.IndexOf(item);
+                if (idx >= 0) _multiSelectedIndices.Add(idx);
+            }
+        }
+        RefreshLastUndoAfterSelection();
+        OnStateChanged();
+        Invalidate();
+    }
+
+    private List<int> SelectedIndicesOrdered() =>
+        _multiSelectedIndices.Count > 0
+            ? _multiSelectedIndices.Where(i => i >= 0 && i < _annotations.Count).Distinct().OrderBy(i => i).ToList()
+            : (_selectedAnnotationIndex >= 0 && _selectedAnnotationIndex < _annotations.Count
+                ? new List<int> { _selectedAnnotationIndex }
+                : new List<int>());
+
     internal void DeleteSelected()
     {
         if (_multiSelectedIndices.Count > 1)

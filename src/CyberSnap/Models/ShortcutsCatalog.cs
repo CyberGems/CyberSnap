@@ -233,6 +233,8 @@ public static class ShortcutsCatalog
             rows.Add(EditorToolRow(settings, id, label));
         foreach (var (id, label, _, _) in EditorToolHotkeyDef.Actions)
             rows.Add(EditorToolRow(settings, id, label));
+        foreach (var (id, label, _) in EditorToolHotkeyDef.LayerActions)
+            rows.Add(EditorToolRow(settings, id, label));
         foreach (var (id, label, _) in EditorViewHotkeyDef.Shortcuts)
             rows.Add(EditorViewRow(settings, id, label));
         return rows;

@@ -1,5 +1,6 @@
 using System.Windows.Forms;
 using CyberSnap.Models;
+using CyberSnap.Models.Commands;
 using CyberSnap.Services;
 using CyberSnap.UI.Controls;
 
@@ -219,6 +220,47 @@ internal static class EditorToolHotkeyHelper
         }
 
         return null;
+    }
+
+    /// <summary>
+    /// Resolves a configured z-order hotkey from settings. Reserved chords and bare Space
+    /// never trigger layer actions; callers also skip these hotkeys while editing text.
+    /// </summary>
+    public static string? FindLayerActionHotkey(Keys keyData)
+    {
+        if (IsReservedEditorChord(keyData) || IsBareSpaceKey(keyData))
+            return null;
+
+        uint mod = 0;
+        if ((keyData & Keys.Control) != 0) mod |= Native.User32.MOD_CONTROL;
+        if ((keyData & Keys.Alt) != 0) mod |= Native.User32.MOD_ALT;
+        if ((keyData & Keys.Shift) != 0) mod |= Native.User32.MOD_SHIFT;
+        uint vk = unchecked((uint)(keyData & Keys.KeyCode));
+        if (vk == 0) return null;
+
+        var settings = SettingsService.LoadStatic();
+        if (settings is null) return null;
+
+        foreach (var action in EditorToolHotkeyDef.LayerActions)
+        {
+            var (existingMod, existingKey) = settings.GetEditorToolHotkey(action.Id);
+            if (existingKey != 0 && existingMod == mod && existingKey == vk)
+                return action.Id;
+        }
+        return null;
+    }
+
+    /// <summary>Executes the configured z-order hotkey, if any. Returns true when the chord matched.</summary>
+    public static bool TryHandleLayerHotkey(AnnotationCanvas canvas, Keys keyData)
+    {
+        switch (FindLayerActionHotkey(keyData))
+        {
+            case "editorLayerBringToFront": canvas.ReorderSelection(LayerOrderAction.BringToFront); return true;
+            case "editorLayerBringForward": canvas.ReorderSelection(LayerOrderAction.BringForward); return true;
+            case "editorLayerSendBackward": canvas.ReorderSelection(LayerOrderAction.SendBackward); return true;
+            case "editorLayerSendToBack": canvas.ReorderSelection(LayerOrderAction.SendToBack); return true;
+            default: return false;
+        }
     }
 
     /// <summary>Activates an editor tool from a keyboard shortcut. Returns true when handled.</summary>

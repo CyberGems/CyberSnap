@@ -69,5 +69,7 @@ public sealed partial class EditorForm
         _canvasMenu = null;
         _imageMenu?.Dispose();
         _imageMenu = null;
+        _annotationMenu?.Dispose();
+        _annotationMenu = null;
     }
 }

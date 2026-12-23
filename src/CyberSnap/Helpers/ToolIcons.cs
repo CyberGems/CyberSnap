@@ -45,6 +45,10 @@ public static class ToolIcons
         ["editorRotateCcw"] = "rotateCcw",
         ["editorFlipH"] = "flipHorizontal",
         ["editorFlipV"] = "flipVertical",
+        ["editorLayerBringToFront"] = "position",
+        ["editorLayerBringForward"] = "position",
+        ["editorLayerSendBackward"] = "position",
+        ["editorLayerSendToBack"] = "position",
 
         // Editor view/zoom shortcuts
         ["editorZoomIn"] = "zoomIn",

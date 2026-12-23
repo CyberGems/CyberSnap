@@ -844,6 +844,11 @@ public sealed class AppSettings
             ["editorRotateCcw"] = (0x2, 0x4C),       // Ctrl+L
             ["editorFlipH"] = (0x1, 0x48),           // Alt+H
             ["editorFlipV"] = (0x1, 0x56),           // Alt+V
+            // Layer order (z-order). One modifier per local shortcut (suite standard).
+            ["editorLayerBringToFront"] = (0x2, 0x24), // Ctrl+Home
+            ["editorLayerBringForward"] = (0x2, 0xDD), // Ctrl+]
+            ["editorLayerSendBackward"] = (0x2, 0xDB), // Ctrl+[
+            ["editorLayerSendToBack"] = (0x2, 0x23),   // Ctrl+End
         };
 
     /// <summary>Get hotkey (mod, key) for an editor toolbar tool.</summary>
