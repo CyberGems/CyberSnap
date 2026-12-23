@@ -1,10 +1,13 @@
-# Fails when a XAML or C# surface paints a literal hex color instead of reading a
-# token from the theme. The palette lives in src/CyberSnap/UI/Theme.cs and
-# src/CyberSnap/UI/Tints.cs; every other literal is a color that cannot answer a
-# theme switch, which is how Light/Grayscale drift gets in.
+# Fails when a XAML or C# surface paints a literal hex color or calls a color factory
+# with literal channels instead of reading a token from the theme. The palette lives in
+# src/CyberSnap/UI/Theme.cs, src/CyberSnap/UI/Tints.cs and src/CyberSnap/UI/BrandPalettes.cs;
+# every other literal is a color that cannot answer a theme switch, which is how
+# Light/Grayscale drift gets in.
 #
 # Existing debt is tracked in scripts/ThemeColorBaseline.json: a file may keep the
 # exact literals recorded there, but any new literal (or an extra use of one) fails.
+# Literal C# Color.FromArgb/FromRgb calls use the same keys as hex literals: six
+# digits (RRGGBB) when alpha is omitted, eight (AARRGGBB) otherwise.
 # Migrate a color to a token, then refresh the baseline to lock the improvement in:
 #
 #   pwsh -File scripts/Test-HardcodedThemeColors.ps1 -UpdateBaseline
@@ -27,13 +30,40 @@ if (-not (Test-Path -LiteralPath $SourceRoot)) {
 # The palette itself is where literals are allowed to live.
 $paletteFiles = @(
     'src/CyberSnap/UI/Theme.cs',
-    'src/CyberSnap/UI/Tints.cs'
+    'src/CyberSnap/UI/Tints.cs',
+    'src/CyberSnap/UI/BrandPalettes.cs'
 )
 
 $colorPattern = '(?<![0-9A-Za-z])#(?<hex>[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?)(?![0-9A-Za-z])'
+$colorCallPattern = '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)+From(?<kind>Argb|Rgb)\s*\((?<args>[^()]*)\)'
 
 function Get-RelativePath([string]$path) {
     return [System.IO.Path]::GetRelativePath($repoRoot, $path).Replace('\', '/')
+}
+
+function Add-ColorCount([hashtable]$counts, [string]$key) {
+    if ($counts.ContainsKey($key)) {
+        $counts[$key] = [int]$counts[$key] + 1
+    }
+    else {
+        $counts[$key] = 1
+    }
+}
+
+function Convert-ColorChannel([string]$literal) {
+    $value = 0
+    if ($literal -match '^0[xX][0-9A-Fa-f]+$') {
+        try { $value = [Convert]::ToInt32($literal.Substring(2), 16) }
+        catch { return -1 }
+    }
+    elseif ($literal -match '^\d+$') {
+        if (-not [int]::TryParse($literal, [ref]$value)) { return -1 }
+    }
+    else {
+        return -1
+    }
+    if ($value -lt 0 -or $value -gt 255) { return -1 }
+    return $value
 }
 
 function Get-ColorCounts([string]$text, [string]$extension) {
@@ -48,9 +78,36 @@ function Get-ColorCounts([string]$text, [string]$extension) {
 
     $counts = @{}
     foreach ($match in [regex]::Matches($text, $colorPattern)) {
-        $hex = $match.Groups['hex'].Value.ToUpperInvariant()
-        $current = if ($counts.ContainsKey($hex)) { [int]$counts[$hex] } else { 0 }
-        $counts[$hex] = $current + 1
+        Add-ColorCount $counts $match.Groups['hex'].Value.ToUpperInvariant()
+    }
+
+    if ($extension -eq '.cs') {
+        foreach ($match in [regex]::Matches($text, $colorCallPattern)) {
+            $kind = $match.Groups['kind'].Value
+            $parts = @($match.Groups['args'].Value -split ',' | ForEach-Object { $_.Trim() })
+            if ($kind -eq 'Rgb' -and $parts.Count -ne 3) { continue }
+            if ($kind -eq 'Argb' -and $parts.Count -ne 3 -and $parts.Count -ne 4) { continue }
+
+            $channels = @()
+            $valid = $true
+            foreach ($part in $parts) {
+                $channel = Convert-ColorChannel $part
+                if ($channel -lt 0) {
+                    $valid = $false
+                    break
+                }
+                $channels += $channel
+            }
+            if (-not $valid) { continue }
+
+            if ($channels.Count -eq 4) {
+                $key = '{0:X2}{1:X2}{2:X2}{3:X2}' -f $channels[0], $channels[1], $channels[2], $channels[3]
+            }
+            else {
+                $key = '{0:X2}{1:X2}{2:X2}' -f $channels[0], $channels[1], $channels[2]
+            }
+            Add-ColorCount $counts $key
+        }
     }
     return $counts
 }
