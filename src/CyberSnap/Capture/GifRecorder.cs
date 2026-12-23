@@ -441,17 +441,22 @@ public sealed class GifRecorder : IDisposable
     {
         string paletteFile = Path.Combine(_tempDir, "palette.png");
         string rawInput = _rawFramePath!;
-        string inputArgs = $"-f rawvideo -pix_fmt bgra -s {_region.Width}x{_region.Height} -framerate {_fps} -i \"{rawInput}\"";
+        IReadOnlyList<string> inputArgs =
+        [
+            "-f", "rawvideo", "-pix_fmt", "bgra", "-s", $"{_region.Width}x{_region.Height}",
+            "-framerate", _fps.ToString(System.Globalization.CultureInfo.InvariantCulture), "-i", rawInput
+        ];
 
         RunFfmpegChecked(ffmpegPath,
-            $"-y {inputArgs} -vf \"format=bgr24,palettegen=stats_mode=diff:reserve_transparent=0\" \"{paletteFile}\"",
+            ["-y", ..inputArgs, "-vf", "format=bgr24,palettegen=stats_mode=diff:reserve_transparent=0", paletteFile],
             timeoutMs: 120_000);
 
         if (!File.Exists(paletteFile) || new FileInfo(paletteFile).Length == 0)
             throw new InvalidOperationException("FFmpeg palette generation failed — no palette file produced.");
 
         RunFfmpegChecked(ffmpegPath,
-            $"-y {inputArgs} -i \"{paletteFile}\" -lavfi \"[0:v]format=bgr24[v];[v][1:v]paletteuse=dither=sierra2_4a\" -frames:v {frameCount} -f gif \"{outputPath}\"",
+            ["-y", ..inputArgs, "-i", paletteFile, "-lavfi", "[0:v]format=bgr24[v];[v][1:v]paletteuse=dither=sierra2_4a",
+                "-frames:v", frameCount.ToString(System.Globalization.CultureInfo.InvariantCulture), "-f", "gif", outputPath],
             timeoutMs: 120_000);
 
         if (!IsValidOutputFile(outputPath))
@@ -466,7 +471,8 @@ public sealed class GifRecorder : IDisposable
 
         // Pass 1: generate palette
         RunFfmpegChecked(ffmpegPath,
-            $"-y -framerate {_fps} -i \"{inputPattern}\" -vf \"format=bgr24,palettegen=stats_mode=diff:reserve_transparent=0\" \"{paletteFile}\"",
+            ["-y", "-framerate", _fps.ToString(System.Globalization.CultureInfo.InvariantCulture), "-i", inputPattern,
+                "-vf", "format=bgr24,palettegen=stats_mode=diff:reserve_transparent=0", paletteFile],
             timeoutMs: 120_000);
 
         if (!File.Exists(paletteFile) || new FileInfo(paletteFile).Length == 0)
@@ -474,26 +480,27 @@ public sealed class GifRecorder : IDisposable
 
         // Pass 2: encode using palette
         RunFfmpegChecked(ffmpegPath,
-            $"-y -framerate {_fps} -i \"{inputPattern}\" -i \"{paletteFile}\" -lavfi \"[0:v]format=bgr24[v];[v][1:v]paletteuse=dither=sierra2_4a\" -f gif \"{outputPath}\"",
+            ["-y", "-framerate", _fps.ToString(System.Globalization.CultureInfo.InvariantCulture), "-i", inputPattern,
+                "-i", paletteFile, "-lavfi", "[0:v]format=bgr24[v];[v][1:v]paletteuse=dither=sierra2_4a",
+                "-f", "gif", outputPath],
             timeoutMs: 120_000);
 
         if (!IsValidOutputFile(outputPath))
             throw new InvalidOperationException("FFmpeg GIF encoding failed — no output file produced.");
     }
 
-    private static void RunFfmpegChecked(string path, string args, int timeoutMs)
+    private static void RunFfmpegChecked(string path, IReadOnlyList<string> args, int timeoutMs)
     {
-        using var proc = new Process
+        var startInfo = new ProcessStartInfo
         {
-            StartInfo = new ProcessStartInfo
-            {
-                FileName = path,
-                Arguments = args,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardError = true,
-            }
+            FileName = path,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardError = true,
         };
+        foreach (var arg in args)
+            startInfo.ArgumentList.Add(arg);
+        using var proc = new Process { StartInfo = startInfo };
 
         var stderr = new LimitedTextBuffer(32_768);
         proc.ErrorDataReceived += (_, e) =>

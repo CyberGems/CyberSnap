@@ -1020,7 +1020,7 @@ namespace CyberSnap.UI
             SyncMediaAudio();
         }
 
-        private static string BuildTrimArguments(
+        internal static IReadOnlyList<string> BuildTrimArguments(
             string input,
             string output,
             double start,
@@ -1039,28 +1039,50 @@ namespace CyberSnap.UI
                 string preciseStart = start.ToString("0.000", invariant);
                 string duration = Math.Max(end - start, 0.05).ToString("0.000", invariant);
 
-                const string videoArgs = "-c:v libx264 -preset veryfast -crf 18 -pix_fmt yuv420p -movflags +faststart";
+                var args = new List<string>
+                {
+                    "-y", "-i", input, "-ss", preciseStart, "-t", duration,
+                    "-c:v", "libx264", "-preset", "veryfast", "-crf", "18", "-pix_fmt", "yuv420p", "-movflags", "+faststart"
+                };
                 if (!hasAudio || exportMuted || volume <= 0.001)
-                    return $"-y -i \"{input}\" -ss {preciseStart} -t {duration} {videoArgs} -an \"{output}\"";
+                {
+                    args.Add("-an");
+                    args.Add(output);
+                    return args;
+                }
 
                 if (Math.Abs(volume - 1.0) < 0.001)
-                    return $"-y -i \"{input}\" -ss {preciseStart} -t {duration} {videoArgs} -c:a aac -b:a 192k \"{output}\"";
-
-                string preciseVolume = volume.ToString("0.###", invariant);
-                return $"-y -i \"{input}\" -ss {preciseStart} -t {duration} {videoArgs} -af \"volume={preciseVolume}\" -c:a aac -b:a 192k \"{output}\"";
+                {
+                    args.Add("-c:a");
+                    args.Add("aac");
+                    args.Add("-b:a");
+                    args.Add("192k");
+                }
+                else
+                {
+                    args.Add("-af");
+                    args.Add($"volume={volume.ToString("0.###", invariant)}");
+                    args.Add("-c:a");
+                    args.Add("aac");
+                    args.Add("-b:a");
+                    args.Add("192k");
+                }
+                args.Add(output);
+                return args;
             }
 
             string cultureStart = start.ToString("0.000", invariant);
             string cultureEnd = end.ToString("0.000", invariant);
 
             if (!hasAudio || exportMuted || volume <= 0.001)
-                return $"-y -ss {cultureStart} -to {cultureEnd} -i \"{input}\" -c:v copy -an \"{output}\"";
+                return ["-y", "-ss", cultureStart, "-to", cultureEnd, "-i", input, "-c:v", "copy", "-an", output];
 
             if (Math.Abs(volume - 1.0) < 0.001)
-                return $"-y -ss {cultureStart} -to {cultureEnd} -i \"{input}\" -c copy \"{output}\"";
+                return ["-y", "-ss", cultureStart, "-to", cultureEnd, "-i", input, "-c", "copy", output];
 
             string cultureVolume = volume.ToString("0.###", System.Globalization.CultureInfo.InvariantCulture);
-            return $"-y -ss {cultureStart} -to {cultureEnd} -i \"{input}\" -map 0:v -map 0:a? -c:v copy -af \"volume={cultureVolume}\" -c:a aac -b:a 192k \"{output}\"";
+            return ["-y", "-ss", cultureStart, "-to", cultureEnd, "-i", input, "-map", "0:v", "-map", "0:a?",
+                "-c:v", "copy", "-af", $"volume={cultureVolume}", "-c:a", "aac", "-b:a", "192k", output];
         }
 
         private void SeekBySeconds(double delta) => SeekToSeconds(GetCurrentTimelineSeconds() + delta);
@@ -2444,7 +2466,7 @@ namespace CyberSnap.UI
                 if (isGif)
                     return await RunGifTrimAsync(ffmpeg, input, output, start, end, expectedSeconds, lang, job.Precise, progress, ct);
 
-                string args = BuildTrimArguments(input, output, start, end, job.HasAudio, job.Volume, job.Muted, job.Precise);
+                IReadOnlyList<string> args = BuildTrimArguments(input, output, start, end, job.HasAudio, job.Volume, job.Muted, job.Precise);
                 return await RunFfmpegPassAsync(ffmpeg, args, expectedSeconds, progress, lang, ct);
             }
             catch (OperationCanceledException) when (ct.IsCancellationRequested) { return false; }
@@ -2476,21 +2498,21 @@ namespace CyberSnap.UI
             CancellationToken ct)
         {
             var invariant = System.Globalization.CultureInfo.InvariantCulture;
-            string range = precise
-                ? $"-i \"{input}\" -ss {start.ToString("0.000", invariant)} -t {Math.Max(end - start, 0.05).ToString("0.000", invariant)}"
-                : $"-ss {start.ToString("0.000", invariant)} -to {end.ToString("0.000", invariant)} -i \"{input}\"";
+            IReadOnlyList<string> range = precise
+                ? ["-i", input, "-ss", start.ToString("0.000", invariant), "-t", Math.Max(end - start, 0.05).ToString("0.000", invariant)]
+                : ["-ss", start.ToString("0.000", invariant), "-to", end.ToString("0.000", invariant), "-i", input];
 
             string palettePath = Path.Combine(Path.GetTempPath(), $"cybersnap-palette-{Guid.NewGuid():N}.png");
             try
             {
                 // Pass 1 (0-20%): analyze the segment colors. Decode-only, no output file pressure.
                 var pass1Progress = new Progress<double>(f => progress.Report(f * 0.2));
-                if (!await RunFfmpegPassAsync(ffmpeg, $"-y {range} -vf \"palettegen\" \"{palettePath}\"", expectedSeconds, pass1Progress, lang, ct))
+                if (!await RunFfmpegPassAsync(ffmpeg, ["-y", ..range, "-vf", "palettegen", palettePath], expectedSeconds, pass1Progress, lang, ct))
                     return false;
 
                 // Pass 2 (20-100%): encode the GIF with the custom palette.
                 var pass2Progress = new Progress<double>(f => progress.Report(0.2 + f * 0.8));
-                return await RunFfmpegPassAsync(ffmpeg, $"-y {range} -i \"{palettePath}\" -lavfi \"paletteuse\" -loop 0 \"{output}\"", expectedSeconds, pass2Progress, lang, ct);
+                return await RunFfmpegPassAsync(ffmpeg, ["-y", ..range, "-i", palettePath, "-lavfi", "paletteuse", "-loop", "0", output], expectedSeconds, pass2Progress, lang, ct);
             }
             finally
             {
@@ -2504,7 +2526,7 @@ namespace CyberSnap.UI
         /// </summary>
         private async Task<bool> RunFfmpegPassAsync(
             string ffmpeg,
-            string args,
+            IReadOnlyList<string> args,
             double expectedSeconds,
             IProgress<double> progress,
             string lang,
@@ -2514,12 +2536,13 @@ namespace CyberSnap.UI
             var psi = new ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = "-hide_banner -nostats -progress pipe:1 " + args,
                 CreateNoWindow = true,
                 UseShellExecute = false,
                 RedirectStandardError = true,
                 RedirectStandardOutput = true
             };
+            foreach (var arg in new List<string> { "-hide_banner", "-nostats", "-progress", "pipe:1" }.Concat(args))
+                psi.ArgumentList.Add(arg);
 
             using (var process = new Process { StartInfo = psi })
             {

@@ -597,14 +597,24 @@ public sealed partial class RecordingForm
             var tempPath = Path.Combine(Path.GetTempPath(), $"CyberSnap_media_preview_{Guid.NewGuid():N}.jpg");
             try
             {
-                using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+                var startInfo = new System.Diagnostics.ProcessStartInfo
                 {
                     FileName = ffmpeg,
-                    Arguments = $"-y -ss {VideoPreviewSeekOffset} -i \"{path}\" -vf \"scale=480:-1\" -frames:v 1 \"{tempPath}\"",
                     UseShellExecute = false,
                     CreateNoWindow = true,
                     RedirectStandardError = true
-                });
+                };
+                startInfo.ArgumentList.Add("-y");
+                startInfo.ArgumentList.Add("-ss");
+                startInfo.ArgumentList.Add(VideoPreviewSeekOffset);
+                startInfo.ArgumentList.Add("-i");
+                startInfo.ArgumentList.Add(path);
+                startInfo.ArgumentList.Add("-vf");
+                startInfo.ArgumentList.Add("scale=480:-1");
+                startInfo.ArgumentList.Add("-frames:v");
+                startInfo.ArgumentList.Add("1");
+                startInfo.ArgumentList.Add(tempPath);
+                using var proc = System.Diagnostics.Process.Start(startInfo);
 
                 proc?.WaitForExit(8000);
                 if (proc is null || proc.ExitCode != 0 || !File.Exists(tempPath))

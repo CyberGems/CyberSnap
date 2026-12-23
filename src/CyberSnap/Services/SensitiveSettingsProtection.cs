@@ -72,18 +72,14 @@ internal static class SensitiveSettingsProtection
         if (string.IsNullOrWhiteSpace(value) || value.StartsWith(ProtectedPrefix, StringComparison.Ordinal))
             return value;
 
-        try
-        {
-            var protectedBytes = ProtectedData.Protect(
-                Encoding.UTF8.GetBytes(value),
-                Entropy,
-                DataProtectionScope.CurrentUser);
-            return ProtectedPrefix + Convert.ToBase64String(protectedBytes);
-        }
-        catch
-        {
-            return value;
-        }
+        // Fail closed: a DPAPI failure must not leave the secret in plaintext
+        // on disk. Throwing aborts the save, so the previous protected file
+        // stays intact instead of being overwritten with a readable secret.
+        var protectedBytes = ProtectedData.Protect(
+            Encoding.UTF8.GetBytes(value),
+            Entropy,
+            DataProtectionScope.CurrentUser);
+        return ProtectedPrefix + Convert.ToBase64String(protectedBytes);
     }
 
     private static string Unprotect(string value)
@@ -99,7 +95,10 @@ internal static class SensitiveSettingsProtection
         }
         catch
         {
-            return value;
+            // A stored dpapi:v1: value is a ciphertext, never plaintext. If it
+            // cannot be decrypted, drop it instead of returning the blob as if
+            // it were the secret; the user re-enters the secret on next save.
+            return "";
         }
     }
 }

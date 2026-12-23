@@ -69,16 +69,23 @@ internal sealed class Mp4FrameSequence : IDisposable
             string pattern = Path.Combine(tempDir, "frame_%06d.jpg");
             string fps = effectiveFps.ToString("0.###", CultureInfo.InvariantCulture);
             string scaleFilter = $"scale='min({MaxPreviewWidth},iw)':-2";
-            string args = $"-y -i \"{filePath}\" -vf \"fps={fps},{scaleFilter}\" -q:v 3 \"{pattern}\"";
-
-            using var process = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            var startInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = args,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardError = true
-            }) ?? throw new InvalidOperationException("Failed to start FFmpeg.");
+            };
+            startInfo.ArgumentList.Add("-y");
+            startInfo.ArgumentList.Add("-i");
+            startInfo.ArgumentList.Add(filePath);
+            startInfo.ArgumentList.Add("-vf");
+            startInfo.ArgumentList.Add($"fps={fps},{scaleFilter}");
+            startInfo.ArgumentList.Add("-q:v");
+            startInfo.ArgumentList.Add("3");
+            startInfo.ArgumentList.Add(pattern);
+
+            using var process = System.Diagnostics.Process.Start(startInfo) ?? throw new InvalidOperationException("Failed to start FFmpeg.");
 
             Task<string> stderrTask = process.StandardError.ReadToEndAsync(ct);
             try

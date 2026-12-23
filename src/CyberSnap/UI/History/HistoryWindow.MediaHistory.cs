@@ -576,12 +576,14 @@ public partial class HistoryWindow
 
                 foreach (var seekOffset in VideoThumbnailSeekOffsets)
                 {
-                    if (await TryCreateVideoThumbnailAsync(ffmpeg, videoPath, thumbPath, $"-y -ss {seekOffset} -i \"{videoPath}\" -vf \"scale=480:-1\" -vframes 1 -q:v 3 \"{thumbPath}\""))
+                    if (await TryCreateVideoThumbnailAsync(ffmpeg, videoPath, thumbPath,
+                        ["-y", "-ss", seekOffset, "-i", videoPath, "-vf", "scale=480:-1", "-vframes", "1", "-q:v", "3", thumbPath]))
                         break;
                 }
 
                 if (!IsUsableVideoThumbnail(thumbPath))
-                    await TryCreateVideoThumbnailAsync(ffmpeg, videoPath, thumbPath, $"-y -i \"{videoPath}\" -vf \"thumbnail=24,scale=480:-1\" -frames:v 1 -q:v 3 \"{thumbPath}\"");
+                    await TryCreateVideoThumbnailAsync(ffmpeg, videoPath, thumbPath,
+                        ["-y", "-i", videoPath, "-vf", "thumbnail=24,scale=480:-1", "-frames:v", "1", "-q:v", "3", thumbPath]);
 
                 var usableThumbnail = IsUsableVideoThumbnail(thumbPath);
                 if (!usableThumbnail)
@@ -651,19 +653,21 @@ public partial class HistoryWindow
         }
     }
 
-    private static async Task<bool> TryCreateVideoThumbnailAsync(string ffmpeg, string videoPath, string thumbPath, string arguments)
+    private static async Task<bool> TryCreateVideoThumbnailAsync(string ffmpeg, string videoPath, string thumbPath, IReadOnlyList<string> arguments)
     {
         try
         {
             TryDeleteVideoThumbnailFile(thumbPath, "previous ffmpeg output");
-            using var proc = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo
+            var startInfo = new System.Diagnostics.ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = arguments,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardError = true,
-            });
+            };
+            foreach (var arg in arguments)
+                startInfo.ArgumentList.Add(arg);
+            using var proc = System.Diagnostics.Process.Start(startInfo);
 
             if (proc == null)
             {

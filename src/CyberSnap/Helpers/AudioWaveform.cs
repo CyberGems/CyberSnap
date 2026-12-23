@@ -44,12 +44,26 @@ internal static class AudioWaveform
         var psi = new ProcessStartInfo
         {
             FileName = ffmpeg,
-            Arguments = $"-v error -i \"{mediaPath}\" -map 0:a:0 -ac 1 -ar {sampleRate} -f s16le -acodec pcm_s16le pipe:1",
             UseShellExecute = false,
             CreateNoWindow = true,
             RedirectStandardOutput = true,
             RedirectStandardError = true
         };
+        psi.ArgumentList.Add("-v");
+        psi.ArgumentList.Add("error");
+        psi.ArgumentList.Add("-i");
+        psi.ArgumentList.Add(mediaPath);
+        psi.ArgumentList.Add("-map");
+        psi.ArgumentList.Add("0:a:0");
+        psi.ArgumentList.Add("-ac");
+        psi.ArgumentList.Add("1");
+        psi.ArgumentList.Add("-ar");
+        psi.ArgumentList.Add(sampleRate.ToString(System.Globalization.CultureInfo.InvariantCulture));
+        psi.ArgumentList.Add("-f");
+        psi.ArgumentList.Add("s16le");
+        psi.ArgumentList.Add("-acodec");
+        psi.ArgumentList.Add("pcm_s16le");
+        psi.ArgumentList.Add("pipe:1");
 
         try
         {
