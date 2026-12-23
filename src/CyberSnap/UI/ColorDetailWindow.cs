@@ -43,6 +43,7 @@ internal sealed class ColorDetailWindow : Window
 
     private Border _previewBorder = null!;
     private TextBlock _previewName = null!;
+    private TextBlock _previewValue = null!;
     private TextBlock _previewContrast = null!;
     private WpfTextBox _hexBox = null!;
     private WpfTextBox _rgbBox = null!;
@@ -53,9 +54,7 @@ internal sealed class ColorDetailWindow : Window
     private WpfButton? _copyOnlyBtn;
     private TextBlock? _primaryLabel;
     private System.Windows.Shapes.Path? _primaryCopyGlyph;
-    private Border _hexBadge = null!;
-    private Border _rgbBadge = null!;
-    private Border _hslBadge = null!;
+    private Border? _copiedBadge;
     private string? _copiedText;
     private Action<bool>? _setShowToggle;
     private Action<bool>? _setAutoToggle;
@@ -268,9 +267,9 @@ internal sealed class ColorDetailWindow : Window
         stack.Children.Add(BuildHeader());
         stack.Children.Add(BuildPickRow());
         stack.Children.Add(BuildPreview());
-        stack.Children.Add(BuildFormatRow("HEX", out _hexBox, out _hexBadge, "Copy HEX"));
-        stack.Children.Add(BuildFormatRow("RGB", out _rgbBox, out _rgbBadge, "Copy RGB"));
-        stack.Children.Add(BuildFormatRow("HSL", out _hslBox, out _hslBadge, "Copy HSL"));
+        stack.Children.Add(BuildFormatRow("HEX", out _hexBox, "Copy HEX"));
+        stack.Children.Add(BuildFormatRow("RGB", out _rgbBox, "Copy RGB"));
+        stack.Children.Add(BuildFormatRow("HSL", out _hslBox, "Copy HSL"));
         stack.Children.Add(BuildFooter());
 
         return card;
@@ -443,14 +442,39 @@ internal sealed class ColorDetailWindow : Window
             FontSize = 13,
             FontWeight = FontWeights.SemiBold,
             Foreground = Theme.Brush(Theme.TextPrimary),
+            VerticalAlignment = VerticalAlignment.Center,
         };
+        _previewValue = new TextBlock
+        {
+            FontSize = 13,
+            FontWeight = FontWeights.SemiBold,
+            Foreground = Theme.Brush(Theme.TextPrimary),
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        _copiedBadge = BuildCopiedBadge();
+        var headline = new WrapPanel
+        {
+            Orientation = System.Windows.Controls.Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        headline.Children.Add(_previewName);
+        headline.Children.Add(new TextBlock
+        {
+            Text = "·",
+            Margin = new Thickness(6, 0, 6, 0),
+            FontSize = 13,
+            Foreground = Theme.Brush(Theme.TextSecondary),
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        headline.Children.Add(_previewValue);
+        headline.Children.Add(_copiedBadge);
         _previewContrast = new TextBlock
         {
             FontSize = 11,
             Foreground = Theme.Brush(Theme.TextSecondary),
             TextWrapping = TextWrapping.Wrap,
         };
-        textStack.Children.Add(_previewName);
+        textStack.Children.Add(headline);
         textStack.Children.Add(_previewContrast);
         Grid.SetColumn(textStack, 1);
         grid.Children.Add(textStack);
@@ -458,7 +482,7 @@ internal sealed class ColorDetailWindow : Window
         return grid;
     }
 
-    private FrameworkElement BuildFormatRow(string label, out WpfTextBox box, out Border copiedBadge, string copyTooltip)
+    private FrameworkElement BuildFormatRow(string label, out WpfTextBox box, string copyTooltip)
     {
         // The whole row copies (same action as its copy button, which swallows
         // its own clicks so there is never a double copy).
@@ -470,7 +494,6 @@ internal sealed class ColorDetailWindow : Window
         };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
-        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var lbl = new TextBlock
@@ -509,11 +532,6 @@ internal sealed class ColorDetailWindow : Window
         Grid.SetColumn(box, 1);
         grid.Children.Add(box);
 
-        // "Copied" badge sits right beside the value it belongs to, not in the footer.
-        copiedBadge = BuildCopiedBadge();
-        Grid.SetColumn(copiedBadge, 2);
-        grid.Children.Add(copiedBadge);
-
         var copyGlyph = new System.Windows.Shapes.Path
         {
             Width = 13,
@@ -545,7 +563,7 @@ internal sealed class ColorDetailWindow : Window
         string captured = label;
         ToolTipService.SetToolTip(copy, T(copyTooltip));
         copy.Click += (_, _) => CopyRow(captured);
-        Grid.SetColumn(copy, 3);
+        Grid.SetColumn(copy, 2);
         grid.Children.Add(copy);
 
         ToolTipService.SetToolTip(grid, T(copyTooltip));
@@ -1145,7 +1163,8 @@ internal sealed class ColorDetailWindow : Window
 
         string name = ColorFormatHelper.ApproximateName(_r, _g, _b);        double onWhite = ColorFormatHelper.ContrastRatio(_r, _g, _b, againstWhite: true);
         double onBlack = ColorFormatHelper.ContrastRatio(_r, _g, _b, againstWhite: false);
-        _previewName.Text = $"{T(name)}  ·  {FavoriteText()}";
+        _previewName.Text = T(name);
+        _previewValue.Text = FavoriteText();
         _previewContrast.Text = $"{T("Contrast")}: {onWhite:0.0}:1 {T("on white")} · {onBlack:0.0}:1 {T("on black")} ({ColorFormatHelper.ContrastGrade(Math.Max(onWhite, onBlack))})";
 
         PopulateRecents();
@@ -1228,9 +1247,8 @@ internal sealed class ColorDetailWindow : Window
             return;
 
         bool copied = IsFavoriteCopied();
-        SetRowBadge(_hexBadge, _hexBox.Text);
-        SetRowBadge(_rgbBadge, _rgbBox.Text);
-        SetRowBadge(_hslBadge, _hslBox.Text);
+        if (_copiedBadge != null)
+            _copiedBadge.Visibility = copied ? Visibility.Visible : Visibility.Collapsed;
         // Like the OCR ghost Copy: pointless while the favorite value is
         // exactly what is already on the clipboard (e.g. just auto-copied).
         if (_copyOnlyBtn is not null)
@@ -1241,13 +1259,6 @@ internal sealed class ColorDetailWindow : Window
             _primaryCopyGlyph.Visibility = copied ? Visibility.Collapsed : Visibility.Visible;
             _primaryLabel.Margin = copied ? new Thickness(0) : new Thickness(6, 0, 0, 0);
         }
-    }
-
-    private void SetRowBadge(Border badge, string value)
-    {
-        badge.Visibility = ResultDelivery.MatchesCopied(value, _copiedText)
-            ? Visibility.Visible
-            : Visibility.Collapsed;
     }
 
     private bool CopyText(string text)
