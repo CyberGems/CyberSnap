@@ -162,6 +162,7 @@ internal static partial class Program
             CheckEditorEmojiVisualBounds(canvas);
             CheckEditorLayerOrder(editor, canvas);
             CheckEditorExportNonDestructive(editor, canvas);
+            CheckEditorUntitledTabTitles(editor);
         }
         finally
         {
@@ -407,6 +408,66 @@ internal static partial class Program
         Assert(emojiBounds.X == 10f && emojiBounds.Y == 20f
             && (int)emojiBounds.Width == (int)expectedSide && (int)emojiBounds.Height == (int)expectedSide,
             $"the emoji visual bounds match the painted tile (got {emojiBounds})");
+    }
+
+    private static void CheckEditorUntitledTabTitles(EditorForm editor)
+    {
+        var docs = (System.Collections.IList)Field(editor, "_documents");
+        var openBlankTab = typeof(EditorForm).GetMethod("OpenBlankTab", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var closeDocumentAt = typeof(EditorForm).GetMethod("CloseDocumentAt", BindingFlags.Instance | BindingFlags.NonPublic)!;
+
+        string Expected(int n) => string.Format(LocalizationService.Translate("Untitled {0}"), n);
+        string TitleOf(object doc) => (string)doc.GetType().GetProperty("TabTitle")!.GetValue(doc)!;
+        void NewBlank() => openBlankTab.Invoke(editor, new object?[] { null });
+
+        int baseCount = docs.Count;
+        object firstDoc = docs[0]!;
+        Assert(NumberOf(firstDoc) == 1 && TitleOf(firstDoc) == Expected(1),
+            "the initial unsaved document is numbered Untitled 1");
+
+        NewBlank();
+        object secondDoc = docs[docs.Count - 1]!;
+        NewBlank();
+        object thirdDoc = docs[docs.Count - 1]!;
+        Assert(docs.Count == baseCount + 2
+            && TitleOf(secondDoc) == Expected(2) && TitleOf(thirdDoc) == Expected(3) && TitleOf(firstDoc) == Expected(1),
+            "consecutive new untitled tabs receive Untitled 2 and Untitled 3");
+
+        int secondIndex = docs.IndexOf(secondDoc);
+        bool closed = (bool)closeDocumentAt.Invoke(editor, [secondIndex])!;
+        Assert(closed && docs.Count == baseCount + 1
+            && TitleOf(firstDoc) == Expected(1) && TitleOf(thirdDoc) == Expected(3),
+            "closing Untitled 2 leaves the other tabs' numbers stable");
+
+        NewBlank();
+        object reused = docs[docs.Count - 1]!;
+        Assert(TitleOf(reused) == Expected(2) && TitleOf(thirdDoc) == Expected(3),
+            "a new tab reuses the freed number 2 without renaming Untitled 3");
+
+        // Saving a document to a file path switches its title to the file name and frees its number.
+        var savedProp = thirdDoc.GetType().GetProperty("SavedFilePath")!;
+        savedProp.SetValue(thirdDoc, Path.Combine(Path.GetTempPath(), "numbered-title-saved.csnp"));
+        NewBlank();
+        object afterSaveNew = docs[docs.Count - 1]!;
+        Assert(TitleOf(thirdDoc) == "numbered-title-saved.csnp" && TitleOf(afterSaveNew) == Expected(3),
+            "saving an untitled document shows its file name and frees its number for the next tab");
+
+        var untitledTitles = new List<string>();
+        foreach (var doc in docs)
+        {
+            string? saved = (string?)savedProp.GetValue(doc);
+            if (string.IsNullOrWhiteSpace(saved)) untitledTitles.Add(TitleOf(doc));
+        }
+        Assert(untitledTitles.Count == untitledTitles.Distinct(StringComparer.Ordinal).Count(),
+            "open unsaved tabs never share an untitled title");
+
+        int lastIndex = docs.Count - 1;
+        string activeTitle = TitleOf(docs[lastIndex]!);
+        string captionText = (string)typeof(EditorForm).GetField("_titleFileNameText", BindingFlags.Instance | BindingFlags.NonPublic)!.GetValue(editor)!;
+        Assert(captionText.StartsWith(activeTitle, StringComparison.Ordinal),
+            "the editor title bar filename label matches the active tab title");
+
+        int NumberOf(object doc) => (int)doc.GetType().GetProperty("UntitledNumber")!.GetValue(doc)!;
     }
 
     private static void CheckEditorLayerOrder(EditorForm editor, AnnotationCanvas canvas)
