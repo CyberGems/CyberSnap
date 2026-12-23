@@ -53,7 +53,9 @@ internal sealed class ColorDetailWindow : Window
     private WpfButton? _copyOnlyBtn;
     private TextBlock? _primaryLabel;
     private System.Windows.Shapes.Path? _primaryCopyGlyph;
-    private Border? _copiedBadge;
+    private Border _hexBadge = null!;
+    private Border _rgbBadge = null!;
+    private Border _hslBadge = null!;
     private string? _copiedText;
     private Action<bool>? _setShowToggle;
     private Action<bool>? _setAutoToggle;
@@ -266,9 +268,9 @@ internal sealed class ColorDetailWindow : Window
         stack.Children.Add(BuildHeader());
         stack.Children.Add(BuildPickRow());
         stack.Children.Add(BuildPreview());
-        stack.Children.Add(BuildFormatRow("HEX", out _hexBox, "Copy HEX"));
-        stack.Children.Add(BuildFormatRow("RGB", out _rgbBox, "Copy RGB"));
-        stack.Children.Add(BuildFormatRow("HSL", out _hslBox, "Copy HSL"));
+        stack.Children.Add(BuildFormatRow("HEX", out _hexBox, out _hexBadge, "Copy HEX"));
+        stack.Children.Add(BuildFormatRow("RGB", out _rgbBox, out _rgbBadge, "Copy RGB"));
+        stack.Children.Add(BuildFormatRow("HSL", out _hslBox, out _hslBadge, "Copy HSL"));
         stack.Children.Add(BuildFooter());
 
         return card;
@@ -328,8 +330,8 @@ internal sealed class ColorDetailWindow : Window
 
     /// <summary>
     /// Applies the expanded/collapsed state without flipping it. Only the
-    /// advanced options collapse; the Copied badge and the footer action
-    /// buttons always stay visible.
+    /// advanced options collapse; the footer action buttons always stay
+    /// visible.
     /// </summary>
     private void ApplyFooterExpansionState()
     {
@@ -456,7 +458,7 @@ internal sealed class ColorDetailWindow : Window
         return grid;
     }
 
-    private FrameworkElement BuildFormatRow(string label, out WpfTextBox box, string copyTooltip)
+    private FrameworkElement BuildFormatRow(string label, out WpfTextBox box, out Border copiedBadge, string copyTooltip)
     {
         // The whole row copies (same action as its copy button, which swallows
         // its own clicks so there is never a double copy).
@@ -468,6 +470,7 @@ internal sealed class ColorDetailWindow : Window
         };
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(44) });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+        grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
         grid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
         var lbl = new TextBlock
@@ -506,6 +509,11 @@ internal sealed class ColorDetailWindow : Window
         Grid.SetColumn(box, 1);
         grid.Children.Add(box);
 
+        // "Copied" badge sits right beside the value it belongs to, not in the footer.
+        copiedBadge = BuildCopiedBadge();
+        Grid.SetColumn(copiedBadge, 2);
+        grid.Children.Add(copiedBadge);
+
         var copyGlyph = new System.Windows.Shapes.Path
         {
             Width = 13,
@@ -537,7 +545,7 @@ internal sealed class ColorDetailWindow : Window
         string captured = label;
         ToolTipService.SetToolTip(copy, T(copyTooltip));
         copy.Click += (_, _) => CopyRow(captured);
-        Grid.SetColumn(copy, 2);
+        Grid.SetColumn(copy, 3);
         grid.Children.Add(copy);
 
         ToolTipService.SetToolTip(grid, T(copyTooltip));
@@ -546,6 +554,51 @@ internal sealed class ColorDetailWindow : Window
         grid.MouseLeave += (_, _) => tb.Background = Theme.Brush(idleFieldBg);
 
         return grid;
+    }
+
+    private static Border BuildCopiedBadge()
+    {
+        var badgeLabel = new TextBlock
+        {
+            Text = T("Copied"),
+            FontSize = 11,
+            FontWeight = FontWeights.SemiBold,
+            Margin = new Thickness(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Foreground = Theme.Brush(Theme.TextPrimary),
+        };
+        var badgeRow = new StackPanel
+        {
+            Orientation = System.Windows.Controls.Orientation.Horizontal,
+            VerticalAlignment = VerticalAlignment.Center,
+        };
+        badgeRow.Children.Add(new System.Windows.Shapes.Path
+        {
+            Data = System.Windows.Media.Geometry.Parse("M 1,6 L 4.5,9.5 L 11,1.5"),
+            Stroke = Theme.Brush(Theme.Accent),
+            StrokeThickness = 2,
+            StrokeStartLineCap = System.Windows.Media.PenLineCap.Round,
+            StrokeEndLineCap = System.Windows.Media.PenLineCap.Round,
+            StrokeLineJoin = System.Windows.Media.PenLineJoin.Round,
+            Width = 11,
+            Height = 10,
+            Stretch = System.Windows.Media.Stretch.Uniform,
+            VerticalAlignment = VerticalAlignment.Center,
+        });
+        badgeRow.Children.Add(badgeLabel);
+        return new Border
+        {
+            Visibility = Visibility.Collapsed,
+            IsHitTestVisible = false,
+            CornerRadius = new CornerRadius(8),
+            Padding = new Thickness(7, 2, 7, 2),
+            Margin = new Thickness(6, 0, 0, 0),
+            VerticalAlignment = VerticalAlignment.Center,
+            Background = Theme.Brush(WithAlpha(Theme.Accent, Theme.IsDark ? (byte)48 : (byte)36)),
+            BorderBrush = Theme.Brush(Theme.Accent),
+            BorderThickness = new Thickness(1),
+            Child = badgeRow,
+        };
     }
 
     private FrameworkElement BuildFooter()
@@ -641,48 +694,6 @@ internal sealed class ColorDetailWindow : Window
             SavePrefs();
         }, set => _setShowToggle = set,
             T("Show this window after picking. Turning this off enables auto-copy instead.")));
-
-        var badgeLabel = new TextBlock
-        {
-            Text = T("Copied"),
-            FontSize = 11,
-            FontWeight = FontWeights.SemiBold,
-            Margin = new Thickness(6, 0, 0, 0),
-            VerticalAlignment = VerticalAlignment.Center,
-            Foreground = Theme.Brush(Theme.TextPrimary),
-        };
-        var badgeRow = new StackPanel
-        {
-            Orientation = System.Windows.Controls.Orientation.Horizontal,
-            VerticalAlignment = VerticalAlignment.Center,
-        };
-        badgeRow.Children.Add(new System.Windows.Shapes.Path
-        {
-            Data = System.Windows.Media.Geometry.Parse("M 1,6 L 4.5,9.5 L 11,1.5"),
-            Stroke = Theme.Brush(Theme.Accent),
-            StrokeThickness = 2,
-            StrokeStartLineCap = System.Windows.Media.PenLineCap.Round,
-            StrokeEndLineCap = System.Windows.Media.PenLineCap.Round,
-            StrokeLineJoin = System.Windows.Media.PenLineJoin.Round,
-            Width = 11,
-            Height = 10,
-            Stretch = System.Windows.Media.Stretch.Uniform,
-            VerticalAlignment = VerticalAlignment.Center,
-        });
-        badgeRow.Children.Add(badgeLabel);
-        _copiedBadge = new Border
-        {
-            HorizontalAlignment = WpfHAlign.Right,
-            Visibility = Visibility.Collapsed,
-            CornerRadius = new CornerRadius(8),
-            Padding = new Thickness(7, 2, 7, 2),
-            Margin = new Thickness(0, 8, 0, 0),
-            Background = Theme.Brush(WithAlpha(Theme.Accent, Theme.IsDark ? (byte)48 : (byte)36)),
-            BorderBrush = Theme.Brush(Theme.Accent),
-            BorderThickness = new Thickness(1),
-            Child = badgeRow,
-        };
-        stack.Children.Add(_copiedBadge);
 
         var actions = new Grid { Margin = new Thickness(0, 8, 0, 0) };
         actions.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
@@ -1217,8 +1228,9 @@ internal sealed class ColorDetailWindow : Window
             return;
 
         bool copied = IsFavoriteCopied();
-        if (_copiedBadge != null)
-            _copiedBadge.Visibility = copied ? Visibility.Visible : Visibility.Collapsed;
+        SetRowBadge(_hexBadge, _hexBox.Text);
+        SetRowBadge(_rgbBadge, _rgbBox.Text);
+        SetRowBadge(_hslBadge, _hslBox.Text);
         // Like the OCR ghost Copy: pointless while the favorite value is
         // exactly what is already on the clipboard (e.g. just auto-copied).
         if (_copyOnlyBtn is not null)
@@ -1229,6 +1241,13 @@ internal sealed class ColorDetailWindow : Window
             _primaryCopyGlyph.Visibility = copied ? Visibility.Collapsed : Visibility.Visible;
             _primaryLabel.Margin = copied ? new Thickness(0) : new Thickness(6, 0, 0, 0);
         }
+    }
+
+    private void SetRowBadge(Border badge, string value)
+    {
+        badge.Visibility = ResultDelivery.MatchesCopied(value, _copiedText)
+            ? Visibility.Visible
+            : Visibility.Collapsed;
     }
 
     private bool CopyText(string text)
