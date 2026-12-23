@@ -163,6 +163,7 @@ internal static partial class Program
             CheckEditorLayerOrder(editor, canvas);
             CheckEditorExportNonDestructive(editor, canvas);
             CheckEditorTextWrapWidth(canvas);
+            CheckEditorImeComposition(editor, canvas);
             CheckEditorUntitledTabTitles(editor);
         }
         finally
