@@ -48,12 +48,13 @@ internal static class MediaProbe
     {
         try
         {
-            var psi = new ProcessStartInfo("where", executable)
+            var psi = new ProcessStartInfo("where")
             {
                 RedirectStandardOutput = true,
                 UseShellExecute = false,
                 CreateNoWindow = true
             };
+            psi.ArgumentList.Add(executable);
             using var proc = Process.Start(psi);
             var output = proc?.StandardOutput.ReadToEnd().Trim();
             proc?.WaitForExit(3000);
@@ -80,7 +81,7 @@ internal static class MediaProbe
         if (ffprobe != null)
         {
             double viaProbe = ReadDurationFromProcess(ffprobe,
-                $"-v error -show_entries format=duration -of default=noprint_wrappers=1:nokey=1 \"{mediaPath}\"",
+                ["-v", "error", "-show_entries", "format=duration", "-of", "default=noprint_wrappers=1:nokey=1", mediaPath],
                 readsError: false);
             if (viaProbe > 0.05)
                 return viaProbe;
@@ -91,19 +92,21 @@ internal static class MediaProbe
         return TryGetDurationViaFfmpeg(mediaPath);
     }
 
-    private static double ReadDurationFromProcess(string fileName, string arguments, bool readsError)
+    private static double ReadDurationFromProcess(string fileName, IReadOnlyList<string> arguments, bool readsError)
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = fileName,
-                Arguments = arguments,
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = !readsError,
                 RedirectStandardError = readsError
-            });
+            };
+            foreach (var argument in arguments)
+                psi.ArgumentList.Add(argument);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return 0;
@@ -131,14 +134,17 @@ internal static class MediaProbe
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = $"-hide_banner -i \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardError = true
-            });
+            };
+            psi.ArgumentList.Add("-hide_banner");
+            psi.ArgumentList.Add("-i");
+            psi.ArgumentList.Add(mediaPath);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return 0;
@@ -171,14 +177,23 @@ internal static class MediaProbe
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffprobe,
-                Arguments = $"-v error -select_streams v:0 -show_entries stream=nb_frames,r_frame_rate -of csv=p=0 \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true
-            });
+            };
+            psi.ArgumentList.Add("-v");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-select_streams");
+            psi.ArgumentList.Add("v:0");
+            psi.ArgumentList.Add("-show_entries");
+            psi.ArgumentList.Add("stream=nb_frames,r_frame_rate");
+            psi.ArgumentList.Add("-of");
+            psi.ArgumentList.Add("csv=p=0");
+            psi.ArgumentList.Add(mediaPath);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return 0;
@@ -241,14 +256,23 @@ internal static class MediaProbe
     {
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffprobe,
-                Arguments = $"-v error -select_streams a -show_entries stream=index -of csv=p=0 \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true
-            });
+            };
+            psi.ArgumentList.Add("-v");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-select_streams");
+            psi.ArgumentList.Add("a");
+            psi.ArgumentList.Add("-show_entries");
+            psi.ArgumentList.Add("stream=index");
+            psi.ArgumentList.Add("-of");
+            psi.ArgumentList.Add("csv=p=0");
+            psi.ArgumentList.Add(mediaPath);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return null;
@@ -273,14 +297,23 @@ internal static class MediaProbe
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(5000);
-            process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffprobe,
-                Arguments = $"-v error -select_streams a -show_entries stream=index -of csv=p=0 \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true
-            });
+            };
+            psi.ArgumentList.Add("-v");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-select_streams");
+            psi.ArgumentList.Add("a");
+            psi.ArgumentList.Add("-show_entries");
+            psi.ArgumentList.Add("stream=index");
+            psi.ArgumentList.Add("-of");
+            psi.ArgumentList.Add("csv=p=0");
+            psi.ArgumentList.Add(mediaPath);
+            process = Process.Start(psi);
             if (process == null)
                 return null;
 
@@ -316,14 +349,17 @@ internal static class MediaProbe
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = $"-hide_banner -i \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardError = true
-            });
+            };
+            psi.ArgumentList.Add("-hide_banner");
+            psi.ArgumentList.Add("-i");
+            psi.ArgumentList.Add(mediaPath);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return false;
@@ -350,14 +386,17 @@ internal static class MediaProbe
         {
             using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
             timeout.CancelAfter(5000);
-            process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffmpeg,
-                Arguments = $"-hide_banner -i \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardError = true
-            });
+            };
+            psi.ArgumentList.Add("-hide_banner");
+            psi.ArgumentList.Add("-i");
+            psi.ArgumentList.Add(mediaPath);
+            process = Process.Start(psi);
             if (process == null)
                 return false;
 
@@ -448,14 +487,21 @@ internal static class MediaProbe
 
         try
         {
-            using var process = Process.Start(new ProcessStartInfo
+            var psi = new ProcessStartInfo
             {
                 FileName = ffprobe,
-                Arguments = $"-v error -show_format -show_streams -of json \"{mediaPath}\"",
                 UseShellExecute = false,
                 CreateNoWindow = true,
                 RedirectStandardOutput = true
-            });
+            };
+            psi.ArgumentList.Add("-v");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-show_format");
+            psi.ArgumentList.Add("-show_streams");
+            psi.ArgumentList.Add("-of");
+            psi.ArgumentList.Add("json");
+            psi.ArgumentList.Add(mediaPath);
+            using var process = Process.Start(psi);
 
             if (process == null)
                 return null;

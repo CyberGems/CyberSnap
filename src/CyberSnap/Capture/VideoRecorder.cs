@@ -161,22 +161,32 @@ public sealed class VideoRecorder : IDisposable
         outW = outW / 2 * 2;
         outH = outH / 2 * 2;
 
-        string codecArgs = BuildVideoCodecArguments(_format, _region.Width, _region.Height, outW, outH, _fps);
-
-        var args = $"-y -f rawvideo -pix_fmt bgra -s {_region.Width}x{_region.Height} -r {_fps} -i pipe:0 {codecArgs} -f mp4 \"{outputPath}\"";
-
-        _ffmpeg = new Process
+        var startInfo = new ProcessStartInfo
         {
-            StartInfo = new ProcessStartInfo
-            {
-                FileName = ffmpegPath,
-                Arguments = args,
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                RedirectStandardInput = true,
-                RedirectStandardError = true,
-            }
+            FileName = ffmpegPath,
+            UseShellExecute = false,
+            CreateNoWindow = true,
+            RedirectStandardInput = true,
+            RedirectStandardError = true,
         };
+        startInfo.ArgumentList.Add("-y");
+        startInfo.ArgumentList.Add("-f");
+        startInfo.ArgumentList.Add("rawvideo");
+        startInfo.ArgumentList.Add("-pix_fmt");
+        startInfo.ArgumentList.Add("bgra");
+        startInfo.ArgumentList.Add("-s");
+        startInfo.ArgumentList.Add($"{_region.Width}x{_region.Height}");
+        startInfo.ArgumentList.Add("-r");
+        startInfo.ArgumentList.Add(_fps.ToString(CultureInfo.InvariantCulture));
+        startInfo.ArgumentList.Add("-i");
+        startInfo.ArgumentList.Add("pipe:0");
+        foreach (var arg in BuildVideoCodecArguments(_format, _region.Width, _region.Height, outW, outH, _fps))
+            startInfo.ArgumentList.Add(arg);
+        startInfo.ArgumentList.Add("-f");
+        startInfo.ArgumentList.Add("mp4");
+        startInfo.ArgumentList.Add(outputPath);
+
+        _ffmpeg = new Process { StartInfo = startInfo };
         _ffmpegStderr = new LimitedTextBuffer(32_768);
         _ffmpeg.ErrorDataReceived += (_, e) =>
         {
@@ -574,19 +584,16 @@ public sealed class VideoRecorder : IDisposable
 
         try
         {
-            string args = BuildMuxArguments(videoPath, audioFiles, tempOut, audioCodec, targetDurationSeconds);
-
-            using var proc = new Process
+            var startInfo = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = ffmpegPath,
-                    Arguments = args,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardError = true,
-                }
+                FileName = ffmpegPath,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
             };
+            foreach (var arg in BuildMuxArguments(videoPath, audioFiles, tempOut, audioCodec, targetDurationSeconds))
+                startInfo.ArgumentList.Add(arg);
+            using var proc = new Process { StartInfo = startInfo };
             proc.Start();
             proc.StandardError.ReadToEnd();
             proc.WaitForExit(30000);
@@ -661,7 +668,7 @@ public sealed class VideoRecorder : IDisposable
         return Math.Max(0.1d, frameDuration);
     }
 
-    internal static string BuildMuxArguments(
+    internal static IReadOnlyList<string> BuildMuxArguments(
         string videoPath,
         IReadOnlyList<string> audioFiles,
         string tempOut,
@@ -670,20 +677,39 @@ public sealed class VideoRecorder : IDisposable
     {
         string duration = targetDurationSeconds.ToString("0.###", CultureInfo.InvariantCulture);
         var ext = Path.GetExtension(tempOut);
-        string muxerArgs = (ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase) || ext.Equals(".tmp", StringComparison.OrdinalIgnoreCase))
-            ? " -movflags +faststart"
-            : "";
+        bool faststart = ext.Equals(".mp4", StringComparison.OrdinalIgnoreCase)
+            || ext.Equals(".tmp", StringComparison.OrdinalIgnoreCase);
 
-        if (audioFiles.Count == 1)
+        var args = new List<string> { "-y", "-i", videoPath, "-i", audioFiles[0] };
+        if (audioFiles.Count > 1)
         {
-            return $"-y -i \"{videoPath}\" -i \"{audioFiles[0]}\" " +
-                   $"-filter_complex \"[1:a]apad,atrim=0:{duration}[a]\" " +
-                   $"-c:v copy -c:a {audioCodec} -map 0:v -map \"[a]\"{muxerArgs} -f mp4 \"{tempOut}\"";
+            args.Add("-i");
+            args.Add(audioFiles[1]);
+            args.Add("-filter_complex");
+            args.Add($"[1:a][2:a]amix=inputs=2:duration=longest:dropout_transition=0,apad,atrim=0:{duration}[a]");
         }
-
-        return $"-y -i \"{videoPath}\" -i \"{audioFiles[0]}\" -i \"{audioFiles[1]}\" " +
-               $"-filter_complex \"[1:a][2:a]amix=inputs=2:duration=longest:dropout_transition=0,apad,atrim=0:{duration}[a]\" " +
-               $"-c:v copy -c:a {audioCodec} -map 0:v -map \"[a]\"{muxerArgs} -f mp4 \"{tempOut}\"";
+        else
+        {
+            args.Add("-filter_complex");
+            args.Add($"[1:a]apad,atrim=0:{duration}[a]");
+        }
+        args.Add("-c:v");
+        args.Add("copy");
+        args.Add("-c:a");
+        args.Add(audioCodec);
+        args.Add("-map");
+        args.Add("0:v");
+        args.Add("-map");
+        args.Add("[a]");
+        if (faststart)
+        {
+            args.Add("-movflags");
+            args.Add("+faststart");
+        }
+        args.Add("-f");
+        args.Add("mp4");
+        args.Add(tempOut);
+        return args;
     }
 
     internal static int GetExpectedFrameCount(TimeSpan elapsed, int fps)
@@ -719,21 +745,37 @@ public sealed class VideoRecorder : IDisposable
         return durationSeconds > 0;
     }
 
-    internal string BuildRepairArguments(string videoPath, string tempOut, double actualDurationSeconds, bool hasAudioTrack)
+    internal IReadOnlyList<string> BuildRepairArguments(string videoPath, string tempOut, double actualDurationSeconds, bool hasAudioTrack)
     {
         string expectedDuration = GetCapturedVideoDurationSeconds().ToString("0.###", CultureInfo.InvariantCulture);
         string padDuration = Math.Max(0d, GetCapturedVideoDurationSeconds() - actualDurationSeconds).ToString("0.###", CultureInfo.InvariantCulture);
-        string videoCodec = GetRepairVideoCodecArguments(_format);
         string audioCodec = GetRepairAudioCodec(_format);
 
+        var args = new List<string> { "-y", "-i", videoPath };
         if (!hasAudioTrack)
         {
-            return $"-y -i \"{videoPath}\" -vf \"tpad=stop_mode=clone:stop_duration={padDuration},trim=duration={expectedDuration}\" {videoCodec} -f mp4 \"{tempOut}\"";
+            args.Add("-vf");
+            args.Add($"tpad=stop_mode=clone:stop_duration={padDuration},trim=duration={expectedDuration}");
         }
-
-        return $"-y -i \"{videoPath}\" " +
-               $"-filter_complex \"[0:v]tpad=stop_mode=clone:stop_duration={padDuration},trim=duration={expectedDuration}[v];[0:a]apad,atrim=0:{expectedDuration}[a]\" " +
-               $"-map \"[v]\" -map \"[a]\" {videoCodec} -c:a {audioCodec} -f mp4 \"{tempOut}\"";
+        else
+        {
+            args.Add("-filter_complex");
+            args.Add($"[0:v]tpad=stop_mode=clone:stop_duration={padDuration},trim=duration={expectedDuration}[v];[0:a]apad,atrim=0:{expectedDuration}[a]");
+            args.Add("-map");
+            args.Add("[v]");
+            args.Add("-map");
+            args.Add("[a]");
+        }
+        args.AddRange(GetRepairVideoCodecArguments(_format));
+        if (hasAudioTrack)
+        {
+            args.Add("-c:a");
+            args.Add(audioCodec);
+        }
+        args.Add("-f");
+        args.Add("mp4");
+        args.Add(tempOut);
+        return args;
     }
 
     /// <summary>Cancels recording without saving.</summary>
@@ -843,18 +885,16 @@ public sealed class VideoRecorder : IDisposable
 
         try
         {
-            string args = BuildRepairArguments(outputPath, tempOut, actualDuration, hasAudioTrack);
-            using var proc = new Process
+            var startInfo = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = ffmpegPath,
-                    Arguments = args,
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardError = true,
-                }
+                FileName = ffmpegPath,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
             };
+            foreach (var arg in BuildRepairArguments(outputPath, tempOut, actualDuration, hasAudioTrack))
+                startInfo.ArgumentList.Add(arg);
+            using var proc = new Process { StartInfo = startInfo };
             proc.Start();
             string stderr = proc.StandardError.ReadToEnd();
             proc.WaitForExit(60_000);
@@ -922,17 +962,17 @@ public sealed class VideoRecorder : IDisposable
         durationSeconds = 0d;
         try
         {
-            using var proc = new Process
+            var psi = new ProcessStartInfo
             {
-                StartInfo = new ProcessStartInfo
-                {
-                    FileName = ffmpegPath,
-                    Arguments = $"-hide_banner -i \"{mediaPath}\"",
-                    UseShellExecute = false,
-                    CreateNoWindow = true,
-                    RedirectStandardError = true,
-                }
+                FileName = ffmpegPath,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardError = true,
             };
+            psi.ArgumentList.Add("-hide_banner");
+            psi.ArgumentList.Add("-i");
+            psi.ArgumentList.Add(mediaPath);
+            using var proc = new Process { StartInfo = psi };
 
             proc.Start();
             string stderr = proc.StandardError.ReadToEnd();
@@ -945,19 +985,27 @@ public sealed class VideoRecorder : IDisposable
         }
     }
 
-    private static string GetRepairVideoCodecArguments(Format format) =>
-        "-c:v libx264 -preset fast -crf 18 -g 30 -pix_fmt yuv420p -movflags +faststart";
+    private static IReadOnlyList<string> GetRepairVideoCodecArguments(Format format) =>
+        ["-c:v", "libx264", "-preset", "fast", "-crf", "18", "-g", "30", "-pix_fmt", "yuv420p", "-movflags", "+faststart"];
 
-    internal static string BuildVideoCodecArguments(Format format, int inputWidth, int inputHeight, int outputWidth, int outputHeight, int fps = 30)
+    internal static IReadOnlyList<string> BuildVideoCodecArguments(Format format, int inputWidth, int inputHeight, int outputWidth, int outputHeight, int fps = 30)
     {
-        string scaleFilter = inputWidth == outputWidth && inputHeight == outputHeight
-            ? string.Empty
-            : $" -vf scale={outputWidth}:{outputHeight}:flags=lanczos";
-
         // Force a keyframe every 1 second (= fps frames) so WPF MediaElement can seek
         // accurately from the first frame.  Without this, libx264's default keyint of
         // 250 frames causes the player to skip the beginning on first playback.
-        return $"-c:v libx264 -preset fast -crf 18 -g {fps} -pix_fmt yuv420p{scaleFilter} -movflags +faststart";
+        var args = new List<string>
+        {
+            "-c:v", "libx264", "-preset", "fast", "-crf", "18", "-g",
+            fps.ToString(CultureInfo.InvariantCulture), "-pix_fmt", "yuv420p"
+        };
+        if (inputWidth != outputWidth || inputHeight != outputHeight)
+        {
+            args.Add("-vf");
+            args.Add($"scale={outputWidth}:{outputHeight}:flags=lanczos");
+        }
+        args.Add("-movflags");
+        args.Add("+faststart");
+        return args;
     }
 
     private static string GetRepairAudioCodec(Format format) => "aac";

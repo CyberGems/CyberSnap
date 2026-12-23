@@ -191,13 +191,28 @@ public partial class VideoTrimmerWindow
         return fileName + (filterIndex == 2 ? ".mp3" : ".wav");
     }
 
-    internal static string BuildAudioExportArguments(string input, string output, double start, double end, bool mp3)
+    internal static IReadOnlyList<string> BuildAudioExportArguments(string input, string output, double start, double end, bool mp3)
     {
         var invariant = System.Globalization.CultureInfo.InvariantCulture;
-        string rangeStart = start.ToString("0.000", invariant);
-        string rangeEnd = end.ToString("0.000", invariant);
-        string codec = mp3 ? "-c:a libmp3lame -q:a 2" : "-c:a pcm_s16le";
-        return $"-y -ss {rangeStart} -to {rangeEnd} -i \"{input}\" -vn -map 0:a:0 {codec} \"{output}\"";
+        var args = new List<string>
+        {
+            "-y", "-ss", start.ToString("0.000", invariant), "-to", end.ToString("0.000", invariant),
+            "-i", input, "-vn", "-map", "0:a:0"
+        };
+        if (mp3)
+        {
+            args.Add("-c:a");
+            args.Add("libmp3lame");
+            args.Add("-q:a");
+            args.Add("2");
+        }
+        else
+        {
+            args.Add("-c:a");
+            args.Add("pcm_s16le");
+        }
+        args.Add(output);
+        return args;
     }
 
     private async Task<bool> ExportAudioAsync(string destination)
@@ -251,7 +266,7 @@ public partial class VideoTrimmerWindow
         double start = _startTimeSeconds, end = _endTimeSeconds;
         string staging = Path.Combine(Path.GetDirectoryName(destination)!,
             $"cybersnap-audio-{Guid.NewGuid():N}{extension}");
-        string args = BuildAudioExportArguments(source, staging, start, end, mp3);
+        IReadOnlyList<string> args = BuildAudioExportArguments(source, staging, start, end, mp3);
         double expectedSeconds = Math.Max(end - start, 0.05);
         BeginExport();
         var ct = _exportCts!.Token;
