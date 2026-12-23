@@ -64,6 +64,7 @@ internal sealed class EmojiPickerPopup : Form
             Height = 28,
             PlaceholderText = LocalizationService.Translate("Search..."),
         };
+        WinFormsTextFieldContextMenu.Attach(_search);
         EditorFonts.Bind(_search, dpi => EditorFonts.Chrome(10f, FontStyle.Regular, dpi));
         void ApplyCueBanner()
         {

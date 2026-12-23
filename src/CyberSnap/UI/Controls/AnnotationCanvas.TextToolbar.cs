@@ -93,6 +93,18 @@ public sealed partial class AnnotationCanvas
         return ImageToScreenRect(rect);
     }
 
+    /// <summary>Places the IME composition/candidate window at the painted caret instead of
+    /// the off-screen input field's own location.</summary>
+    private void PositionInlineIme()
+    {
+        if (_inlineTextBox is null || !_inlineTextBox.IsHandleCreated) return;
+        var caret = TextAnnotationPainter.GetCaretPoint(
+            _inlineTextOrigin, _inlineTextBox.Text, _inlineTextBox.SelectionStart,
+            _textFontSize, _textFontFamily, _textBold, _textItalic, _textMaxWidth, _textAlign);
+        var screen = PointToScreen(Point.Round(ImageToScreenF(caret)));
+        ImeComposition.PositionAt(_inlineTextBox, screen);
+    }
+
     // ── Painting ───────────────────────────────────────────────────────────
 
     /// <summary>Floating formatting toolbar over the inline text box. Screen-space (called
@@ -483,8 +495,12 @@ public sealed partial class AnnotationCanvas
         if (_inlineTextBox is null) return;
         var style = (_textBold ? FontStyle.Bold : 0) | (_textItalic ? FontStyle.Italic : 0);
         float px = Math.Max(8f, _textFontSize * (float)_zoom * 0.6f);
-        _inlineTextBox.Font = new Font(_textFontFamily, px, style);
+        var previous = _inlineTextFont;
+        _inlineTextFont = new Font(_textFontFamily, px, style);
+        _inlineTextBox.Font = _inlineTextFont;
+        previous?.Dispose();
         _inlineTextBox.ForeColor = ToolColor;
+        PositionInlineIme();
     }
 
     private void AdjustTextFontSize(float delta)

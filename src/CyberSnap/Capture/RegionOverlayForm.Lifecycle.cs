@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
+using CyberSnap.UI;
 
 namespace CyberSnap.Capture;
 
@@ -237,6 +238,7 @@ public sealed partial class RegionOverlayForm
                 // Hidden off-screen - we only use it for input handling, not display
                 Size = new Size(1, 1),
             };
+            WinFormsTextFieldContextMenu.Attach(_textBox);
             _textBox.KeyDown += (_, e) =>
             {
                 // Enter commits; Shift+Enter inserts a newline (AcceptsReturn handles Shift path).
@@ -408,6 +410,7 @@ public sealed partial class RegionOverlayForm
                 BorderStyle = BorderStyle.None,
                 Size = new Size(1, 1),
             };
+            WinFormsTextFieldContextMenu.Attach(_fontSearchBox);
             _fontSearchBox.TextChanged += (_, _) =>
             {
                 if (_fontSearchBox == null) return;

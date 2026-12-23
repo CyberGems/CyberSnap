@@ -1078,6 +1078,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
     {
         if (_emojiPicker is { IsDisposed: false })
             _emojiPicker.Close();
+        if (_canvas is { IsDisposed: false })
+            _canvas.CommitPendingText();
         if (_suppressCloseConfirm)
         {
             SaveWindowPlacement();
@@ -1202,6 +1204,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool DoSave()
     {
+        _canvas.CommitPendingText();
         if (!_canvas.IsDirty || _canvas.IsDefaultBlank) return true;
         try
         {
@@ -1221,6 +1224,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool DoSaveProject(string filePath)
     {
+        _canvas.CommitPendingText();
         try
         {
             CanvasProjectService.SaveProject(
@@ -1256,6 +1260,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool DoSaveProjectAs()
     {
+        _canvas.CommitPendingText();
         using var dlg = new SaveFileDialog
         {
             Title = LocalizationService.Translate("Save project as..."),
@@ -1643,6 +1648,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoNew()
     {
+        _canvas.CommitPendingText();
         if (ShouldReplaceActiveDocument)
         {
             if (_canvas.IsDirty && !PromptSaveChanges())
@@ -1659,6 +1665,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoResizeCanvas()
     {
+        _canvas.CommitPendingText();
         int curW = _canvas.BaseBitmap.Width;
         int curH = _canvas.BaseBitmap.Height;
         var result = ThemedResizeDialog.Show(Handle, curW, curH);
@@ -1671,6 +1678,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoTransformCanvas(Models.Commands.CanvasTransformKind kind)
     {
+        _canvas.CommitPendingText();
         // Flatten only matters when there are editable layers; skip the dialog otherwise.
         if (_canvas.Annotations.Count > 0)
         {
@@ -1710,6 +1718,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoNewCanvas()
     {
+        _canvas.CommitPendingText();
         if (ShouldReplaceActiveDocument && _canvas.IsDirty)
         {
             if (!PromptSaveChanges())
@@ -1742,6 +1751,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoOpen()
     {
+        _canvas.CommitPendingText();
         using (var dlg = new OpenFileDialog
         {
             Filter = $"{LocalizationService.Translate("All Supported Files")} (*.csnp, *.png, *.jpg...)|*.csnp;*.png;*.jpg;*.jpeg;*.bmp;*.webp|" +
@@ -1954,6 +1964,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
     private void DoShare(UploadProviderKind? providerOverride = null)
     {
         if (_shareInProgress) return;
+        _canvas.CommitPendingText();
         _ = RunShareAsync(providerOverride);
     }
 
@@ -2310,6 +2321,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void DoPaste()
     {
+        _canvas.CommitPendingText();
         try
         {
             if (!Clipboard.ContainsImage())
@@ -2428,8 +2440,9 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (keyData == (Keys.Alt | Keys.Up)) { ToggleWindowState(); return true; }
         if (keyData == (Keys.Alt | Keys.Down)) { WindowState = FormWindowState.Minimized; return true; }
 
-        // Configurable rotate/flip gestures run before tool hotkeys.
-        if (TryHandleEditorActionHotkey(keyData)) return true;
+        bool editingText = IsEditingInlineText;
+        // Configurable rotate/flip gestures run before tool hotkeys, but not while typing.
+        if (!editingText && TryHandleEditorActionHotkey(keyData)) return true;
         if (keyData == (Keys.Control | Keys.N)) { DoNewCanvas(); return true; }
         if (keyData == (Keys.Control | Keys.O)) { DoOpen(); return true; }
         if (keyData == (Keys.Control | Keys.S)) { DoSave(); return true; }
@@ -2438,18 +2451,19 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (keyData == (Keys.Control | Keys.W)) { DoCloseDocument(); return true; }
         if (keyData == (Keys.Control | Keys.Tab)) { CycleTab(1); return true; }
         if (keyData == (Keys.Control | Keys.Shift | Keys.Tab)) { CycleTab(-1); return true; }
-        if (keyData == (Keys.Control | Keys.C)) { DoCopy(); return true; }
-        if (keyData == (Keys.Control | Keys.Shift | Keys.C)) { DoCopyFile(); return true; }
-        if (keyData == (Keys.Control | Keys.V)) { DoPaste(); return true; }
-        if (keyData == (Keys.Control | Keys.A)) { _canvas.SelectAll(); return true; }
+        // Standard text-editing chords stay with the focused inline TextBox.
+        if (!editingText && keyData == (Keys.Control | Keys.C)) { DoCopy(); return true; }
+        if (!editingText && keyData == (Keys.Control | Keys.Shift | Keys.C)) { DoCopyFile(); return true; }
+        if (!editingText && keyData == (Keys.Control | Keys.V)) { DoPaste(); return true; }
+        if (!editingText && keyData == (Keys.Control | Keys.A)) { _canvas.SelectAll(); return true; }
 
         // Canvas shortcuts: mirrored from AnnotationCanvas.OnKeyDown so they work
         // even when the canvas does not have keyboard focus (WPF-hosted WinForms issue).
-        if (keyData == (Keys.Control | Keys.Z)) { _canvas.Undo(); return true; }
-        if (keyData == (Keys.Control | Keys.Shift | Keys.Z) || keyData == (Keys.Control | Keys.Y))
+        if (!editingText && keyData == (Keys.Control | Keys.Z)) { _canvas.Undo(); return true; }
+        if (!editingText && (keyData == (Keys.Control | Keys.Shift | Keys.Z) || keyData == (Keys.Control | Keys.Y)))
         { _canvas.Redo(); return true; }
-        if (keyData == (Keys.Control | Keys.D)) { _canvas.DuplicateSelectionInternal(); return true; }
-        if (keyData == Keys.Delete && !_canvas.IsEditingText)
+        if (!editingText && keyData == (Keys.Control | Keys.D)) { _canvas.DuplicateSelectionInternal(); return true; }
+        if (keyData == Keys.Delete && !editingText)
         {
             _canvas.DeleteSelected();
             return true;
@@ -2464,7 +2478,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
 
         // Ensure canvas gets focus for single-key shortcuts.
-        if (!_canvas.Focused && ((keyData == Keys.Space && !FocusedButtonUsesSpace) || keyData == Keys.Delete
+        if (!editingText && !_canvas.Focused && ((keyData == Keys.Space && !FocusedButtonUsesSpace) || keyData == Keys.Delete
             || EditorViewHotkeyHelper.IsAnyViewHotkey(keyData)))
         {
             _canvas.Focus();
@@ -2562,6 +2576,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool FocusedButtonUsesSpace => _zoomResetButton is { Focused: true } || _editorTitleButton is { Focused: true };
 
+    private bool IsEditingInlineText => _canvas is { IsDisposed: false, IsEditingText: true };
+
     private static bool IsShortcutsSheetGesture(Keys keyData) =>
         keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide);
 
@@ -2576,6 +2592,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         var key = (Keys)(int)m.WParam;
         var mod = Control.ModifierKeys;
+        bool editingText = IsEditingInlineText;
 
         // About (Ctrl+F1), routed here as well so the gesture works before any tool hotkey runs.
         if (mod == Keys.Control && key is Keys.F1) { OpenEditorAbout(this, EventArgs.Empty); return true; }
@@ -2594,34 +2611,33 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (mod == Keys.Control && key is Keys.W) { DoCloseDocument(); return true; }
         if (mod == Keys.Control && key is Keys.Tab) { CycleTab(1); return true; }
         if (mod == (Keys.Control | Keys.Shift) && key is Keys.Tab) { CycleTab(-1); return true; }
-        if (mod == Keys.Control && key is Keys.C) { DoCopy(); return true; }
-        if (mod == (Keys.Control | Keys.Shift) && key is Keys.C) { DoCopyFile(); return true; }
-        if (mod == Keys.Control && key is Keys.V) { DoPaste(); return true; }
+        // Standard text-editing chords and tool/view hotkeys stay with the focused
+        // inline TextBox so typing never switches tools or hijacks text commands.
+        if (!editingText && mod == Keys.Control && key is Keys.C) { DoCopy(); return true; }
+        if (!editingText && mod == (Keys.Control | Keys.Shift) && key is Keys.C) { DoCopyFile(); return true; }
+        if (!editingText && mod == Keys.Control && key is Keys.V) { DoPaste(); return true; }
 
-        if (mod == Keys.Control && key is Keys.Z)
-        {
-            if (mod.HasFlag(Keys.Shift)) _canvas.Redo(); else _canvas.Undo();
+        if (!editingText && mod == (Keys.Control | Keys.Shift) && key is Keys.Z) { _canvas.Redo(); return true; }
+        if (!editingText && mod == Keys.Control && key is Keys.Z) { _canvas.Undo(); return true; }
+        if (!editingText && mod == Keys.Control && key is Keys.Y) { _canvas.Redo(); return true; }
+        if (!editingText && mod == Keys.Control && key is Keys.D) { _canvas.DuplicateSelectionInternal(); return true; }
+        if (!editingText && mod == Keys.Control && key is Keys.A) { _canvas.SelectAll(); return true; }
+
+        if (!editingText && TryHandleEditorActionHotkey(key | mod))
             return true;
-        }
-        if (mod == Keys.Control && key is Keys.Y) { _canvas.Redo(); return true; }
-        if (mod == Keys.Control && key is Keys.D) { _canvas.DuplicateSelectionInternal(); return true; }
-        if (mod == Keys.Control && key is Keys.A) { _canvas.SelectAll(); return true; }
 
-        if (TryHandleEditorActionHotkey(key | mod))
-            return true;
-
-        if (mod == Keys.None && key == Keys.Delete && !_canvas.IsEditingText)
+        if (mod == Keys.None && key == Keys.Delete && !editingText)
         {
             _canvas.DeleteSelected();
             return true;
         }
 
-        if (mod == Keys.None && !_canvas.IsEditingText
+        if (mod == Keys.None && !editingText
             && key is Keys.OemOpenBrackets or Keys.OemCloseBrackets
             && _canvas.TryNudgeEmojiPlaceSize(key == Keys.OemCloseBrackets ? 1 : -1))
             return true;
 
-        if (!EditorToolHotkeyHelper.IsReservedEditorChord(key | mod)
+        if (!editingText && !EditorToolHotkeyHelper.IsReservedEditorChord(key | mod)
             && EditorToolHotkeyHelper.TryActivateTool(_canvas, key | mod))
         {
             if (_canvas.ActiveTool == AnnotationCanvas.CanvasTool.Emoji)
@@ -2629,7 +2645,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             return true;
         }
 
-        if (!EditorToolHotkeyHelper.IsReservedEditorChord(key | mod))
+        if (!editingText && !EditorToolHotkeyHelper.IsReservedEditorChord(key | mod))
         {
             var e = new KeyEventArgs(key | mod);
             if (EditorViewHotkeyHelper.TryHandleViewHotkeys(_canvas, e))
@@ -2638,7 +2654,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         // Space is fully handled in TryForwardKeyDownToCanvas (direct pan API, no SendMessage).
         if ((key is Keys.Delete || EditorViewHotkeyHelper.IsAnyViewHotkey(key | mod))
-            && !_canvas.Focused)
+            && !editingText && !_canvas.Focused)
         {
             _canvas.Focus();
         }
