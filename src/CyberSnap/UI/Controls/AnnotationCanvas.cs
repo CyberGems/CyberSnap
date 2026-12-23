@@ -120,6 +120,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     private int _hoveredVerticalGuideIndex = -1;
     private int _activeDraggedHorizontalGuideIndex = -1;
     private int _activeDraggedVerticalGuideIndex = -1;
+    private float _activeDraggedHorizontalGuideStart;
+    private float _activeDraggedVerticalGuideStart;
 
     // Eraser hover highlight
     private int _eraserHoverIndex = -1;
@@ -224,45 +226,43 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
 
     public void AddHorizontalGuide(float y)
     {
-        if (!_horizontalGuides.Any(g => Math.Abs(g - y) < 2))
-        {
-            _horizontalGuides.Add(y);
-            Invalidate();
-        }
+        if (_horizontalGuides.Any(g => Math.Abs(g - y) < 2))
+            return;
+        Push(new AddGuideCommand(true, y));
     }
 
     public void AddVerticalGuide(float x)
     {
-        if (!_verticalGuides.Any(g => Math.Abs(g - x) < 2))
-        {
-            _verticalGuides.Add(x);
-            Invalidate();
-        }
+        if (_verticalGuides.Any(g => Math.Abs(g - x) < 2))
+            return;
+        Push(new AddGuideCommand(false, x));
     }
 
     public void RemoveHorizontalGuideAt(int index)
     {
-        if (index >= 0 && index < _horizontalGuides.Count)
-        {
-            _horizontalGuides.RemoveAt(index);
-            Invalidate();
-        }
+        if (index < 0 || index >= _horizontalGuides.Count)
+            return;
+        Push(new RemoveGuideCommand(true, index, _horizontalGuides[index]));
     }
 
     public void RemoveVerticalGuideAt(int index)
     {
-        if (index >= 0 && index < _verticalGuides.Count)
-        {
-            _verticalGuides.RemoveAt(index);
-            Invalidate();
-        }
+        if (index < 0 || index >= _verticalGuides.Count)
+            return;
+        Push(new RemoveGuideCommand(false, index, _verticalGuides[index]));
     }
 
     public void ClearAllGuides()
     {
+        if (_horizontalGuides.Count == 0 && _verticalGuides.Count == 0)
+            return;
+        Push(new ClearGuidesCommand(_horizontalGuides, _verticalGuides));
+    }
+
+    private void ClearAllGuidesDirect()
+    {
         _horizontalGuides.Clear();
         _verticalGuides.Clear();
-        Invalidate();
     }
 
     public int HitTestHorizontalGuide(Point clientPt)
@@ -1020,7 +1020,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _baseBitmap = newBaseBitmap;
         InvalidateScaledCache();
         _annotations.Clear();
-        ClearAllGuides();
+        ClearAllGuidesDirect();
         ClearEditHistory();
         _zoom = 1.0;
         _pan = PointF.Empty;
@@ -1073,7 +1073,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
             _annotations.AddRange(annotations);
         }
 
-        ClearAllGuides();
+        ClearAllGuidesDirect();
         if (horizontalGuides != null)
         {
             _horizontalGuides.AddRange(horizontalGuides);
