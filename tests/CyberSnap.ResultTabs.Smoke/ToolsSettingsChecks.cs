@@ -144,6 +144,36 @@ internal static partial class Program
         }
     }
 
+    private static void CheckColorDetailPreviewBadge(Window color, string language)
+    {
+        string favorite = (string)Call(color, "FavoriteText")!;
+        var badge = (Border)Field(color, "_copiedBadge");
+        var previewValue = (TextBlock)Field(color, "_previewValue");
+        var previewName = (TextBlock)Field(color, "_previewName");
+        SetField(color, "_copiedText", favorite);
+        Call(color, "ApplyCopyActionState"); Pump();
+        color.UpdateLayout();
+        Assert(previewValue.Text == favorite && badge.Visibility == Visibility.Visible,
+            "the Picker shows the Copied badge for the copied favorite value: " + language);
+        var headline = badge.Parent as WrapPanel;
+        Assert(headline is not null && ReferenceEquals(headline, previewValue.Parent) && ReferenceEquals(headline, previewName.Parent)
+            && headline.Children.IndexOf(badge) == headline.Children.IndexOf(previewValue) + 1,
+            "the Copied badge lives in the preview header right after its value: " + language);
+        var valueBounds = previewValue.TransformToAncestor(color).TransformBounds(new Rect(previewValue.RenderSize));
+        var badgeBounds = badge.TransformToAncestor(color).TransformBounds(new Rect(badge.RenderSize));
+        Assert(badgeBounds.Width > 0 && badgeBounds.Height > 0
+            && badgeBounds.Left >= valueBounds.Right - 0.5 && badgeBounds.Left <= valueBounds.Right + 16
+            && badgeBounds.Top < valueBounds.Bottom && badgeBounds.Bottom > valueBounds.Top,
+            "the Copied badge renders directly to the right of the preview value: " + language);
+        string rgb = ((TextBox)Field(color, "_rgbBox")).Text;
+        SetField(color, "_copiedText", rgb);
+        Call(color, "ApplyCopyActionState"); Pump();
+        Assert(badge.Visibility == Visibility.Collapsed,
+            "the preview Copied badge hides when a different format value is copied: " + language);
+        SetField(color, "_copiedText", null);
+        Call(color, "ApplyCopyActionState"); Pump();
+    }
+
     private static void CheckPickerPreferenceSynchronization(SettingsWindow config, SettingsService settings, string path, string language)
     {
         using var colorSettings = new SettingsService(path);
@@ -171,6 +201,7 @@ internal static partial class Program
             hash.IsChecked = true; Pump();
             Assert((bool)Field(color, "_includeHash") && ((string)Call(color, "FavoriteText")!).StartsWith('#'),
                 "Tools updates the Picker's active HEX output immediately: " + language);
+            CheckColorDetailPreviewBadge(color, language);
             ((ComboBox)Field(color, "_formatCombo")).SelectedIndex = 2; Pump();
             Assert(format.SelectedIndex == 2 && !hash.IsEnabled,
                 "changing format in the Picker updates Tools without activation: " + language);

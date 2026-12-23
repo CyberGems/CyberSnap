@@ -473,6 +473,7 @@ internal sealed class ColorDetailWindow : Window
             FontSize = 11,
             Foreground = Theme.Brush(Theme.TextSecondary),
             TextWrapping = TextWrapping.Wrap,
+            Margin = new Thickness(0, 4, 0, 0),
         };
         textStack.Children.Add(headline);
         textStack.Children.Add(_previewContrast);
