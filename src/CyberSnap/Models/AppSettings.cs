@@ -322,6 +322,8 @@ public sealed class AppSettings
     public bool EditorTextShadow { get; set; } = true;
     public bool EditorTextBackground { get; set; }
     public int EditorTextAlignment { get; set; } // TextHAlign as int
+    /// <summary>Text-tool wrap width in pixels (0 = Auto, no soft wrap).</summary>
+    public float EditorTextMaxWidth { get; set; }
     /// <summary>Semicolon-separated recent font families for the Text tool (most recent first).</summary>
     public string EditorTextRecentFonts { get; set; } = "";
     /// <summary>Semicolon-separated favorite font families (user-pinned, most recent pin first).</summary>

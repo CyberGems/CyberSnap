@@ -850,6 +850,14 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         set => _textFontSize = Math.Clamp(value, 10f, 120f);
     }
 
+    /// <summary>Wrap width in pixels for the Text tool (0 = Auto, no soft wrap).</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public float TextMaxWidth
+    {
+        get => _textMaxWidth;
+        set => _textMaxWidth = NormalizeTextMaxWidth(value);
+    }
+
     /// <summary>Applies a full text-tool style snapshot (from settings).</summary>
     public void ApplyTextStyle(float size, string fontFamily, bool bold, bool italic,
         bool stroke, bool shadow, bool background, int alignment)
@@ -864,6 +872,9 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _textBackground = background;
         _textAlign = (TextHAlign)Math.Clamp(alignment, 0, 2);
     }
+
+    private static float NormalizeTextMaxWidth(float maxWidth) =>
+        maxWidth <= 0f ? 0f : Math.Clamp(maxWidth, MinTextMaxWidth, MaxTextMaxWidth);
 
     /// <summary>
     /// Copies tool, stroke, text style, and editor chrome from another canvas so a new tab
@@ -895,11 +906,15 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
             source._textShadow,
             source._textBackground,
             (int)source._textAlign);
+        TextMaxWidth = source.TextMaxWidth;
         ActiveTool = source.ActiveTool;
     }
 
     /// <summary>Raised when the user changes the Text-tool font size (toolbar buttons or wheel).</summary>
     public event Action<float>? TextFontSizeChanged;
+
+    /// <summary>Raised when the user changes the Text-tool wrap width (0 = Auto).</summary>
+    public event Action<float>? TextMaxWidthChanged;
 
     /// <summary>Raised when any Text-tool style property changes (for settings persistence).</summary>
     public event Action<float, string, bool, bool, bool, bool, bool, int>? TextStyleChanged;
