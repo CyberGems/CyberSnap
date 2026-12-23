@@ -1889,6 +1889,12 @@ public sealed partial class AnnotationCanvas
             return;
         }
 
+        if (_inlineTextBox is null && EditorToolHotkeyHelper.TryHandleLayerHotkey(this, e.KeyData))
+        {
+            e.Handled = true;
+            return;
+        }
+
         if (_inlineTextBox is null
             && !EditorToolHotkeyHelper.IsReservedEditorChord(e.KeyData)
             && EditorToolHotkeyHelper.TryActivateTool(this, e.KeyData))

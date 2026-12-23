@@ -160,6 +160,7 @@ internal static partial class Program
             CheckEditorInlineTextEditing(editor, canvas);
             CheckEditorGuideHistory(canvas);
             CheckEditorEmojiVisualBounds(canvas);
+            CheckEditorLayerOrder(editor, canvas);
             CheckEditorExportNonDestructive(editor, canvas);
         }
         finally
@@ -406,6 +407,111 @@ internal static partial class Program
         Assert(emojiBounds.X == 10f && emojiBounds.Y == 20f
             && (int)emojiBounds.Width == (int)expectedSide && (int)emojiBounds.Height == (int)expectedSide,
             $"the emoji visual bounds match the painted tile (got {emojiBounds})");
+    }
+
+    private static void CheckEditorLayerOrder(EditorForm editor, AnnotationCanvas canvas)
+    {
+        var frontKind = CyberSnap.Models.Commands.LayerOrderAction.BringToFront;
+        var backKind = CyberSnap.Models.Commands.LayerOrderAction.SendToBack;
+
+        var bottom = new CyberSnap.Models.RectShapeAnnotation(new System.Drawing.Rectangle(10, 10, 16, 16), System.Drawing.Color.Red, 2f);
+        var middle = new CyberSnap.Models.RectShapeAnnotation(new System.Drawing.Rectangle(40, 40, 16, 16), System.Drawing.Color.Blue, 2f);
+        var top = new CyberSnap.Models.RectShapeAnnotation(new System.Drawing.Rectangle(70, 70, 16, 16), System.Drawing.Color.Green, 2f);
+        canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(bottom));
+        canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(middle));
+        canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(top));
+
+        Assert(canvas.Annotations.Count >= 3 && ReferenceEquals(canvas.Annotations[^1], top),
+            "layer fixture added three annotations in known stack order");
+
+        var selectedField = typeof(AnnotationCanvas).GetField("_selectedAnnotationIndex", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        int SelIdx() => (int)selectedField.GetValue(canvas)!;
+        void SelectOnly(CyberSnap.Models.Annotation item)
+        {
+            ((HashSet<int>)Field(canvas, "_multiSelectedIndices")).Clear();
+            selectedField.SetValue(canvas, canvas.Annotations.IndexOf(item));
+        }
+        void AssertOrder(IReadOnlyList<CyberSnap.Models.Annotation> expected, string message)
+        {
+            bool same = expected.Count == canvas.Annotations.Count;
+            if (same)
+            {
+                for (int i = 0; i < expected.Count; i++)
+                {
+                    if (!ReferenceEquals(expected[i], canvas.Annotations[i])) { same = false; break; }
+                }
+            }
+            Assert(same, message);
+        }
+
+        SelectOnly(middle);
+        var beforeBring = canvas.Annotations.ToList();
+        int undoBefore = ((System.Collections.IList)Field(canvas, "_undoStack")).Count;
+        canvas.ReorderSelection(frontKind);
+        Assert(ReferenceEquals(canvas.Annotations[^1], middle) && SelIdx() == canvas.Annotations.Count - 1,
+            "Bring to front moves the selected annotation to the top and keeps it selected");
+        Assert(!canvas.CanReorderSelection(frontKind) && canvas.CanReorderSelection(backKind),
+            "layer boundary availability matches position in stack");
+
+        int undoAfterMove = ((System.Collections.IList)Field(canvas, "_undoStack")).Count;
+        Assert(undoAfterMove == undoBefore + 1, "an effective z-order move pushes exactly one undo entry");
+        canvas.ReorderSelection(frontKind);
+        Assert(((System.Collections.IList)Field(canvas, "_undoStack")).Count == undoAfterMove,
+            "a no-op z-order move at the boundary does not push history");
+
+        canvas.Undo();
+        AssertOrder(beforeBring, "Undo restores the previous layer order");
+        Assert(SelIdx() >= 0 && ReferenceEquals(canvas.Annotations[SelIdx()], middle),
+            "Undo restores the selection snapshot from before the move");
+        canvas.Redo();
+        Assert(ReferenceEquals(canvas.Annotations[^1], middle) && SelIdx() == canvas.Annotations.Count - 1,
+            "Redo re-applies the layer order and the post-move selection");
+        canvas.Undo();
+        AssertOrder(beforeBring, "second Undo returns the fixture to its baseline order");
+
+        // Keyboard shortcut routed through EditorForm.ProcessCmdKey (Ctrl+Home default).
+        SelectOnly(middle);
+        var processCmdKey = typeof(EditorForm).GetMethod("ProcessCmdKey", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var keyMsg = new Forms.Message();
+        bool handled = (bool)processCmdKey.Invoke(editor,
+            [keyMsg, Forms.Keys.Control | Forms.Keys.Home])!;
+        Assert(handled && ReferenceEquals(canvas.Annotations[^1], middle),
+            "the configured Ctrl+Home shortcut brings the selection to front");
+        canvas.Undo();
+
+        // Context menu entries carry localized labels, icons, current shortcut hints and enabled states.
+        SelectOnly(middle); // middle is not at the top after Undo
+        var buildMenu = typeof(EditorForm).GetMethod("BuildEditorAnnotationContextMenu", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        using var menu = (Forms.ContextMenuStrip)buildMenu.Invoke(editor, null)!;
+        Forms.ToolStripMenuItem MenuItem(string key)
+        {
+            string label = LocalizationService.Translate(key);
+            foreach (Forms.ToolStripItem item in menu.Items)
+                if (item is Forms.ToolStripMenuItem mi && mi.Text == label) return mi;
+            throw new InvalidOperationException($"missing layer menu item {key}");
+        }
+
+        var front = MenuItem("Bring to front");
+        var forward = MenuItem("Bring forward");
+        var backward = MenuItem("Send backward");
+        var back = MenuItem("Send to back");
+        Assert(front.Image is not null && forward.Image is not null && backward.Image is not null && back.Image is not null,
+            "all layer order context menu items have icons");
+        Assert(front.Enabled && forward.Enabled && backward.Enabled && back.Enabled,
+            "a middle-layer selection enables all four z-order actions");
+        Assert(front.ShortcutKeyDisplayString == CyberSnap.Helpers.HotkeyFormatter.Format(0x2, 0x24),
+            "Bring to front shows its configured shortcut in the context menu");
+
+        SelectOnly(top);
+        using var topMenu = (Forms.ContextMenuStrip)buildMenu.Invoke(editor, null)!;
+        foreach (Forms.ToolStripItem item in topMenu.Items)
+        {
+            if (item is not Forms.ToolStripMenuItem mi) continue;
+            if (mi.Text == LocalizationService.Translate("Bring to front") || mi.Text == LocalizationService.Translate("Bring forward"))
+                Assert(!mi.Enabled, $"top-layer item disables {mi.Text}");
+            if (mi.Text == LocalizationService.Translate("Send backward") || mi.Text == LocalizationService.Translate("Send to back"))
+                Assert(mi.Enabled, $"top-layer item enables {mi.Text}");
+        }
     }
 
     private static void CheckEditorExportNonDestructive(EditorForm editor, AnnotationCanvas canvas)

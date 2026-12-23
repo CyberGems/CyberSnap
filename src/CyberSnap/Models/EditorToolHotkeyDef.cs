@@ -37,4 +37,17 @@ public static class EditorToolHotkeyDef
         ("editorFlipH",     "Flip horizontal",              '\uE7AD', CanvasTransformKind.FlipHorizontal),
         ("editorFlipV",     "Flip vertical",                '\uE7AD', CanvasTransformKind.FlipVertical),
     };
+
+    /// <summary>
+    /// Z-order actions on the selected annotations. They share the EditorToolHotkeys
+    /// dictionary with tools and transforms, but reorder layers instead of switching
+    /// tools or flattening the canvas.
+    /// </summary>
+    public static readonly (string Id, string Label, char Icon)[] LayerActions =
+    {
+        ("editorLayerBringToFront", "Bring to front", '\uE7AD'),
+        ("editorLayerBringForward", "Bring forward",  '\uE7AD'),
+        ("editorLayerSendBackward", "Send backward",  '\uE7AD'),
+        ("editorLayerSendToBack",   "Send to back",   '\uE7AD'),
+    };
 }

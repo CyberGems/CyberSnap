@@ -73,6 +73,7 @@ public sealed partial class EditorForm
             || _burgerMenu is { Visible: true }
             || _canvasMenu is { Visible: true }
             || _imageMenu is { Visible: true }
+            || _annotationMenu is { Visible: true }
             || _emojiPicker is { Visible: true }
             || _shareMenu is { Visible: true }
             || _exportMenu is { Visible: true })

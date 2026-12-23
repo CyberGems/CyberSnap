@@ -7,6 +7,7 @@ using System.Windows.Forms;
 using System.Windows.Media.Imaging;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
+using CyberSnap.Models.Commands;
 using CyberSnap.Services;
 using CyberSnap.Services.Upload;
 using CyberSnap.UI.Controls;
@@ -593,6 +594,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             _hoverToolTip?.Dispose();
             _canvasMenu?.Dispose();
             _imageMenu?.Dispose();
+            _annotationMenu?.Dispose();
             _burgerMenu?.Dispose();
             _shareMenu?.Dispose();
             try { _shareCts?.Cancel(); } catch { }
@@ -851,6 +853,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
         _canvasMenu = null;
         _imageMenu?.Dispose();
         _imageMenu = null;
+        _annotationMenu?.Dispose();
+        _annotationMenu = null;
         RefreshLayoutAndRedraw();
     }
 
@@ -2438,6 +2442,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         bool editingText = IsEditingInlineText;
         // Configurable rotate/flip gestures run before tool hotkeys, but not while typing.
         if (!editingText && TryHandleEditorActionHotkey(keyData)) return true;
+        if (!editingText && EditorToolHotkeyHelper.TryHandleLayerHotkey(_canvas, keyData)) return true;
         if (keyData == (Keys.Control | Keys.N)) { DoNewCanvas(); return true; }
         if (keyData == (Keys.Control | Keys.O)) { DoOpen(); return true; }
         if (keyData == (Keys.Control | Keys.S)) { DoSave(); return true; }
@@ -2631,6 +2636,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (!editingText && mod == Keys.Control && key is Keys.A) { _canvas.SelectAll(); return true; }
 
         if (!editingText && TryHandleEditorActionHotkey(key | mod))
+            return true;
+        if (!editingText && EditorToolHotkeyHelper.TryHandleLayerHotkey(_canvas, key | mod))
             return true;
 
         if (mod == Keys.None && key == Keys.Delete && !editingText)
@@ -3015,6 +3022,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private ContextMenuStrip? _canvasMenu;
     private ContextMenuStrip? _imageMenu;
+    private ContextMenuStrip? _annotationMenu;
     private ContextMenuStrip? _burgerMenu;
     private DateTime _burgerMenuLastClosed = DateTime.MinValue;
     private bool _burgerMenuNearRight;
@@ -3220,6 +3228,13 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private void ShowEditorAnnotationContextMenu(Point clickLocation)
     {
+        _annotationMenu?.Dispose();
+        _annotationMenu = BuildEditorAnnotationContextMenu();
+        _annotationMenu.Show(_canvas, clickLocation);
+    }
+
+    private ContextMenuStrip BuildEditorAnnotationContextMenu()
+    {
         var menu = WindowsMenuRenderer.Create(showImages: true, minWidth: 180);
 
         bool multi = _canvas.MultiSelectedIndicesInternal.Count > 1;
@@ -3245,9 +3260,23 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         menu.Items.Add(duplicateItem);
         menu.Items.Add(deleteItem);
+        menu.Items.Add(new ToolStripSeparator());
+        menu.Items.Add(BuildLayerOrderMenuItem("Bring to front", "editorLayerBringToFront", LayerOrderAction.BringToFront));
+        menu.Items.Add(BuildLayerOrderMenuItem("Bring forward", "editorLayerBringForward", LayerOrderAction.BringForward));
+        menu.Items.Add(BuildLayerOrderMenuItem("Send backward", "editorLayerSendBackward", LayerOrderAction.SendBackward));
+        menu.Items.Add(BuildLayerOrderMenuItem("Send to back", "editorLayerSendToBack", LayerOrderAction.SendToBack));
         WindowsMenuRenderer.NormalizeItemWidths(menu, 180);
+        return menu;
+    }
 
-        menu.Show(_canvas, clickLocation);
+    private ToolStripMenuItem BuildLayerOrderMenuItem(string labelKey, string hotkeyId, LayerOrderAction action)
+    {
+        var item = WindowsMenuRenderer.Item(labelKey,
+            shortcut: EditorToolHotkeyHelper.GetActionHotkeyLabel(hotkeyId),
+            iconId: "position");
+        item.Enabled = _canvas.CanReorderSelection(action);
+        item.Click += (_, _) => _canvas.ReorderSelection(action);
+        return item;
     }
 
     private void DoOpenLocation()
