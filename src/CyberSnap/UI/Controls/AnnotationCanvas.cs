@@ -297,7 +297,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     public List<Annotation> Annotations => _annotations;
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
-    public Color ToolColor { get; set; } = Color.FromArgb(0, 255, 255);
+    public Color ToolColor { get; set; } = UiChrome.ToDrawingColor(Theme.AnnotationCyan);
 
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public bool ShowCaptureFrame { get; set; } = false;
