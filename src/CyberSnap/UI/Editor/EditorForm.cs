@@ -2459,9 +2459,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         // Canvas shortcuts: mirrored from AnnotationCanvas.OnKeyDown so they work
         // even when the canvas does not have keyboard focus (WPF-hosted WinForms issue).
-        if (!editingText && keyData == (Keys.Control | Keys.Z)) { _canvas.Undo(); return true; }
-        if (!editingText && (keyData == (Keys.Control | Keys.Shift | Keys.Z) || keyData == (Keys.Control | Keys.Y)))
-        { _canvas.Redo(); return true; }
+        if (TryHandleEditorHistoryChord(keyData, editingText)) return true;
         if (!editingText && keyData == (Keys.Control | Keys.D)) { _canvas.DuplicateSelectionInternal(); return true; }
         if (keyData == Keys.Delete && !editingText)
         {
@@ -2578,6 +2576,22 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
     private bool IsEditingInlineText => _canvas is { IsDisposed: false, IsEditingText: true };
 
+    /// <summary>
+    /// Single undo/redo mapping shared by ProcessCmdKey and the key preview filter,
+    /// so the chord is claimed by one handler site instead of two divergent branches.
+    /// </summary>
+    private bool TryHandleEditorHistoryChord(Keys chord, bool editingText)
+    {
+        if (editingText) return false;
+        if (chord == (Keys.Control | Keys.Z)) { _canvas.Undo(); return true; }
+        if (chord == (Keys.Control | Keys.Shift | Keys.Z) || chord == (Keys.Control | Keys.Y))
+        {
+            _canvas.Redo();
+            return true;
+        }
+        return false;
+    }
+
     private static bool IsShortcutsSheetGesture(Keys keyData) =>
         keyData == (Keys.Control | Keys.OemQuestion) || keyData == (Keys.Control | Keys.Divide);
 
@@ -2617,9 +2631,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         if (!editingText && mod == (Keys.Control | Keys.Shift) && key is Keys.C) { DoCopyFile(); return true; }
         if (!editingText && mod == Keys.Control && key is Keys.V) { DoPaste(); return true; }
 
-        if (!editingText && mod == (Keys.Control | Keys.Shift) && key is Keys.Z) { _canvas.Redo(); return true; }
-        if (!editingText && mod == Keys.Control && key is Keys.Z) { _canvas.Undo(); return true; }
-        if (!editingText && mod == Keys.Control && key is Keys.Y) { _canvas.Redo(); return true; }
+        if (TryHandleEditorHistoryChord(key | mod, editingText)) return true;
         if (!editingText && mod == Keys.Control && key is Keys.D) { _canvas.DuplicateSelectionInternal(); return true; }
         if (!editingText && mod == Keys.Control && key is Keys.A) { _canvas.SelectAll(); return true; }
 
