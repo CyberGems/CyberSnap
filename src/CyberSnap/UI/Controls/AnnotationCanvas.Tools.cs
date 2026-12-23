@@ -455,12 +455,14 @@ public sealed partial class AnnotationCanvas
             if (_hoveredHorizontalGuideIndex >= 0)
             {
                 _activeDraggedHorizontalGuideIndex = _hoveredHorizontalGuideIndex;
+                _activeDraggedHorizontalGuideStart = _horizontalGuides[_hoveredHorizontalGuideIndex];
                 Capture = true;
                 return;
             }
             if (_hoveredVerticalGuideIndex >= 0)
             {
                 _activeDraggedVerticalGuideIndex = _hoveredVerticalGuideIndex;
+                _activeDraggedVerticalGuideStart = _verticalGuides[_hoveredVerticalGuideIndex];
                 Capture = true;
                 return;
             }
@@ -1371,15 +1373,26 @@ public sealed partial class AnnotationCanvas
             if (_activeDraggedHorizontalGuideIndex >= 0)
             {
                 int idx = _activeDraggedHorizontalGuideIndex;
+                float original = _activeDraggedHorizontalGuideStart;
                 _activeDraggedHorizontalGuideIndex = -1;
                 Capture = false;
+
+                bool valid = idx >= 0 && idx < _horizontalGuides.Count;
+                float current = valid ? _horizontalGuides[idx] : original;
+                if (valid)
+                    _horizontalGuides[idx] = original;
 
                 Point imgPt = ScreenToImage(e.Location);
                 bool offCanvas = e.Y < 0 || e.Y > ClientSize.Height || imgPt.Y < 0 || imgPt.Y > _baseBitmap.Height;
                 if (offCanvas)
                 {
-                    RemoveHorizontalGuideAt(idx);
+                    if (valid)
+                        Push(new RemoveGuideCommand(true, idx, original));
                     ShowToolBanner(LocalizationService.Translate("Guide removed"));
+                }
+                else if (valid && Math.Abs(current - original) > 0.001f)
+                {
+                    Push(new MoveGuideCommand(true, idx, original, current));
                 }
                 Invalidate();
                 return;
@@ -1388,15 +1401,26 @@ public sealed partial class AnnotationCanvas
             if (_activeDraggedVerticalGuideIndex >= 0)
             {
                 int idx = _activeDraggedVerticalGuideIndex;
+                float original = _activeDraggedVerticalGuideStart;
                 _activeDraggedVerticalGuideIndex = -1;
                 Capture = false;
+
+                bool valid = idx >= 0 && idx < _verticalGuides.Count;
+                float current = valid ? _verticalGuides[idx] : original;
+                if (valid)
+                    _verticalGuides[idx] = original;
 
                 Point imgPt = ScreenToImage(e.Location);
                 bool offCanvas = e.X < 0 || e.X > ClientSize.Width || imgPt.X < 0 || imgPt.X > _baseBitmap.Width;
                 if (offCanvas)
                 {
-                    RemoveVerticalGuideAt(idx);
+                    if (valid)
+                        Push(new RemoveGuideCommand(false, idx, original));
                     ShowToolBanner(LocalizationService.Translate("Guide removed"));
+                }
+                else if (valid && Math.Abs(current - original) > 0.001f)
+                {
+                    Push(new MoveGuideCommand(false, idx, original, current));
                 }
                 Invalidate();
                 return;

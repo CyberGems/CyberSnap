@@ -158,6 +158,7 @@ internal static partial class Program
                 $"Escape did not deselect the tool (still {canvas.ActiveTool}, initial {initialTool})");
 
             CheckEditorInlineTextEditing(editor, canvas);
+            CheckEditorGuideHistory(canvas);
         }
         finally
         {
@@ -252,5 +253,100 @@ internal static partial class Program
         var emojiSearch = (Forms.TextBox)Field(emoji, "_search")!;
         Assert(emojiSearch.ContextMenuStrip is not null,
             "the emoji search field uses the same Cybersnap text context menu");
+    }
+
+    private static void CheckEditorGuideHistory(AnnotationCanvas canvas)
+    {
+        var imageToScreen = typeof(AnnotationCanvas)
+            .GetMethod("ImageToScreenF", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var onMouseMove = typeof(AnnotationCanvas)
+            .GetMethod("OnMouseMove", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var onMouseDown = typeof(AnnotationCanvas)
+            .GetMethod("OnMouseDown", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        var onMouseUp = typeof(AnnotationCanvas)
+            .GetMethod("OnMouseUp", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        System.Drawing.Point ClientForImage(float x, float y)
+        {
+            var mapped = (System.Drawing.PointF)imageToScreen.Invoke(canvas, [new System.Drawing.PointF(x, y)])!;
+            return System.Drawing.Point.Round(mapped);
+        }
+
+        canvas.ActiveTool = AnnotationCanvas.CanvasTool.Move;
+        canvas.AcceptSavedProjectState();
+        Assert(!canvas.IsDirty && canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 0,
+            "the guide history fixture starts clean");
+
+        canvas.AddHorizontalGuide(30f);
+        Assert(canvas.HorizontalGuides.Count == 1
+            && Math.Abs(canvas.HorizontalGuides[0] - 30f) < 0.01f
+            && canvas.IsDirty,
+            "adding a guide marks the document dirty");
+        canvas.AddHorizontalGuide(31f);
+        canvas.AddVerticalGuide(40f);
+        Assert(canvas.HorizontalGuides.Count == 1 && canvas.VerticalGuides.Count == 1,
+            "guide duplicates within 2 px are ignored");
+
+        canvas.Undo();
+        Assert(canvas.HorizontalGuides.Count == 1 && canvas.VerticalGuides.Count == 0,
+            "undo removes the most recently added guide");
+        canvas.Undo();
+        Assert(canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 0,
+            "undo removes the remaining added guide");
+        canvas.Redo();
+        canvas.Redo();
+        Assert(canvas.HorizontalGuides.Count == 1 && canvas.VerticalGuides.Count == 1,
+            "redo restores added guides in order");
+
+        // Drag the horizontal guide to a new image row and check both undo directions.
+        float oldY = canvas.HorizontalGuides[0];
+        var root = ClientForImage(64f, oldY);
+        var target = ClientForImage(64f, 70f);
+        float expectedY = canvas.PointFromScreenToImage(target).Y;
+        Assert(Math.Abs(expectedY - oldY) > 5f, "the guide drag fixture spans a visible distance");
+        onMouseMove.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.None, 0, root.X, root.Y, 0)]);
+        onMouseDown.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 1, root.X, root.Y, 0)]);
+        onMouseMove.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 0, target.X, target.Y, 0)]);
+        onMouseUp.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 1, target.X, target.Y, 0)]);
+        Assert(canvas.HorizontalGuides.Count == 1
+            && Math.Abs(canvas.HorizontalGuides[0] - expectedY) < 0.01f,
+            "dragging a guide moves it and records an undoable edit");
+        canvas.Undo();
+        Assert(Math.Abs(canvas.HorizontalGuides[0] - oldY) < 0.01f,
+            "undo restores the dragged guide position");
+        canvas.Redo();
+        Assert(Math.Abs(canvas.HorizontalGuides[0] - expectedY) < 0.01f,
+            "redo re-applies the dragged guide position");
+
+        canvas.RemoveHorizontalGuideAt(0);
+        Assert(canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 1,
+            "removing a guide updates the canvas");
+        canvas.Undo();
+        Assert(canvas.HorizontalGuides.Count == 1
+            && Math.Abs(canvas.HorizontalGuides[0] - expectedY) < 0.01f
+            && canvas.VerticalGuides.Count == 1,
+            "undo restores a removed guide");
+
+        canvas.ClearAllGuides();
+        Assert(canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 0,
+            "clearing guides removes both orientations");
+        canvas.Undo();
+        Assert(canvas.HorizontalGuides.Count == 1 && canvas.VerticalGuides.Count == 1,
+            "undo restores cleared guides");
+        canvas.Redo();
+        Assert(canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 0,
+            "redo clears guides again");
+        canvas.Undo();
+
+        // Dropping a guide outside the canvas removes it through the same undo history.
+        root = ClientForImage(64f, expectedY);
+        onMouseMove.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.None, 0, root.X, root.Y, 0)]);
+        onMouseDown.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 1, root.X, root.Y, 0)]);
+        onMouseUp.Invoke(canvas, [new Forms.MouseEventArgs(Forms.MouseButtons.Left, 1, root.X, -10, 0)]);
+        Assert(canvas.HorizontalGuides.Count == 0 && canvas.VerticalGuides.Count == 1,
+            "dragging a guide off the canvas removes it");
+        canvas.Undo();
+        Assert(canvas.HorizontalGuides.Count == 1
+            && Math.Abs(canvas.HorizontalGuides[0] - expectedY) < 0.01f,
+            "undo restores a guide removed by dragging it off the canvas");
     }
 }

@@ -88,35 +88,56 @@ public static class CanvasProjectService
         List<float> horizontalGuides,
         List<float> verticalGuides)
     {
-        // Delete file if it already exists to overwrite cleanly
-        if (File.Exists(filePath))
-        {
-            File.Delete(filePath);
-        }
+        // Write to a sibling temp file and swap it in once complete, so a failed
+        // save never destroys the previous .csnp project.
+        string fullPath = Path.GetFullPath(filePath);
+        string directory = Path.GetDirectoryName(fullPath) ?? Environment.CurrentDirectory;
+        string tempPath = Path.Combine(
+            directory,
+            $".{Path.GetFileName(fullPath)}.{Guid.NewGuid():N}.tmp");
 
-        using var fileStream = new FileStream(filePath, FileMode.Create, FileAccess.Write);
-        using var archive = new ZipArchive(fileStream, ZipArchiveMode.Create);
-
-        // 1. Save base image
-        var imageEntry = archive.CreateEntry("background.png");
-        using (var entryStream = imageEntry.Open())
+        try
         {
-            baseBitmap.Save(entryStream, ImageFormat.Png);
-        }
-
-        // 2. Save metadata JSON
-        var metadataEntry = archive.CreateEntry("project.json");
-        using (var entryStream = metadataEntry.Open())
-        using (var writer = new StreamWriter(entryStream))
-        {
-            var data = new ProjectData
+            using (var fileStream = new FileStream(tempPath, FileMode.CreateNew, FileAccess.Write, FileShare.None))
+            using (var archive = new ZipArchive(fileStream, ZipArchiveMode.Create))
             {
-                Annotations = annotations,
-                HorizontalGuides = horizontalGuides,
-                VerticalGuides = verticalGuides
-            };
-            var json = JsonSerializer.Serialize(data, JsonOptions);
-            writer.Write(json);
+                // 1. Save base image
+                var imageEntry = archive.CreateEntry("background.png");
+                using (var entryStream = imageEntry.Open())
+                {
+                    baseBitmap.Save(entryStream, ImageFormat.Png);
+                }
+
+                // 2. Save metadata JSON
+                var metadataEntry = archive.CreateEntry("project.json");
+                using (var entryStream = metadataEntry.Open())
+                using (var writer = new StreamWriter(entryStream))
+                {
+                    var data = new ProjectData
+                    {
+                        Annotations = annotations,
+                        HorizontalGuides = horizontalGuides,
+                        VerticalGuides = verticalGuides
+                    };
+                    var json = JsonSerializer.Serialize(data, JsonOptions);
+                    writer.Write(json);
+                }
+            }
+
+            File.Move(tempPath, fullPath, overwrite: true);
+        }
+        catch
+        {
+            try
+            {
+                if (File.Exists(tempPath))
+                    File.Delete(tempPath);
+            }
+            catch
+            {
+                // Preserve the original save failure.
+            }
+            throw;
         }
     }
 
