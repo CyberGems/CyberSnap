@@ -24,11 +24,9 @@ namespace CyberSnap.UI;
 // celebration toast (see ApplyCelebrationVisual in ToastWindow.xaml.cs), then settles back to calm.
 public partial class AchievementsWindow
 {
-    private static MediaColor RailCyan => Theme.IsDark
-        ? MediaColor.FromRgb(0x00, 0xF2, 0xFF)
-        : MediaColor.FromRgb(0x00, 0x80, 0xFF);
-    private static MediaColor RailPurple => MediaColor.FromRgb(0x8B, 0x5C, 0xF6);
-    private static MediaColor RailMagenta => MediaColor.FromRgb(0xEC, 0x48, 0x99);
+    private static MediaColor RailCyan => Theme.AchievementRailCyan;
+    private static MediaColor RailPurple => Theme.AchievementRailPurple;
+    private static MediaColor RailMagenta => Theme.AchievementRailMagenta;
 
     private const double RailYCenter = 11;   // vertical center of the track within the canvas
     private const double RailPad = 9;         // horizontal inset so the end nodes aren't clipped
@@ -119,7 +117,7 @@ public partial class AchievementsWindow
         _railCanvas = new Canvas { Height = 40, VerticalAlignment = VerticalAlignment.Top };
         MilestoneRailHost.Children.Add(_railCanvas);
 
-        var dimBrush = new SolidColorBrush(MediaColor.FromArgb(0x26, 0xFF, 0xFF, 0xFF));
+        var dimBrush = Theme.Brush(Theme.AchievementRailDim);
         var cyanBrush = new SolidColorBrush(RailCyan);
 
         // Base line (full span, dim) + progress fill (cyan, up to the grabber).
@@ -168,7 +166,7 @@ public partial class AchievementsWindow
                     FontSize = 10.5,
                     Opacity = achieved ? 0.7 : 0.4,
                     Foreground = achieved ? new SolidColorBrush(RailCyan)
-                                          : ((Brush?)TryFindResource("ThemeTextPrimaryBrush") ?? Brushes.White)
+                                          : ((Brush?)TryFindResource("ThemeTextPrimaryBrush") ?? Theme.Brush(Theme.OverlayWhite))
                 };
                 _railLabels.Add(label);
                 _railLabelFracs.Add(_railNodeFracs[i]);
@@ -184,7 +182,7 @@ public partial class AchievementsWindow
             Width = 14,
             Height = 14,
             CornerRadius = new CornerRadius(7),
-            Background = new SolidColorBrush(MediaColor.FromRgb(0xEA, 0xFD, 0xFF)),
+            Background = Theme.Brush(Theme.AchievementRailGrabber),
             BorderBrush = new SolidColorBrush(RailCyan),
             BorderThickness = new Thickness(1.5),
             ToolTip = string.Format(LocalizationService.Translate("{0} captures"), count.ToString("N0")),
@@ -444,7 +442,7 @@ public partial class AchievementsWindow
                 b.Add(new Run("🔥")
                 {
                     FontFamily = new FontFamily("Segoe UI Emoji"),
-                    Foreground = new SolidColorBrush(MediaColor.FromRgb(0xFF, 0x9A, 0x3D))
+                    Foreground = Theme.Brush(Theme.AchievementStreakCurrent)
                 });
                 b.Add(new Run(" " + string.Format(LocalizationService.Translate("{0}-day streak"), streak)));
             });
@@ -464,7 +462,7 @@ public partial class AchievementsWindow
         {
             FontSize = 13,
             Opacity = 0.9,
-            Foreground = (Brush?)TryFindResource("ThemeTextPrimaryBrush") ?? Brushes.White
+            Foreground = (Brush?)TryFindResource("ThemeTextPrimaryBrush") ?? Theme.Brush(Theme.OverlayWhite)
         };
         fill(text.Inlines);
 
@@ -474,7 +472,7 @@ public partial class AchievementsWindow
             Padding = new Thickness(12, 6, 12, 6),
             Margin = new Thickness(5, 0, 5, 0),
             Background = (Brush?)TryFindResource("ThemeTabActiveBrush")
-                         ?? new SolidColorBrush(MediaColor.FromArgb(0x1F, 0xFF, 0xFF, 0xFF)),
+                         ?? Theme.Brush(Theme.AchievementRailChipFallback),
             Child = text
         };
     }
