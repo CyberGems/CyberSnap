@@ -1311,7 +1311,6 @@ public sealed partial class EditorForm : Form, IMessageFilter
             try
             {
                 SaveRenderedBitmap(output, dlg.FileName);
-                _savedFilePath = dlg.FileName;
                 FinishSuccessfulSave(output, dlg.FileName);
             }
             catch (Exception ex)
@@ -1374,7 +1373,6 @@ public sealed partial class EditorForm : Form, IMessageFilter
             else
             {
                 SaveRenderedBitmap(output, dlg.FileName);
-                _savedFilePath = dlg.FileName;
                 FinishSuccessfulSave(output, dlg.FileName);
             }
         }
@@ -1427,7 +1425,6 @@ public sealed partial class EditorForm : Form, IMessageFilter
             else
             {
                 SaveRenderedBitmap(output, dlg.FileName);
-                _savedFilePath = dlg.FileName;
                 FinishSuccessfulSave(output, dlg.FileName);
             }
         }
@@ -1577,11 +1574,13 @@ public sealed partial class EditorForm : Form, IMessageFilter
         CaptureOutputService.SavePng(output, filePath);
     }
 
+    /// <summary>
+    /// Finishes an export copy (PNG/JPG/PDF). The rendered file is written, but the
+    /// working document keeps its vector annotations, undo history, dirty state and
+    /// project path so exporting never flattens or rebinds the open project.
+    /// </summary>
     private void FinishSuccessfulSave(Bitmap output, string filePath)
     {
-        _savedFilePath = filePath;
-        _canvas.AcceptSavedBaseline(output);
-        
         bool isPdf = filePath.EndsWith(".pdf", StringComparison.OrdinalIgnoreCase);
         if (!isPdf)
         {
@@ -1593,11 +1592,9 @@ public sealed partial class EditorForm : Form, IMessageFilter
         ShowSaveStatus(filePath);
 
         var fileName = Path.GetFileName(filePath);
-        var toastTitle = filePath.EndsWith(".csnp", StringComparison.OrdinalIgnoreCase)
-            ? LocalizationService.Translate("Project saved")
-            : isPdf
-                ? LocalizationService.Translate("PDF saved")
-                : LocalizationService.Translate("Image saved");
+        var toastTitle = isPdf
+            ? LocalizationService.Translate("PDF exported")
+            : LocalizationService.Translate("Image exported");
         var toastBody = string.Format(LocalizationService.Translate("Saved: {0}"), fileName);
         bool isPngOrJpg = filePath.EndsWith(".png", StringComparison.OrdinalIgnoreCase) ||
                           filePath.EndsWith(".jpg", StringComparison.OrdinalIgnoreCase) ||
@@ -1626,11 +1623,9 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
 
         // Show native action banner
-        string bannerMsg = isPdf 
-            ? LocalizationService.Translate("PDF exported") 
-            : (filePath.EndsWith(".csnp", StringComparison.OrdinalIgnoreCase) 
-                ? LocalizationService.Translate("Project saved") 
-                : LocalizationService.Translate("Image exported"));
+        string bannerMsg = isPdf
+            ? LocalizationService.Translate("PDF exported")
+            : LocalizationService.Translate("Image exported");
         _canvas.ShowToolBanner(bannerMsg);
     }
 

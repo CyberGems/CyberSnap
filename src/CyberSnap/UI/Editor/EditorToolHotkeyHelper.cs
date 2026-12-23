@@ -108,25 +108,42 @@ internal static class EditorToolHotkeyHelper
         return Helpers.HotkeyFormatter.Format(mod, key);
     }
 
-    /// <summary>File/edit chords that must not be intercepted as tool-selection hotkeys.</summary>
+    /// <summary>
+    /// File/edit/navigation chords that the editor resolves before tool and view hotkeys.
+    /// Settings must refuse them because a saved binding could never fire.
+    /// </summary>
     public static bool IsReservedEditorChord(Keys keyData)
     {
         var mod = keyData & Keys.Modifiers;
         var key = keyData & Keys.KeyCode;
         if (mod == Keys.Control)
         {
-            return key is Keys.N or Keys.O or Keys.S or Keys.C or Keys.V or Keys.Z or Keys.Y or Keys.A or Keys.D or Keys.U;
+            return key is Keys.N or Keys.O or Keys.S or Keys.C or Keys.V or Keys.Z
+                or Keys.Y or Keys.A or Keys.D or Keys.U or Keys.W or Keys.Tab
+                or Keys.OemQuestion or Keys.Divide or Keys.F1;
         }
         if (mod == (Keys.Control | Keys.Shift))
         {
-            return key is Keys.S or Keys.Z;
+            return key is Keys.S or Keys.Z or Keys.C or Keys.Tab;
+        }
+        if (mod == Keys.Alt)
+        {
+            return key is Keys.Up or Keys.Down or Keys.M or Keys.F4;
+        }
+        if (mod == Keys.None)
+        {
+            // Delete removes selections, Escape exits tool state and Space drives
+            // temporary pan (TryActivateTool also refuses bare Space), all before tools.
+            return key is Keys.Delete or Keys.Space or Keys.Escape;
         }
         return false;
     }
 
+    private const string ReservedEditorChordMessage =
+        "{0} is already used by the editor. Choose another shortcut.";
+
     /// <summary>
-    /// Ctrl+F1 opens About in the editor and is resolved before tool and view hotkeys, so
-    /// Settings must refuse to bind it: the binding would never fire.
+    /// True for Ctrl+F1, which opens About in the editor.
     /// </summary>
     public static bool IsAboutChord(uint mod, uint vk)
         => mod == Native.User32.MOD_CONTROL && vk == Native.User32.VK_F1;
@@ -134,22 +151,31 @@ internal static class EditorToolHotkeyHelper
     /// <summary>
     /// Editor and shell gestures that run before tool and view hotkeys. Settings refuses
     /// these chords and explains why: a saved binding would look valid but never fire.
-    /// Returns the localization key of the explanation, or null when the chord is free.
+    /// Returns the localization key of the explanation (the generic one takes {0} for the
+    /// formatted chord), or null when the chord is not reserved.
     /// </summary>
     public static string? GetReservedEditorBindingMessage(uint mod, uint vk)
     {
         if (IsAboutChord(mod, vk))
             return "Ctrl+F1 opens About in the editor. Choose another shortcut.";
-        if (mod != Native.User32.MOD_ALT)
-            return null;
-        return vk switch
+        if (mod == Native.User32.MOD_ALT)
         {
-            0x26 => "Alt+↑ changes the window state in the editor. Choose another shortcut.", // VK_UP
-            0x28 => "Alt+↓ minimizes the editor. Choose another shortcut.",                   // VK_DOWN
-            0x4D => "Alt+M opens the editor menu. Choose another shortcut.",                  // VK_M
-            0x73 => "Alt+F4 closes the editor. Choose another shortcut.",                     // VK_F4
-            _ => null,
-        };
+            switch (vk)
+            {
+                case 0x26: return "Alt+↑ changes the window state in the editor. Choose another shortcut."; // VK_UP
+                case 0x28: return "Alt+↓ minimizes the editor. Choose another shortcut.";                   // VK_DOWN
+                case 0x4D: return "Alt+M opens the editor menu. Choose another shortcut.";                  // VK_M
+                case 0x73: return "Alt+F4 closes the editor. Choose another shortcut.";                     // VK_F4
+            }
+        }
+
+        Keys chord = (Keys)vk;
+        if ((mod & Native.User32.MOD_CONTROL) != 0) chord |= Keys.Control;
+        if ((mod & Native.User32.MOD_ALT) != 0) chord |= Keys.Alt;
+        if ((mod & Native.User32.MOD_SHIFT) != 0) chord |= Keys.Shift;
+        if (IsReservedEditorChord(chord))
+            return ReservedEditorChordMessage;
+        return null;
     }
 
     /// <summary>Formatted hotkey for a configurable editor transform, or null when unassigned.</summary>

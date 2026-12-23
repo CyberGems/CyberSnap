@@ -1121,42 +1121,6 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         OnStateChanged();
     }
 
-    /// <summary>Bakes the saved image into the canvas and treats it as the new clean baseline.</summary>
-    public void AcceptSavedBaseline(Bitmap renderedBitmap)
-    {
-        if (renderedBitmap is null) throw new ArgumentNullException(nameof(renderedBitmap));
-
-        var oldBaseBitmap = _baseBitmap;
-        _baseBitmap = new Bitmap(renderedBitmap);
-        oldBaseBitmap?.Dispose();
-        InvalidateScaledCache();
-        _annotations.Clear();
-        ClearEditHistory();
-        _isPanning = false;
-        _selectedAnnotationIndex = -1;
-        _selectOriginalAnnotation = null;
-        _selectDragStartImg = Point.Empty;
-        _eraserHoverIndex = -1;
-        IsBlankCanvas = false;
-        CancelInProgressTool();
-        CancelPendingResize(silent: true);
-
-        if (EditorAutoCropControls)
-        {
-            _cropRect = new Rectangle(0, 0, _baseBitmap.Width, _baseBitmap.Height);
-            _cropHasRect = true;
-        }
-        else
-        {
-            ClearCropPending();
-        }
-        ClearCutOutPending();
-
-        Invalidate();
-        _isDirty = false;
-        OnStateChanged();
-    }
-
     /// <summary>Marks the current project state as saved/clean without baking or clearing vector elements.</summary>
     public void AcceptSavedProjectState()
     {
