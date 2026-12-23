@@ -162,6 +162,7 @@ internal static partial class Program
             CheckEditorEmojiVisualBounds(canvas);
             CheckEditorLayerOrder(editor, canvas);
             CheckEditorExportNonDestructive(editor, canvas);
+            CheckEditorTextWrapWidth(canvas);
             CheckEditorUntitledTabTitles(editor);
         }
         finally
@@ -408,6 +409,95 @@ internal static partial class Program
         Assert(emojiBounds.X == 10f && emojiBounds.Y == 20f
             && (int)emojiBounds.Width == (int)expectedSide && (int)emojiBounds.Height == (int)expectedSide,
             $"the emoji visual bounds match the painted tile (got {emojiBounds})");
+    }
+
+    private static void CheckEditorTextWrapWidth(AnnotationCanvas canvas)
+    {
+        float originalMaxWidth = canvas.TextMaxWidth;
+        int initialAnnotations = canvas.Annotations.Count;
+        try
+        {
+            canvas.TextMaxWidth = 0f;
+            canvas.ActiveTool = AnnotationCanvas.CanvasTool.Text;
+            var begin = typeof(AnnotationCanvas).GetMethod("BeginInlineText", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            begin.Invoke(canvas, new object[] { new System.Drawing.Point(20, 20), null! });
+            Pump();
+            Assert(canvas.IsEditingText, "wrap width check enters inline text editing");
+
+            string url = "https://example.com/" + new string('w', 120);
+            var box = (Forms.TextBox)Field(canvas, "_inlineTextBox")!;
+            box.Text = url;
+
+            void PaintToolbarRects()
+            {
+                using var bmp = new Bitmap(1200, 800);
+                using var g = System.Drawing.Graphics.FromImage(bmp);
+                Call(canvas, "RenderInlineTextToolbar", g);
+            }
+
+            static System.Drawing.Point Center(System.Drawing.RectangleF r) =>
+                new((int)MathF.Round(r.X + r.Width / 2f), (int)MathF.Round(r.Y + r.Height / 2f));
+
+            PaintToolbarRects();
+            var minusRect = (System.Drawing.RectangleF)Field(canvas, "_textMaxWidthMinusBtnRect")!;
+            var valueRect = (System.Drawing.RectangleF)Field(canvas, "_textMaxWidthValueBtnRect")!;
+            var plusRect = (System.Drawing.RectangleF)Field(canvas, "_textMaxWidthPlusBtnRect")!;
+            Assert(!minusRect.IsEmpty && !valueRect.IsEmpty && !plusRect.IsEmpty
+                && minusRect.Width > 0 && valueRect.Width >= 40,
+                "the inline text toolbar paints wrap width minus, value and plus controls");
+
+            Assert((bool)Call(canvas, "HandleTextToolbarMouseDown", Center(valueRect))! && canvas.TextMaxWidth > 0f,
+                "clicking the Auto wrap value turns wrapping on");
+            float enabledWidth = canvas.TextMaxWidth;
+
+            PaintToolbarRects();
+            Assert((bool)Call(canvas, "HandleTextToolbarMouseDown", Center(plusRect))! && canvas.TextMaxWidth > enabledWidth,
+                "wrap plus increases the maximum line width");
+            PaintToolbarRects();
+            Assert((bool)Call(canvas, "HandleTextToolbarMouseDown", Center(minusRect))! && canvas.TextMaxWidth == enabledWidth,
+                "wrap minus decreases the maximum line width back");
+
+            canvas.SetTextMaxWidth(40f);
+            Assert(canvas.TextMaxWidth >= 80f, "SetTextMaxWidth clamps a non-zero width to the toolbar minimum");
+
+            canvas.SetTextMaxWidth(0f);
+            Assert(canvas.TextMaxWidth == 0f, "SetTextMaxWidth(0) restores Auto wrapping");
+            PaintToolbarRects();
+            Assert((bool)Call(canvas, "HandleTextToolbarMouseDown", Center(minusRect))! && canvas.TextMaxWidth > 0f,
+                "wrap minus from Auto starts a manual width");
+
+            canvas.SetTextMaxWidth(160f);
+            Assert((bool)Call(canvas, "HandleTextToolbarMouseDown", Center(valueRect))! && canvas.TextMaxWidth == 0f,
+                "clicking the numeric wrap value returns to Auto");
+            canvas.SetTextMaxWidth(160f);
+
+            Assert(canvas.CommitPendingText() && !canvas.IsEditingText, "wrapped inline text commits");
+            Assert(canvas.Annotations.Count == initialAnnotations + 1
+                && canvas.Annotations[^1] is CyberSnap.Models.TextAnnotation { MaxWidth: 160f } matched
+                && matched.Text == url,
+                "committed text annotation keeps the toolbar wrap width in MaxWidth");
+            var committed = (CyberSnap.Models.TextAnnotation)canvas.Annotations[^1];
+
+            var font = CyberSnap.Helpers.TextAnnotationPainter.GetFont(
+                committed.FontFamily, committed.FontSize, committed.Bold, committed.Italic);
+            using var measureBmp = new Bitmap(1, 1);
+            using var measureG = System.Drawing.Graphics.FromImage(measureBmp);
+            var wrappedLines = CyberSnap.Helpers.TextAnnotationPainter.LayoutLines(committed.Text, font, committed.MaxWidth);
+            Assert(wrappedLines.Count > 1 && wrappedLines.All(l =>
+                measureG.MeasureString(l.Length > 0 ? l : " ", font).Width <= committed.MaxWidth),
+                "committed MaxWidth wraps the long URL into lines that fit the width");
+
+            canvas.Undo();
+            Assert(canvas.Annotations.Count == initialAnnotations,
+                "undo removes the wrapped text annotation and restores the prior canvas state");
+        }
+        finally
+        {
+            if (canvas.IsEditingText)
+                Call(canvas, "CommitOrCancelInlineText", false);
+            canvas.TextMaxWidth = originalMaxWidth;
+            Pump();
+        }
     }
 
     private static void CheckEditorUntitledTabTitles(EditorForm editor)

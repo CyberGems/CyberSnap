@@ -63,6 +63,7 @@ public sealed partial class EditorForm
                 persistApp.PersistEditorToolColor(resolvedColor.ToArgb());
             canvas.StrokeWidth = settings?.StrokeWidth ?? 4f;
             canvas.TextFontSize = settings?.EditorTextFontSize ?? 24f;
+            canvas.TextMaxWidth = settings?.EditorTextMaxWidth ?? 0f;
             if (settings != null)
             {
                 canvas.ApplyTextStyle(
@@ -113,6 +114,7 @@ public sealed partial class EditorForm
         canvas.BlankBitmapFactory = CreateBlankCheckerboard;
         canvas.ConfirmResizeByHandle = ConfirmCanvasResizeByHandle;
         canvas.TextFontSizeChanged += OnCanvasTextFontSizeChanged;
+        canvas.TextMaxWidthChanged += OnCanvasTextMaxWidthChanged;
         canvas.TextStyleChanged += OnCanvasTextStyleChanged;
         canvas.FavoriteFontsChanged += OnCanvasFavoriteFontsChanged;
         canvas.MouseMove += OnCanvasMouseMove;
@@ -140,6 +142,7 @@ public sealed partial class EditorForm
         if (canvas.IsDisposed) return;
         canvas.StateChanged -= OnCanvasStateChanged;
         canvas.TextFontSizeChanged -= OnCanvasTextFontSizeChanged;
+        canvas.TextMaxWidthChanged -= OnCanvasTextMaxWidthChanged;
         canvas.TextStyleChanged -= OnCanvasTextStyleChanged;
         canvas.FavoriteFontsChanged -= OnCanvasFavoriteFontsChanged;
         canvas.MouseMove -= OnCanvasMouseMove;
@@ -180,6 +183,12 @@ public sealed partial class EditorForm
     {
         if (System.Windows.Application.Current is CyberSnap.App app)
             app.PersistEditorTextFontSize(size);
+    }
+
+    private void OnCanvasTextMaxWidthChanged(float maxWidth)
+    {
+        if (System.Windows.Application.Current is CyberSnap.App app)
+            app.PersistEditorTextMaxWidth(maxWidth);
     }
 
     private void OnCanvasTextStyleChanged(

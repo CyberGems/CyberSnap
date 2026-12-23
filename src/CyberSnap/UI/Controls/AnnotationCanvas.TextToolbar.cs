@@ -39,9 +39,12 @@ public sealed partial class AnnotationCanvas
     private RectangleF _textBoldBtnRect, _textItalicBtnRect, _textStrokeBtnRect,
                        _textShadowBtnRect, _textBackgroundBtnRect, _textFontBtnRect,
                        _textSizeMinusBtnRect, _textSizePlusBtnRect, _textGripRect,
-                       _textAlignLeftBtnRect, _textAlignCenterBtnRect, _textAlignRightBtnRect;
-    // 0=B 1=I 2=Stroke 3=Shadow 4=Bg 5=Font 6=Size- 7=Size+ 8=Grip 9=AlignL 10=AlignC 11=AlignR
+                       _textAlignLeftBtnRect, _textAlignCenterBtnRect, _textAlignRightBtnRect,
+                       _textMaxWidthMinusBtnRect, _textMaxWidthValueBtnRect, _textMaxWidthPlusBtnRect;
+    // 0=B 1=I 2=Stroke 3=Shadow 4=Bg 5=Font 6=Size- 7=Size+ 8=Grip 9=AlignL 10=AlignC 11=AlignR 12=Wrap- 13=WrapVal 14=Wrap+
     private int _hoveredTextBtn = -1;
+
+    internal const float DefaultTextMaxWidth = 360f, MinTextMaxWidth = 80f, MaxTextMaxWidth = 1600f, TextMaxWidthStep = 40f;
 
     // Font dropdown (system fonts + favorites + recents, scrollable)
     private bool _fontDropdownOpen;
@@ -65,7 +68,7 @@ public sealed partial class AnnotationCanvas
 
     // Layout constants
     private const float TbBtnW = 26f, TbBtnH = 26f, TbBtnPad = 3f, TbPad = 6f,
-                        TbSepW = 8f, TbSizeW = 30f, TbGripW = 14f, TbGap = 10f;
+                        TbSepW = 8f, TbSizeW = 30f, TbGripW = 14f, TbGap = 10f, TbWrapValW = 48f;
 
     // Cached chrome (EditorColors are constant, so these never need rebuilding)
     private static readonly Font TbFont = new("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
@@ -121,6 +124,7 @@ public sealed partial class AnnotationCanvas
         float totalW = TbBtnW * 5 + TbBtnPad * 4          // B I Stroke Shadow Bg
                      + TbSepW + fontW                      // | font
                      + TbSepW + TbBtnW + TbSizeW + TbBtnW  // | [-] size [+]
+                     + TbSepW + TbBtnW + TbWrapValW + TbBtnW // | wrap [-] width [+]
                      + TbSepW + TbBtnW * 3 + TbBtnPad * 2  // | align
                      + TbSepW + TbGripW                    // | grip
                      + TbPad * 2;
@@ -187,6 +191,19 @@ public sealed partial class AnnotationCanvas
         Btn(ref _textSizePlusBtnRect, cx, "+", TbFontBold, false, 7); cx += TbBtnW;
 
         cx = Sep(cx);
+
+        // Wrap width group: [-] <Auto|px> [+]
+        Btn(ref _textMaxWidthMinusBtnRect, cx, "−", TbFontBold, false, 12); cx += TbBtnW;
+        var wrapValRect = new RectangleF(cx, cy, TbWrapValW, TbBtnH);
+        PaintButtonBg(g, wrapValRect, _textMaxWidth > 0, _hoveredTextBtn == 13);
+        string wrapLabel = _textMaxWidth > 0
+            ? ((int)Math.Round(_textMaxWidth)).ToString()
+            : LocalizationService.Translate("Auto");
+        DrawCenteredText(g, wrapLabel, TbFont, EditorColors.TextPrimary, wrapValRect,
+            _textMaxWidth > 0 || _hoveredTextBtn == 13 ? 255 : 215);
+        _textMaxWidthValueBtnRect = wrapValRect;
+        cx += TbWrapValW;
+        Btn(ref _textMaxWidthPlusBtnRect, cx, "+", TbFontBold, false, 14); cx += TbBtnW;
 
         // Alignment
         Btn(ref _textAlignLeftBtnRect, cx, "⫷", TbFontBold, _textAlign == TextHAlign.Left, 9); cx += TbBtnW + TbBtnPad;
@@ -315,6 +332,9 @@ public sealed partial class AnnotationCanvas
             9 => LocalizationService.Translate("Align left"),
             10 => LocalizationService.Translate("Align center"),
             11 => LocalizationService.Translate("Align right"),
+            12 => LocalizationService.Translate("Decrease wrap width"),
+            13 => LocalizationService.Translate("Wrap width (click for Auto)"),
+            14 => LocalizationService.Translate("Increase wrap width"),
             _ => "",
         };
         if (string.IsNullOrEmpty(txt)) return;
@@ -333,6 +353,9 @@ public sealed partial class AnnotationCanvas
             9 => _textAlignLeftBtnRect,
             10 => _textAlignCenterBtnRect,
             11 => _textAlignRightBtnRect,
+            12 => _textMaxWidthMinusBtnRect,
+            13 => _textMaxWidthValueBtnRect,
+            14 => _textMaxWidthPlusBtnRect,
             _ => RectangleF.Empty,
         };
         if (anchor.IsEmpty) return;
@@ -515,6 +538,26 @@ public sealed partial class AnnotationCanvas
         NotifyTextStyleChanged();
     }
 
+    /// <summary>Sets the Text-tool wrap width (0 = Auto). Persists via TextMaxWidthChanged.</summary>
+    public void SetTextMaxWidth(float maxWidth)
+    {
+        float nw = NormalizeTextMaxWidth(maxWidth);
+        if (Math.Abs(nw - _textMaxWidth) < 0.01f) return;
+        _textMaxWidth = nw;
+        PositionInlineIme();
+        Invalidate();
+        TextMaxWidthChanged?.Invoke(nw);
+    }
+
+    private void AdjustTextMaxWidth(float delta)
+    {
+        float baseW = _textMaxWidth > 0 ? _textMaxWidth : DefaultTextMaxWidth;
+        SetTextMaxWidth(baseW + delta);
+    }
+
+    private void ToggleTextMaxWidthAuto() =>
+        SetTextMaxWidth(_textMaxWidth > 0 ? 0f : DefaultTextMaxWidth);
+
     private void NotifyTextStyleChanged()
     {
         TextStyleChanged?.Invoke(
@@ -581,6 +624,9 @@ public sealed partial class AnnotationCanvas
         }
         if (_textSizeMinusBtnRect.Contains(loc)) { AdjustTextFontSize(-2f); return true; }
         if (_textSizePlusBtnRect.Contains(loc)) { AdjustTextFontSize(+2f); return true; }
+        if (_textMaxWidthMinusBtnRect.Contains(loc)) { AdjustTextMaxWidth(-TextMaxWidthStep); return true; }
+        if (_textMaxWidthValueBtnRect.Contains(loc)) { ToggleTextMaxWidthAuto(); return true; }
+        if (_textMaxWidthPlusBtnRect.Contains(loc)) { AdjustTextMaxWidth(+TextMaxWidthStep); return true; }
         if (_textAlignLeftBtnRect.Contains(loc)) { _textAlign = TextHAlign.Left; NotifyTextStyleChanged(); Invalidate(); return true; }
         if (_textAlignCenterBtnRect.Contains(loc)) { _textAlign = TextHAlign.Center; NotifyTextStyleChanged(); Invalidate(); return true; }
         if (_textAlignRightBtnRect.Contains(loc)) { _textAlign = TextHAlign.Right; NotifyTextStyleChanged(); Invalidate(); return true; }
@@ -618,6 +664,9 @@ public sealed partial class AnnotationCanvas
         else if (_textFontBtnRect.Contains(loc)) h = 5;
         else if (_textSizeMinusBtnRect.Contains(loc)) h = 6;
         else if (_textSizePlusBtnRect.Contains(loc)) h = 7;
+        else if (_textMaxWidthMinusBtnRect.Contains(loc)) h = 12;
+        else if (_textMaxWidthValueBtnRect.Contains(loc)) h = 13;
+        else if (_textMaxWidthPlusBtnRect.Contains(loc)) h = 14;
         else if (_textGripRect.Contains(loc)) h = 8;
         else if (_textAlignLeftBtnRect.Contains(loc)) h = 9;
         else if (_textAlignCenterBtnRect.Contains(loc)) h = 10;

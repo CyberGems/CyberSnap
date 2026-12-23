@@ -605,6 +605,16 @@ public partial class App : Application
         catch (Exception ex) { AppDiagnostics.LogError("editor.persist-text-font-size", ex); }
     }
 
+    /// <summary>Persists the Text tool wrap width last chosen in the editor (0 = Auto).</summary>
+    public void PersistEditorTextMaxWidth(float maxWidth)
+    {
+        if (_settingsService is null) return;
+        if (Math.Abs(_settingsService.Settings.EditorTextMaxWidth - maxWidth) < 0.01f) return;
+        _settingsService.Settings.EditorTextMaxWidth = maxWidth;
+        try { _settingsService.Save(); }
+        catch (Exception ex) { AppDiagnostics.LogError("editor.persist-text-max-width", ex); }
+    }
+
     /// <summary>Persists the full Text-tool style last chosen in the editor (or capture).</summary>
     public void PersistEditorTextStyle(
         float size, string fontFamily, bool bold, bool italic,

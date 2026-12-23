@@ -55,50 +55,198 @@ public static class TextAnnotationPainter
         (text ?? string.Empty).Replace("\r\n", "\n").Replace('\r', '\n');
 
     /// <summary>Layout lines with optional hard wraps at maxWidth (0 = no wrap).</summary>
-    public static List<string> LayoutLines(string text, Font font, float maxWidth)
+    public static List<string> LayoutLines(string text, Font font, float maxWidth) =>
+        LayoutLineRanges(text, font, maxWidth).ConvertAll(line => line.Text);
+
+    /// <summary>
+    /// Lays out text into visual lines and returns each line with its exact [Start, End)
+    /// character span in <see cref="NormalizeNewlines(string)"/> form. Long words/URLs and
+    /// CJK runs without spaces break by cluster, and skipped wrap spaces stay in the gaps
+    /// between ranges so caret and hit-test mapping stay exact.
+    /// </summary>
+    public static List<(string Text, int Start, int End)> LayoutLineRanges(string text, Font font, float maxWidth)
     {
         text = NormalizeNewlines(text);
         if (text.Length == 0)
-            return new List<string> { "" };
+            return new List<(string Text, int Start, int End)> { ("", 0, 0) };
 
         var raw = text.Split('\n');
+        var result = new List<(string Text, int Start, int End)>();
         if (maxWidth <= 0)
-            return raw.ToList();
+        {
+            int offset = 0;
+            foreach (var paragraph in raw)
+            {
+                result.Add((paragraph, offset, offset + paragraph.Length));
+                offset += paragraph.Length + 1;
+            }
+            return result;
+        }
 
-        var result = new List<string>();
         using var bmp = new Bitmap(1, 1);
         using var g = Graphics.FromImage(bmp);
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
 
+        int paragraphOffset = 0;
         foreach (var paragraph in raw)
         {
-            if (paragraph.Length == 0)
+            if (paragraph.Length > 0)
+                AppendWrappedParagraph(paragraph, paragraphOffset, font, maxWidth, g, result);
+            else
+                result.Add(("", paragraphOffset, paragraphOffset));
+            paragraphOffset += paragraph.Length + 1;
+        }
+        return result;
+    }
+
+    private readonly record struct TextToken(int Start, int End, bool IsSpace);
+
+    private static float MeasureLineWidth(Graphics g, string text, Font font) =>
+        g.MeasureString(text.Length > 0 ? text : " ", font).Width;
+
+    private static void AppendWrappedParagraph(
+        string paragraph, int baseOffset, Font font, float maxWidth, Graphics g,
+        List<(string Text, int Start, int End)> result)
+    {
+        var tokens = new List<TextToken>();
+        int i = 0;
+        while (i < paragraph.Length)
+        {
+            int len = ClusterLength(paragraph, i);
+            if (char.IsWhiteSpace(paragraph[i]))
             {
-                result.Add("");
+                int wsStart = i;
+                i += len;
+                while (i < paragraph.Length && char.IsWhiteSpace(paragraph[i]))
+                    i += ClusterLength(paragraph, i);
+                tokens.Add(new TextToken(wsStart, i, IsSpace: true));
+            }
+            else if (IsCjkCluster(paragraph, i))
+            {
+                tokens.Add(new TextToken(i, i + len, IsSpace: false));
+                i += len;
+            }
+            else
+            {
+                int wordStart = i;
+                i += len;
+                while (i < paragraph.Length)
+                {
+                    if (char.IsWhiteSpace(paragraph[i]) || IsCjkCluster(paragraph, i))
+                        break;
+                    i += ClusterLength(paragraph, i);
+                }
+                tokens.Add(new TextToken(wordStart, i, IsSpace: false));
+            }
+        }
+
+        bool lineOpen = false;
+        int lineStart = 0, lineEnd = 0;
+
+        void FlushLine()
+        {
+            if (!lineOpen) return;
+            result.Add((paragraph.Substring(lineStart, lineEnd - lineStart),
+                baseOffset + lineStart, baseOffset + lineEnd));
+            lineOpen = false;
+        }
+
+        void OpenFreshLineForToken(int tokenIndex)
+        {
+            var tok = tokens[tokenIndex];
+            int pos = tok.Start;
+            while (true)
+            {
+                if (MeasureLineWidth(g, paragraph.Substring(pos, tok.End - pos), font) <= maxWidth)
+                {
+                    lineOpen = true;
+                    lineStart = pos;
+                    lineEnd = tok.End;
+                    return;
+                }
+                int cut = FindHardWrapCut(paragraph, pos, tok.End, font, maxWidth, g);
+                result.Add((paragraph.Substring(pos, cut - pos), baseOffset + pos, baseOffset + cut));
+                pos = cut;
+            }
+        }
+
+        int ti = 0;
+        while (ti < tokens.Count)
+        {
+            if (!lineOpen)
+            {
+                while (ti < tokens.Count && tokens[ti].IsSpace) ti++;
+                if (ti >= tokens.Count) break;
+                OpenFreshLineForToken(ti);
+                ti++;
                 continue;
             }
 
-            var words = paragraph.Split(' ');
-            var line = new StringBuilder();
-            foreach (var word in words)
+            int spaceScan = ti;
+            while (spaceScan < tokens.Count && tokens[spaceScan].IsSpace) spaceScan++;
+            if (spaceScan >= tokens.Count)
             {
-                string candidate = line.Length == 0 ? word : line + " " + word;
-                var sz = g.MeasureString(candidate, font);
-                if (sz.Width <= maxWidth || line.Length == 0)
-                {
-                    if (line.Length == 0) line.Append(word);
-                    else { line.Append(' '); line.Append(word); }
-                }
-                else
-                {
-                    result.Add(line.ToString());
-                    line.Clear();
-                    line.Append(word);
-                }
+                FlushLine();
+                break;
             }
-            result.Add(line.ToString());
+
+            var nextTok = tokens[spaceScan];
+            string candidate = paragraph.Substring(lineStart, nextTok.End - lineStart);
+            if (MeasureLineWidth(g, candidate, font) <= maxWidth)
+            {
+                lineEnd = nextTok.End;
+                ti = spaceScan + 1;
+            }
+            else
+            {
+                FlushLine();
+                ti = spaceScan;
+            }
         }
-        return result;
+        if (lineOpen) FlushLine();
+    }
+
+    private static int ClusterLength(string text, int index) =>
+        index + 1 < text.Length && char.IsHighSurrogate(text[index]) && char.IsLowSurrogate(text[index + 1]) ? 2 : 1;
+
+    private static bool IsCjkCluster(string text, int index)
+    {
+        int cp = index + 1 < text.Length && char.IsHighSurrogate(text[index]) && char.IsLowSurrogate(text[index + 1])
+            ? char.ConvertToUtf32(text, index)
+            : text[index];
+        return (cp >= 0x1100 && cp <= 0x115F)
+            || (cp >= 0x2E80 && cp <= 0x2FDF)
+            || (cp >= 0x3400 && cp <= 0x4DBF)
+            || (cp >= 0x4E00 && cp <= 0x9FFF)
+            || (cp >= 0xA000 && cp <= 0xA4CF)
+            || (cp >= 0xAC00 && cp <= 0xD7A3)
+            || (cp >= 0xF900 && cp <= 0xFAFF)
+            || (cp >= 0xFF00 && cp <= 0xFF60)
+            || (cp >= 0x20000 && cp <= 0x2FA1F);
+    }
+
+    /// <summary>Largest cluster-aligned prefix of [start, end) that fits maxWidth (at least one cluster).</summary>
+    private static int FindHardWrapCut(string text, int start, int end, Font font, float maxWidth, Graphics g)
+    {
+        int pos = start;
+        int lastFit = start;
+        while (pos < end)
+        {
+            int next = pos + ClusterLength(text, pos);
+            string prefix = text.Substring(start, next - start);
+            bool fits = MeasureLineWidth(g, prefix, font) <= maxWidth;
+            if (fits)
+            {
+                lastFit = next;
+                pos = next;
+            }
+            else
+            {
+                if (lastFit == start) lastFit = next; // never return an empty line or stall
+                break;
+            }
+        }
+        return lastFit;
     }
 
     public static RectangleF Measure(
@@ -288,21 +436,19 @@ public static class TextAnnotationPainter
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         float lineH = font.GetHeight(g);
 
-        // Map flat caret index (in original text with \n) onto laid-out lines.
-        // When maxWidth wraps, indices map by walking the layout.
-        var lines = LayoutLines(text.Length > 0 ? text : "", font, maxWidth);
-        if (lines.Count == 0) lines.Add("");
+        // Map flat caret index (in original text with \n) onto laid-out line ranges.
+        var ranges = LayoutLineRanges(text.Length > 0 ? text : "", font, maxWidth);
+        if (ranges.Count == 0) ranges.Add(("", 0, 0));
 
         float contentW = 0;
-        foreach (var line in lines)
-            contentW = Math.Max(contentW, g.MeasureString(line.Length > 0 ? line : " ", font).Width);
+        foreach (var (lineText, _, _) in ranges)
+            contentW = Math.Max(contentW, g.MeasureString(lineText.Length > 0 ? lineText : " ", font).Width);
         if (maxWidth > 0) contentW = Math.Max(contentW, maxWidth);
 
         if (text.Length == 0)
             return new PointF(pos.X, pos.Y);
 
-        // Walk original text to find line/col for caretIndex (hard newlines only for index mapping;
-        // soft wraps still shift visually — approximate by prefix measure on normalized layout).
+        // Walk original text by hard newlines when wrapping is disabled (exact indices).
         int remaining = caretIndex;
         float y = pos.Y;
 
@@ -329,35 +475,25 @@ public static class TextAnnotationPainter
             return new PointF(AlignedX(pos.X, contentW, last, font, g, align) + lastW, pos.Y + lineH * (hard.Length - 1));
         }
 
-        // Soft-wrap: approximate caret on laid-out lines by cumulative character count.
-        int consumed = 0;
-        for (int i = 0; i < lines.Count; i++)
+        // Soft-wrap: use exact character spans so skipped wrap spaces never shift columns.
+        for (int i = 0; i < ranges.Count; i++)
         {
-            int lineLen = lines[i].Length;
-            // Soft-wrapped lines may not include spaces the same way; use layout length.
-            if (caretIndex <= consumed + lineLen)
+            var (lineText, start, end) = ranges[i];
+            if (caretIndex <= end || i == ranges.Count - 1)
             {
-                int col = Math.Clamp(caretIndex - consumed, 0, lineLen);
+                int col = Math.Clamp(caretIndex - start, 0, lineText.Length);
                 float prefixW = col <= 0 ? 0 :
-                    g.MeasureString(lines[i][..col], font, int.MaxValue, StringFormat.GenericTypographic).Width;
-                float x = AlignedX(pos.X, contentW, lines[i], font, g, align) + prefixW;
+                    g.MeasureString(lineText[..col], font, int.MaxValue, StringFormat.GenericTypographic).Width;
+                float x = AlignedX(pos.X, contentW, lineText, font, g, align) + prefixW;
                 return new PointF(x, y);
-            }
-            consumed += lineLen;
-            // Soft wrap: no \n consumed between soft lines; hard \n already in LayoutLines as breaks.
-            if (i + 1 < lines.Count)
-            {
-                // If original still has chars, account for separator space/newline loosely
             }
             y += lineH;
         }
 
-        var endLine = lines[^1];
-        float endW = g.MeasureString(endLine, font, int.MaxValue, StringFormat.GenericTypographic).Width;
-        return new PointF(AlignedX(pos.X, contentW, endLine, font, g, align) + endW, pos.Y + lineH * (lines.Count - 1));
+        return new PointF(pos.X, y);
     }
 
-    /// <summary>Character index nearest to a point (multi-line, hard newlines; soft-wrap approximate).</summary>
+    /// <summary>Character index nearest to a point (exact line-range mapping, including soft wraps).</summary>
     public static int GetCharIndexAt(
         Point pos, Point click, string text, float fontSize, string fontFamily,
         bool bold, bool italic, float maxWidth, TextHAlign align)
@@ -371,7 +507,8 @@ public static class TextAnnotationPainter
         g.TextRenderingHint = TextRenderingHint.AntiAliasGridFit;
         float lineH = font.GetHeight(g);
 
-        var lines = maxWidth <= 0 ? text.Split('\n').ToList() : LayoutLines(text, font, maxWidth);
+        var ranges = LayoutLineRanges(text, font, maxWidth);
+        var lines = ranges.ConvertAll(r => r.Text);
         float contentW = 0;
         foreach (var ln in lines)
             contentW = Math.Max(contentW, g.MeasureString(ln.Length > 0 ? ln : " ", font).Width);
@@ -397,19 +534,7 @@ public static class TextAnnotationPainter
             }
         }
 
-        if (maxWidth <= 0)
-        {
-            int index = 0;
-            for (int i = 0; i < lineIdx; i++)
-                index += lines[i].Length + 1; // +1 newline
-            return Math.Clamp(index + col, 0, text.Length);
-        }
-
-        // Soft wrap: reconstruct approximate flat index
-        int flat = 0;
-        for (int i = 0; i < lineIdx; i++)
-            flat += lines[i].Length;
-        return Math.Clamp(flat + col, 0, text.Length);
+        return Math.Clamp(ranges[lineIdx].Start + col, 0, text.Length);
     }
 
     public static FontStyle ToFontStyle(bool bold, bool italic)
