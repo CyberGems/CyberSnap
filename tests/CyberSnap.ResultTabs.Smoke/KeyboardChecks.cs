@@ -232,6 +232,25 @@ internal static partial class Program
         Item("Delete").PerformClick();
         Assert(box.TextLength == 0, "Delete clears the selected field text");
 
+        // Menu Undo and Redo both work on a plain WinForms TextBox (which ignores EM_REDO).
+        Item("Undo").PerformClick();
+        Assert(box.Text == "hello world" && Item("Redo").Enabled,
+            "context menu Undo restores the deleted inline text and enables Redo");
+        Item("Redo").PerformClick();
+        Assert(box.Text.Length == 0 && !Item("Redo").Enabled && Item("Undo").Enabled,
+            "context menu Redo re-applies the inline text deletion");
+
+        // Keyboard shortcuts share the same history instead of native EDIT undo/redo.
+        box.Text = "typed with keyboard";
+        var inlineUndoKey = new Forms.KeyEventArgs(Forms.Keys.Control | Forms.Keys.Z);
+        Call(box, "OnKeyDown", inlineUndoKey);
+        Assert(inlineUndoKey.Handled && box.Text.Length == 0,
+            "Ctrl+Z in the inline field runs the shared undo history");
+        var inlineRedoKey = new Forms.KeyEventArgs(Forms.Keys.Control | Forms.Keys.Y);
+        Call(box, "OnKeyDown", inlineRedoKey);
+        Assert(inlineRedoKey.Handled && box.Text == "typed with keyboard",
+            "Ctrl+Y in the inline field runs the shared redo history");
+
         // Committing pending text before output/close turns the painted edit into a real annotation.
         box.Text = "Saved note";
         bool committed = canvas.CommitPendingText();
@@ -255,6 +274,29 @@ internal static partial class Program
         var emojiSearch = (Forms.TextBox)Field(emoji, "_search")!;
         Assert(emojiSearch.ContextMenuStrip is not null,
             "the emoji search field uses the same Cybersnap text context menu");
+
+        Forms.ToolStripMenuItem EmojiMenuItem(string key)
+        {
+            string label = LocalizationService.Translate(key);
+            foreach (Forms.ToolStripItem item in emojiSearch.ContextMenuStrip.Items)
+                if (item is Forms.ToolStripMenuItem mi && mi.Text == label) return mi;
+            throw new InvalidOperationException($"missing emoji search menu item {key}");
+        }
+
+        emojiSearch.Text = "heart";
+        emojiSearch.Text = "heart eyes";
+        EmojiMenuItem("Undo").PerformClick();
+        Assert(emojiSearch.Text == "heart", "emoji search menu Undo restores the previous query");
+        EmojiMenuItem("Redo").PerformClick();
+        Assert(emojiSearch.Text == "heart eyes", "emoji search menu Redo restores the next query");
+        var emojiUndoKey = new Forms.KeyEventArgs(Forms.Keys.Control | Forms.Keys.Z);
+        Call(emojiSearch, "OnKeyDown", emojiUndoKey);
+        Assert(emojiUndoKey.Handled && emojiSearch.Text == "heart",
+            "emoji search Ctrl+Z runs the shared undo history");
+        var emojiRedoKey = new Forms.KeyEventArgs(Forms.Keys.Control | Forms.Keys.Shift | Forms.Keys.Z);
+        Call(emojiSearch, "OnKeyDown", emojiRedoKey);
+        Assert(emojiRedoKey.Handled && emojiSearch.Text == "heart eyes",
+            "emoji search Ctrl+Shift+Z runs the shared redo history");
     }
 
     private static void CheckEditorGuideHistory(AnnotationCanvas canvas)
