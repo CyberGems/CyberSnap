@@ -259,6 +259,32 @@ public static class Theme
     public static Color CaptureToolBlue => C(0, 136, 255);
     public static Color CaptureToolWhite => C(255, 255, 255);
 
+    // Achievements neon rail and medal palette. These content colors identify milestones
+    // and medal tiers, with the rail cyan re-toned on the light face for contrast.
+    public static Color AchievementRailCyan => IsDark ? C(0, 242, 255) : C(0, 128, 255);
+    public static Color AchievementRailPurple => C(139, 92, 246);
+    public static Color AchievementRailMagenta => C(236, 72, 153);
+    public static Color AchievementRailGrabber => C(234, 253, 255);
+    public static Color AchievementRailDim => CA(255, 255, 255, 0x26);
+    public static Color AchievementRailChipFallback => CA(255, 255, 255, 0x1F);
+    public static Color AchievementStreakCurrent => C(255, 154, 61);
+    public static Color AchievementStreakLongest => C(255, 193, 7);
+    public static Color AchievementRecordingAccent => C(224, 96, 255);
+    public static Color AchievementOcrAccent => C(0, 200, 255);
+    public static Color AchievementPickerAccent => C(255, 107, 53);
+    public static Color AchievementScanAccent => C(76, 255, 145);
+    public static Color AchievementLockBacking => IsDark ? C(27, 31, 39) : C(236, 238, 242);
+    public static Color AchievementNewBadgeBackground => C(255, 140, 0);
+    public static Color AchievementNewBadgeBorder => C(255, 215, 0);
+    public static Color AchievementUltimateAccent => C(64, 224, 208);
+    public static Color AchievementStreakTier0 => C(255, 179, 71);
+    public static Color AchievementStreakTier1 => C(255, 140, 26);
+    public static Color AchievementStreakTier2 => C(255, 87, 34);
+    public static Color AchievementStreakTier3 => C(224, 51, 0);
+    public static Color AchievementStreakTierDefault => C(255, 215, 0);
+    public static Color AchievementCaptureTier1 => C(59, 130, 246);
+    public static Color AchievementCaptureTierDefault => C(255, 193, 7);
+
     // Keycap chrome shared with the in-app HotkeyBadge: faint well plus hairline.
     public static Color KeycapBackground => IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16);
     public static Color KeycapBorder => IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32);

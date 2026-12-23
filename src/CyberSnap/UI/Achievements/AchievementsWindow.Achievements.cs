@@ -30,13 +30,12 @@ public partial class AchievementsWindow
     // Without the fallback, glyphs render as empty squares on systems lacking Segoe Fluent Icons.
     private static readonly FontFamily IconFont = new("Segoe Fluent Icons, Segoe MDL2 Assets");
 
-    private static MediaColor ThemeAlpha(byte alpha) => Theme.IsDark
-        ? MediaColor.FromArgb(alpha, 255, 255, 255)
-        : MediaColor.FromArgb(alpha, 0, 0, 0);
+    private static MediaColor ThemeAlpha(byte alpha) =>
+        Theme.WithAlpha(Theme.IsDark ? Theme.OverlayWhite : Theme.OverlayBlack, alpha);
 
     private static Brush ThemeAlphaBrush(byte alpha) => new SolidColorBrush(ThemeAlpha(alpha));
 
-    private static Brush FallbackTextBrush => Theme.IsDark ? Brushes.White : Brushes.Black;
+    private static Brush FallbackTextBrush => Theme.Brush(Theme.IsDark ? Theme.OverlayWhite : Theme.OverlayBlack);
 
     // (Re)builds the statistics cards and medal grid from the live settings.
     private void RefreshAchievements()
@@ -140,8 +139,8 @@ public partial class AchievementsWindow
         var summaryCards = new (string Glyph, string? IconId, string Value, string LabelKey, MediaColor Accent)[]
         {
             (GlyphCamera, null, count.ToString("N0"), "Total captures", RailCyan),
-            ("🔥", null, s.CurrentStreak.ToString("N0"), "Current streak", MediaColor.FromRgb(0xFF, 0x9A, 0x3D)),
-            (GlyphStar, null, s.LongestStreak.ToString("N0"), "Longest streak", MediaColor.FromRgb(0xFF, 0xC1, 0x07)),
+            ("🔥", null, s.CurrentStreak.ToString("N0"), "Current streak", Theme.AchievementStreakCurrent),
+            (GlyphStar, null, s.LongestStreak.ToString("N0"), "Longest streak", Theme.AchievementStreakLongest),
             (GlyphStar, "trophy", $"{reached}/{total}", "Milestones reached", RailPurple),
         };
         for (int i = 0; i < summaryCards.Length; i++)
@@ -180,10 +179,10 @@ public partial class AchievementsWindow
         var typeCards = new (string Glyph, string? IconId, string Value, string LabelKey, MediaColor Accent)[]
         {
             (GlyphCamera, "captureRect",    s.ScreenshotCount.ToString("N0"),    "Screenshots",    RailCyan),
-            (GlyphStar,   "record",        s.RecordingCount.ToString("N0"),    "Recordings",     MediaColor.FromRgb(0xE0, 0x60, 0xFF)),
-            (GlyphStar,   "ocr",           s.OcrCount.ToString("N0"),          "OCR",            MediaColor.FromRgb(0x00, 0xC8, 0xFF)),
-            (GlyphStar,   "picker",        s.ColorPickCount.ToString("N0"),    "Color picks",    MediaColor.FromRgb(0xFF, 0x6B, 0x35)),
-            (GlyphStar,   "scan",          s.ScanCount.ToString("N0"),         "QR & Barcodes",  MediaColor.FromRgb(0x4C, 0xFF, 0x91)),
+            (GlyphStar,   "record",        s.RecordingCount.ToString("N0"),    "Recordings",     Theme.AchievementRecordingAccent),
+            (GlyphStar,   "ocr",           s.OcrCount.ToString("N0"),          "OCR",            Theme.AchievementOcrAccent),
+            (GlyphStar,   "picker",        s.ColorPickCount.ToString("N0"),    "Color picks",    Theme.AchievementPickerAccent),
+            (GlyphStar,   "scan",          s.ScanCount.ToString("N0"),         "QR & Barcodes",  Theme.AchievementScanAccent),
             (GlyphStar,   "scrollCapture", s.ScrollCaptureCount.ToString("N0"), "Scroll captures", RailCyan),
         };
         int startRow = sepRow + 1;
@@ -485,7 +484,7 @@ public partial class AchievementsWindow
                 Width = 24,
                 Height = 24,
                 CornerRadius = new CornerRadius(12),
-                Background = new SolidColorBrush(Theme.IsDark ? MediaColor.FromRgb(0x1B, 0x1F, 0x27) : MediaColor.FromRgb(0xEC, 0xEE, 0xF2)),
+                Background = Theme.Brush(Theme.AchievementLockBacking),
                 HorizontalAlignment = HAlign.Right,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Child = new TextBlock
@@ -507,15 +506,15 @@ public partial class AchievementsWindow
             {
                 Padding = new Thickness(5, 2, 5, 2),
                 CornerRadius = new CornerRadius(4),
-                Background = new SolidColorBrush(MediaColor.FromRgb(0xFF, 0x8C, 0x00)),
-                BorderBrush = new SolidColorBrush(MediaColor.FromRgb(0xFF, 0xD7, 0x00)),
+                Background = Theme.Brush(Theme.AchievementNewBadgeBackground),
+                BorderBrush = Theme.Brush(Theme.AchievementNewBadgeBorder),
                 BorderThickness = new Thickness(1),
                 HorizontalAlignment = HAlign.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, -4, -4, 0),
                 Effect = new DropShadowEffect
                 {
-                    Color = MediaColor.FromRgb(0xFF, 0x8C, 0x00),
+                    Color = Theme.AchievementNewBadgeBackground,
                     BlurRadius = 10,
                     ShadowDepth = 0,
                     Opacity = Theme.IsDark ? 0.9 : 0.5
@@ -526,7 +525,7 @@ public partial class AchievementsWindow
                     FontSize = 8.5,
                     FontWeight = FontWeights.Bold,
                     FontFamily = new FontFamily("Segoe UI Variable Text"),
-                    Foreground = Brushes.White,
+                    Foreground = Theme.Brush(Theme.OverlayWhite),
                     HorizontalAlignment = HAlign.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 }
@@ -691,7 +690,7 @@ public partial class AchievementsWindow
                 Width = 18,
                 Height = 18,
                 CornerRadius = new CornerRadius(9),
-                Background = new SolidColorBrush(Theme.IsDark ? MediaColor.FromRgb(0x1B, 0x1F, 0x27) : MediaColor.FromRgb(0xEC, 0xEE, 0xF2)),
+                Background = Theme.Brush(Theme.AchievementLockBacking),
                 HorizontalAlignment = HAlign.Right,
                 VerticalAlignment = VerticalAlignment.Bottom,
                 Child = new TextBlock
@@ -714,15 +713,15 @@ public partial class AchievementsWindow
             {
                 Padding = new Thickness(4, 1, 4, 1),
                 CornerRadius = new CornerRadius(4),
-                Background = new SolidColorBrush(MediaColor.FromRgb(0xFF, 0x8C, 0x00)),
-                BorderBrush = new SolidColorBrush(MediaColor.FromRgb(0xFF, 0xD7, 0x00)),
+                Background = Theme.Brush(Theme.AchievementNewBadgeBackground),
+                BorderBrush = Theme.Brush(Theme.AchievementNewBadgeBorder),
                 BorderThickness = new Thickness(1),
                 HorizontalAlignment = HAlign.Right,
                 VerticalAlignment = VerticalAlignment.Top,
                 Margin = new Thickness(0, -3, -3, 0),
                 Effect = new DropShadowEffect
                 {
-                    Color = MediaColor.FromRgb(0xFF, 0x8C, 0x00),
+                    Color = Theme.AchievementNewBadgeBackground,
                     BlurRadius = 8,
                     ShadowDepth = 0,
                     Opacity = Theme.IsDark ? 0.9 : 0.5
@@ -733,7 +732,7 @@ public partial class AchievementsWindow
                     FontSize = 7.5,
                     FontWeight = FontWeights.Bold,
                     FontFamily = new FontFamily("Segoe UI Variable Text"),
-                    Foreground = Brushes.White,
+                    Foreground = Theme.Brush(Theme.OverlayWhite),
                     HorizontalAlignment = HAlign.Center,
                     VerticalAlignment = VerticalAlignment.Center
                 }
@@ -850,26 +849,26 @@ public partial class AchievementsWindow
     {
         if (kind == AchievementKind.Ultimate)
         {
-            return MediaColor.FromRgb(0x40, 0xE0, 0xD0);
+            return Theme.AchievementUltimateAccent;
         }
         if (kind == AchievementKind.Streak)
         {
             return tier switch
             {
-                0 => MediaColor.FromRgb(0xFF, 0xB3, 0x47),
-                1 => MediaColor.FromRgb(0xFF, 0x8C, 0x1A),
-                2 => MediaColor.FromRgb(0xFF, 0x57, 0x22),
-                3 => MediaColor.FromRgb(0xE0, 0x33, 0x00),
-                _ => MediaColor.FromRgb(0xFF, 0xD7, 0x00)
+                0 => Theme.AchievementStreakTier0,
+                1 => Theme.AchievementStreakTier1,
+                2 => Theme.AchievementStreakTier2,
+                3 => Theme.AchievementStreakTier3,
+                _ => Theme.AchievementStreakTierDefault
             };
         }
         return tier switch
         {
             0 => RailCyan,
-            1 => MediaColor.FromRgb(0x3B, 0x82, 0xF6),
+            1 => Theme.AchievementCaptureTier1,
             2 => RailPurple,
             3 => RailMagenta,
-            _ => MediaColor.FromRgb(0xFF, 0xC1, 0x07)
+            _ => Theme.AchievementCaptureTierDefault
         };
     }
 }
