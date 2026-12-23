@@ -11,6 +11,7 @@ using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Models.Commands;
 using CyberSnap.Services;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -207,8 +208,8 @@ public sealed partial class RegionOverlayForm
             var marqueeRect = NormRect(_marqueeStart, _marqueeEnd);
             if (marqueeRect.Width > 0 && marqueeRect.Height > 0)
             {
-                using (var fillBrush = new SolidBrush(Color.FromArgb(30, 13, 107, 123)))
-                using (var borderPen = new Pen(Color.FromArgb(180, 13, 107, 123), 1.5f))
+                using (var fillBrush = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureMarqueeFill)))
+                using (var borderPen = new Pen(UiChrome.ToDrawingColor(Theme.CaptureMarqueeBorder), 1.5f))
                 {
                     borderPen.DashStyle = DashStyle.Dash;
                     g.FillRectangle(fillBrush, marqueeRect);
@@ -223,9 +224,9 @@ public sealed partial class RegionOverlayForm
             var bounds = GetAnnotationBounds(_undoStack[_eraserHoverIndex]);
             if (bounds.Width > 0 && bounds.Height > 0)
             {
-                using var overlay = new SolidBrush(Color.FromArgb(50, 220, 50, 50));
+                using var overlay = new SolidBrush(UiChrome.ToDrawingColor(Theme.CaptureEraserFill));
                 g.FillRectangle(overlay, bounds);
-                using var pen = new Pen(Color.FromArgb(200, 220, 40, 40), 2f)
+                using var pen = new Pen(UiChrome.ToDrawingColor(Theme.CaptureEraserBorder), 2f)
                 {
                     DashStyle = DashStyle.Dash,
                     DashPattern = new[] { 5f, 3f }
@@ -346,7 +347,7 @@ public sealed partial class RegionOverlayForm
                         // identity, so the pill that LOOKS like the source tool reads as selected.
                         var effectiveKind = DisplayConfirmChromeKind(kind);
                         Color activeColor = ConfirmChromeAccent(effectiveKind, isPrimary: false);
-                        Color deactColor = UiChrome.IsDark ? Color.FromArgb(74, 80, 86) : Color.FromArgb(170, 178, 186);
+                        Color deactColor = UiChrome.ToDrawingColor(Theme.CaptureConfirmInactive);
                         Color deactTint = InterpolateColor(deactColor, activeColor, 0.25f);
                         Color color = InterpolateColor(deactTint, activeColor, factor);
 
@@ -364,9 +365,7 @@ public sealed partial class RegionOverlayForm
                     }
 
                     // Discreet in light (strong black bars read as heavy dividers).
-                    Color sep = UiChrome.IsDark
-                        ? Color.FromArgb(90, 255, 255, 255)
-                        : Color.FromArgb(36, 0, 0, 0);
+                    Color sep = UiChrome.ToDrawingColor(Theme.CaptureConfirmSeparator);
                     using (var sepBrush = new SolidBrush(sep))
                     {
                         if (!_confirmChromeSeparatorRect1.IsEmpty)
@@ -436,17 +435,17 @@ public sealed partial class RegionOverlayForm
 
         return kind switch
         {
-            ConfirmChromeKind.Retry => Color.FromArgb(160, 160, 160),      // neutral gray
+            ConfirmChromeKind.Retry => UiChrome.ToDrawingColor(Theme.CaptureConfirmNeutral),
             ConfirmChromeKind.Cancel => UiChrome.SurfaceDanger,             // reddish (danger)
-            ConfirmChromeKind.Done => Color.FromArgb(34, 197, 94),          // green
-            ConfirmChromeKind.TogglePreview => Color.FromArgb(0, 162, 255), // accent blue
-            ConfirmChromeKind.ModeImage => Color.FromArgb(0, 162, 255),     // accent blue
-            ConfirmChromeKind.ModeOcr => Color.FromArgb(139, 92, 246),       // violet
-            ConfirmChromeKind.ModeVideo => Color.FromArgb(239, 68, 68),     // red
-            ConfirmChromeKind.ModeGif => Color.FromArgb(249, 115, 22),       // orange
-            ConfirmChromeKind.ModeScroll => Color.FromArgb(6, 182, 212),     // cyan
-            ConfirmChromeKind.ModeQr => Color.FromArgb(245, 158, 11),        // amber
-            _ => Color.FromArgb(0, 162, 255)
+            ConfirmChromeKind.Done => UiChrome.ToDrawingColor(Theme.CaptureConfirmDone),
+            ConfirmChromeKind.TogglePreview => UiChrome.ToDrawingColor(Theme.CaptureModeImage),
+            ConfirmChromeKind.ModeImage => UiChrome.ToDrawingColor(Theme.CaptureModeImage),
+            ConfirmChromeKind.ModeOcr => UiChrome.ToDrawingColor(Theme.CaptureModeOcr),
+            ConfirmChromeKind.ModeVideo => UiChrome.ToDrawingColor(Theme.CaptureModeVideo),
+            ConfirmChromeKind.ModeGif => UiChrome.ToDrawingColor(Theme.CaptureModeGif),
+            ConfirmChromeKind.ModeScroll => UiChrome.ToDrawingColor(Theme.CaptureModeScroll),
+            ConfirmChromeKind.ModeQr => UiChrome.ToDrawingColor(Theme.CaptureModeQr),
+            _ => UiChrome.ToDrawingColor(Theme.CaptureModeImage)
         };
     }
 
@@ -720,7 +719,7 @@ public sealed partial class RegionOverlayForm
         Color baseIconColor = (accentColor.ToArgb() == UiChrome.SurfaceDanger.ToArgb())
             ? UiChrome.SurfaceDanger
             : (kind == ConfirmChromeKind.Done && !CyberSnap.UI.Theme.IsGray
-                ? Color.FromArgb(34, 197, 94)
+                ? UiChrome.ToDrawingColor(Theme.CaptureConfirmDone)
                 : UiChrome.SurfaceTextPrimary);
 
         float baseAlphaFactor = 0.25f + 0.75f * opacity;
@@ -866,7 +865,7 @@ public sealed partial class RegionOverlayForm
             Math.Min(255, accent.B + 80));
         // A white-hot core pops on dark docks but washes out on light ones — there the
         // hottest pass stays accent so the beam reads in every theme.
-        var center = UiChrome.IsDark ? Color.White : accent;
+        var center = UiChrome.IsDark ? UiChrome.OverlayWhite : accent;
         DrawBorderShine(g, face, corner, phase, accent, core, intensity: 1f, centerColor: center);
     }
 
@@ -1010,14 +1009,14 @@ public sealed partial class RegionOverlayForm
         ambient.Offset(0, yOffset + 1f);
         int ambientAlpha = Math.Clamp((int)(alpha * 0.10f), 1, 255);
         using (var path = RRect(ambient, radius + 8f))
-            g.FillPath(SketchRenderer.GetToolColorBrush(Color.FromArgb(ambientAlpha, 0, 0, 0)), path);
+            g.FillPath(SketchRenderer.GetToolColorBrush(Color.FromArgb(ambientAlpha, UiChrome.OverlayBlack)), path);
 
         var directional = rect;
         directional.Inflate(3f, 3f);
         directional.Offset(0, yOffset + 4f);
         int dirAlpha = Math.Clamp((int)(alpha * 0.22f), 1, 255);
         using (var path = RRect(directional, radius + 3f))
-            g.FillPath(SketchRenderer.GetToolColorBrush(Color.FromArgb(dirAlpha, 0, 0, 0)), path);
+            g.FillPath(SketchRenderer.GetToolColorBrush(Color.FromArgb(dirAlpha, UiChrome.OverlayBlack)), path);
 
         g.SmoothingMode = oldSmooth;
         g.CompositingMode = oldComp;
@@ -1132,8 +1131,8 @@ public sealed partial class RegionOverlayForm
             float hSize = (bounds.Width < 28 || bounds.Height < 28) ? 6f : 8f;
             float hHalf = hSize / 2f;
 
-            using var shadowBrush = new SolidBrush(Color.FromArgb(50, 0, 0, 0));
-            using var whiteBrush  = new SolidBrush(Color.White);
+            using var shadowBrush = new SolidBrush(Color.FromArgb(50, UiChrome.OverlayBlack));
+            using var whiteBrush  = new SolidBrush(UiChrome.OverlayWhite);
             using var handlePen   = new Pen(accentColor, 1.5f);
 
             void DrawHandle(float cx, float cy)
@@ -1201,7 +1200,7 @@ public sealed partial class RegionOverlayForm
                 return;
 
             using (var shadowPath = RRect(new RectangleF(chipRect.X + 1, chipRect.Y + 2, chipRect.Width, chipRect.Height), 6))
-            using (var shadow = new SolidBrush(Color.FromArgb(60, 0, 0, 0)))
+            using (var shadow = new SolidBrush(Color.FromArgb(60, UiChrome.OverlayBlack)))
                 g.FillPath(shadow, shadowPath);
 
             using (var path = RRect(chipRect, 6))
@@ -1440,12 +1439,12 @@ public sealed partial class RegionOverlayForm
         var trackRect = new RectangleF(trackX, trackY, trackW, trackH);
         float trackCorner = trackH * 0.5f;
 
-        Color trackBgColor = showPreview 
-            ? UiChrome.AccentColor 
-            : (UiChrome.IsDark ? Color.FromArgb(42, 42, 42) : Color.FromArgb(200, 200, 200));
+        Color trackBgColor = showPreview
+            ? UiChrome.AccentColor
+            : UiChrome.ToDrawingColor(Theme.CaptureToggleTrackOff);
         Color trackBorderColor = showPreview
             ? UiChrome.AccentColor
-            : (UiChrome.IsDark ? Color.FromArgb(68, 68, 68) : Color.FromArgb(160, 160, 160));
+            : UiChrome.ToDrawingColor(Theme.CaptureToggleTrackBorderOff);
 
         using (var path = WindowsDockRenderer.RoundedRect(trackRect, trackCorner))
         {
@@ -1462,14 +1461,14 @@ public sealed partial class RegionOverlayForm
         float thumbY = trackRect.Y + (trackRect.Height - thumbSz) / 2f;
         var thumbRect = new RectangleF(thumbX, thumbY, thumbSz, thumbSz);
 
-        using (var brush = new SolidBrush(Color.FromArgb((int)(255 * opacity), Color.White)))
+        using (var brush = new SolidBrush(Color.FromArgb((int)(255 * opacity), UiChrome.OverlayWhite)))
             g.FillEllipse(brush, thumbRect);
 
         // Dark check glyph on the thumb when preview-on, same language as the global pill toggle.
         if (showPreview)
         {
             float penW = Math.Max(1.4f, thumbSz * 0.14f);
-            using var checkPen = new Pen(Color.FromArgb((int)(255 * opacity), Color.FromArgb(15, 20, 28)), penW)
+            using var checkPen = new Pen(Color.FromArgb((int)(255 * opacity), UiChrome.ToDrawingColor(Theme.CaptureToggleCheckInk)), penW)
             {
                 StartCap = System.Drawing.Drawing2D.LineCap.Round,
                 EndCap = System.Drawing.Drawing2D.LineCap.Round,

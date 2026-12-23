@@ -8,6 +8,7 @@ using System.Windows.Forms;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -374,11 +375,11 @@ public sealed partial class RegionOverlayForm : Form
     private readonly Font _hexFont = UiChrome.ChromeFont(11f, FontStyle.Bold);
     private readonly Font _rgbFont = UiChrome.ChromeFont(9f);
     private readonly Font _readoutFont = UiChrome.ChromeFont(9f, FontStyle.Bold);
-    private readonly SolidBrush _mutedBrush = new(Color.FromArgb(140, 255, 255, 255));
-    private readonly Pen _crossPen = new(Color.FromArgb(210, 255, 255, 255), 1f);
+    private readonly SolidBrush _mutedBrush = new(Color.FromArgb(140, UiChrome.OverlayWhite));
+    private readonly Pen _crossPen = new(Color.FromArgb(210, UiChrome.OverlayWhite), 1f);
     private Point _pickerCursorPos;
     private Point _lastMagnifierSamplePoint = new(-1, -1);
-    private Color _pickedColor = Color.Black;
+    private Color _pickedColor = UiChrome.OverlayBlack;
     private string _hexStr = "000000";
     private string _rgbStr = "0, 0, 0";
     private readonly System.Windows.Forms.Timer _pickerTimer;
@@ -427,7 +428,7 @@ public sealed partial class RegionOverlayForm : Form
     // Highlight rectangles (semi-transparent, yellow default)
     private Point _highlightStart;
     private bool _isHighlighting;
-    private static readonly Color DefaultHighlightColor = Color.FromArgb(255, 255, 220, 0);
+    private static readonly Color DefaultHighlightColor = UiChrome.ToDrawingColor(Theme.CaptureHighlightYellow);
 
     // Shape tools
     private Point _shapeStart;
@@ -603,10 +604,14 @@ public sealed partial class RegionOverlayForm : Form
     private static readonly (string emoji, string name)[] EmojiPalette = EmojiCatalog.Items;
 
     // Tool color (shared across draw, arrow, text)
-    private Color _toolColor = Color.FromArgb(0, 136, 255);
+    private Color _toolColor = UiChrome.ToDrawingColor(Theme.CaptureToolBlue);
     private static readonly Color[] ToolColors = {
-        Color.Red, Color.FromArgb(255, 136, 0), Color.FromArgb(255, 220, 0),
-        Color.FromArgb(0, 200, 0), Color.FromArgb(0, 136, 255), Color.White
+        UiChrome.ToDrawingColor(Theme.CaptureToolRed),
+        UiChrome.ToDrawingColor(Theme.CaptureToolOrange),
+        UiChrome.ToDrawingColor(Theme.CaptureToolYellow),
+        UiChrome.ToDrawingColor(Theme.CaptureToolGreen),
+        UiChrome.ToDrawingColor(Theme.CaptureToolBlue),
+        UiChrome.ToDrawingColor(Theme.CaptureToolWhite)
     };
     private int _toolColorIndex = 4;
 
@@ -882,7 +887,7 @@ public sealed partial class RegionOverlayForm : Form
             ? CursorFactory.EyedropperCursor
             : CursorFactory.PrecisionCursor;
         // Match the screenshot fill path so any pre-paint erase is not a bright flash.
-        BackColor = Color.Black;
+        BackColor = UiChrome.OverlayBlack;
         SetStyle(ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.UserPaint |
                  ControlStyles.OptimizedDoubleBuffer |
@@ -918,7 +923,7 @@ public sealed partial class RegionOverlayForm : Form
             AppDiagnostics.LogWarning("overlay.paint-background-failed", ex.Message, ex);
         }
 
-        e.Graphics.Clear(Color.Black);
+        e.Graphics.Clear(UiChrome.OverlayBlack);
     }
 
     private static int GroupGap => UiChrome.ScaledToolbarGroupGap; // spacing between tool groups (includes separator line)

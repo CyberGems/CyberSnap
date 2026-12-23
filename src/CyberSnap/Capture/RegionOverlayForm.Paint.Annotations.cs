@@ -9,6 +9,7 @@ using System.Windows.Forms;
 using System.Linq;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -251,8 +252,8 @@ public sealed partial class RegionOverlayForm
             ? _lastCursorPos
             : PointToClient(System.Windows.Forms.Cursor.Position);
 
-    private static readonly Pen SnapGuideShadowPen = new(Color.FromArgb(28, 0, 0, 0), 3f);
-    private static readonly Pen TextBackgroundStrokePen = new(Color.FromArgb(60, 0, 0, 0), 1f);
+    private static readonly Pen SnapGuideShadowPen = new(Color.FromArgb(28, UiChrome.OverlayBlack), 3f);
+    private static readonly Pen TextBackgroundStrokePen = new(Color.FromArgb(60, UiChrome.OverlayBlack), 1f);
     private static Pen? _snapGuideDashPen;
     private static Pen? _themeDashPen;
     private static SolidBrush? _textSelectionBrush;
@@ -405,7 +406,7 @@ public sealed partial class RegionOverlayForm
                 g.FillPath(SketchRenderer.GetToolColorBrush(color), bgPath);
                 if (stroke)
                     g.DrawPath(TextBackgroundStrokeThickPen, bgPath);
-                color = Color.White;
+                color = UiChrome.OverlayWhite;
             }
 
             // Shadow: draw text offset in dark color at multiple offsets for soft effect
@@ -432,10 +433,10 @@ public sealed partial class RegionOverlayForm
     }
 
     private static Font? _stepNumberFont;
-    private static readonly SolidBrush StepNumberShadowBrush = new(Color.FromArgb(50, 0, 0, 0));
-    private static readonly Pen StepNumberInnerEdgePen = new(Color.FromArgb(40, 255, 255, 255), 1f);
-    private static readonly SolidBrush StepNumberDarkText = new(Color.FromArgb(20, 20, 20));
-    private static readonly SolidBrush StepNumberLightText = new(Color.FromArgb(255, 255, 255));
+    private static readonly SolidBrush StepNumberShadowBrush = new(Color.FromArgb(50, UiChrome.OverlayBlack));
+    private static readonly Pen StepNumberInnerEdgePen = new(Color.FromArgb(40, UiChrome.OverlayWhite), 1f);
+    private static readonly SolidBrush StepNumberDarkText = new(UiChrome.ToDrawingColor(Theme.AnnotationDarkInk));
+    private static readonly SolidBrush StepNumberLightText = new(UiChrome.OverlayWhite);
 
     private static void PaintStepNumber(Graphics g, Point pos, int num, Color color, float opacity = 1f)
     {
@@ -470,13 +471,13 @@ public sealed partial class RegionOverlayForm
         {
             // Translucent ghost preview that follows the cursor before the click commits it.
             int a = (int)Math.Clamp(255 * opacity, 0, 255);
-            using var shadow = new SolidBrush(Color.FromArgb((int)(50 * opacity), 0, 0, 0));
+            using var shadow = new SolidBrush(Color.FromArgb((int)(50 * opacity), UiChrome.OverlayBlack));
             using var bg = new SolidBrush(Color.FromArgb(a, color.R, color.G, color.B));
-            using var edge = new Pen(Color.FromArgb((int)(40 * opacity), 255, 255, 255), 1f);
+            using var edge = new Pen(Color.FromArgb((int)(40 * opacity), UiChrome.OverlayWhite), 1f);
             g.FillPath(shadow, shadowPath);
             g.FillPath(bg, bgPath);
             g.DrawPath(edge, bgPath);
-            var tc = luma > 140 ? Color.FromArgb(a, 20, 20, 20) : Color.FromArgb(a, 255, 255, 255);
+            var tc = luma > 140 ? Color.FromArgb(a, UiChrome.ToDrawingColor(Theme.AnnotationDarkInk)) : Color.FromArgb(a, UiChrome.OverlayWhite);
             using var textBrush = new SolidBrush(tc);
             g.DrawString(text, font, textBrush, rect.X + (rect.Width - sz.Width) / 2f, rect.Y + (rect.Height - sz.Height) / 2f);
         }
@@ -634,10 +635,10 @@ public sealed partial class RegionOverlayForm
         return font;
     }
 
-    private static readonly SolidBrush TextShadowBrush1 = new(Color.FromArgb(50, 0, 0, 0));
-    private static readonly SolidBrush TextShadowBrush2 = new(Color.FromArgb(25, 0, 0, 0));
-    private static readonly SolidBrush TextStrokeBrush = new(Color.FromArgb(60, 0, 0, 0));
-    private static readonly SolidBrush TextBackgroundShadowBrush = new(Color.FromArgb(55, 0, 0, 0));
-    private static readonly Pen TextBackgroundStrokeThickPen = new(Color.FromArgb(60, 0, 0, 0), 1.25f);
-    private static readonly Pen _caretPen = new(Color.Black, 1.6f);
+    private static readonly SolidBrush TextShadowBrush1 = new(Color.FromArgb(50, UiChrome.OverlayBlack));
+    private static readonly SolidBrush TextShadowBrush2 = new(Color.FromArgb(25, UiChrome.OverlayBlack));
+    private static readonly SolidBrush TextStrokeBrush = new(Color.FromArgb(60, UiChrome.OverlayBlack));
+    private static readonly SolidBrush TextBackgroundShadowBrush = new(Color.FromArgb(55, UiChrome.OverlayBlack));
+    private static readonly Pen TextBackgroundStrokeThickPen = new(Color.FromArgb(60, UiChrome.OverlayBlack), 1.25f);
+    private static readonly Pen _caretPen = new(UiChrome.OverlayBlack, 1.6f);
 }

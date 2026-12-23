@@ -130,6 +130,8 @@ public static class UiChrome
     public static System.Drawing.Color SurfaceShadow => ToDrawingColor(Theme.CaptureShadow);
     public static System.Drawing.Color SurfaceDimOverlay => ToDrawingColor(Theme.CaptureDimOverlay);
     public static System.Drawing.Color SurfaceSelectionOverlay => ToDrawingColor(Theme.CaptureSelectionOverlay);
+    public static System.Drawing.Color OverlayBlack => ToDrawingColor(Theme.OverlayBlack);
+    public static System.Drawing.Color OverlayWhite => ToDrawingColor(Theme.OverlayWhite);
 
     // ─── Monitor refresh rate ────────────────────────────────────────
 
