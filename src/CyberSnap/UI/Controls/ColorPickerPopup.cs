@@ -40,7 +40,7 @@ internal sealed class ColorPickerPopup : ContentControl
     private double _hue;
     private double _saturation = 1.0;
     private double _value = 1.0;
-    private WpfColor _currentColor = WpfColor.FromRgb(128, 128, 128);
+    private WpfColor _currentColor = Theme.ColorPickerUnsetGray;
     private bool _hasColor;
     private bool _accepting;
     private bool _accepted;
@@ -86,18 +86,18 @@ internal sealed class ColorPickerPopup : ContentControl
 
     private static readonly WpfColor[] PaletteColors =
     {
-        WpfColor.FromRgb(0, 255, 255),
-        WpfColor.FromRgb(0, 136, 255),
-        WpfColor.FromRgb(168, 85, 247),
-        WpfColor.FromRgb(255, 45, 85),
-        WpfColor.FromRgb(245, 158, 11),
-        WpfColor.FromRgb(234, 179, 8),
-        WpfColor.FromRgb(34, 197, 94),
-        WpfColor.FromRgb(255, 255, 255),
-        WpfColor.FromRgb(15, 23, 42),
-        WpfColor.FromRgb(236, 72, 153),
-        WpfColor.FromRgb(148, 163, 184),
-        WpfColor.FromRgb(0, 0, 0),
+        Theme.AnnotationCyan,
+        Theme.AnnotationBlue,
+        Theme.AnnotationPurple,
+        Theme.AnnotationRose,
+        Theme.AnnotationOrange,
+        Theme.AnnotationYellow,
+        Theme.AnnotationGreen,
+        Theme.AnnotationWhite,
+        Theme.AnnotationNavy,
+        Theme.AnnotationPink,
+        Theme.AnnotationSlate,
+        Theme.AnnotationBlack,
     };
 
     public ColorPickerPopup() : this(null) { }
@@ -172,7 +172,7 @@ internal sealed class ColorPickerPopup : ContentControl
     public void ClearColor()
     {
         _hasColor = false;
-        _currentColor = WpfColor.FromRgb(128, 128, 128);
+        _currentColor = Theme.ColorPickerUnsetGray;
         _hue = 0;
         _saturation = 0;
         _value = 0.5;
@@ -510,7 +510,7 @@ internal sealed class ColorPickerPopup : ContentControl
             Padding = new Thickness(10),
             Effect = new DropShadowEffect
             {
-                Color = Colors.Black,
+                Color = Theme.ColorPickerShadowInk,
                 BlurRadius = 16,
                 ShadowDepth = 3,
                 Opacity = Theme.IsDark ? 0.55 : 0.30,
@@ -585,7 +585,7 @@ internal sealed class ColorPickerPopup : ContentControl
             MinHeight = 0,
             Padding = new Thickness(0),
             Background = Theme.Brush(color),
-            BorderBrush = Theme.Brush(WithAlpha(Colors.Black, 40)),
+            BorderBrush = Theme.Brush(WithAlpha(Theme.ColorPickerShadowInk, 40)),
             BorderThickness = new Thickness(1),
             Margin = new Thickness(0, 0, 4, 4),
             Cursor = WpfCursors.Hand,
@@ -863,7 +863,7 @@ internal sealed class ColorPickerPopup : ContentControl
         {
             var baseBg = WithAlpha(accent, Theme.IsDark ? (byte)40 : (byte)28);
             var restText = WpfColor.FromRgb(accent.R, accent.G, accent.B);
-            var hoverText = Theme.IsDark ? Colors.Black : Colors.White;
+            var hoverText = Theme.ColorPickerAccentHoverInk;
             button.Background = Theme.Brush(baseBg);
             button.BorderBrush = Theme.Brush(WithAlpha(accent, 170));
             button.Foreground = Theme.Brush(restText);
@@ -894,18 +894,10 @@ internal sealed class ColorPickerPopup : ContentControl
         return true;
     }
 
-    internal static WpfColor PanelBg => Theme.IsGray ? Theme.BgElevated : Theme.IsDark
-        ? WpfColor.FromArgb(255, 28, 30, 43)
-        : WpfColor.FromArgb(255, 248, 249, 252);
-    internal static WpfColor FieldBg => Theme.IsGray ? Theme.BgSecondary : Theme.IsDark
-        ? WpfColor.FromArgb(255, 20, 22, 33)
-        : WpfColor.FromArgb(255, 238, 240, 245);
-    internal static WpfColor SecondaryButtonBg => Theme.IsGray ? Theme.BgHover : Theme.IsDark
-        ? WpfColor.FromArgb(255, 48, 50, 66)
-        : WpfColor.FromArgb(255, 228, 230, 237);
-    private static WpfColor SecondaryButtonBorder => Theme.IsDark
-        ? WpfColor.FromArgb(40, 255, 255, 255)
-        : WpfColor.FromArgb(30, 0, 0, 0);
+    internal static WpfColor PanelBg => Theme.ColorPickerPanelBackground;
+    internal static WpfColor FieldBg => Theme.ColorPickerFieldBackground;
+    internal static WpfColor SecondaryButtonBg => Theme.ColorPickerSecondaryButtonBackground;
+    private static WpfColor SecondaryButtonBorder => Theme.ColorPickerSecondaryButtonBorder;
 
     private static WpfColor WithAlpha(WpfColor color, byte alpha) =>
         WpfColor.FromArgb(alpha, color.R, color.G, color.B);
@@ -1237,7 +1229,7 @@ internal sealed class ColorPickerPopup : ContentControl
             if (w <= 0 || h <= 0) return;
 
             WpfColor pureColor = ColorFromHsv(_hue, _saturation, 1.0);
-            var brush = new LinearGradientBrush(pureColor, Colors.Black, new System.Windows.Point(0, 0), new System.Windows.Point(0, 1));
+            var brush = new LinearGradientBrush(pureColor, Theme.ColorPickerShadowInk, new System.Windows.Point(0, 0), new System.Windows.Point(0, 1));
             dc.DrawRoundedRectangle(brush, null, new Rect(0, 0, w, h), 4, 4);
 
             double ty = (1.0 - _value) * h;
