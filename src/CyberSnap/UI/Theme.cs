@@ -330,6 +330,15 @@ public static class Theme
     public static Color EditorTitleBarCloseInk => C(255, 255, 255);
     public static Color EditorToggleKnob => C(255, 255, 255);
 
+    // Color picker chrome.
+    public static Color ColorPickerPanelBackground => P(BgElevated, C(28, 30, 43), C(248, 249, 252));
+    public static Color ColorPickerFieldBackground => P(BgSecondary, C(20, 22, 33), C(238, 240, 245));
+    public static Color ColorPickerSecondaryButtonBackground => P(BgHover, C(48, 50, 66), C(228, 230, 237));
+    public static Color ColorPickerSecondaryButtonBorder => IsDark ? CA(255, 255, 255, 40) : CA(0, 0, 0, 30);
+    public static Color ColorPickerUnsetGray => C(128, 128, 128);
+    public static Color ColorPickerShadowInk => C(0, 0, 0);
+    public static Color ColorPickerAccentHoverInk => IsDark ? C(0, 0, 0) : C(255, 255, 255);
+
     public static SolidColorBrush Brush(Color c) { var b = new SolidColorBrush(c); b.Freeze(); return b; }
 
     public static void ApplyTo(System.Windows.ResourceDictionary resources)
