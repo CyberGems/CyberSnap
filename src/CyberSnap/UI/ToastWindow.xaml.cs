@@ -96,6 +96,7 @@ public partial class ToastWindow : Window
         CyberSnapWindowChrome.ApplyRoundedCorners(this, RootCornerRadius);
         Opacity = 0;
         Theme.Refresh();
+        Theme.ApplyTo(Resources);
         Theme.ModeChanged += OnThemeModeChanged;
         HookOverlayEvents();
         UiScale.ApplyToWindow(this, OuterShell, scaleWindowBounds: false);
@@ -236,6 +237,7 @@ public partial class ToastWindow : Window
                 return;
             try
             {
+                Theme.ApplyTo(Resources);
                 bool wasPinned = _isPinned;
                 ApplySpec(_spec);
                 if (wasPinned)
@@ -373,10 +375,14 @@ public partial class ToastWindow : Window
             InlinePreviewClip.Clip = null;
             InlinePreviewImage.Margin = new System.Windows.Thickness(0);
             InlinePreviewImage.Stretch = Stretch.Uniform;
-            InlinePreviewImage.Source = ThemedLogo.Square(40);
+            InlinePreviewImage.Source = null;
+            InlinePreviewImage.Visibility = Visibility.Collapsed;
+            WelcomeBrandIcon.Visibility = Visibility.Visible;
         }
         else if (spec.InlinePreviewBitmap is not null)
         {
+            WelcomeBrandIcon.Visibility = Visibility.Collapsed;
+            InlinePreviewImage.Visibility = Visibility.Visible;
             if (!ReferenceEquals(_previewBitmap, spec.InlinePreviewBitmap))
             {
                 _previewBitmap?.Dispose();
@@ -392,6 +398,8 @@ public partial class ToastWindow : Window
             // Brief status toasts (encoding wait, etc.) get a left-side glyph so the
             // layout doesn't feel lopsided against the top-right action buttons.
             HideInlineBadge();
+            WelcomeBrandIcon.Visibility = Visibility.Collapsed;
+            InlinePreviewImage.Visibility = Visibility.Visible;
             InlinePreviewHost.Visibility = Visibility.Visible;
             InlinePreviewHost.Background = Theme.Brush(Theme.AccentSubtle);
             InlinePreviewHost.BorderBrush = Theme.Brush(Theme.AccentHover);
@@ -411,6 +419,8 @@ public partial class ToastWindow : Window
         else
         {
             HideInlineBadge();
+            WelcomeBrandIcon.Visibility = Visibility.Collapsed;
+            InlinePreviewImage.Visibility = Visibility.Visible;
             InlinePreviewHost.Visibility = Visibility.Collapsed;
             InlinePreviewHost.Clip = null;
             InlinePreviewClip.Clip = null;

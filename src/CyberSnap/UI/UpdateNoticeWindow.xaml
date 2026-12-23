@@ -64,11 +64,11 @@
                     </Grid.ColumnDefinitions>
                     <Border Width="36" Height="36" CornerRadius="8" Background="{DynamicResource ThemeAccentSubtleBrush}"
                             VerticalAlignment="Top" Margin="0,0,10,0">
-                        <Image x:Name="AppLogo" Width="24" Height="24"/>
+                        <controls:BrandIcon x:Name="AppLogo" Kind="Main" Width="24" Height="24"
+                                            HorizontalAlignment="Center" VerticalAlignment="Center"/>
                     </Border>
                     <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,8,0">
-                        <TextBlock Text="CyberSnap" FontSize="11" Margin="0,0,0,2"
-                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
+                        <controls:BrandWordmark WordmarkFontSize="11.5" Margin="0,0,0,2"/>
                         <TextBlock x:Name="StageTitle" FontSize="16" FontWeight="SemiBold" TextWrapping="Wrap"
                                    AutomationProperties.LiveSetting="Polite"/>
                         <StackPanel Orientation="Horizontal" Margin="0,3,0,0">

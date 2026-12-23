@@ -358,8 +358,6 @@ public partial class CaptureWidgetWindow : Window
         Resources["WidgetAccentColor"] = accent;
     }
 
-    private ImageSource? _widgetLogoColor;
-    private ImageSource? _widgetLogoIdle;
 
     private void LoadIcons()
     {
@@ -396,11 +394,9 @@ public partial class CaptureWidgetWindow : Window
         System.Windows.Automation.AutomationProperties.SetName(WidgetMoreButton,
             LocalizationService.Translate(_settings.InterfaceLanguage, "More"));
 
-        _widgetLogoColor = ThemedLogo.Square(IconPx(11));
-        // Idle keeps 40% of the logo's color instead of the old full grayscale.
-        _widgetLogoIdle = ThemedLogo.SquareSaturated(IconPx(11), 0.4);
-        WidgetLogoImage.Source = _widgetLogoIdle;
-        WidgetLogoImage.Opacity = 0.75;
+        WidgetLogoImage.Opacity = 0.78;
+        WidgetBrandWordmark.Opacity = 0.82;
+        WidgetBrandText.Text = LocalizationService.Translate(_settings.InterfaceLanguage, "Widget").ToLowerInvariant();
         WidgetBrandText.SetResourceReference(TextBlock.ForegroundProperty, "WidgetTextMuted");
     }
 
@@ -1677,18 +1673,15 @@ public partial class CaptureWidgetWindow : Window
 
     private void WidgetBranding_MouseEnter(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_widgetLogoColor != null)
-            WidgetLogoImage.Source = _widgetLogoColor;
         WidgetLogoImage.Opacity = 1.0;
-
+        WidgetBrandWordmark.Opacity = 1.0;
         WidgetBrandText.SetResourceReference(TextBlock.ForegroundProperty, "WidgetText");
     }
 
     private void WidgetBranding_MouseLeave(object sender, System.Windows.Input.MouseEventArgs e)
     {
-        if (_widgetLogoIdle != null)
-            WidgetLogoImage.Source = _widgetLogoIdle;
-        WidgetLogoImage.Opacity = 0.75;
+        WidgetLogoImage.Opacity = 0.78;
+        WidgetBrandWordmark.Opacity = 0.82;
         WidgetBrandText.SetResourceReference(TextBlock.ForegroundProperty, "WidgetTextMuted");
     }
 

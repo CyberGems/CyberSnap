@@ -32,7 +32,6 @@ public partial class TrayPinTipWindow : Window
         DontShowAgainCheck.IsChecked = automatic;
         RefreshLocalization();
 
-        TipIcon.Source = ThemedLogo.Square(24);
         PinAnim.AppIconSource = ThemedLogo.Square(24);
 
         SourceInitialized += (_, _) =>

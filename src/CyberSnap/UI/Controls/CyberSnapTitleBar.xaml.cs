@@ -23,6 +23,13 @@ public partial class CyberSnapTitleBar : UserControl
             typeof(CyberSnapTitleBar),
             new PropertyMetadata(string.Empty, OnTitleChanged));
 
+    public static readonly DependencyProperty IconKindProperty =
+        DependencyProperty.Register(
+            nameof(IconKind),
+            typeof(BrandIconKind),
+            typeof(CyberSnapTitleBar),
+            new PropertyMetadata(BrandIconKind.Main, OnIconKindChanged));
+
     public static readonly DependencyProperty ShowPinButtonProperty =
         DependencyProperty.Register(
             nameof(ShowPinButton),
@@ -294,9 +301,21 @@ public partial class CyberSnapTitleBar : UserControl
     /// </summary>
     public void RefreshLocalization() => RefreshIcons();
 
+    private static void OnIconKindChanged(DependencyObject d, DependencyPropertyChangedEventArgs e)
+    {
+        if (d is CyberSnapTitleBar { TitleLogo: { } logo } && e.NewValue is BrandIconKind kind)
+            logo.Kind = kind;
+    }
+
+    public BrandIconKind IconKind
+    {
+        get => (BrandIconKind)GetValue(IconKindProperty);
+        set => SetValue(IconKindProperty, value);
+    }
+
     public void RefreshIcons()
     {
-        TitleLogo.Source = OwnerWindow?.Icon ?? ThemedLogo.Square(18);
+        TitleLogo.Kind = IconKind;
         var titleIcon = TitleBarIconColor;
         DonateBtn.Visibility = Visibility.Collapsed;
         DonateSeparator.Visibility = Visibility.Collapsed;

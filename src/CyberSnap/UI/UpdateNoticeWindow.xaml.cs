@@ -24,7 +24,8 @@ public partial class UpdateNoticeWindow : Window
     public UpdateNoticeWindow()
     {
         InitializeComponent();
-        AppLogo.Source = ThemedLogo.Square(24);
+        Theme.Refresh();
+        Theme.ApplyTo(Resources);
         var hwnd = IntPtr.Zero;
         SourceInitialized += (_, _) =>
         {

@@ -17,12 +17,13 @@ public sealed class WindowStartupSplash : IDisposable
 {
     private readonly string _title;
     private readonly string _body;
-    private readonly string _brandLabel;
+    private readonly string _versionLabel;
     private readonly Color _bg;
     private readonly Color _fg;
     private readonly Color _muted;
     private readonly Color _border;
     private readonly Color _accent;
+    private readonly Color _wordmarkSuffix;
     private readonly Bitmap? _icon;
     private readonly Bitmap? _brandLogo;
 
@@ -35,23 +36,25 @@ public sealed class WindowStartupSplash : IDisposable
     private WindowStartupSplash(
         string title,
         string body,
-        string brandLabel,
+        string versionLabel,
         Color bg,
         Color fg,
         Color muted,
         Color border,
         Color accent,
+        Color wordmarkSuffix,
         Bitmap? icon,
         Bitmap? brandLogo)
     {
         _title = title;
         _body = body;
-        _brandLabel = brandLabel;
+        _versionLabel = versionLabel;
         _bg = bg;
         _fg = fg;
         _muted = muted;
         _border = border;
         _accent = accent;
+        _wordmarkSuffix = wordmarkSuffix;
         _icon = icon;
         _brandLogo = brandLogo;
     }
@@ -82,14 +85,15 @@ public sealed class WindowStartupSplash : IDisposable
         var muted = ToDrawing(Theme.TextSecondary);
         var border = ToDrawing(Theme.ToastBorder);
         var accent = ToDrawing(Theme.Accent);
-        var brandLogo = TryLoadLogoBitmap();
-        // Window icon for the primary identity; brand logo stays as the footer mark (tray style).
-        var icon = TryLoadWindowIconBitmap(iconKind) ?? (brandLogo is null ? null : new Bitmap(brandLogo));
-        // Same wording as the tray menu header: "CyberSnap  vX.Y.Z"
-        var brandLabel = $"CyberSnap  {UpdateService.GetCurrentVersionLabel()}";
+        var drawingBrand = BrandPalettes.ResolveDrawing(Theme.IsDark, Theme.IsGray, Theme.TintId);
+        var brandLogo = BrandIconPainter.Render(
+            BrandIconKind.Main, 32, drawingBrand.Base, drawingBrand.IconAccent, drawingBrand.Line);
+        var icon = BrandIconPainter.Render(
+            BrandIconArtwork.FromWindowIconKind(iconKind), 80, drawingBrand.Base, drawingBrand.IconAccent, drawingBrand.Line);
+        var versionLabel = UpdateService.GetCurrentVersionLabel();
 
         var splash = new WindowStartupSplash(
-            title, resolvedBody, brandLabel, bg, fg, muted, border, accent, icon, brandLogo);
+            title, resolvedBody, versionLabel, bg, fg, muted, border, accent, drawingBrand.WordmarkSuffix, icon, brandLogo);
         splash.Start();
         // Wait until the form is actually visible (or give up quickly).
         splash._ready.Wait(millisecondsTimeout: 1500);
@@ -122,7 +126,7 @@ public sealed class WindowStartupSplash : IDisposable
         try
         {
             _form = new SplashForm(
-                _title, _body, _brandLabel, _bg, _fg, _muted, _border, _accent, _icon, _brandLogo);
+                _title, _body, _versionLabel, _bg, _fg, _muted, _border, _accent, _wordmarkSuffix, _icon, _brandLogo);
             _form.Shown += (_, _) =>
             {
                 try { _ready.Set(); } catch { /* ignore */ }
@@ -194,56 +198,18 @@ public sealed class WindowStartupSplash : IDisposable
     private static Color ToDrawing(MediaColor c)
         => Color.FromArgb(c.A, c.R, c.G, c.B);
 
-    /// <summary>Window-specific icon (Editor / Gallery / Configuration), sized for the splash card.</summary>
-    private static Bitmap? TryLoadWindowIconBitmap(WindowIconKind kind)
-    {
-        try
-        {
-            using var icon = WindowIcons.WinForms(kind);
-            // ToBitmap() returns a new bitmap; copy so we fully own the pixels after Icon dispose.
-            using var tmp = icon.ToBitmap();
-            return new Bitmap(tmp);
-        }
-        catch (Exception ex)
-        {
-            AppDiagnostics.LogWarning("startup-splash.window-icon", ex.Message, ex);
-            return null;
-        }
-    }
-
-    private static Bitmap? TryLoadLogoBitmap()
-    {
-        try
-        {
-            var info = System.Windows.Application.GetResourceStream(
-                new Uri("pack://application:,,,/Assets/CyberSnap_square.png", UriKind.Absolute));
-            if (info?.Stream is null)
-                return null;
-            using (info.Stream)
-            using (var src = new Bitmap(info.Stream))
-            {
-                // Independent clone so the splash thread owns its bitmap fully.
-                return new Bitmap(src);
-            }
-        }
-        catch (Exception ex)
-        {
-            AppDiagnostics.LogWarning("startup-splash.logo", ex.Message, ex);
-            return null;
-        }
-    }
-
     /// <summary>Private message-loop form — never parented to the main windows.</summary>
     private sealed class SplashForm : Form
     {
         private readonly string _title;
         private readonly string _body;
-        private readonly string _brandLabel;
+        private readonly string _versionLabel;
         private readonly Color _bg;
         private readonly Color _fg;
         private readonly Color _muted;
         private readonly Color _border;
         private readonly Color _accent;
+        private readonly Color _wordmarkSuffix;
         private readonly Bitmap? _icon;
         private readonly Bitmap? _brandLogo;
         private readonly System.Windows.Forms.Timer _pulseTimer;
@@ -251,34 +217,38 @@ public sealed class WindowStartupSplash : IDisposable
         private readonly Font _titleFont;
         private readonly Font _bodyFont;
         private readonly Font _brandFont;
+        private readonly Font _brandSuffixFont;
 
         public SplashForm(
             string title,
             string body,
-            string brandLabel,
+            string versionLabel,
             Color bg,
             Color fg,
             Color muted,
             Color border,
             Color accent,
+            Color wordmarkSuffix,
             Bitmap? icon,
             Bitmap? brandLogo)
         {
             _title = title;
             _body = body;
-            _brandLabel = brandLabel;
+            _versionLabel = versionLabel;
             _bg = bg;
             _fg = fg;
             _muted = muted;
             _border = border;
             _accent = accent;
+            _wordmarkSuffix = wordmarkSuffix;
             _icon = icon;
             _brandLogo = brandLogo;
 
             _titleFont = new Font("Segoe UI Semibold", 11f, FontStyle.Bold, GraphicsUnit.Point);
             _bodyFont = new Font("Segoe UI", 9f, FontStyle.Regular, GraphicsUnit.Point);
             // Matches tray menu header (≈13px semi-bold, secondary tone).
-            _brandFont = new Font("Segoe UI Semibold", 8.5f, FontStyle.Regular, GraphicsUnit.Point);
+            _brandFont = new Font("Segoe UI Variable Display", 8.5f, FontStyle.Regular, GraphicsUnit.Point);
+            _brandSuffixFont = new Font("Segoe UI Semibold", 8.5f, FontStyle.Regular, GraphicsUnit.Point);
 
             FormBorderStyle = FormBorderStyle.None;
             StartPosition = FormStartPosition.CenterScreen;
@@ -408,8 +378,15 @@ public sealed class WindowStartupSplash : IDisposable
         private void DrawBrandFooter(Graphics g, float y)
         {
             const int gap = 6;
-            var textSize = g.MeasureString(_brandLabel, _brandFont);
-            float contentW = textSize.Width + (_brandLogo is null ? 0 : BrandLogoSize + gap);
+            const string prefix = "Cyber";
+            const string suffix = "Snap";
+            string versionText = $"  {_versionLabel}";
+            using var format = StringFormat.GenericTypographic;
+            var prefixSize = g.MeasureString(prefix, _brandFont, int.MaxValue, format);
+            var suffixSize = g.MeasureString(suffix, _brandSuffixFont, int.MaxValue, format);
+            var versionSize = g.MeasureString(versionText, _brandFont, int.MaxValue, format);
+            float lineHeight = Math.Max(prefixSize.Height, Math.Max(suffixSize.Height, versionSize.Height));
+            float contentW = prefixSize.Width + suffixSize.Width + versionSize.Width + (_brandLogo is null ? 0 : BrandLogoSize + gap);
             float startX = (Width - contentW) / 2f;
 
             if (_brandLogo is not null)
@@ -417,12 +394,12 @@ public sealed class WindowStartupSplash : IDisposable
                 try
                 {
                     // Soft like tray Opacity 0.75
-                    var colorMatrix = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.75f };
+                    var colorMatrix = new System.Drawing.Imaging.ColorMatrix { Matrix33 = 0.85f };
                     using var attrs = new System.Drawing.Imaging.ImageAttributes();
                     attrs.SetColorMatrix(colorMatrix);
                     var dest = new Rectangle(
                         (int)Math.Round(startX),
-                        (int)Math.Round(y + (textSize.Height - BrandLogoSize) / 2f),
+                        (int)Math.Round(y + (lineHeight - BrandLogoSize) / 2f),
                         BrandLogoSize,
                         BrandLogoSize);
                     g.InterpolationMode = InterpolationMode.HighQualityBicubic;
@@ -440,8 +417,14 @@ public sealed class WindowStartupSplash : IDisposable
                 }
             }
 
-            using var brandBrush = new SolidBrush(Color.FromArgb(200, _muted));
-            g.DrawString(_brandLabel, _brandFont, brandBrush, startX, y);
+            using var prefixBrush = new SolidBrush(Color.FromArgb(204, _fg));
+            using var suffixBrush = new SolidBrush(_wordmarkSuffix);
+            using var versionBrush = new SolidBrush(Color.FromArgb(200, _muted));
+            g.DrawString(prefix, _brandFont, prefixBrush, startX, y, format);
+            startX += prefixSize.Width;
+            g.DrawString(suffix, _brandSuffixFont, suffixBrush, startX, y, format);
+            startX += suffixSize.Width;
+            g.DrawString(versionText, _brandFont, versionBrush, startX, y, format);
         }
 
         protected override void Dispose(bool disposing)
@@ -452,6 +435,7 @@ public sealed class WindowStartupSplash : IDisposable
                 try { _titleFont.Dispose(); } catch { }
                 try { _bodyFont.Dispose(); } catch { }
                 try { _brandFont.Dispose(); } catch { }
+                try { _brandSuffixFont.Dispose(); } catch { }
             }
             base.Dispose(disposing);
         }

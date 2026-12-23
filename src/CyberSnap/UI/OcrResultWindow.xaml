@@ -474,6 +474,7 @@
             </Grid.RowDefinitions>
 
             <controls:CyberSnapTitleBar x:Name="OcrTitleBar" Grid.Row="0"
+                                      IconKind="Ocr"
                                       Title="CyberSnap · Text extraction (OCR)"
                                       CloseRequested="TitleBar_CloseRequested"/>
 

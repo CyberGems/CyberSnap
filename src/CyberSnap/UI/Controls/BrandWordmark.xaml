@@ -1,0 +1,23 @@
+<UserControl x:Class="CyberSnap.UI.Controls.BrandWordmark"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             AutomationProperties.Name="CyberSnap"
+             IsHitTestVisible="False"
+             Focusable="False">
+    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+        <TextBlock x:Name="PrefixText"
+                   Text="Cyber"
+                   Opacity="0.80"
+                   FontSize="{Binding WordmarkFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                   FontFamily="{Binding WordmarkFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                   Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                   VerticalAlignment="Center"/>
+        <TextBlock x:Name="SuffixText"
+                   Text="Snap"
+                   FontWeight="SemiBold"
+                   FontSize="{Binding WordmarkFontSize, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                   FontFamily="{Binding WordmarkFontFamily, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                   Foreground="{DynamicResource ThemeBrandWordmarkSuffixBrush}"
+                   VerticalAlignment="Center"/>
+    </StackPanel>
+</UserControl>

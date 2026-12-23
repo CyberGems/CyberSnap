@@ -97,6 +97,7 @@
             </Grid.RowDefinitions>
 
             <controls:CyberSnapTitleBar x:Name="QrTitleBar" Grid.Row="0"
+                                        IconKind="Qr"
                                         Title="CyberSnap · QR &amp; Barcode Scanner"
                                         CloseRequested="TitleBar_CloseRequested"/>
 

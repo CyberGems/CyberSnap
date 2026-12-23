@@ -311,6 +311,7 @@
         </Grid.RowDefinitions>
 
         <controls:CyberSnapTitleBar x:Name="AboutTitleBar" Grid.Row="0"
+                                  IconKind="Main"
                                   Title="About CyberSnap"
                                   CloseRequested="TitleBar_CloseRequested"/>
 
@@ -327,14 +328,10 @@
                                 <ColumnDefinition Width="Auto"/>
                                 <ColumnDefinition Width="*"/>
                             </Grid.ColumnDefinitions>
-                            <Image x:Name="AboutLogoImage" Width="44" Height="44" Stretch="Uniform"
-                                   VerticalAlignment="Center"
-                                   Source="pack://application:,,,/Assets/CyberSnap_square.png"
-                                   RenderOptions.BitmapScalingMode="HighQuality"/>
+                            <controls:BrandIcon x:Name="AboutLogoImage" Kind="Main" Width="44" Height="44"
+                                                VerticalAlignment="Center"/>
                             <WrapPanel Grid.Column="1" Margin="12,0,0,0" VerticalAlignment="Center">
-                                <TextBlock FontSize="23" FontWeight="Bold" FontFamily="Segoe UI Variable Display" VerticalAlignment="Center">
-                                    <Run Text="Cyber" Foreground="{DynamicResource ThemeTextPrimaryBrush}"/><Run Text="Snap" Foreground="#6ACBDC"/>
-                                </TextBlock>
+                                <controls:BrandWordmark WordmarkFontSize="23" VerticalAlignment="Center"/>
                                 <Border Margin="10,0,0,0" Padding="7,2" CornerRadius="7" VerticalAlignment="Center"
                                         Background="{DynamicResource ThemeTabHoverBrush}"
                                         BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1">

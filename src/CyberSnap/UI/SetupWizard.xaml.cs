@@ -160,8 +160,6 @@ public partial class SetupWizard : Window
 
         Foreground = Theme.Brush(Theme.TextPrimary);
         Icon = ThemedLogo.Square(32);
-        BrandIcon.Source = ThemedLogo.Square(20);
-        HeroIcon.Source = ThemedLogo.Square(40);
         UpdateWizTintAvailability();
     }
 
@@ -815,7 +813,6 @@ public partial class SetupWizard : Window
         Title = T("Welcome to CyberSnap");
         AutomationProperties.SetName(CloseBtn, T("Close"));
         CloseBtn.ToolTip = T("Close");
-        BrandNameText.Text = T("CyberSnap");
 
         Step1TitleText.Text = T("Welcome to CyberSnap");
         Step1SubText.Text = T("Take screenshots, annotate them, and use OCR, QR, color, and zoom tools from one window.");

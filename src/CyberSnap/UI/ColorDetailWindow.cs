@@ -284,6 +284,7 @@ internal sealed class ColorDetailWindow : Window
         _titleBar = new CyberSnapTitleBar
         {
             Title = Title,
+            IconKind = BrandIconKind.ColorPicker,
             // Full-bleed inside the card padding so More/Close sit in the
             // corner like every other window; 10px gap to the pick row below.
             Margin = new Thickness(-14, -14, -14, 10),
@@ -373,7 +374,7 @@ internal sealed class ColorDetailWindow : Window
                 return;
             if (current is Border border && ReferenceEquals(border.Cursor, WpfCursors.Hand))
                 return;
-            current = VisualTreeHelper.GetParent(current);
+            current = VisualTreeWalk.GetParent(current);
         }
 
         _headerDragging = true;

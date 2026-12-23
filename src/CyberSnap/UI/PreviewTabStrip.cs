@@ -495,7 +495,7 @@ public sealed class PreviewTabStrip : UserControl
         {
             if (ReferenceEquals(node, ancestor))
                 return true;
-            node = VisualTreeHelper.GetParent(node);
+            node = VisualTreeWalk.GetParent(node);
         }
         return false;
     }

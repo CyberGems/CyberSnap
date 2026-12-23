@@ -482,6 +482,7 @@
             </Grid.RowDefinitions>
 
             <controls:CyberSnapTitleBar x:Name="TitleBar" Grid.Row="0"
+                                      IconKind="Preview"
                                       Title="CyberSnap · Capture Preview"
                                       ShowPinButton="True"
                                       CloseRequested="TitleBar_CloseRequested"
