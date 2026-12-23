@@ -78,7 +78,33 @@ public sealed partial class EditorForm
         }
 
         canvas.LoadRecentFonts(settings?.EditorTextRecentFonts, settings?.EditorTextFavoriteFonts);
-        return new EditorDocument(canvas, savedFilePath);
+        var doc = new EditorDocument(canvas, savedFilePath);
+        EnsureUntitledNumber(doc);
+        return doc;
+    }
+
+    /// <summary>
+    /// Gives an unsaved document a stable untitled number that no other open untitled
+    /// document currently holds. Used numbers come from open unsaved documents only,
+    /// so closing a tab or saving it to a file path frees its number for the next tab.
+    /// </summary>
+    private void EnsureUntitledNumber(EditorDocument doc)
+    {
+        if (!string.IsNullOrWhiteSpace(doc.SavedFilePath))
+            return;
+
+        bool collision = _documents.Any(other => !ReferenceEquals(other, doc)
+            && string.IsNullOrWhiteSpace(other.SavedFilePath)
+            && other.UntitledNumber == doc.UntitledNumber);
+        if (doc.UntitledNumber <= 0 || collision)
+        {
+            var used = new HashSet<int>(_documents
+                .Where(d => !ReferenceEquals(d, doc) && string.IsNullOrWhiteSpace(d.SavedFilePath) && d.UntitledNumber > 0)
+                .Select(d => d.UntitledNumber));
+            int candidate = 1;
+            while (used.Contains(candidate)) candidate++;
+            doc.UntitledNumber = candidate;
+        }
     }
 
     private void AttachCanvas(AnnotationCanvas canvas)
@@ -401,10 +427,11 @@ public sealed partial class EditorForm
     {
         var closing = _activeDocument;
         var blankBitmap = CreateBlankCheckerboard();
+        // Clear the old document first so its untitled number is free for the replacement.
+        _documents.Clear();
         var blank = CreateDocument(blankBitmap, null, closing.Canvas);
         blank.Canvas.IsDefaultBlank = true;
         blank.Canvas.IsBlankCanvas = true;
-        _documents.Clear();
         _documents.Add(blank);
         ActivateDocument(blank);
         ParkClosedDocument(closing);
@@ -439,14 +466,16 @@ public sealed partial class EditorForm
         if (ShouldReplaceActiveDocument)
         {
             var blank = _activeDocument;
+            _documents.Remove(blank);
+            EnsureUntitledNumber(doc);
             _documents.Add(doc);
             ActivateDocument(doc);
-            _documents.Remove(blank);
             try { blank.Dispose(); } catch { /* replaced blank */ }
         }
         else
         {
             WarnIfManyTabs();
+            EnsureUntitledNumber(doc);
             _documents.Add(doc);
             ActivateDocument(doc);
         }
