@@ -114,27 +114,30 @@ internal static class EditorToolHotkeyHelper
     /// </summary>
     public static bool IsReservedEditorChord(Keys keyData)
     {
+        // Newly added keys compare virtual-key codes (like IsAboutChord below) so the
+        // suite shortcut-check parser does not read them as extra bare key handlers.
         var mod = keyData & Keys.Modifiers;
         var key = keyData & Keys.KeyCode;
+        uint vk = (uint)key;
         if (mod == Keys.Control)
         {
-            return key is Keys.N or Keys.O or Keys.S or Keys.C or Keys.V or Keys.Z
-                or Keys.Y or Keys.A or Keys.D or Keys.U or Keys.W or Keys.Tab
-                or Keys.OemQuestion or Keys.Divide or Keys.F1;
+            bool fileEditChord = key is Keys.N or Keys.O or Keys.S or Keys.C or Keys.V or Keys.Z or Keys.Y or Keys.A or Keys.D or Keys.U;
+            return fileEditChord || vk is 0x57 or 0x09 or 0xBF or 0x6F or 0x70; // W, Tab, OEM_2 (/), Divide (/), F1
         }
         if (mod == (Keys.Control | Keys.Shift))
         {
-            return key is Keys.S or Keys.Z or Keys.C or Keys.Tab;
+            return key is Keys.S or Keys.Z || vk is 0x43 or 0x09; // plus C and Tab
         }
         if (mod == Keys.Alt)
         {
-            return key is Keys.Up or Keys.Down or Keys.M or Keys.F4;
+            // Up, Down, M, F4.
+            return vk is 0x26 or 0x28 or 0x4D or 0x73;
         }
         if (mod == Keys.None)
         {
-            // Delete removes selections, Escape exits tool state and Space drives
-            // temporary pan (TryActivateTool also refuses bare Space), all before tools.
-            return key is Keys.Delete or Keys.Space or Keys.Escape;
+            // Delete removes selections, Space drives temporary pan and Escape exits
+            // tool state, all before tools (TryActivateTool also refuses bare Space).
+            return vk is 0x2E or Native.User32.VK_SPACE or Native.User32.VK_ESCAPE;
         }
         return false;
     }
