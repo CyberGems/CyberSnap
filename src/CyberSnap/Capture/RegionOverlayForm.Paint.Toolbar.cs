@@ -10,6 +10,7 @@ using System.Linq;
 using System.Globalization;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -287,7 +288,7 @@ public sealed partial class RegionOverlayForm
                 float hlX = dx + dotSize * 0.15f;
                 float hlY = dy + dotSize * 0.12f;
                 int glossAlpha = colorAlpha > 200 ? 100 : 70;
-                using (var hlBrush = new SolidBrush(Color.FromArgb(glossAlpha, 255, 255, 255)))
+                using (var hlBrush = new SolidBrush(Color.FromArgb(glossAlpha, UiChrome.OverlayWhite)))
                     g.FillEllipse(hlBrush, hlX, hlY, hlW, hlH);
                 PaintCaptureHoldHint(g, btn, UiChrome.SurfaceTextPrimary, buttonIndex: i);
                 continue;

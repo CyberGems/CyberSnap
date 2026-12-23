@@ -227,6 +227,38 @@ public static class Theme
     public static Color CaptureDimOverlay => P(CA(0, 0, 0, 35), CA(0, 0, 0, 35), CA(0, 0, 0, 18));
     public static Color CaptureSelectionOverlay => P(CA(0, 0, 0, 100), CA(0, 0, 0, 100), CA(0, 0, 0, 72));
 
+    // Overlay chrome drawn over arbitrary screenshot/desktop pixels: shadows and highlights
+    // stay neutral on every face, while inactive fills follow the active theme face.
+    public static Color OverlayBlack => C(0, 0, 0);
+    public static Color OverlayWhite => C(255, 255, 255);
+    public static Color AnnotationDarkInk => C(20, 20, 20);
+    public static Color CaptureSelectionDim => CA(0, 0, 0, 105);
+    public static Color CaptureMarqueeFill => CA(13, 107, 123, 30);
+    public static Color CaptureMarqueeBorder => CA(13, 107, 123, 180);
+    public static Color CaptureEraserFill => CA(220, 50, 50, 50);
+    public static Color CaptureEraserBorder => CA(220, 40, 40, 200);
+    public static Color CaptureConfirmInactive => IsDark ? C(74, 80, 86) : C(170, 178, 186);
+    public static Color CaptureConfirmSeparator => IsDark ? CA(255, 255, 255, 90) : CA(0, 0, 0, 36);
+    public static Color CaptureConfirmNeutral => C(160, 160, 160);
+    public static Color CaptureConfirmDone => C(34, 197, 94);
+    public static Color CaptureModeImage => C(0, 162, 255);
+    public static Color CaptureModeOcr => C(139, 92, 246);
+    public static Color CaptureModeVideo => C(239, 68, 68);
+    public static Color CaptureModeGif => C(249, 115, 22);
+    public static Color CaptureModeScroll => C(6, 182, 212);
+    public static Color CaptureModeQr => C(245, 158, 11);
+    public static Color CapturePickerHoverWash => IsDark ? CA(255, 255, 255, 45) : CA(0, 0, 0, 35);
+    public static Color CaptureToggleTrackOff => IsDark ? C(42, 42, 42) : C(200, 200, 200);
+    public static Color CaptureToggleTrackBorderOff => IsDark ? C(68, 68, 68) : C(160, 160, 160);
+    public static Color CaptureToggleCheckInk => C(15, 20, 28);
+    public static Color CaptureHighlightYellow => C(255, 255, 220);
+    public static Color CaptureToolRed => C(255, 0, 0);
+    public static Color CaptureToolOrange => C(255, 136, 0);
+    public static Color CaptureToolYellow => C(255, 220, 0);
+    public static Color CaptureToolGreen => C(0, 200, 0);
+    public static Color CaptureToolBlue => C(0, 136, 255);
+    public static Color CaptureToolWhite => C(255, 255, 255);
+
     // Keycap chrome shared with the in-app HotkeyBadge: faint well plus hairline.
     public static Color KeycapBackground => IsDark ? CA(255, 255, 255, 20) : CA(0, 0, 0, 16);
     public static Color KeycapBorder => IsDark ? CA(255, 255, 255, 41) : CA(0, 0, 0, 32);

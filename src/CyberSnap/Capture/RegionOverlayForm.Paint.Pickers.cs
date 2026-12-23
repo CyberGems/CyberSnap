@@ -5,6 +5,7 @@ using System.Drawing.Imaging;
 using System.Windows.Forms;
 using CyberSnap.Helpers;
 using CyberSnap.Models;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -129,7 +130,7 @@ public sealed partial class RegionOverlayForm
                 if (hovered)
                 {
                     using var hoverPath = RRect(Rectangle.Inflate(cellRect, -3, -3), 7);
-                    using var hl = new SolidBrush(UiChrome.IsDark ? Color.FromArgb(45, 255, 255, 255) : Color.FromArgb(35, 0, 0, 0));
+                    using var hl = new SolidBrush(UiChrome.ToDrawingColor(Theme.CapturePickerHoverWash));
                     g.FillPath(hl, hoverPath);
                     using var pen = new Pen(Color.FromArgb(120, UiChrome.AccentColor));
                     g.DrawPath(pen, hoverPath);
@@ -508,7 +509,7 @@ public sealed partial class RegionOverlayForm
             {
                 var shadowRect = btnRect;
                 shadowRect.Offset(1.5f, 1.5f);
-                g.DrawString("A", font, SketchRenderer.GetToolColorBrush(Color.FromArgb(alpha, 0, 0, 0)), shadowRect, _iconFmt);
+                g.DrawString("A", font, SketchRenderer.GetToolColorBrush(Color.FromArgb(alpha, UiChrome.OverlayBlack)), shadowRect, _iconFmt);
                 g.DrawString("A", font, SketchRenderer.GetToolColorBrush(fg), btnRect, _iconFmt);
                 break;
             }

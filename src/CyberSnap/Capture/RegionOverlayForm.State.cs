@@ -8,6 +8,7 @@ using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Models.Commands;
 using CyberSnap.Services;
+using Theme = CyberSnap.UI.Theme;
 
 namespace CyberSnap.Capture;
 
@@ -615,7 +616,7 @@ public sealed partial class RegionOverlayForm
     }
 
     // Softer veil on top of the desaturated outside so color loss stays readable.
-    private static readonly Color SelectionDimColor = Color.FromArgb(105, 0, 0, 0);
+    private static readonly Color SelectionDimColor = UiChrome.ToDrawingColor(Theme.CaptureSelectionDim);
 
     private static readonly ColorMatrix DesaturateColorMatrix = new(new[]
     {
