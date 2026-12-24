@@ -52,6 +52,7 @@ public sealed partial class AnnotationCanvas
     private int _activeCropHandle = -1;
     private Point _cropDragStartImg;
     private Rectangle _cropDragStartRect;
+    private bool _cropDragStartedAdjusted;
 
     // Canvas resize via the accent edge handles on the image bounds (screen-space).
     // Same L-corner / mid-bar chrome as crop, but dragging grows or shrinks the canvas.
@@ -126,8 +127,10 @@ public sealed partial class AnnotationCanvas
     public void CancelCropPending()
     {
         if (!_cropHasRect && !_cropDragging) return;
+        bool wasAdjusted = HasAdjustedPendingCrop || _cropDragging;
         ClearCropPending();
-        ShowToolBanner(CyberSnap.Services.LocalizationService.Translate("Crop canceled"));
+        if (wasAdjusted)
+            ShowToolBanner(CyberSnap.Services.LocalizationService.Translate("Crop canceled"));
         Invalidate();
         OnStateChanged();
     }
@@ -135,6 +138,7 @@ public sealed partial class AnnotationCanvas
     private void ClearCropPending()
     {
         _cropDragging = false;
+        _cropDragStartedAdjusted = false;
         if (EditorAutoCropControls && _baseBitmap is not null)
         {
             _cropRect = new Rectangle(0, 0, _baseBitmap.Width, _baseBitmap.Height);
@@ -781,6 +785,7 @@ public sealed partial class AnnotationCanvas
                         // Full-image crop (the default on enter) or click outside a shrunk
                         // rect: drag a new selection from this point. Avoids having to
                         // pinch the eight edge handles inward on a large screenshot.
+                        _cropDragStartedAdjusted = HasAdjustedPendingCrop;
                         _activeCropHandle = -1;
                         _cropRect = new Rectangle(img.X, img.Y, 0, 0);
                         _dragStartImg = img;
@@ -791,6 +796,7 @@ public sealed partial class AnnotationCanvas
                 }
                 else
                 {
+                    _cropDragStartedAdjusted = false;
                     _activeCropHandle = -1;
                     _dragStartImg = img;
                     _dragLastImg = img;
@@ -1322,19 +1328,8 @@ public sealed partial class AnnotationCanvas
             return Rectangle.Empty;
 
         bool hasStroke = ToolChipHasStroke(_activeTool);
-        string label = hasStroke ? string.Format(LocalizationService.Translate("Thickness {0}"), (int)Math.Round(StrokeWidth)) : string.Empty;
-
-        const int glyphSize = 22;
-        using var font = UiChrome.ChromeFont(8.5f, FontStyle.Regular);
-        using var tempBmp = new Bitmap(1, 1);
-        using var g = Graphics.FromImage(tempBmp);
-        SizeF textSize = label.Length > 0 ? g.MeasureString(label, font) : SizeF.Empty;
-
-        const int padX = 7, padY = 5, gap = 6;
-        float contentH = Math.Max(glyphSize, textSize.Height);
-        int chipW = padX + glyphSize
-            + (label.Length > 0 ? gap + (int)Math.Ceiling(textSize.Width) : 0) + padX;
-        int chipH = padY + (int)Math.Ceiling(contentH) + padY;
+        string label = GetCursorChipLabel(hasStroke);
+        var (chipW, chipH, _) = MeasureCursorChip(label);
 
         const int off = 18;
         int x = clientPos.X + off;
@@ -1488,6 +1483,8 @@ public sealed partial class AnnotationCanvas
         if (_cropDragging)
         {
             bool wasResized = _activeCropHandle >= 0 && _activeCropHandle <= 7;
+            bool wasAdjustedBeforeClick = _cropDragStartedAdjusted;
+            _cropDragStartedAdjusted = false;
             _cropDragging = false;
             if (_activeCropHandle == -1)
             {
@@ -1512,7 +1509,10 @@ public sealed partial class AnnotationCanvas
             OnStateChanged();
             if (clickedOutside)
             {
-                ShowToolBanner(CyberSnap.Services.LocalizationService.Translate("Crop canceled"));
+                // A plain click on an unadjusted full-image crop cancels nothing, so do
+                // not announce a cancellation the user never made.
+                if (wasAdjustedBeforeClick)
+                    ShowToolBanner(CyberSnap.Services.LocalizationService.Translate("Crop canceled"));
             }
             else if (wasResized && _cropHasRect)
             {
@@ -2105,6 +2105,55 @@ public sealed partial class AnnotationCanvas
 
     // ── Cursor tool chip (color + stroke, drawn in screen space) ───────────
 
+    private const int CursorChipGlyphSize = 22;
+    private const int CursorChipPadX = 7;
+    private const int CursorChipPadY = 5;
+    private const int CursorChipGap = 6;
+    private Font? _cursorChipFont;
+    private bool _cursorChipLabelHasStroke;
+    private int _cursorChipLabelStroke = int.MinValue;
+    private string _cursorChipLabel = string.Empty;
+    private string? _cursorChipMeasuredLabel;
+    private SizeF _cursorChipTextSize;
+
+    private Font CursorChipFont => _cursorChipFont ??= UiChrome.ChromeFont(8.5f, FontStyle.Regular);
+
+    private string GetCursorChipLabel(bool hasStroke)
+    {
+        int stroke = hasStroke ? (int)Math.Round(StrokeWidth) : 0;
+        if (hasStroke != _cursorChipLabelHasStroke || stroke != _cursorChipLabelStroke)
+        {
+            _cursorChipLabelHasStroke = hasStroke;
+            _cursorChipLabelStroke = stroke;
+            _cursorChipLabel = hasStroke ? string.Format(LocalizationService.Translate("Thickness {0}"), stroke) : string.Empty;
+        }
+        return _cursorChipLabel;
+    }
+
+    /// <summary>Measures the chip label once per distinct text so pointer moves and repaints
+    /// do not allocate a scratch bitmap, Graphics and font each time.</summary>
+    private (int Width, int Height, SizeF TextSize) MeasureCursorChip(string label)
+    {
+        if (!string.Equals(label, _cursorChipMeasuredLabel, StringComparison.Ordinal))
+        {
+            SizeF measured = SizeF.Empty;
+            if (label.Length > 0)
+            {
+                using var scratch = new Bitmap(1, 1);
+                using var g = Graphics.FromImage(scratch);
+                measured = g.MeasureString(label, CursorChipFont);
+            }
+            _cursorChipMeasuredLabel = label;
+            _cursorChipTextSize = measured;
+        }
+
+        float contentH = Math.Max(CursorChipGlyphSize, _cursorChipTextSize.Height);
+        int chipW = CursorChipPadX + CursorChipGlyphSize
+            + (label.Length > 0 ? CursorChipGap + (int)Math.Ceiling(_cursorChipTextSize.Width) : 0) + CursorChipPadX;
+        int chipH = CursorChipPadY + (int)Math.Ceiling(contentH) + CursorChipPadY;
+        return (chipW, chipH, _cursorChipTextSize);
+    }
+
     /// <summary>Tools whose color (and possibly stroke) the cursor chip should preview.</summary>
     private static bool ToolShowsCursorChip(CanvasTool t) => t is
         CanvasTool.Draw or CanvasTool.Arrow or CanvasTool.CurvedArrow or
@@ -2140,18 +2189,13 @@ public sealed partial class AnnotationCanvas
             // A little figure of the active tool (circle, arrow, …) drawn in the tool color,
             // with its outline thickness scaled from — but not equal to — the real stroke so
             // it stays legible at any width. The exact width is spelled out by the label.
-            const int glyphSize = 22;
+            const int glyphSize = CursorChipGlyphSize;
             float glyphStroke = Math.Clamp(StrokeWidth * 0.5f, 1.8f, 4.5f);
-            string label = hasStroke ? string.Format(LocalizationService.Translate("Thickness {0}"), (int)Math.Round(StrokeWidth)) : string.Empty;
+            string label = GetCursorChipLabel(hasStroke);
+            var font = CursorChipFont;
+            var (chipW, chipH, textSize) = MeasureCursorChip(label);
 
-            using var font = UiChrome.ChromeFont(8.5f, FontStyle.Regular);
-            SizeF textSize = label.Length > 0 ? g.MeasureString(label, font) : SizeF.Empty;
-
-            const int padX = 7, padY = 5, gap = 6;
-            float contentH = Math.Max(glyphSize, textSize.Height);
-            int chipW = padX + glyphSize
-                + (label.Length > 0 ? gap + (int)Math.Ceiling(textSize.Width) : 0) + padX;
-            int chipH = padY + (int)Math.Ceiling(contentH) + padY;
+            const int padX = CursorChipPadX, gap = CursorChipGap;
 
             // Float down-right of the pointer, flipping near the right/bottom edges so the
             // chip never spills off-canvas or sits under the cursor hotspot.

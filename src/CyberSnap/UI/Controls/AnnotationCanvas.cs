@@ -808,7 +808,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
 
         // Deselecting the Text tool keeps what was typed (use the Esc key inside the
         // text box to discard instead). Commit first so the discard below no-ops.
-        bool hadPendingCrop = HasPendingCrop;
+        bool hadPendingCrop = HasAdjustedPendingCrop || _cropDragging;
         bool hadPendingCutOut = HasPendingCutOut;
         CommitOrCancelInlineText(commit: true);
         CancelInProgressTool();
@@ -2094,6 +2094,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
             _emojiRenderer.Dispose();
             _inlineTextFont?.Dispose();
             _inlineTextFont = null;
+            _cursorChipFont?.Dispose();
+            _cursorChipFont = null;
             _blurScratch?.Dispose();
             _baseBitmap?.Dispose();
         }
