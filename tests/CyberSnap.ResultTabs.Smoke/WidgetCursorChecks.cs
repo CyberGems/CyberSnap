@@ -25,6 +25,7 @@ internal static partial class Program
             using var search = new ImageSearchIndexService();
             var config = new SettingsWindow(configService, history, search) { IsHitTestVisible = false };
             var widget = new CaptureWidgetWindow(service) { IsHitTestVisible = false };
+            SetZoomAppField(app, "_settingsWindow", config);
             SetZoomAppField(app, "_widgetWindow", widget);
             try
             {
@@ -38,7 +39,9 @@ internal static partial class Program
                     service.Settings.ShowCursor = (mask & 1) != 0;
                     service.Settings.VideoShowCursor = (mask & 2) != 0;
                     service.Settings.GifShowCursor = (mask & 4) != 0;
-                    service.Save(); Pump();
+                    service.Save();
+                    app.SyncSettingsShowCursorCheck();
+                    Pump();
                     Assert(Controls().SequenceEqual(Flags(service.Settings)), "Settings reflects each independent cursor combination: " + language, false);
                     using var menu = (Forms.ContextMenuStrip)Call(widget, "BuildMoreMenu")!;
                     SetField(widget, "_contextMenu", menu);
@@ -83,6 +86,8 @@ internal static partial class Program
             {
                 SetField(widget, "_contextMenu", null!);
                 CallZoomApp(app, "ClosePinnedImages");
+                if (ReferenceEquals(ZoomAppField(app, "_settingsWindow"), config))
+                    SetZoomAppField(app, "_settingsWindow", null!);
                 SetZoomAppField(app, "_widgetWindow", null!);
                 widget.Close(); config.Close(); Pump();
             }

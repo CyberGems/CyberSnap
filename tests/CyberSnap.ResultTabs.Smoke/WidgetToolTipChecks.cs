@@ -41,8 +41,9 @@ internal static partial class Program
                     SetField(widget, "_isExpanded", true);
                     widget.PositionWindow(); Pump();
                     var owners = VisualDescendants(widget).OfType<Button>()
-                        .Where(button => button.ToolTip is not null).ToArray();
-                    Assert(owners.Length == 15, "the widget tooltips include brief help for its three labeled capture modes", false);
+                        .Where(button => button.Visibility == Visibility.Visible && button.ToolTip is not null).ToArray();
+                    Assert(owners.Length == 15,
+                        "the widget tooltips include brief help for its three labeled capture modes", false);
                     foreach (var owner in owners)
                     {
                         Assert(ToolTipService.GetInitialShowDelay(owner) == 900 && ToolTipService.GetBetweenShowDelay(owner) == 0,

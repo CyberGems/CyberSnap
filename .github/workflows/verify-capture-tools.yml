@@ -109,6 +109,10 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --titlebar-gesture-only
       - name: Check widget cursor following and capture hit target
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-follow-cursor-only
+      - name: Check widget cursor preferences and open menu synchronization
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-cursor-only
+      - name: Check widget and tray tooltips
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-tooltips-only
       - name: Check widget preference synchronization and restart
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --widget-preferences-only
       - name: Check widget monitor placement and mixed DPI

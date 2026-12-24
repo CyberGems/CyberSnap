@@ -770,7 +770,8 @@ public partial class SettingsWindow : Window
         Action<T> setValue,
         Action<T> restoreUi,
         Action? applyCurrentUi = null,
-        bool notifyHotkeyChanged = false)
+        bool notifyHotkeyChanged = false,
+        Action? afterSave = null)
     {
         try
         {
@@ -792,6 +793,7 @@ public partial class SettingsWindow : Window
             SetCaptureSavePreferenceStatus(string.Empty);
             if (notifyHotkeyChanged)
                 HotkeyChanged?.Invoke();
+            afterSave?.Invoke();
         }
         catch (Exception ex)
         {
