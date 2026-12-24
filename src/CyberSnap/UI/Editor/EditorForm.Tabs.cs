@@ -44,6 +44,7 @@ public sealed partial class EditorForm
             ShowHints = settings?.EditorShowHints ?? true,
             EditorAutoCropControls = settings?.EditorAutoCropControls ?? true,
             EditorShowResizeHandles = settings?.EditorShowResizeHandles ?? true,
+            EditorShowRulers = settings?.EditorShowRulers ?? true,
             ResizeHandlesScaleContent = settings?.EditorResizeHandlesScaleContent ?? false,
             PanModeLockObjects = settings?.EditorPanModeLockObjects ?? true,
             UndoLimit = settings?.EditorUndoLimit ?? 100,

@@ -1291,7 +1291,8 @@ public partial class SettingsWindow
             previous,
             selected,
             value => _settingsService.Settings.EditorShowRulers = value,
-            value => EditorShowRulersCheck.IsChecked = value);
+            value => EditorShowRulersCheck.IsChecked = value,
+            applyRuntime: value => CyberSnap.UI.Editor.EditorForm.ActiveInstance?.ToggleRulers(value));
     }
 
     private void EditorAutoCropCheck_Changed(object sender, RoutedEventArgs e)

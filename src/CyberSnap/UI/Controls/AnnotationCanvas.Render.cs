@@ -263,31 +263,6 @@ public sealed partial class AnnotationCanvas
             var bounds = GetAnnotationVisualBounds(selected);
             DrawMoveHandles(g, bounds, isSelected: true, moveOnly: !IsResizable(selected), selected);
         }
-
-        // Multi-selection highlights
-        if (_preSpaceTool == null && _multiSelectedIndices.Count > 1)
-        {
-            foreach (int idx in _multiSelectedIndices)
-            {
-                if (idx == _renderSkipAnnotationIndex) continue;
-                if (idx >= 0 && idx < _annotations.Count)
-                {
-                    var ann = _annotations[idx];
-                    var bounds = GetAnnotationVisualBounds(ann);
-                    DrawMoveHandles(g, bounds, isSelected: true, moveOnly: !IsResizable(ann), ann);
-                }
-            }
-        }
-        // Single selection highlight (only when NOT part of an active multi-selection)
-        else if (_preSpaceTool == null
-            && _selectedAnnotationIndex >= 0
-            && _selectedAnnotationIndex < _annotations.Count
-            && _selectedAnnotationIndex != _renderSkipAnnotationIndex)
-        {
-            var selected = _annotations[_selectedAnnotationIndex];
-            var bounds = GetAnnotationVisualBounds(selected);
-            DrawMoveHandles(g, bounds, isSelected: true, moveOnly: !IsResizable(selected), selected);
-        }
     }
 
     private void DrawMoveHandles(Graphics g, RectangleF bounds, bool isSelected, bool moveOnly = false, Annotation? source = null)
@@ -1143,8 +1118,7 @@ public sealed partial class AnnotationCanvas
 
     private void RenderGuides(Graphics g)
     {
-        var settings = Services.SettingsService.LoadStatic();
-        if (settings != null && !settings.EditorShowRulers) return;
+        if (!EditorShowRulers) return;
 
         using var normalPen = new Pen(Color.FromArgb(160, EditorColors.Accent), 1f) { DashPattern = new float[] { 4, 4 } };
         using var hoverPen = new Pen(EditorColors.Accent, 1.5f);

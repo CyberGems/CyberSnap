@@ -238,6 +238,22 @@ internal static class AnnotationTransforms
         _ => Rectangle.Empty
     };
 
+    /// <summary>True when <paramref name="bounds"/> touches or overlaps <paramref name="rect"/>.
+    /// Straight horizontal or vertical lines and arrows produce zero-height or zero-width
+    /// bounds; unlike <see cref="Rectangle.IntersectsWith"/>, those count as intersecting
+    /// when they lie inside the rect, including along its top or left edge.</summary>
+    public static bool Intersects(Rectangle bounds, Rectangle rect)
+    {
+        if (rect.Width <= 0 || rect.Height <= 0) return false;
+        bool overlapsX = bounds.Width <= 0
+            ? bounds.X >= rect.Left && bounds.X < rect.Right
+            : bounds.X < rect.Right && bounds.Right > rect.Left;
+        bool overlapsY = bounds.Height <= 0
+            ? bounds.Y >= rect.Top && bounds.Y < rect.Bottom
+            : bounds.Y < rect.Bottom && bounds.Bottom > rect.Top;
+        return overlapsX && overlapsY;
+    }
+
     private static Rectangle RectangleFromPoints(Point a, Point b)
     {
         int minX = Math.Min(a.X, b.X);

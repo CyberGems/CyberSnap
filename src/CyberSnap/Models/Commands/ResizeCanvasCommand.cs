@@ -116,7 +116,7 @@ public sealed class ResizeCanvasCommand : IEditCommand
                     foreach (var a in ctx.Annotations)
                     {
                         var moved = AnnotationTransforms.Translate(a, offX, offY);
-                        if (AnnotationTransforms.GetBounds(moved).IntersectsWith(newBounds))
+                        if (AnnotationTransforms.Intersects(AnnotationTransforms.GetBounds(moved), newBounds))
                             _afterAnnotations.Add(moved);
                     }
                 }
