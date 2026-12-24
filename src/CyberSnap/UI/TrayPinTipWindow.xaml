@@ -36,7 +36,7 @@
                                     BorderBrush="{DynamicResource ThemeTextSecondaryBrush}" BorderThickness="1"
                                     VerticalAlignment="Center">
                                 <Path x:Name="CheckMark" Data="M1,4 L4,7 L9,1" Width="10" Height="8" Stretch="Uniform"
-                                      Stroke="{DynamicResource ThemeAccentForegroundBrush}" StrokeThickness="1.8"
+                                      Stroke="{DynamicResource PinPrimaryFgBrush}" StrokeThickness="1.8"
                                       StrokeStartLineCap="Round" StrokeEndLineCap="Round" StrokeLineJoin="Round"
                                       HorizontalAlignment="Center" VerticalAlignment="Center" Visibility="Collapsed"/>
                             </Border>
@@ -51,8 +51,8 @@
                                 <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
                             </Trigger>
                             <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource ThemeAccentBrush}"/>
-                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter TargetName="CheckBoxBorder" Property="Background" Value="{DynamicResource PinPrimaryFillBrush}"/>
+                                <Setter TargetName="CheckBoxBorder" Property="BorderBrush" Value="{DynamicResource PinPrimaryFillBrush}"/>
                                 <Setter TargetName="CheckMark" Property="Visibility" Value="Visible"/>
                             </Trigger>
                             <Trigger Property="IsEnabled" Value="False">
@@ -64,7 +64,7 @@
             </Setter>
         </Style>
         <Style x:Key="TipPrimaryButton" TargetType="Button">
-            <Setter Property="Foreground" Value="{DynamicResource ThemeAccentForegroundBrush}"/>
+            <Setter Property="Foreground" Value="{DynamicResource PinPrimaryFgBrush}"/>
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="FontWeight" Value="SemiBold"/>
             <Setter Property="Cursor" Value="Hand"/>
@@ -75,7 +75,7 @@
                 <Setter.Value>
                     <ControlTemplate TargetType="Button">
                         <Border x:Name="Bd"
-                                Background="{DynamicResource ThemeAccentBrush}"
+                                Background="{DynamicResource PinPrimaryFillBrush}"
                                 CornerRadius="6"
                                 Padding="{TemplateBinding Padding}">
                             <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"

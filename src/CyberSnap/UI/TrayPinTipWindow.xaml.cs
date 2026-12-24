@@ -25,8 +25,10 @@ public partial class TrayPinTipWindow : Window
 
         Theme.Refresh();
         Theme.ApplyTo(Resources);
+        RefreshPinPrimaryFill();
         if (Application.Current != null)
             Theme.ApplyTo(Application.Current.Resources);
+        Theme.ModeChanged += OnThemeModeChanged;
 
         DontShowAgainCheck.Visibility = automatic ? Visibility.Visible : Visibility.Collapsed;
         DontShowAgainCheck.IsChecked = automatic;
@@ -43,10 +45,49 @@ public partial class TrayPinTipWindow : Window
         };
         Closed += (_, _) =>
         {
+            Theme.ModeChanged -= OnThemeModeChanged;
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd != IntPtr.Zero)
                 CaptureWindowExclusion.Unregister(hwnd);
         };
+    }
+
+    private void OnThemeModeChanged()
+    {
+        Dispatcher.BeginInvoke(new Action(() =>
+        {
+            if (_closing) return;
+            Theme.Refresh();
+            Theme.ApplyTo(Resources);
+            RefreshPinPrimaryFill();
+        }));
+    }
+
+    private void RefreshPinPrimaryFill()
+    {
+        Resources["PinPrimaryFillBrush"] = Theme.Brush(WithReadableWhiteText(Theme.Accent));
+        Resources["PinPrimaryFgBrush"] = Theme.Brush(Theme.OverlayWhite);
+    }
+
+    internal static System.Windows.Media.Color WithReadableWhiteText(System.Windows.Media.Color color)
+    {
+        static double Linearize(byte channel)
+        {
+            double v = channel / 255.0;
+            return v <= 0.04045 ? v / 12.92 : Math.Pow((v + 0.055) / 1.055, 2.4);
+        }
+
+        for (int step = 100; step >= 0; step--)
+        {
+            byte r = (byte)Math.Round(color.R * step / 100.0);
+            byte g = (byte)Math.Round(color.G * step / 100.0);
+            byte b = (byte)Math.Round(color.B * step / 100.0);
+            double luminance = 0.2126 * Linearize(r) + 0.7152 * Linearize(g) + 0.0722 * Linearize(b);
+            if (1.05 / (luminance + 0.05) >= 4.5)
+                return System.Windows.Media.Color.FromRgb(r, g, b);
+        }
+
+        return Theme.OverlayBlack;
     }
 
     /// <summary>Re-reads every catalog string after an interface language change.</summary>
