@@ -325,7 +325,7 @@ public partial class HistoryWindow
                 Child = new System.Windows.Shapes.Path
                 {
                     Data = System.Windows.Media.Geometry.Parse("M8,5 L8,19 L19,12 Z"),
-                    Fill = Brushes.White,
+                    Fill = Theme.Brush(Theme.OverlayWhite),
                     Stretch = System.Windows.Media.Stretch.Uniform,
                     Width = 14, Height = 14,
                     Margin = new Thickness(2, 0, 0, 0),
@@ -554,7 +554,7 @@ public partial class HistoryWindow
         root.RowDefinitions.Add(imageRow);
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var previewArea = new Grid { Background = Brushes.White, MaxWidth = HistoryCardPreferredWidth };
+        var previewArea = new Grid { Background = Theme.Brush(Theme.ContentPreviewBackground), MaxWidth = HistoryCardPreferredWidth };
         var selBadge = CreateUnifiedSelectionBadge();
         previewArea.Children.Add(selBadge);
         var previewKey = $"{text}|{format}";
@@ -681,7 +681,7 @@ public partial class HistoryWindow
         var checkPath = new System.Windows.Shapes.Path
         {
             Data = System.Windows.Media.Geometry.Parse("M6,14 L11,19 L22,8"),
-            Stroke = Brushes.White,
+            Stroke = Theme.Brush(Theme.OverlayWhite),
             StrokeThickness = 2.6,
             StrokeStartLineCap = System.Windows.Media.PenLineCap.Round,
             StrokeEndLineCap = System.Windows.Media.PenLineCap.Round,

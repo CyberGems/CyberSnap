@@ -336,11 +336,11 @@ internal static class CursorFactory
             {
                 Color color = row[x] switch
                 {
-                    'K' => Color.Black,
+                    'K' => UiChrome.OverlayBlack,
                     'D' => GrabCreaseDark,
                     'M' => GrabCreaseMid,
                     'L' => GrabCreaseLight,
-                    'W' => Color.White,
+                    'W' => UiChrome.OverlayWhite,
                     _ => Color.Transparent,
                 };
                 if (color.A != 0)
@@ -360,7 +360,7 @@ internal static class CursorFactory
         g.TranslateTransform(center, center);
         g.ScaleTransform(scale, scale);
 
-        using var outlinePen = new Pen(Color.Black, 0.9f)
+        using var outlinePen = new Pen(UiChrome.OverlayBlack, 0.9f)
         {
             StartCap = LineCap.Round,
             EndCap = LineCap.Round,
@@ -374,7 +374,8 @@ internal static class CursorFactory
         };
 
         using var silhouette = BuildGrabVectorSilhouette(closed);
-        g.FillPath(Brushes.White, silhouette);
+        using var silhouetteBrush = new SolidBrush(UiChrome.OverlayWhite);
+        g.FillPath(silhouetteBrush, silhouette);
         g.DrawPath(outlinePen, silhouette);
 
         foreach (var crease in BuildGrabVectorCreases(closed))

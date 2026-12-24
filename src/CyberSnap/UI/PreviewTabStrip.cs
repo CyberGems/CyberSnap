@@ -475,7 +475,7 @@ public sealed class PreviewTabStrip : UserControl
         {
             var formatted = new FormattedText(tab.Title, System.Globalization.CultureInfo.CurrentUICulture,
                 title.FlowDirection, new Typeface(title.FontFamily, title.FontStyle, title.FontWeight, title.FontStretch),
-                title.FontSize, Brushes.Black, VisualTreeHelper.GetDpi(title).PixelsPerDip);
+                title.FontSize, Brushes.Transparent, VisualTreeHelper.GetDpi(title).PixelsPerDip);
             card.ToolTip = formatted.Width > title.ActualWidth + 1 ? tab.Title : null;
         };
         return card;

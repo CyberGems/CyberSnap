@@ -319,7 +319,7 @@ internal sealed class ThemedPdfExportDialog : Window
             Width = 14,
             Height = 14,
             CornerRadius = new CornerRadius(7),
-            Background = WpfBrushes.White,
+            Background = Theme.Brush(Theme.OverlayWhite),
             HorizontalAlignment = fitState ? WpfHorizontalAlignment.Right : WpfHorizontalAlignment.Left,
             Margin = new Thickness(3, 0, 3, 0),
         };
@@ -391,18 +391,18 @@ internal sealed class ThemedPdfExportDialog : Window
         {
             Width = 140,
             Height = 180,
-            Background = WpfBrushes.White,
-            BorderBrush = WpfBrushes.DarkGray,
+            Background = Theme.Brush(Theme.ContentPreviewBackground),
+            BorderBrush = Theme.Brush(Theme.ContentPreviewBorder),
             BorderThickness = new Thickness(1),
             HorizontalAlignment = WpfHorizontalAlignment.Center,
-            Effect = new DropShadowEffect { Color = Colors.Black, BlurRadius = 8, ShadowDepth = 1, Opacity = 0.15 }
+            Effect = new DropShadowEffect { Color = Theme.OverlayBlack, BlurRadius = 8, ShadowDepth = 1, Opacity = 0.15 }
         };
 
         // Dashed Margins Border
         _previewMargin = new Border
         {
             Margin = new Thickness(10),
-            BorderBrush = WpfBrushes.CornflowerBlue,
+            BorderBrush = Theme.Brush(Theme.PdfPreviewMarginBorder),
             BorderThickness = new Thickness(1),
             Background = WpfBrushes.Transparent
         };
@@ -539,7 +539,7 @@ internal sealed class ThemedPdfExportDialog : Window
         }
         else
         {
-            _previewPaper.Background = WpfBrushes.White;
+            _previewPaper.Background = Theme.Brush(Theme.ContentPreviewBackground);
             // Set margin thicknesses relative to page dimensions
             double marginVal = Math.Clamp(_options.MarginLeft, 0, 5) * 5; // scaled down visual scale
             _previewImage.Margin = new Thickness(marginVal + 4);
@@ -780,7 +780,7 @@ internal sealed class ThemedPdfExportDialog : Window
             var restText = Theme.Brush(Theme.IsDark
                 ? WpfColor.FromRgb(accent.R, accent.G, accent.B)
                 : Theme.TextPrimary);
-            var hoverText = Theme.Brush(Theme.IsDark ? Colors.Black : Colors.White);
+            var hoverText = Theme.Brush(Theme.IsDark ? Theme.OverlayBlack : Theme.OverlayWhite);
 
             button.Background = Theme.Brush(baseBg);
             button.BorderBrush = Theme.Brush(WithAlpha(accent, 170));

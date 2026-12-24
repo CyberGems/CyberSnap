@@ -190,7 +190,7 @@ public partial class HistoryWindow
         root.RowDefinitions.Add(imageRow);
         root.RowDefinitions.Add(new RowDefinition { Height = GridLength.Auto });
 
-        var previewArea = new Grid { Background = Brushes.White, MaxWidth = HistoryCardPreferredWidth };
+        var previewArea = new Grid { Background = Theme.Brush(Theme.ContentPreviewBackground), MaxWidth = HistoryCardPreferredWidth };
         var selBadge = CreateSelectionBadge(false);
         previewArea.Children.Add(selBadge);
         

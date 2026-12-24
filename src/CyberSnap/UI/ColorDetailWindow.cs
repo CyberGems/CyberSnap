@@ -254,7 +254,7 @@ internal sealed class ColorDetailWindow : Window
             Margin = new Thickness(8),
             Effect = new System.Windows.Media.Effects.DropShadowEffect
             {
-                Color = Colors.Black,
+                Color = Theme.OverlayBlack,
                 BlurRadius = 18,
                 ShadowDepth = 4,
                 Opacity = Theme.IsDark ? 0.55 : 0.3,

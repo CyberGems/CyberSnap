@@ -386,7 +386,7 @@ public sealed class StandaloneToolBanner : IDisposable
             return accent;
         // Historical call sites used Color.White for the tool-name label. Remap so light mode
         // gets near-black text without forcing every caller to switch overnight.
-        if (overrideColor.Value.ToArgb() == Color.White.ToArgb())
+        if (overrideColor.Value.ToArgb() == UiChrome.OverlayWhite.ToArgb())
             return label;
         return overrideColor.Value;
     }

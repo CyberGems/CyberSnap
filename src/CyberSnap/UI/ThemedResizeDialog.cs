@@ -990,7 +990,7 @@ internal sealed class ThemedResizeDialog : Window
             Width = 14,
             Height = 14,
             CornerRadius = new CornerRadius(7),
-            Background = WpfBrushes.White,
+            Background = Theme.Brush(Theme.OverlayWhite),
             HorizontalAlignment = state ? WpfHorizontalAlignment.Right : WpfHorizontalAlignment.Left,
             Margin = new Thickness(3, 0, 3, 0),
         };
@@ -1047,7 +1047,7 @@ internal sealed class ThemedResizeDialog : Window
             Width = 14,
             Height = 14,
             CornerRadius = new CornerRadius(7),
-            Background = WpfBrushes.White,
+            Background = Theme.Brush(Theme.OverlayWhite),
             HorizontalAlignment = state ? WpfHorizontalAlignment.Right : WpfHorizontalAlignment.Left,
             Margin = new Thickness(3, 0, 3, 0),
         };
@@ -1484,7 +1484,7 @@ internal sealed class ThemedResizeDialog : Window
         {
             var baseBg = WithAlpha(accent, Theme.IsDark ? (byte)40 : (byte)28);
             var restText = Theme.Brush(WpfColor.FromRgb(accent.R, accent.G, accent.B));
-            var hoverText = Theme.Brush(Theme.IsDark ? Colors.Black : Colors.White);
+            var hoverText = Theme.Brush(Theme.IsDark ? Theme.OverlayBlack : Theme.OverlayWhite);
             button.Background = Theme.Brush(baseBg);
             button.BorderBrush = Theme.Brush(WithAlpha(accent, 170));
             button.Foreground = restText;

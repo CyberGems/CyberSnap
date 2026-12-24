@@ -21,7 +21,7 @@ public sealed class StandaloneColorPickerForm : Form
     private readonly System.Windows.Forms.Timer _trackTimer;
     private CaptureEscapeKeyHook? _escapeHook;
     private PickerMagnifierForm? _magnifierForm;
-    private Color _pickedColor = Color.Black;
+    private Color _pickedColor = UiChrome.OverlayBlack;
 
     /// <summary>
     /// The color the user committed by left-clicking, or null if they cancelled
@@ -64,7 +64,7 @@ public sealed class StandaloneColorPickerForm : Form
         ShowInTaskbar = false;
         StartPosition = FormStartPosition.Manual;
         KeyPreview = true;
-        BackColor = Color.Black;
+        BackColor = UiChrome.OverlayBlack;
         Opacity = 0.01;
 
         var cursor = Cursor.Position;

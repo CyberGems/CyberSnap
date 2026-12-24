@@ -957,7 +957,7 @@ public partial class OcrResultWindow : Window
         ModelCombo.IsEnabled = false;
         TranslateProgressBar.IsIndeterminate = true;
         TranslateStatus.Text = GetTranslationStatusLabel(model, 0);
-        LoadingTextShimmer.Start(TranslateStatus, Colors.White, opacity: 0.7);
+        LoadingTextShimmer.Start(TranslateStatus, Theme.OverlayWhite, opacity: 0.7);
 
     }
 

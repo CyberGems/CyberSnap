@@ -726,7 +726,7 @@ internal sealed class ThemedNewCanvasDialog : Window
         {
             var baseBg = WithAlpha(accent, Theme.IsDark ? (byte)40 : (byte)28);
             var restText = Theme.Brush(WpfColor.FromRgb(accent.R, accent.G, accent.B));
-            var hoverText = Theme.Brush(Theme.IsDark ? Colors.Black : Colors.White);
+            var hoverText = Theme.Brush(Theme.IsDark ? Theme.OverlayBlack : Theme.OverlayWhite);
             button.Background = Theme.Brush(baseBg);
             button.BorderBrush = Theme.Brush(WithAlpha(accent, 170));
             button.Foreground = restText;

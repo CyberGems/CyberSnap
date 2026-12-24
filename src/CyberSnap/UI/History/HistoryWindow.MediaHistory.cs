@@ -303,7 +303,7 @@ public partial class HistoryWindow
             Child = new System.Windows.Shapes.Path
             {
                 Data = System.Windows.Media.Geometry.Parse("M8,5 L8,19 L19,12 Z"),
-                Fill = System.Windows.Media.Brushes.White,
+                Fill = Theme.Brush(Theme.OverlayWhite),
                 Stretch = System.Windows.Media.Stretch.Uniform,
                 Width = 14, Height = 14,
                 Margin = new Thickness(2, 0, 0, 0),
@@ -360,7 +360,7 @@ public partial class HistoryWindow
             Child = new System.Windows.Shapes.Path
             {
                 Data = System.Windows.Media.Geometry.Parse("M8,5 L8,19 L19,12 Z"),
-                Fill = System.Windows.Media.Brushes.White,
+                Fill = Theme.Brush(Theme.OverlayWhite),
                 Stretch = System.Windows.Media.Stretch.Uniform,
                 Width = 14, Height = 14,
                 Margin = new Thickness(2, 0, 0, 0),
