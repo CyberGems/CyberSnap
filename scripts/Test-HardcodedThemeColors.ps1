@@ -1,7 +1,9 @@
 # Fails when a XAML or C# surface paints a literal hex color, calls a color factory
-# with literal channels, or names a built-in color or brush (Color.White, Colors.Black,
-# Brushes.Red, ...) in C# or a built-in color name (Background="White", Color="Black",
-# ...) in XAML instead of reading a token from the theme. The palette lives in
+# with literal channels, passes a literal named color string (Color.FromName("White"),
+# ColorConverter.ConvertFromString("White"), ColorTranslator.FromHtml("White")), or names
+# a built-in color or brush (Color.White, Colors.Black, Brushes.Red, ...) in C# or a
+# built-in color name (Background="White", Color="Black", ...) in XAML instead of
+# reading a token from the theme. The palette lives in
 # src/CyberSnap/UI/Theme.cs, src/CyberSnap/UI/Tints.cs and src/CyberSnap/UI/BrandPalettes.cs;
 # every other literal is a color that cannot answer a theme switch, which is how
 # Light/Grayscale drift gets in.
@@ -74,6 +76,14 @@ $allowedNamedColors = @('Transparent', 'Empty')
 # WpfBrushes.White, MediaBrushes.Gray, DrawingColor.White or WpfColor.Black.
 $namedColorPattern = '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:Color|Colors|Brushes|[A-Za-z_][A-Za-z0-9_]*?(?:Color|Colors|Brushes))\.(?<name>[A-Z][A-Za-z0-9]*)\b'
 
+# Calls that convert a color string, including aliases and converter instances.
+# Every string literal inside the arguments is checked as a possible named color.
+$colorStringCallPatterns = @(
+    '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:[A-Za-z_][A-Za-z0-9_]*)?Color\.FromName\s*\((?<args>[^()]*)\)',
+    '(?<![0-9A-Za-z_])(?:new\s+)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:[A-Za-z_][A-Za-z0-9_]*)?(?:Color|Brush)Converter\s*(?:\(\s*\))?\s*\.\s*ConvertFromString\s*\((?<args>[^()]*)\)',
+    '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:[A-Za-z_][A-Za-z0-9_]*)?ColorTranslator\.FromHtml\s*\((?<args>[^()]*)\)'
+)
+
 $namedColorLookup = @{}
 foreach ($name in $namedColorNames) {
     $namedColorLookup[$name.ToLowerInvariant()] = $name
@@ -101,6 +111,13 @@ function Add-ColorCount([hashtable]$counts, [string]$key) {
     else {
         $counts[$key] = 1
     }
+}
+
+function Add-NamedColorLiteral([hashtable]$counts, [string]$value) {
+    $key = $namedColorLookup[$value.Trim().ToLowerInvariant()]
+    if ($null -eq $key) { return }
+    if ($allowedNamedColors -ccontains $key) { return }
+    Add-ColorCount $counts $key
 }
 
 function Convert-ColorChannel([string]$literal) {
@@ -168,14 +185,18 @@ function Get-ColorCounts([string]$text, [string]$extension) {
             if ($namedColorNames -cnotcontains $name) { continue }
             Add-ColorCount $counts $match.Value
         }
+
+        foreach ($pattern in $colorStringCallPatterns) {
+            foreach ($match in [regex]::Matches($text, $pattern)) {
+                foreach ($literal in [regex]::Matches($match.Groups['args'].Value, '"(?<value>[^"]*)"')) {
+                    Add-NamedColorLiteral $counts $literal.Groups['value'].Value
+                }
+            }
+        }
     }
     elseif ($extension -eq '.xaml') {
         foreach ($match in [regex]::Matches($text, $xamlColorAttributePattern)) {
-            $value = $match.Groups['value'].Value.Trim()
-            $key = $namedColorLookup[$value.ToLowerInvariant()]
-            if ($null -eq $key) { continue }
-            if ($allowedNamedColors -ccontains $key) { continue }
-            Add-ColorCount $counts $key
+            Add-NamedColorLiteral $counts $match.Groups['value'].Value
         }
 
         foreach ($tag in [regex]::Matches($text, $setterTagPattern)) {
@@ -185,11 +206,7 @@ function Get-ColorCounts([string]$text, [string]$extension) {
             if ($xamlColorAttributes -notcontains $localName) { continue }
             $valueMatch = [regex]::Match($tag.Value, $setterValuePattern)
             if (-not $valueMatch.Success) { continue }
-            $value = $valueMatch.Groups['value'].Value.Trim()
-            $key = $namedColorLookup[$value.ToLowerInvariant()]
-            if ($null -eq $key) { continue }
-            if ($allowedNamedColors -ccontains $key) { continue }
-            Add-ColorCount $counts $key
+            Add-NamedColorLiteral $counts $valueMatch.Groups['value'].Value
         }
     }
     return $counts

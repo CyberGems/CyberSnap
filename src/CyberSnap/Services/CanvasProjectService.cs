@@ -51,7 +51,7 @@ public class ColorJsonConverter : JsonConverter<Color>
                 }
                 return ColorTranslator.FromHtml(str);
             }
-            return Color.FromName(str ?? "Black");
+            return str is null ? UiChrome.OverlayBlack : Color.FromName(str);
         }
         else if (reader.TokenType == JsonTokenType.Number)
         {
