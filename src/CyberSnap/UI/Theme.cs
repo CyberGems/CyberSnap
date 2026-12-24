@@ -493,6 +493,8 @@ public static class Theme
         resources["ThemeWindowBorderBrush"] = Brush(WindowBorder);
         resources["ThemeSeparatorBrush"] = Brush(Separator);
         resources["ThemeAccentColor"] = Accent;
+        resources["ThemeOverlayBlackColor"] = OverlayBlack;
+        resources["ThemeOverlayWhiteColor"] = OverlayWhite;
         resources["ThemeCheckboxTrackBrush"] = Brush(CheckboxTrackOff);
         resources["ThemeCheckboxThumbBrush"] = Brush(OverlayWhite);
         resources["ThemeHeartAccentBrush"] = Brush(HeartAccent);
