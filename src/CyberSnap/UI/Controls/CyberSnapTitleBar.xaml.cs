@@ -834,7 +834,9 @@ public partial class CyberSnapTitleBar : UserControl
 
                 var exportAudioItem = AddTrimmerItem("Export audio...", "export", trimmerWin.ExportAudioFromMoreMenu);
                 var saveAsItem = AddTrimmerItem("Save as...", "save", trimmerWin.SaveAsFromMoreMenu);
+                saveAsItem.InputGestureText = "Ctrl+S";
                 var trimItem = AddTrimmerItem("Trim", "cut", trimmerWin.TrimOverwriteFromMoreMenu);
+                trimItem.InputGestureText = "Ctrl+T";
                 menu.Items.Add(new Separator());
                 var copyFileItem = AddTrimmerItem("Copy file", "copy", trimmerWin.CopyFileFromMoreMenu);
                 var showInFolderItem = AddTrimmerItem("Show in folder", "folder", trimmerWin.ShowInFolderFromMoreMenu);
@@ -844,7 +846,8 @@ public partial class CyberSnapTitleBar : UserControl
                 var preciseToggle = new MenuItem
                 {
                     Header = LocalizationService.Translate("Precise cut"),
-                    IsCheckable = true
+                    IsCheckable = true,
+                    InputGestureText = "P"
                 };
                 preciseToggle.Click += (_, _) =>
                 {
@@ -856,7 +859,8 @@ public partial class CyberSnapTitleBar : UserControl
                 var loopToggle = new MenuItem
                 {
                     Header = LocalizationService.Translate("Loop playback"),
-                    IsCheckable = true
+                    IsCheckable = true,
+                    InputGestureText = "L"
                 };
                 loopToggle.Click += (_, _) =>
                 {
