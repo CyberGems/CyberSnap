@@ -175,7 +175,7 @@
                 Background="{DynamicResource ThemeInputBackgroundBrush}"
                 Margin="4">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="16" Direction="-90" RenderingBias="Quality" ShadowDepth="3" Opacity="0.4" Color="Black"/>
+                <DropShadowEffect BlurRadius="16" Direction="-90" RenderingBias="Quality" ShadowDepth="3" Opacity="0.4" Color="{DynamicResource ThemeOverlayBlackColor}"/>
             </Border.Effect>
             <Grid Margin="16,14,12,14">
                 <Grid.RowDefinitions>

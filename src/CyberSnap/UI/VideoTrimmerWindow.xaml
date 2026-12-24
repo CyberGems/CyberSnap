@@ -649,7 +649,7 @@
             <ScaleTransform x:Name="RootScale" ScaleX="1" ScaleY="1"/>
         </Border.RenderTransform>
         <Border.Effect>
-            <DropShadowEffect BlurRadius="24" ShadowDepth="2" Opacity="0.4" Color="Black"/>
+            <DropShadowEffect BlurRadius="24" ShadowDepth="2" Opacity="0.4" Color="{DynamicResource ThemeOverlayBlackColor}"/>
         </Border.Effect>
 
         <Grid>
@@ -868,7 +868,7 @@
                         <TranslateTransform x:Name="BannerSlide" Y="-10"/>
                     </Border.RenderTransform>
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="White" Opacity="0.15"/>
+                        <DropShadowEffect BlurRadius="8" ShadowDepth="0" Color="{DynamicResource ThemeOverlayWhiteColor}" Opacity="0.15"/>
                     </Border.Effect>
                     <TextBlock x:Name="BannerText"
                                Text="Action"
