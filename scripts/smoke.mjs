@@ -228,6 +228,10 @@ execFileSync('dotnet', ['test', 'tests/CyberSnap.Tests/CyberSnap.Tests.csproj', 
 // and installer updates preserve the existing registration.
 execFileSync('dotnet', ['test', 'tests/CyberSnap.Tests/CyberSnap.Tests.csproj', '--no-restore', '--filter', 'FullyQualifiedName~StartupContractTests', '--verbosity', 'quiet'], { stdio: 'inherit' });
 
+// MP4 recording locates ffmpeg.exe without where.exe, retries misses, and blocks
+// before starting the capture (with localized text) when FFmpeg is absent.
+execFileSync('dotnet', ['test', 'tests/CyberSnap.Tests/CyberSnap.Tests.csproj', '--no-restore', '--filter', 'FullyQualifiedName~FfmpegResolutionTests', '--verbosity', 'quiet'], { stdio: 'inherit' });
+
 // Keep the capture visible at the minimum window width in every theme and language.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--preview-layout-only', '--quick'], { stdio: 'inherit' });
 

@@ -315,10 +315,20 @@ public partial class App
                     {
                         _trayIcon?.UpdateRecordingState(false);
                         ResetCapturing();
-                        ShowCaptureProcessingFailed(
-                            LocalizationService.Translate("Recording error"),
-                            LocalizationService.Translate("CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF."),
-                            ex.Message);
+                        if (ex is FfmpegNotFoundException || ex.InnerException is FfmpegNotFoundException)
+                        {
+                            ShowCaptureProcessingFailed(
+                                LocalizationService.Translate("Recording error"),
+                                LocalizationService.Translate("FFmpeg is required to record MP4 videos. Install FFmpeg or place ffmpeg.exe next to CyberSnap.exe, then try again."),
+                                LocalizationService.Translate("FFmpeg binary not found."));
+                        }
+                        else
+                        {
+                            ShowCaptureProcessingFailed(
+                                LocalizationService.Translate("Recording error"),
+                                LocalizationService.Translate("CyberSnap could not finish the recording. Try again, or check Config -> Video & GIF."),
+                                ex.Message);
+                        }
                         ScheduleIdleMemoryTrim();
                     });
                 };

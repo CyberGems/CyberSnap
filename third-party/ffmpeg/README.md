@@ -27,9 +27,14 @@ A smaller private build would drop codecs CyberSnap never calls. That binary wou
 
 1. The folder that contains `CyberSnap.exe`
 2. `%AppData%\CyberSnap\ffmpeg.exe`
-3. `ffmpeg.exe` on `PATH`
+3. `ffmpeg.exe` in a folder on the process `PATH`
+4. `ffmpeg.exe` in a folder on the persisted user or machine `PATH` (registry), then in `%LocalAppData%\Microsoft\WinGet\Links`
 
-`ffprobe.exe` is looked up beside `ffmpeg.exe` first, then on `PATH`.
+CyberSnap scans these directories directly rather than launching `where.exe`, so it also works when a launcher starts the app with a stripped process `PATH`. Found paths are cached while the file exists; misses are retried on the next call, so installing or placing `ffmpeg.exe` does not require restarting the app.
+
+`ffprobe.exe` is looked up beside `ffmpeg.exe` first, then on the same `PATH` locations.
+
+MP4 recording checks for `ffmpeg.exe` before starting the capture and shows a localized alert if it is missing, keeping the selection open for another try. GIF recording falls back to the built-in encoder when `ffmpeg.exe` is absent.
 
 A developer build from `dotnet build` does not contain `ffmpeg.exe`. Recording then uses whatever FFmpeg is on `PATH`. To put the pinned binary next to a local publish:
 

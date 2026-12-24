@@ -83,7 +83,7 @@ License: GNU General Public License v3.0, because this build includes libx264. T
 
 ffmpeg.exe and ffprobe.exe from the same archive are shipped. ffplay.exe is not.
 
-CyberSnap looks for ffmpeg.exe beside CyberSnap.exe first, then in %AppData%\CyberSnap, then on PATH. ffprobe.exe is looked up beside ffmpeg.exe first, then on PATH. Replacing these files with another ffmpeg build is supported. The replacement must provide libx264, AAC, the GIF muxer, and the palettegen and paletteuse filters.
+CyberSnap looks for ffmpeg.exe beside CyberSnap.exe first, then in %AppData%\CyberSnap, then on the process PATH, the persisted user and machine PATH values and WinGet Links. ffprobe.exe is looked up beside ffmpeg.exe first, then on those same PATH locations. Replacing these files with another ffmpeg build is supported. The replacement must provide libx264, AAC, the GIF muxer, and the palettegen and paletteuse filters.
 "@
 Set-Content -LiteralPath (Join-Path $Destination 'FFmpeg-NOTICE.txt') -Value $notice -Encoding utf8
 
