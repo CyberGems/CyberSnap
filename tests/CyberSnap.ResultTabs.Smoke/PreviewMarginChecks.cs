@@ -92,7 +92,9 @@ internal static partial class Program
                 var preview = new CapturePreviewDialog((Bitmap)source.Clone(), settings, clipboardAlreadyCopied: true);
                 try
                 {
-                    preview.Show(); Pump();
+                    preview.Show();
+                    AwaitCondition(() => preview.IsLoaded && preview.IsVisible && preview.Opacity == 1,
+                        $"Preview margin fixture did not finish opening ({language})", 4000);
                     var session = Field(preview, "_active");
                     Assert(!(bool)Property(session, "MarginEnabled") && preview.EffectiveBitmap.Width == source.Width,
                         "existing settings open captures without adding a margin");
