@@ -223,7 +223,7 @@ public sealed partial class EditorForm
         // WinForms scales the minimum form size separately from the chrome.
         // Keep the original resize limits usable on the destination work area.
         var work = Screen.FromControl(this).WorkingArea;
-        MinimumSize = new Size(Math.Min(DefaultEditorWidth, work.Width), Math.Min(DefaultEditorHeight, work.Height));
+        MinimumSize = new Size(Math.Min(MinimumEditorWidth, work.Width), Math.Min(MinimumEditorHeight, work.Height));
         if (Width > work.Width || Height > work.Height)
             Bounds = NormalizeRestoredBounds(Bounds, work, MinimumSize);
         _coordsLabel.Height = Math.Max(EditorChromeMetrics.Pixels(16, DeviceDpi), _coordsLabel.Font.Height);

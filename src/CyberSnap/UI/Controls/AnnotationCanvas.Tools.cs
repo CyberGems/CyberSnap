@@ -110,6 +110,7 @@ public sealed partial class AnnotationCanvas
         _pan.Y += (float)(clamped.Y * _zoom);
         _viewFitsWindow = false;
         _userPanned = true;
+        RefreshLastUndoAfterView();
 
         HideToolBanner();
 
@@ -821,21 +822,18 @@ public sealed partial class AnnotationCanvas
                 break;
             }
             case CanvasTool.StepNumber:
-                Push(new AddAnnotationCommand(new StepNumberAnnotation(img, NextStepNumber(), ToolColor)));
-                SuppressHoverForLastPlaced();
+                PushAndSuppressHover(new AddAnnotationCommand(new StepNumberAnnotation(img, NextStepNumber(), ToolColor)));
                 break;
             case CanvasTool.Magnifier:
-                Push(new AddAnnotationCommand(new MagnifierAnnotation(img, GetMagnifierSrcRect(img))));
-                SuppressHoverForLastPlaced();
+                PushAndSuppressHover(new AddAnnotationCommand(new MagnifierAnnotation(img, GetMagnifierSrcRect(img))));
                 break;
             case CanvasTool.Emoji:
                 if (!string.IsNullOrEmpty(_selectedEmoji))
                 {
                     int bitmapSize = (int)(_emojiPlaceSize * 1.4f) + 4;
                     var emojiPos = new Point(img.X - bitmapSize / 2, img.Y - bitmapSize / 2);
-                    Push(new AddAnnotationCommand(new EmojiAnnotation(emojiPos, _selectedEmoji, _emojiPlaceSize)));
-                    SuppressHoverForLastPlaced();
-                    EmojiPlaced?.Invoke(this, EventArgs.Empty);
+                    if (PushAndSuppressHover(new AddAnnotationCommand(new EmojiAnnotation(emojiPos, _selectedEmoji, _emojiPlaceSize))))
+                        EmojiPlaced?.Invoke(this, EventArgs.Empty);
                 }
                 else
                 {
@@ -1652,6 +1650,19 @@ public sealed partial class AnnotationCanvas
         RefreshLastUndoAfterSelection();
         OnStateChanged();
         Invalidate();
+    }
+
+    /// <summary>Pushes a placement command and suppresses hover for the new annotation.
+    /// Returns false when <see cref="Push"/> rejected the command.</summary>
+    private bool PushAndSuppressHover(IEditCommand command)
+    {
+        int countBefore = _annotations.Count;
+        Push(command);
+        if (_annotations.Count <= countBefore)
+            return false;
+
+        SuppressHoverForLastPlaced();
+        return true;
     }
 
     /// <summary>Suppresses the hover/control box for the annotation just placed, until the

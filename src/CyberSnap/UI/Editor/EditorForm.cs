@@ -45,6 +45,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
     private const uint RDW_FRAME = 0x0400;
     private const int DefaultEditorWidth = 1400;
     private const int DefaultEditorHeight = 920;
+    private const int MinimumEditorWidth = 1024;
+    private const int MinimumEditorHeight = 700;
     private const int RestoredWindowMargin = 80;
     private const int HTCLIENT = 1;
     private const int HTCAPTION = 2;
@@ -392,8 +394,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
         SetStyle(ControlStyles.AllPaintingInWmPaint |
                  ControlStyles.OptimizedDoubleBuffer |
                  ControlStyles.ResizeRedraw, true);
-        ClientSize = new Size(1400, 920);
-        MinimumSize = new Size(1400, 920);
+        ClientSize = new Size(DefaultEditorWidth, DefaultEditorHeight);
+        MinimumSize = new Size(MinimumEditorWidth, MinimumEditorHeight);
         StartPosition = FormStartPosition.CenterScreen;
         BackColor = EditorColors.BgPrimary;
         Font = EditorFonts.Chrome(9f, FontStyle.Regular, DeviceDpi);
@@ -1223,7 +1225,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
             return false;
         }
     }
@@ -1259,7 +1261,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
             return false;
         }
     }
@@ -1294,7 +1296,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         var options = ThemedPdfExportDialog.Show(Handle, output);
         if (options == null) return; // Cancelled by user
 
-        string filter = "Portable Document Format (*.pdf)|*.pdf|PNG|*.png|JPEG|*.jpg";
+        string filter = ExportFilter("Portable Document Format", "PNG", "JPEG");
         string defaultName = string.IsNullOrWhiteSpace(_savedFilePath)
             ? $"CyberSnap_PDF_{DateTime.Now:yyyyMMdd_HHmmss}.pdf"
             : Path.GetFileNameWithoutExtension(_savedFilePath) + ".pdf";
@@ -1321,7 +1323,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             }
             catch (Exception ex)
             {
-                ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+                ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
             }
         }
     }
@@ -1338,7 +1340,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             }
             catch (Exception ex)
             {
-                ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+                ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
             }
             return;
         }
@@ -1346,8 +1348,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
         bool isJpg = ext.Equals(".jpg", StringComparison.OrdinalIgnoreCase) || ext.Equals(".jpeg", StringComparison.OrdinalIgnoreCase);
 
         string filter = isJpg
-            ? "JPEG|*.jpg|PNG|*.png|Portable Document Format (*.pdf)|*.pdf"
-            : "PNG|*.png|JPEG|*.jpg|Portable Document Format (*.pdf)|*.pdf";
+            ? ExportFilter("JPEG", "PNG", "Portable Document Format")
+            : ExportFilter("PNG", "JPEG", "Portable Document Format");
 
         string prefix = isJpg ? "JPG" : "PNG";
         string defaultName;
@@ -1384,7 +1386,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
         }
     }
 
@@ -1395,10 +1397,10 @@ public sealed partial class EditorForm : Form, IMessageFilter
         bool prefPdf = s?.EditorExportFormat == 2;
         string ext = prefPdf ? ".pdf" : (prefJpg ? ".jpg" : ".png");
         string filter = prefPdf
-            ? "Portable Document Format (*.pdf)|*.pdf|PNG|*.png|JPEG|*.jpg"
+            ? ExportFilter("Portable Document Format", "PNG", "JPEG")
             : (prefJpg
-                ? "JPEG|*.jpg|PNG|*.png|Portable Document Format (*.pdf)|*.pdf"
-                : "PNG|*.png|JPEG|*.jpg|Portable Document Format (*.pdf)|*.pdf");
+                ? ExportFilter("JPEG", "PNG", "Portable Document Format")
+                : ExportFilter("PNG", "JPEG", "Portable Document Format"));
 
         string prefix = prefPdf ? "PDF" : (prefJpg ? "JPG" : "PNG");
         string defaultName;
@@ -1436,8 +1438,22 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Save failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Save failed"), ex.Message, error: true);
         }
+    }
+
+    private static string ExportFilter(string first, string second, string third)
+    {
+        static string Describe(string key) => key == "Portable Document Format"
+            ? $"{LocalizationService.Translate(key)} (*.pdf)"
+            : LocalizationService.Translate(key);
+        static string Extension(string key) => key switch
+        {
+            "Portable Document Format" => "pdf",
+            "JPEG" => "jpg",
+            _ => "png",
+        };
+        return $"{Describe(first)}|*.{Extension(first)}|{Describe(second)}|*.{Extension(second)}|{Describe(third)}|*.{Extension(third)}";
     }
 
     private void SaveAsPdf(Bitmap bitmap, string filePath)
@@ -1564,7 +1580,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "PDF Export failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("PDF Export failed"), ex.Message, error: true);
         }
     }
 
@@ -1619,7 +1635,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
                 Body = toastBody,
                 FilePath = filePath,
                 ClickActionUrl = filePath,
-                ClickActionLabel = "Click to open in default viewer",
+                ClickActionLabel = LocalizationService.Translate("Click to open in default viewer"),
                 IsSystemMessage = true
             });
         }
@@ -1806,7 +1822,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
                 }
                 catch (Exception ex)
                 {
-                    ThemedConfirmDialog.Alert(Handle, "Error loading image", ex.Message, error: true);
+                    ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Error loading image"), ex.Message, error: true);
                 }
             }
         }
@@ -1864,7 +1880,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Copy failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Copy failed"), ex.Message, error: true);
         }
     }
 
@@ -1888,7 +1904,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Copy failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Copy failed"), ex.Message, error: true);
         }
     }
 
@@ -1921,7 +1937,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Copy failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Copy failed"), ex.Message, error: true);
         }
     }
 
@@ -2299,7 +2315,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Send to failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Send to failed"), ex.Message, error: true);
         }
     }
 
@@ -2316,7 +2332,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Open with failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Open with failed"), ex.Message, error: true);
         }
     }
 
@@ -2364,7 +2380,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Paste failed", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Paste failed"), ex.Message, error: true);
         }
     }
 
@@ -3294,7 +3310,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Error", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Error"), ex.Message, error: true);
         }
     }
 
@@ -3314,12 +3330,12 @@ public sealed partial class EditorForm : Form, IMessageFilter
             };
             if (!ShellExecuteEx(ref info))
             {
-                ThemedConfirmDialog.Alert(Handle, "Error", "Could not open the file properties dialog.", error: true);
+                ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Error"), LocalizationService.Translate("Could not open the file properties dialog."), error: true);
             }
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Error", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Error"), ex.Message, error: true);
         }
     }
 

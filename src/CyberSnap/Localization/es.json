@@ -590,6 +590,7 @@
   "Enable Save file for images, video, or GIF to write files to disk.": "Activa «Guardar archivo» en imagen, video o GIF para guardar en disco.",
   "The previous setting was restored. Check Config and try again.": "Se restauró el ajuste anterior. Revisa Configuración e inténtalo de nuevo.",
   "PNG": "PNG",
+  "Portable Document Format": "Formato de documento portátil",
   "JPG": "JPG",
   "BMP": "BMP",
   "Save lossless images with transparency.": "Guarda imágenes sin pérdida con transparencia.",

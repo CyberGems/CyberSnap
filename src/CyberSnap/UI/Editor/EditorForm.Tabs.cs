@@ -534,7 +534,7 @@ public sealed partial class EditorForm
         }
         catch (Exception ex)
         {
-            ThemedConfirmDialog.Alert(Handle, "Error", ex.Message, error: true);
+            ThemedConfirmDialog.Alert(Handle, LocalizationService.Translate("Error"), ex.Message, error: true);
         }
     }
 
