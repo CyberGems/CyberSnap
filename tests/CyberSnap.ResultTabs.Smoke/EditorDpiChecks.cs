@@ -492,7 +492,7 @@ internal static partial class Program
     private static void CheckEditorStatusBar(EditorForm editor, string context)
     {
         var status = GetField<Forms.Panel>(editor, "_statusBarPanel");
-        foreach (string field in new[] { "_scaleButton", "_coordsLabel", "_zoomSlider", "_zoomResetButton", "_zoomViewBtn", "_toggleFitSwitch", "_togglePanLockSwitch" })
+        foreach (string field in new[] { "_scaleButton", "_coordsLabel", "_zoomIcon", "_zoomSlider", "_zoomResetButton", "_zoomViewBtn", "_toggleFitSwitch", "_togglePanLockSwitch" })
         {
             var control = GetField<Forms.Control>(editor, field);
             if (control.Visible)
@@ -506,12 +506,52 @@ internal static partial class Program
             $"the complete zoom percentage fits ({maxZoom} in {zoom.ClientSize}): {context}", false);
 
         var slider = GetField<Forms.Control>(editor, "_zoomSlider");
-        var fit = GetField<Forms.Button>(editor, "_zoomViewBtn");
         var rail = GetZoomRail(slider);
-        Assert(slider.Parent == zoom.Parent && zoom.Parent == fit.Parent && slider.Right == zoom.Left && zoom.Right == fit.Left,
-            "the rail, percentage and fit button share one row without gaps: " + context, false);
+        AssertEditorZoomIcon(editor, context);
         Assert(rail.Width >= Math.Round(74 * editor.DeviceDpi / 120.0) && rail.Height < 6,
             $"the compact slider has a longer, thinner rail ({rail.Size}): {context}", false);
+    }
+
+    private static void AssertEditorZoomIcon(EditorForm editor, string context)
+    {
+        var icon = GetField<Forms.Control>(editor, "_zoomIcon");
+        var slider = GetField<Forms.Control>(editor, "_zoomSlider");
+        var reset = GetField<Forms.Button>(editor, "_zoomResetButton");
+        var fit = GetField<Forms.Button>(editor, "_zoomViewBtn");
+        Assert(icon.Visible && icon.Parent == slider.Parent && slider.Parent == reset.Parent && reset.Parent == fit.Parent
+            && icon.Right == slider.Left && slider.Right == reset.Left && reset.Right == fit.Left,
+            "the magnifier icon, rail, percentage and fit button share one row without gaps: " + context, false);
+        using var render = new Bitmap(icon.Width, icon.Height);
+        icon.DrawToBitmap(render, new Rectangle(Point.Empty, render.Size));
+        var backdrop = EditorColors.TitleBar;
+        var expected = EditorColors.TextSecondary;
+        double wr = expected.R - backdrop.R;
+        double wg = expected.G - backdrop.G;
+        double wb = expected.B - backdrop.B;
+        double expectedWeight = wr * wr + wg * wg + wb * wb;
+        int glyphPixels = 0;
+        int matchingPixels = 0;
+        for (int y = 0; y < render.Height; y++)
+        for (int x = 0; x < render.Width; x++)
+        {
+            var pixel = render.GetPixel(x, y);
+            if (pixel.A < 200)
+                continue;
+            double dr = pixel.R - backdrop.R;
+            double dg = pixel.G - backdrop.G;
+            double db = pixel.B - backdrop.B;
+            double alpha = (dr * wr + dg * wg + db * wb) / expectedWeight;
+            if (alpha < 0.05 || alpha > 1.05)
+                continue;
+            glyphPixels++;
+            double er = dr - alpha * wr;
+            double eg = dg - alpha * wg;
+            double eb = db - alpha * wb;
+            if (Math.Sqrt(er * er + eg * eg + eb * eb) <= 8.0)
+                matchingPixels++;
+        }
+        Assert(glyphPixels > 8 && matchingPixels > 8,
+            $"the zoom slider magnifier icon paints visible glyph pixels in the theme color ({glyphPixels}, matching {matchingPixels}): {context}", false);
     }
 
     private static Rectangle GetZoomRail(Forms.Control slider)
