@@ -1208,8 +1208,8 @@ public partial class TrayContextMenuWindow : Window
         {
             AboutHeaderBtn.Background = System.Windows.Media.Brushes.Transparent;
             TitleTextBlock.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextSecondaryBrush");
-            AppLogoImage.Opacity = 0.82;
-            TrayBrandWordmark.Opacity = 0.88;
+            AppLogoImage.Opacity = 0.85;
+            TrayBrandWordmark.Opacity = 0.85;
             DismissAboutHeaderToolTip();
         }
         catch { }
