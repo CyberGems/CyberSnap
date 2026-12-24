@@ -161,6 +161,8 @@ internal static partial class Program
             CheckEditorGuideHistory(canvas);
             CheckEditorEmojiVisualBounds(canvas);
             CheckEditorLayerOrder(editor, canvas);
+            CheckEditorLayerReferenceSelection();
+            CheckEditorAnnotationLimit();
             CheckEditorExportNonDestructive(editor, canvas);
             CheckEditorTextWrapWidth(canvas);
             CheckEditorImeComposition(editor, canvas);
@@ -710,5 +712,92 @@ internal static partial class Program
             savedPathProp.SetValue(editor, originalSavedPath);
             if (File.Exists(exportPath)) File.Delete(exportPath);
         }
+    }
+
+    private static void CheckEditorLayerReferenceSelection()
+    {
+        var action = CyberSnap.Models.Commands.LayerOrderAction.SendToBack;
+        var rect = new System.Drawing.Rectangle(8, 8, 8, 8);
+
+        // Two equal-value annotations: IndexOf would resolve the unselected twin.
+        using (var bmp = new Bitmap(64, 64))
+        using (var canvas = new AnnotationCanvas((Bitmap)bmp.Clone()))
+        {
+            var first = new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Red, 2f);
+            var twin = first with { };
+            var other = new CyberSnap.Models.RectShapeAnnotation(new System.Drawing.Rectangle(30, 30, 8, 8), System.Drawing.Color.Blue, 2f);
+            Assert(first.Equals(twin) && !ReferenceEquals(first, twin),
+                "the layer fixture holds two equal annotation values in separate instances");
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(first));
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(twin));
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(other));
+
+            var selectedField = typeof(AnnotationCanvas).GetField("_selectedAnnotationIndex", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            selectedField.SetValue(canvas, 1);
+            canvas.ReorderSelection(action);
+            Assert(ReferenceEquals(canvas.Annotations[0], twin) && (int)selectedField.GetValue(canvas)! == 0,
+                "single selection follows the moved annotation by reference, not by value");
+        }
+
+        // Multi selection: the moved equal annotation ends after its unselected twin.
+        using (var bmp = new Bitmap(64, 64))
+        using (var canvas = new AnnotationCanvas((Bitmap)bmp.Clone()))
+        {
+            var first = new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Red, 2f);
+            var twin = first with { };
+            var other = new CyberSnap.Models.RectShapeAnnotation(new System.Drawing.Rectangle(30, 30, 8, 8), System.Drawing.Color.Blue, 2f);
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(other));
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(twin));
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(first));
+
+            var selectedField = typeof(AnnotationCanvas).GetField("_selectedAnnotationIndex", BindingFlags.Instance | BindingFlags.NonPublic)!;
+            var multi = (HashSet<int>)Field(canvas, "_multiSelectedIndices");
+            selectedField.SetValue(canvas, -1);
+            multi.Add(1);
+            multi.Add(2);
+            canvas.ReorderSelection(action);
+            Assert(ReferenceEquals(canvas.Annotations[0], twin) && ReferenceEquals(canvas.Annotations[1], first)
+                && ReferenceEquals(canvas.Annotations[2], other),
+                "send to back moves both selected annotations to the bottom in order");
+            Assert(multi.SetEquals(new[] { 0, 1 }),
+                "multi-selection follows the moved annotations by reference, not by value");
+        }
+    }
+
+    private static void CheckEditorAnnotationLimit()
+    {
+        var rect = new System.Drawing.Rectangle(8, 8, 8, 8);
+        using var bmp = new Bitmap(64, 64);
+        using var canvas = new AnnotationCanvas((Bitmap)bmp.Clone());
+        for (int i = 0; i < 200; i++)
+        {
+            canvas.Push(new CyberSnap.Models.Commands.AddAnnotationCommand(
+                new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Red, 2f)));
+        }
+        Assert(canvas.Annotations.Count == 200, "the annotation fixture reaches the 200 cap");
+
+        var selectedField = typeof(AnnotationCanvas).GetField("_selectedAnnotationIndex", BindingFlags.Instance | BindingFlags.NonPublic)!;
+        selectedField.SetValue(canvas, 0);
+        int undoBefore = ((System.Collections.IList)Field(canvas, "_undoStack")).Count;
+        canvas.DuplicateSelectionInternal();
+        Assert(canvas.Annotations.Count == 200 && (int)selectedField.GetValue(canvas)! == 0,
+            "duplicating at the 200 cap adds nothing and keeps the selection");
+        Assert(((System.Collections.IList)Field(canvas, "_undoStack")).Count == undoBefore,
+            "a rejected duplicate does not push undo history");
+
+        canvas.Undo();
+        Assert(canvas.Annotations.Count == 199, "undo frees one annotation slot");
+        canvas.Push(new CyberSnap.Models.Commands.AddMultipleAnnotationsCommand(new[]
+        {
+            new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Blue, 2f),
+            new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Green, 2f),
+        }));
+        Assert(canvas.Annotations.Count == 199,
+            "a duplicate batch that would pass the 200 cap is rejected as a whole");
+        canvas.Push(new CyberSnap.Models.Commands.AddMultipleAnnotationsCommand(new[]
+        {
+            new CyberSnap.Models.RectShapeAnnotation(rect, System.Drawing.Color.Blue, 2f),
+        }));
+        Assert(canvas.Annotations.Count == 200, "a batch that exactly fills the 200 cap is accepted");
     }
 }

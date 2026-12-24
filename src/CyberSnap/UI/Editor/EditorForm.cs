@@ -418,6 +418,10 @@ public sealed partial class EditorForm : Form, IMessageFilter
         };
         _clipboardMonitorTimer.Tick += (_, _) =>
         {
+            // Poll the clipboard only while the editor is the active window. A locked
+            // clipboard owned by another app would otherwise stall this UI thread.
+            if (!Visible || WindowState == FormWindowState.Minimized || Form.ActiveForm != this)
+                return;
             try
             {
                 if (_pasteButton != null)
@@ -570,6 +574,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
         Deactivate += (_, _) =>
         {
             _editorTitleClickTimer?.Stop();
+            _clipboardMonitorTimer.Stop();
             DismissVisibleHoverTooltips();
         };
         void RefreshActivatedEditor(object? sender, EventArgs e)
@@ -579,6 +584,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
             if (_silentPresentation && WindowState != FormWindowState.Minimized)
                 ScheduleEndSilentPresentation();
             RefreshUi();
+            _clipboardMonitorTimer.Start();
         }
         Activated += RefreshActivatedEditor;
         FormClosed += (_, _) =>
