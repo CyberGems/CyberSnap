@@ -1,6 +1,7 @@
 # Fails when a XAML or C# surface paints a literal hex color, calls a color factory
 # with literal channels, or names a built-in color or brush (Color.White, Colors.Black,
-# Brushes.Red, ...) in C# instead of reading a token from the theme. The palette lives in
+# Brushes.Red, ...) in C# or a built-in color name (Background="White", Color="Black",
+# ...) in XAML instead of reading a token from the theme. The palette lives in
 # src/CyberSnap/UI/Theme.cs, src/CyberSnap/UI/Tints.cs and src/CyberSnap/UI/BrandPalettes.cs;
 # every other literal is a color that cannot answer a theme switch, which is how
 # Light/Grayscale drift gets in.
@@ -72,6 +73,22 @@ $allowedNamedColors = @('Transparent', 'Empty')
 # Matches Color.White, Colors.Black, Brushes.Red and common aliases such as
 # WpfBrushes.White, MediaBrushes.Gray, DrawingColor.White or WpfColor.Black.
 $namedColorPattern = '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:Color|Colors|Brushes|[A-Za-z_][A-Za-z0-9_]*?(?:Color|Colors|Brushes))\.(?<name>[A-Z][A-Za-z0-9]*)\b'
+
+$namedColorLookup = @{}
+foreach ($name in $namedColorNames) {
+    $namedColorLookup[$name.ToLowerInvariant()] = $name
+}
+
+# XAML attributes that expect a Brush or Color; attached forms such as
+# TextElement.Foreground are matched by their local name.
+$xamlColorAttributes = @(
+    'Background', 'BorderBrush', 'CaretBrush', 'Color', 'Fill', 'Foreground',
+    'OpacityMask', 'SelectionBrush', 'SelectionTextBrush', 'Stroke'
+)
+$xamlColorAttributePattern = '(?<![0-9A-Za-z_.:-])(?:[A-Za-z_][A-Za-z0-9_]*:)?(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?<name>Background|BorderBrush|CaretBrush|Color|Fill|Foreground|OpacityMask|SelectionBrush|SelectionTextBrush|Stroke)\s*=\s*"(?<value>[^"]*)"'
+$setterTagPattern = '<Setter\b[^>]*>'
+$setterPropertyPattern = '\bProperty\s*=\s*"(?<property>[^"]+)"'
+$setterValuePattern = '\bValue\s*=\s*"(?<value>[^"]*)"'
 
 function Get-RelativePath([string]$path) {
     return [System.IO.Path]::GetRelativePath($repoRoot, $path).Replace('\', '/')
@@ -150,6 +167,29 @@ function Get-ColorCounts([string]$text, [string]$extension) {
             if ($allowedNamedColors -ccontains $name) { continue }
             if ($namedColorNames -cnotcontains $name) { continue }
             Add-ColorCount $counts $match.Value
+        }
+    }
+    elseif ($extension -eq '.xaml') {
+        foreach ($match in [regex]::Matches($text, $xamlColorAttributePattern)) {
+            $value = $match.Groups['value'].Value.Trim()
+            $key = $namedColorLookup[$value.ToLowerInvariant()]
+            if ($null -eq $key) { continue }
+            if ($allowedNamedColors -ccontains $key) { continue }
+            Add-ColorCount $counts $key
+        }
+
+        foreach ($tag in [regex]::Matches($text, $setterTagPattern)) {
+            $property = [regex]::Match($tag.Value, $setterPropertyPattern)
+            if (-not $property.Success) { continue }
+            $localName = ($property.Groups['property'].Value -split '[.:]')[-1]
+            if ($xamlColorAttributes -notcontains $localName) { continue }
+            $valueMatch = [regex]::Match($tag.Value, $setterValuePattern)
+            if (-not $valueMatch.Success) { continue }
+            $value = $valueMatch.Groups['value'].Value.Trim()
+            $key = $namedColorLookup[$value.ToLowerInvariant()]
+            if ($null -eq $key) { continue }
+            if ($allowedNamedColors -ccontains $key) { continue }
+            Add-ColorCount $counts $key
         }
     }
     return $counts

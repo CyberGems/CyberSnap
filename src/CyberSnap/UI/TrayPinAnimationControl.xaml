@@ -376,7 +376,7 @@
                         Opacity="0"
                         RenderTransformOrigin="0.5,1">
                     <Border.Effect>
-                        <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="-90" Opacity="0.32" Color="Black"/>
+                        <DropShadowEffect BlurRadius="14" ShadowDepth="4" Direction="-90" Opacity="0.32" Color="{DynamicResource ThemeOverlayBlackColor}"/>
                     </Border.Effect>
                     <Border.RenderTransform>
                         <TransformGroup>
@@ -475,7 +475,7 @@
                       Opacity="0"
                       RenderTransformOrigin="0.18,0.1">
                     <Path.Effect>
-                        <DropShadowEffect BlurRadius="4" ShadowDepth="1.5" Direction="-90" Opacity="0.4" Color="Black"/>
+                        <DropShadowEffect BlurRadius="4" ShadowDepth="1.5" Direction="-90" Opacity="0.4" Color="{DynamicResource ThemeOverlayBlackColor}"/>
                     </Path.Effect>
                     <Path.RenderTransform>
                         <TransformGroup>

@@ -155,7 +155,7 @@
 
     <Border Margin="12" CornerRadius="14">
         <Border.Effect>
-            <DropShadowEffect Color="Black" Opacity="0.4" BlurRadius="16" ShadowDepth="2"/>
+            <DropShadowEffect Color="{DynamicResource ThemeOverlayBlackColor}" Opacity="0.4" BlurRadius="16" ShadowDepth="2"/>
         </Border.Effect>
         <Border x:Name="OuterBorder" CornerRadius="14" ClipToBounds="True"
                 Background="{DynamicResource ThemeBgPrimaryBrush}"
