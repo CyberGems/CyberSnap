@@ -9,7 +9,8 @@ namespace CyberSnap.Tests;
 
 /// <summary>
 /// Canvas-wide commands: resizing keeps an auto-fitted view fitted but leaves a manual
-/// zoom/pan alone, and erasing saves and restores the exact pixels it clears.
+/// zoom/pan alone, erasing saves and restores the exact pixels it clears, and rotating
+/// keeps the image center while flipping leaves the view untouched.
 /// </summary>
 public class CanvasCommandTests
 {
@@ -148,6 +149,76 @@ public class CanvasCommandTests
             Assert.False(canvas.ViewFitsWindow);
             Assert.Equal(manualZoom, canvas.Zoom, 3);
             Assert.Equal(manualPan, canvas.Pan);
+        });
+    }
+
+    [Fact]
+    public void TransformCanvasCommandRotate90SwapsSizeAndPreservesImageCenter()
+    {
+        RunSta(() =>
+        {
+            using var canvas = new AnnotationCanvas(new Bitmap(200, 100));
+            canvas.Size = new Size(400, 300);
+            canvas.ZoomFit();
+            double zoom = canvas.Zoom;
+            var fittedPan = canvas.Pan;
+
+            Assert.True(canvas.ViewFitsWindow);
+            Assert.Equal(10f, fittedPan.X, 3);
+            Assert.Equal(55f, fittedPan.Y, 3);
+
+            using var command = new TransformCanvasCommand(CanvasTransformKind.Rotate90Clockwise);
+            command.Apply(canvas);
+
+            Assert.Equal(new Size(100, 200), canvas.BaseBitmap.Size);
+            Assert.Equal(zoom, canvas.Zoom, 3);
+            Assert.False(canvas.ViewFitsWindow);
+            Assert.Equal(fittedPan.X + 95f, canvas.Pan.X, 3);
+            Assert.Equal(fittedPan.Y - 95f, canvas.Pan.Y, 3);
+
+            command.Revert(canvas);
+
+            Assert.Equal(new Size(200, 100), canvas.BaseBitmap.Size);
+            Assert.Equal(zoom, canvas.Zoom, 3);
+            Assert.False(canvas.ViewFitsWindow);
+            Assert.Equal(fittedPan.X, canvas.Pan.X, 3);
+            Assert.Equal(fittedPan.Y, canvas.Pan.Y, 3);
+        });
+    }
+
+    [Fact]
+    public void TransformCanvasCommandFlipKeepsFittedViewAndMirrorsPixels()
+    {
+        RunSta(() =>
+        {
+            var source = CreatePatternBitmap(4, 2, PixelFormat.Format32bppArgb);
+            var leftColor = source.GetPixel(0, 0);
+            var rightColor = source.GetPixel(3, 0);
+            using var canvas = new AnnotationCanvas(source);
+            canvas.Size = new Size(400, 300);
+            canvas.ZoomFit();
+            double zoom = canvas.Zoom;
+            var fittedPan = canvas.Pan;
+
+            Assert.True(canvas.ViewFitsWindow);
+
+            using var command = new TransformCanvasCommand(CanvasTransformKind.FlipHorizontal);
+            command.Apply(canvas);
+
+            Assert.Equal(new Size(4, 2), canvas.BaseBitmap.Size);
+            Assert.Equal(zoom, canvas.Zoom, 3);
+            Assert.Equal(fittedPan, canvas.Pan);
+            Assert.True(canvas.ViewFitsWindow);
+            Assert.Equal(rightColor.ToArgb(), canvas.BaseBitmap.GetPixel(0, 0).ToArgb());
+            Assert.Equal(leftColor.ToArgb(), canvas.BaseBitmap.GetPixel(3, 0).ToArgb());
+
+            command.Revert(canvas);
+
+            Assert.Equal(new Size(4, 2), canvas.BaseBitmap.Size);
+            Assert.Equal(zoom, canvas.Zoom, 3);
+            Assert.Equal(fittedPan, canvas.Pan);
+            Assert.True(canvas.ViewFitsWindow);
+            Assert.Equal(leftColor.ToArgb(), canvas.BaseBitmap.GetPixel(0, 0).ToArgb());
         });
     }
 
