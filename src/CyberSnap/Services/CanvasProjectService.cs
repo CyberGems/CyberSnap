@@ -6,6 +6,7 @@ using System.IO;
 using System.IO.Compression;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using CyberSnap.Helpers;
 using CyberSnap.Models;
 
 namespace CyberSnap.Services;
@@ -56,7 +57,7 @@ public class ColorJsonConverter : JsonConverter<Color>
         {
             return Color.FromArgb(reader.GetInt32());
         }
-        return Color.Black;
+        return UiChrome.OverlayBlack;
     }
 
     public override void Write(Utf8JsonWriter writer, Color value, JsonSerializerOptions options)

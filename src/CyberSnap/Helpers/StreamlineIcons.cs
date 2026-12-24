@@ -34,7 +34,7 @@ public static class StreamlineIcons
     }
 
     public static Bitmap? GetIcon(string id, bool active = false)
-        => RenderBitmap(id, DrawingColor.White, 32, active);
+        => RenderBitmap(id, UiChrome.OverlayWhite, 32, active);
 
     public static Bitmap? RenderBitmap(string id, DrawingColor color, int size, bool active = false)
     {

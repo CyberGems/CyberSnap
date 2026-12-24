@@ -1,5 +1,6 @@
-# Fails when a XAML or C# surface paints a literal hex color or calls a color factory
-# with literal channels instead of reading a token from the theme. The palette lives in
+# Fails when a XAML or C# surface paints a literal hex color, calls a color factory
+# with literal channels, or names a built-in color or brush (Color.White, Colors.Black,
+# Brushes.Red, ...) in C# instead of reading a token from the theme. The palette lives in
 # src/CyberSnap/UI/Theme.cs, src/CyberSnap/UI/Tints.cs and src/CyberSnap/UI/BrandPalettes.cs;
 # every other literal is a color that cannot answer a theme switch, which is how
 # Light/Grayscale drift gets in.
@@ -7,7 +8,9 @@
 # Existing debt is tracked in scripts/ThemeColorBaseline.json: a file may keep the
 # exact literals recorded there, but any new literal (or an extra use of one) fails.
 # Literal C# Color.FromArgb/FromRgb calls use the same keys as hex literals: six
-# digits (RRGGBB) when alpha is omitted, eight (AARRGGBB) otherwise.
+# digits (RRGGBB) when alpha is omitted, eight (AARRGGBB) otherwise. Named colors that
+# paint nothing (Transparent, Empty) are allowed; every visible named color, including
+# content backgrounds, must use a Theme token.
 # Migrate a color to a token, then refresh the baseline to lock the improvement in:
 #
 #   pwsh -File scripts/Test-HardcodedThemeColors.ps1 -UpdateBaseline
@@ -36,6 +39,39 @@ $paletteFiles = @(
 
 $colorPattern = '(?<![0-9A-Za-z])#(?<hex>[0-9A-Fa-f]{6}(?:[0-9A-Fa-f]{2})?)(?![0-9A-Za-z])'
 $colorCallPattern = '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)+From(?<kind>Argb|Rgb)\s*\((?<args>[^()]*)\)'
+
+# Names from System.Drawing.KnownColor plus the WPF Colors/Brushes palette.
+$namedColorNames = @(
+    'ActiveBorder', 'ActiveCaption', 'ActiveCaptionText', 'AliceBlue', 'AntiqueWhite', 'AppWorkspace', 'Aqua', 'Aquamarine',
+    'Azure', 'Beige', 'Bisque', 'Black', 'BlanchedAlmond', 'Blue', 'BlueViolet', 'Brown',
+    'BurlyWood', 'ButtonFace', 'ButtonHighlight', 'ButtonShadow', 'CadetBlue', 'Chartreuse', 'Chocolate', 'Control',
+    'ControlDark', 'ControlDarkDark', 'ControlLight', 'ControlLightLight', 'ControlText', 'Coral', 'CornflowerBlue', 'Cornsilk',
+    'Crimson', 'Cyan', 'DarkBlue', 'DarkCyan', 'DarkGoldenrod', 'DarkGray', 'DarkGreen', 'DarkKhaki',
+    'DarkMagenta', 'DarkOliveGreen', 'DarkOrange', 'DarkOrchid', 'DarkRed', 'DarkSalmon', 'DarkSeaGreen', 'DarkSlateBlue',
+    'DarkSlateGray', 'DarkTurquoise', 'DarkViolet', 'DeepPink', 'DeepSkyBlue', 'Desktop', 'DimGray', 'DodgerBlue',
+    'Firebrick', 'FloralWhite', 'ForestGreen', 'Fuchsia', 'Gainsboro', 'GhostWhite', 'Gold', 'Goldenrod',
+    'GradientActiveCaption', 'GradientInactiveCaption', 'Gray', 'GrayText', 'Green', 'GreenYellow', 'Highlight', 'HighlightText',
+    'Honeydew', 'HotPink', 'HotTrack', 'InactiveBorder', 'InactiveCaption', 'InactiveCaptionText', 'IndianRed', 'Indigo',
+    'Info', 'InfoText', 'Ivory', 'Khaki', 'Lavender', 'LavenderBlush', 'LawnGreen', 'LemonChiffon',
+    'LightBlue', 'LightCoral', 'LightCyan', 'LightGoldenrodYellow', 'LightGray', 'LightGreen', 'LightPink', 'LightSalmon',
+    'LightSeaGreen', 'LightSkyBlue', 'LightSlateGray', 'LightSteelBlue', 'LightYellow', 'Lime', 'LimeGreen', 'Linen',
+    'Magenta', 'Maroon', 'MediumAquamarine', 'MediumBlue', 'MediumOrchid', 'MediumPurple', 'MediumSeaGreen', 'MediumSlateBlue',
+    'MediumSpringGreen', 'MediumTurquoise', 'MediumVioletRed', 'Menu', 'MenuBar', 'MenuHighlight', 'MenuText', 'MidnightBlue',
+    'MintCream', 'MistyRose', 'Moccasin', 'NavajoWhite', 'Navy', 'OldLace', 'Olive', 'OliveDrab',
+    'Orange', 'OrangeRed', 'Orchid', 'PaleGoldenrod', 'PaleGreen', 'PaleTurquoise', 'PaleVioletRed', 'PapayaWhip',
+    'PeachPuff', 'Peru', 'Pink', 'Plum', 'PowderBlue', 'Purple', 'Red', 'RosyBrown',
+    'RoyalBlue', 'SaddleBrown', 'Salmon', 'SandyBrown', 'ScrollBar', 'SeaGreen', 'SeaShell', 'Sienna',
+    'Silver', 'SkyBlue', 'SlateBlue', 'SlateGray', 'Snow', 'SpringGreen', 'SteelBlue', 'Tan',
+    'Teal', 'Thistle', 'Tomato', 'Transparent', 'Turquoise', 'Violet', 'Wheat', 'White',
+    'WhiteSmoke', 'Window', 'WindowFrame', 'WindowText', 'Yellow', 'YellowGreen'
+)
+
+# Named members that paint nothing and are legitimate anywhere.
+$allowedNamedColors = @('Transparent', 'Empty')
+
+# Matches Color.White, Colors.Black, Brushes.Red and common aliases such as
+# WpfBrushes.White, MediaBrushes.Gray, DrawingColor.White or WpfColor.Black.
+$namedColorPattern = '(?<![0-9A-Za-z_])(?:[A-Za-z_][A-Za-z0-9_]*\.)*(?:Color|Colors|Brushes|[A-Za-z_][A-Za-z0-9_]*?(?:Color|Colors|Brushes))\.(?<name>[A-Z][A-Za-z0-9]*)\b'
 
 function Get-RelativePath([string]$path) {
     return [System.IO.Path]::GetRelativePath($repoRoot, $path).Replace('\', '/')
@@ -107,6 +143,13 @@ function Get-ColorCounts([string]$text, [string]$extension) {
                 $key = '{0:X2}{1:X2}{2:X2}' -f $channels[0], $channels[1], $channels[2]
             }
             Add-ColorCount $counts $key
+        }
+
+        foreach ($match in [regex]::Matches($text, $namedColorPattern)) {
+            $name = $match.Groups['name'].Value
+            if ($allowedNamedColors -ccontains $name) { continue }
+            if ($namedColorNames -cnotcontains $name) { continue }
+            Add-ColorCount $counts $match.Value
         }
     }
     return $counts

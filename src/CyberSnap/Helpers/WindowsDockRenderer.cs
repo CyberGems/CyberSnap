@@ -244,7 +244,7 @@ public static class WindowsDockRenderer
 
         DrawShinePass(glowWidth, glowColor, 1);
         DrawShinePass(coreWidth, coreColor, 2);
-        DrawShinePass(centerWidth, centerColor ?? Color.White, 3);
+        DrawShinePass(centerWidth, centerColor ?? UiChrome.OverlayWhite, 3);
     }
 
     private readonly record struct PerimeterSegment(float Length, Func<float, PointF> Evaluate);

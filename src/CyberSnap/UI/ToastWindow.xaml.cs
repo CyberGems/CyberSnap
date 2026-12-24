@@ -75,7 +75,7 @@ public partial class ToastWindow : Window
             ShadowDepth = defaultDark ? 4 : 3,
             Opacity = defaultDark ? 0.42 : (Theme.IsDark ? 0.32 : 0.20),
             Direction = 270,
-            Color = Colors.Black,
+            Color = Theme.OverlayBlack,
             RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality
         };
     }

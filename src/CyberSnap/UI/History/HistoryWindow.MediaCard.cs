@@ -861,7 +861,7 @@ public partial class HistoryWindow
         var checkPath = new System.Windows.Shapes.Path
         {
             Data = System.Windows.Media.Geometry.Parse("M6,14 L11,19 L22,8"),
-            Stroke = Brushes.White,
+            Stroke = Theme.Brush(Theme.OverlayWhite),
             StrokeThickness = 2.6,
             StrokeStartLineCap = System.Windows.Media.PenLineCap.Round,
             StrokeEndLineCap = System.Windows.Media.PenLineCap.Round,

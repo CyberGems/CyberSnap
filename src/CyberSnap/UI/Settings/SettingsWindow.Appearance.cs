@@ -126,7 +126,7 @@ public partial class SettingsWindow
     private void UpdateSectionIcons()
     {
         // Determine foreground color for icons based on theme darkness
-        var foreground = Theme.IsDark ? Colors.White : Colors.Black;
+        var foreground = Theme.IsDark ? Theme.OverlayWhite : Theme.OverlayBlack;
 
         var iconMap = new System.Collections.Generic.Dictionary<System.Windows.Controls.RadioButton, string>
         {

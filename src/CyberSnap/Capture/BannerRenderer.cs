@@ -128,7 +128,7 @@ internal static class BannerRenderer
     {
         if (overrideColor is null)
             return accent;
-        if (overrideColor.Value.ToArgb() == Color.White.ToArgb())
+        if (overrideColor.Value.ToArgb() == UiChrome.OverlayWhite.ToArgb())
             return label;
         return overrideColor.Value;
     }

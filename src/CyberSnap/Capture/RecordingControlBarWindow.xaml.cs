@@ -835,7 +835,7 @@ public sealed partial class RecordingControlBarWindow : Window
             ShadowDepth = 3,
             Opacity = Theme.IsDark ? 0.34 : 0.16,
             Direction = 270,
-            Color = Colors.Black,
+            Color = Theme.OverlayBlack,
             RenderingBias = System.Windows.Media.Effects.RenderingBias.Quality
         };
 

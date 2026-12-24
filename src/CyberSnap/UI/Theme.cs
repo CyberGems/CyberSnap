@@ -425,6 +425,10 @@ public static class Theme
     public static Color ResizeDialogTrackOff => D(C(48, 54, 74), C(206, 210, 220));
 
     // Preview, widget, OCR and small settings surfaces.
+    public static Color ContentPreviewBackground => C(255, 255, 255);
+    public static Color ContentPreviewBorder => C(169, 169, 169);
+    public static Color PdfPreviewMarginBorder => C(100, 149, 237);
+    public static Color WaveformDefaultBar => C(128, 128, 128);
     public static Color PreviewBackgroundDark => C(51, 51, 55);
     public static Color PreviewBackgroundLight => C(234, 237, 245);
     public static Color PreviewTabStripHitArea => CA(13, 15, 23, 1);

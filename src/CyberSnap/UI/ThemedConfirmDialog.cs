@@ -752,8 +752,8 @@ internal sealed class ThemedConfirmDialog : Window
 
     private static WpfColor PrimaryHoverText(Kind kind) =>
         kind is Kind.Danger or Kind.Error
-            ? Colors.White
-            : (Theme.IsDark ? Colors.Black : Colors.White);
+            ? Theme.OverlayWhite
+            : (Theme.IsDark ? Theme.OverlayBlack : Theme.OverlayWhite);
 
     private static WpfColor WithAlpha(WpfColor c, byte alpha) => WpfColor.FromArgb(alpha, c.R, c.G, c.B);
 

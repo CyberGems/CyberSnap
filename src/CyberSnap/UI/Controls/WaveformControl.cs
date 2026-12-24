@@ -1,6 +1,7 @@
 using System;
 using System.Windows;
 using System.Windows.Media;
+using CyberSnap.UI;
 using MediaBrush = System.Windows.Media.Brush;
 using MediaBrushes = System.Windows.Media.Brushes;
 using MediaPen = System.Windows.Media.Pen;
@@ -27,7 +28,7 @@ internal sealed class WaveformControl : FrameworkElement
             nameof(BarBrush),
             typeof(System.Windows.Media.Brush),
             typeof(WaveformControl),
-            new FrameworkPropertyMetadata(MediaBrushes.Gray, FrameworkPropertyMetadataOptions.AffectsRender));
+            new FrameworkPropertyMetadata(Theme.Brush(Theme.WaveformDefaultBar), FrameworkPropertyMetadataOptions.AffectsRender));
 
     public static readonly DependencyProperty SelectionStartProperty =
         DependencyProperty.Register(
@@ -85,7 +86,7 @@ internal sealed class WaveformControl : FrameworkElement
         double selStart = Math.Clamp(SelectionStart, 0, 1);
         double selEnd = Math.Clamp(SelectionEnd, 0, 1);
 
-        var barBrush = BarBrush ?? MediaBrushes.Gray;
+        var barBrush = BarBrush ?? Theme.Brush(Theme.WaveformDefaultBar);
 
         var dimBrush = barBrush.Clone();
         dimBrush.Opacity *= 0.25;
