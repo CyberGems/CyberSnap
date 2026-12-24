@@ -75,7 +75,7 @@ internal static partial class Program
                 using var history = new HistoryService();
                 using var search = new ImageSearchIndexService();
                 // Exercise the production creation path, rather than calling a tab selector directly.
-                CallZoomApp(app, "ShowSettingsWindow", history, search, "pin"); Pump();
+                CallZoomApp(app, "ShowSettingsWindow", history, search, new System.Drawing.Point(400, 400), "pin"); Pump();
                 var window = (SettingsWindow)ZoomAppField(app, "_settingsWindow")!;
                 try
                 {

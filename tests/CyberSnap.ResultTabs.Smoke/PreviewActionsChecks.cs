@@ -39,7 +39,10 @@ internal static partial class Program
                 var preview = new CapturePreviewDialog((Bitmap)source.Clone(), settings, savedFilePath: savedPath, clipboardAlreadyCopied: true);
                 try
                 {
-                    preview.Show(); Pump();
+                    preview.Show();
+                    AwaitCondition(() => preview.IsLoaded && preview.IsVisible && preview.Opacity == 1
+                        && preview.ActualWidth > 0 && preview.ActualHeight > 0,
+                        $"Preview actions fixture did not finish opening ({language}, {scale})", 4000);
                     object first = Field(preview, "_active");
                     CheckActionGrid(preview, language);
                     double initialHeight = preview.Height;
@@ -69,7 +72,10 @@ internal static partial class Program
                     Assert(titleMenu is not null && UsesVectorIcons(titleMenu),
                         "the shared title menu and its submenus use vector icons", false);
                     menu.PlacementTarget = Element<Button>(preview, "MoreBtn");
-                    menu.IsOpen = true; Pump();
+                    menu.IsOpen = true;
+                    AwaitCondition(() => menu.IsOpen && menu.Items.OfType<MenuItem>()
+                            .All(i => i.ActualHeight is >= 24 and <= 30),
+                        $"More menu rows did not finish laying out compactly ({language}, {scale})", 3000);
                     Assert(menu.IsOpen && menu.Items.OfType<MenuItem>().All(i => i.ActualHeight is >= 24 and <= 30),
                         "More menu rows remain compact with the app's real theme resources");
                     Render(menu, renders, $"preview-more-{language}-{scale}.png");
@@ -219,6 +225,8 @@ internal static partial class Program
     private static void CheckActionGrid(CapturePreviewDialog preview, string language)
     {
         var panel = Element<UniformGrid>(preview, "OptionalActionsPanel");
+        AwaitCondition(() => panel.IsLoaded && panel.ActualWidth > 0 && panel.ActualHeight > 0,
+            $"preview actions panel did not finish laying out ({language})", 3000);
         var buttons = panel.Children.OfType<Button>().Where(b => b.Visibility == Visibility.Visible).ToArray();
         string[] order = ["SaveBtn", "SaveAsBtn", "CopyBtn", "ExtractTextBtn", "OpenViewerBtn", "PinImageBtn", "PrintBtn", "DeleteBtn", "MoreBtn"];
         Assert(buttons.Select(b => Array.IndexOf(order, b.Name)).SequenceEqual(buttons.Select(b => Array.IndexOf(order, b.Name)).Order()),
@@ -239,6 +247,10 @@ internal static partial class Program
     private static void CheckShortActionsScrollbar(CapturePreviewDialog preview, string language, double scale)
     {
         var scroller = Element<ScrollViewer>(preview, "OptionalActionsScroller");
+        AwaitCondition(() => scroller.IsLoaded && scroller.ActualHeight > 0
+                && scroller.ComputedVerticalScrollBarVisibility == Visibility.Visible
+                && scroller.ExtentHeight > scroller.ViewportHeight,
+            $"short preview did not finish laying out its optional actions ({language}, UI={scale})", 3000);
         Assert(scroller.ComputedVerticalScrollBarVisibility == Visibility.Visible
             && scroller.ExtentHeight > scroller.ViewportHeight,
             $"short preview keeps optional actions scrollable in {language}, UI={scale}");
@@ -256,6 +268,10 @@ internal static partial class Program
     {
         var image = Element<Image>(preview, "PreviewImage");
         var viewport = Element<ScrollViewer>(preview, "ZoomViewport");
+        preview.UpdateLayout();
+        AwaitCondition(() => viewport.ViewportWidth > 0 && viewport.ViewportHeight > 0
+                && image.ActualWidth > 0 && image.ActualHeight > 0,
+            $"{context} viewport did not finish laying out", 3000);
         var center = image.TranslatePoint(new Point(image.ActualWidth / 2, image.ActualHeight / 2), viewport);
         Assert(Math.Abs(center.X - viewport.ViewportWidth / 2) < 1 && Math.Abs(center.Y - viewport.ViewportHeight / 2) < 1,
             $"{context} is centered in the actual viewport ({center.X:0.0}, {center.Y:0.0}; viewport {viewport.ViewportWidth:0.0} x {viewport.ViewportHeight:0.0})");

@@ -268,7 +268,9 @@ internal static partial class Program
                     SetField(menu, "_showTools", true);
                     SetField(menu, "_showGallery", true);
                     Call(menu, "ApplySectionVisibility", false);
-                    menu.Show(); Pump();
+                    menu.Show();
+                    AwaitCondition(() => menu.IsLoaded && menu.IsVisible,
+                        $"Tray menu did not finish opening ({theme}, {language})", 3000);
                     var owners = VisualDescendants(menu).OfType<Button>()
                         .Where(button => button.ToolTip is ToolTip { Content: ActionToolTipContent }).ToArray();
                     Assert(owners.Length == 16, "tray capture modes, tools, Gallery, Editor and panel options receive useful two-line help", false);
