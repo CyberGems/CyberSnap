@@ -142,12 +142,12 @@ public sealed class ResizeCanvasCommand : IEditCommand
         RefitView(ctx);
     }
 
-    // The canvas size changes, so re-frame the view to fit; otherwise an undone/redone resize
-    // leaves the image at a stale zoom and looks like nothing happened.
+    // The canvas size changes, so re-frame a fitted view for the new dimensions. A manual
+    // zoom or pan is kept, so undo/redo restores the stored view instead of jumping to fit.
     private static void RefitView(IEditorContext ctx)
     {
-        if (ctx is CyberSnap.UI.Controls.AnnotationCanvas canvas)
-            canvas.Invalidate();
+        if (ctx is CyberSnap.UI.Controls.AnnotationCanvas canvas && canvas.ViewFitsWindow)
+            canvas.ZoomFit();
     }
 
     private (int offX, int offY) ResolveOffset(int oldW, int oldH) =>

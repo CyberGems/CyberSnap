@@ -1512,6 +1512,10 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
     public double Zoom => _zoom;
 
+    /// <summary>True while the view auto-fits the image to the window; cleared by a manual zoom or pan.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool ViewFitsWindow => _viewFitsWindow;
+
     public void ZoomReset()
     {
         FlushDeferredZoomState();

@@ -71,8 +71,8 @@ public sealed class EraseCommand : IEditCommand
         using var g = Graphics.FromImage(newBmp);
         g.CompositingMode = CompositingMode.SourceCopy;
         g.DrawImage(bmp, 0, 0);
+        // The canvas BaseBitmap setter disposes the previous bitmap.
         ctx.BaseBitmap = newBmp;
-        bmp.Dispose();
         return newBmp;
     }
 
@@ -102,16 +102,18 @@ public sealed class EraseCommand : IEditCommand
 
     private static void ClearPixels(Bitmap bmp, Rectangle rect)
     {
+        int stride = rect.Width * 4;
+        var zeros = new byte[stride];
         var bits = bmp.LockBits(rect, ImageLockMode.ReadWrite, bmp.PixelFormat);
         try
         {
             for (int y = 0; y < rect.Height; y++)
             {
                 System.Runtime.InteropServices.Marshal.Copy(
-                    new byte[rect.Width * 4],
+                    zeros,
                     0,
                     IntPtr.Add(bits.Scan0, y * bits.Stride),
-                    rect.Width * 4);
+                    stride);
             }
         }
         finally
