@@ -893,6 +893,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         ShowHints = source.ShowHints;
         EditorAutoCropControls = source.EditorAutoCropControls;
         EditorShowResizeHandles = source.EditorShowResizeHandles;
+        EditorShowRulers = source.EditorShowRulers;
         ResizeHandlesScaleContent = source.ResizeHandlesScaleContent;
         PanModeLockObjects = source.PanModeLockObjects;
         UndoLimit = source.UndoLimit;
@@ -1726,6 +1727,21 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
     /// (<see cref="CyberSnap.Helpers.ImageOpenPolicy.MaxTrustedLongestSide"/>) so tall scroll
     /// captures remain editable after open.</summary>
     public const int MaxCanvasSize = 32768;
+
+    private bool _editorShowRulers = true;
+    /// <summary>Whether on-canvas guide lines are painted. Mirrors the editor's
+    /// Show rulers setting; cached so painting does not re-read settings.</summary>
+    [Browsable(false), DesignerSerializationVisibility(DesignerSerializationVisibility.Hidden)]
+    public bool EditorShowRulers
+    {
+        get => _editorShowRulers;
+        set
+        {
+            if (_editorShowRulers == value) return;
+            _editorShowRulers = value;
+            Invalidate();
+        }
+    }
 
     private bool _editorShowResizeHandles = true;
     /// <summary>Whether the accent edge handles on the canvas are shown for resizing

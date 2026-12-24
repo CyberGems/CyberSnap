@@ -808,9 +808,16 @@ public sealed partial class AnnotationCanvas
                 // (While already editing, caret/commit are handled earlier and never reach here.)
                 int textHit = HitTestTextAnnotation(img);
                 if (textHit >= 0 && textHit != _renderSkipAnnotationIndex)
+                {
                     BeginReEditText(textHit);
+                }
                 else
+                {
+                    _selectedAnnotationIndex = -1;
+                    ClearMultiSelection();
+                    ExitRotateMode(invalidate: false);
                     BeginInlineText(img);
+                }
                 break;
             }
             case CanvasTool.StepNumber:
@@ -3366,11 +3373,12 @@ public sealed partial class AnnotationCanvas
     /// <summary>
     /// Hover/select chrome around existing annotations. Stamp tools skip it so
     /// a click places a new glyph instead of wrapping whatever sits under the cursor.
+    /// Text skips it so a single click re-edits existing text instead of selecting it.
     /// Pick still shows the box.
     /// </summary>
     private bool ShowsAnnotationHoverChrome(CanvasTool tool)
         => IsDrawingOrMoveTool(tool)
-           && tool is not CanvasTool.Emoji and not CanvasTool.Magnifier and not CanvasTool.StepNumber;
+           && tool is not CanvasTool.Emoji and not CanvasTool.Magnifier and not CanvasTool.StepNumber and not CanvasTool.Text;
 
     /// <summary>Grows or shrinks the pending emoji size. Returns false when the Emoji tool is not active.</summary>
     public bool TryNudgeEmojiPlaceSize(int direction)

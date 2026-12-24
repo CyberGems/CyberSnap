@@ -451,6 +451,7 @@ public sealed partial class EditorForm : Form, IMessageFilter
 
         bool showRulers = settings?.EditorShowRulers ?? true;
         _rulersEnabled = showRulers;
+        _canvas.EditorShowRulers = showRulers;
 
         _topRuler = new HorizontalRuler(_canvas)
         {
@@ -3325,6 +3326,8 @@ public sealed partial class EditorForm : Form, IMessageFilter
     public void ToggleRulers(bool show)
     {
         _rulersEnabled = show;
+        foreach (var doc in _documents)
+            doc.Canvas.EditorShowRulers = show;
         ApplyRulerAndTabLayout();
         RefreshLayoutAndRedraw();
     }

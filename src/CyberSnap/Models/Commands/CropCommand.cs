@@ -49,7 +49,7 @@ public sealed class CropCommand : IEditCommand
             foreach (var a in ctx.Annotations)
             {
                 var bounds = AnnotationTransforms.GetBounds(a);
-                if (bounds.IntersectsWith(rect))
+                if (AnnotationTransforms.Intersects(bounds, rect))
                 {
                     _afterAnnotations.Add(AnnotationTransforms.Translate(a, -rect.X, -rect.Y));
                 }
