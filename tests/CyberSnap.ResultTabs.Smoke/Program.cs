@@ -845,7 +845,7 @@ internal static partial class Program
     /// a different theme each run. Revealing a Collapsed element does not by
     /// itself re-measure an ancestor StackPanel, so the parents are invalidated
     /// before the loop; each pass then drains the dispatcher and re-measures.
-    /// The bound keeps a genuinely collapsed control from hanging the run.
+    /// The wall-clock bound keeps a genuinely collapsed control from hanging the run.
     /// </summary>
     private static void PumpUntilLaidOut(FrameworkElement window, FrameworkElement element)
     {
@@ -856,12 +856,22 @@ internal static partial class Program
                 ui.InvalidateMeasure();
             }
         }
-        for (var attempt = 0; attempt < 20 && (element.ActualWidth <= 0 || element.ActualHeight <= 0); attempt++)
+        var watch = System.Diagnostics.Stopwatch.StartNew();
+        do
         {
             window.UpdateLayout();
             element.UpdateLayout();
+            if (window.IsLoaded && element.IsLoaded && element.IsVisible
+                && element.ActualWidth > 0 && element.ActualHeight > 0)
+            {
+                return;
+            }
             Pump();
-        }
+            System.Threading.Thread.Sleep(10);
+        } while (watch.ElapsedMilliseconds < 3000);
+        window.UpdateLayout();
+        element.UpdateLayout();
+        Pump();
     }
 
     private static void Render(FrameworkElement window, string? directory, string name)
