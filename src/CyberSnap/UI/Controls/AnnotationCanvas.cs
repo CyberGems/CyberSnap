@@ -1050,6 +1050,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _multiSelectedIndices.Clear();
         _multiDragOriginals = null;
         _eraserHoverIndex = -1;
+        _suppressHoverIndex = -1;
+        _moveHoverIndex = -1;
         IsDefaultBlank = false;
         IsBlankCanvas = false;
         CancelInProgressTool();
@@ -1112,6 +1114,8 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _multiSelectedIndices.Clear();
         _multiDragOriginals = null;
         _eraserHoverIndex = -1;
+        _suppressHoverIndex = -1;
+        _moveHoverIndex = -1;
         IsDefaultBlank = false;
         IsBlankCanvas = false;
         CancelInProgressTool();
@@ -1175,6 +1179,16 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
                 return;
             }
             if (Annotations.Count >= MaxAnnotations)
+            {
+                ShowToolBanner(
+                    string.Format(LocalizationService.Translate("Maximum annotations reached ({0})"), MaxAnnotations),
+                    sticky: true);
+                return;
+            }
+        }
+        else if (command is AddMultipleAnnotationsCommand multiCmd)
+        {
+            if (Annotations.Count + multiCmd.Items.Count > MaxAnnotations)
             {
                 ShowToolBanner(
                     string.Format(LocalizationService.Translate("Maximum annotations reached ({0})"), MaxAnnotations),
@@ -1900,6 +1914,7 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         HideToolBanner();
         DismissWelcomeOverlay();
         _userPanned = true;
+        RefreshLastUndoAfterView();
         Invalidate();
     }
 
@@ -2009,20 +2024,30 @@ public sealed partial class AnnotationCanvas : UserControl, IEditorContext
         _multiSelectedIndices.Clear();
         if (selectedItems.Count == 1)
         {
-            _selectedAnnotationIndex = _annotations.IndexOf(selectedItems[0]);
+            _selectedAnnotationIndex = IndexOfAnnotationReference(selectedItems[0]);
         }
         else
         {
             _selectedAnnotationIndex = -1;
             foreach (var item in selectedItems)
             {
-                int idx = _annotations.IndexOf(item);
+                int idx = IndexOfAnnotationReference(item);
                 if (idx >= 0) _multiSelectedIndices.Add(idx);
             }
         }
         RefreshLastUndoAfterSelection();
         OnStateChanged();
         Invalidate();
+    }
+
+    private int IndexOfAnnotationReference(Annotation item)
+    {
+        for (int i = 0; i < _annotations.Count; i++)
+        {
+            if (ReferenceEquals(_annotations[i], item))
+                return i;
+        }
+        return -1;
     }
 
     private List<int> SelectedIndicesOrdered() =>
