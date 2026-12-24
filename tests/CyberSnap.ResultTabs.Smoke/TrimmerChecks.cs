@@ -103,6 +103,12 @@ internal static partial class Program
         Assert(MediaProbe.HasAudioTrackViaFfmpeg(red) && MediaProbe.HasAudioTrackViaFfmpegAsync(red).GetAwaiter().GetResult()
             && !MediaProbe.HasAudioTrackViaFfmpeg(gif) && !MediaProbe.HasAudioTrackViaFfmpegAsync(gif).GetAwaiter().GetResult(),
             "ffmpeg metadata fallback detects audio without ffprobe");
+        var mediaInfo = MediaProbe.TryGetMediaInfo(red);
+        var mediaInfoAsync = MediaProbe.TryGetMediaInfoAsync(red).GetAwaiter().GetResult();
+        Assert(mediaInfo is { Video.BitRate: > 0, Audio: not null }
+            && mediaInfoAsync is { Video.BitRate: > 0, Audio: not null, DurationSeconds: > 2 }
+            && mediaInfoAsync.Video.BitRate == mediaInfo.Video.BitRate,
+            "async media probe reports the same stream bitrate and duration as the sync probe");
         var redHash = SHA256.HashData(File.ReadAllBytes(red));
         var blueHash = SHA256.HashData(File.ReadAllBytes(blue));
         settings.Settings.InterfaceLanguage = "en";
@@ -155,6 +161,30 @@ internal static partial class Program
             Pump();
             Assert(GetField<bool>(window, "_preciseCut") == preciseBefore,
                 "More menu Precise cut toggle restores the previous state");
+            var volume = Element<MediaVolumeControl>(window, "VolumeControl");
+            long bitRateSaved = GetField<long>(window, "_videoBitRate");
+            double volumeSaved = volume.Volume;
+            bool mutedSaved = volume.IsExportMuted;
+            SetField(window, "_preciseCut", true);
+            SetField(window, "_videoBitRate", 800_000L);
+            volume.Volume = 1.0;
+            volume.IsExportMuted = false;
+            long preciseWithAudio = (long)Call(window, "EstimateOutputBytes", 1.0)!;
+            string preciseSummary = (string)Call(window, "FormatSegmentSummary", 1.0)!;
+            volume.IsExportMuted = true;
+            long preciseMuted = (long)Call(window, "EstimateOutputBytes", 1.0)!;
+            Assert(preciseWithAudio == 124_000 && preciseMuted == 100_000 && preciseSummary.Contains("~"),
+                "precise-cut size estimate prices the video bitrate and the AAC audio track");
+            SetField(window, "_preciseCut", false);
+            long fastEstimate = (long)Call(window, "EstimateOutputBytes", 1.0)!;
+            SetField(window, "_preciseCut", true);
+            SetField(window, "_videoBitRate", 0L);
+            Assert(fastEstimate > 0 && (long)Call(window, "EstimateOutputBytes", 1.0)! == fastEstimate,
+                "precise-cut size estimate falls back to the prorated source size without a stream bitrate");
+            SetField(window, "_preciseCut", preciseBefore);
+            SetField(window, "_videoBitRate", bitRateSaved);
+            volume.Volume = volumeSaved;
+            volume.IsExportMuted = mutedSaved;
             Assert(Element<PreviewTabStrip>(window, "TrimmerTabStrip").Visibility == Visibility.Collapsed, "Trimmer hides tabs for one file");
             var redSession = Field(window, "_active");
             SetField(window, "_startTimeSeconds", 0.4);
@@ -174,7 +204,6 @@ internal static partial class Program
             viewport.ScrollToVerticalOffset(35);
             Pump();
             double panX = viewport.HorizontalOffset, panY = viewport.VerticalOffset;
-            var volume = Element<MediaVolumeControl>(window, "VolumeControl");
             var volumeSlider = (Slider)volume.FindName("VolumeSlider");
             volume.Volume = 0.25;
             volume.IsExportMuted = true;

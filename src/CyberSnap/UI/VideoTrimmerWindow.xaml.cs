@@ -65,10 +65,13 @@ namespace CyberSnap.UI
         private int _gifLoadVersion;
         private int _mp4LoadVersion;
         private long _sourceFileBytes;
+        private long _videoBitRate;
         private CancellationTokenSource? _exportCts;
         private CancellationTokenSource? _previewLoadCts;
         private bool _isExporting;
         private const double MinSegmentSeconds = 0.05;
+        // The precise path re-encodes audio as AAC at this bitrate.
+        private const long PreciseAudioBitRate = 192_000;
         private const int WaveformBuckets = 180;
         private const double FilmstripThumbHeight = 30;
         private double _filmstripAspect;
@@ -439,12 +442,14 @@ namespace CyberSnap.UI
             await Dispatcher.InvokeAsync(() => { }, DispatcherPriority.Render);
 
             Mp4FrameSequence? sequence = null;
+            MediaProbe.MediaInfo? mediaInfo = null;
             bool hasAudioTrack = false;
             Exception? loadError = null;
             try
             {
                 sequence = await Mp4FrameSequence.OpenAsync(path, _fps, previewCt);
-                hasAudioTrack = await MediaHasAudioTrackAsync(path, previewCt);
+                mediaInfo = await MediaProbe.TryGetMediaInfoAsync(path, previewCt);
+                hasAudioTrack = mediaInfo != null ? mediaInfo.Audio is not null : await MediaHasAudioTrackAsync(path, previewCt);
             }
             catch (OperationCanceledException)
             {
@@ -474,10 +479,10 @@ namespace CyberSnap.UI
             }
 
             ApplyAudioTrackState(hasAudioTrack);
-            ApplyLoadedMp4Preview(sequence!, lang, loadVersion);
+            ApplyLoadedMp4Preview(sequence!, lang, loadVersion, mediaInfo);
         }
 
-        private void ApplyLoadedMp4Preview(Mp4FrameSequence sequence, string lang, int loadVersion)
+        private void ApplyLoadedMp4Preview(Mp4FrameSequence sequence, string lang, int loadVersion, MediaProbe.MediaInfo? mediaInfo)
         {
             if (loadVersion != _mp4LoadVersion)
             {
@@ -494,6 +499,15 @@ namespace CyberSnap.UI
 
             _videoDurationSeconds = _mp4Sequence.TotalDurationSeconds;
             _sourceFileBytes = TryGetFileSize(_mediaFilePath);
+            _videoBitRate = 0;
+            if (mediaInfo is { } info)
+            {
+                _videoBitRate = info.Video is { BitRate: > 0 } video
+                    ? video.BitRate
+                    : info.FormatBitRate > 0
+                        ? Math.Max(0, info.FormatBitRate - (info.Audio?.BitRate ?? 0))
+                        : 0;
+            }
             TimeSlider.Maximum = _videoDurationSeconds;
             _startTimeSeconds = 0;
             _endTimeSeconds = _videoDurationSeconds;
@@ -618,6 +632,7 @@ namespace CyberSnap.UI
 
             _videoDurationSeconds = duration;
             _sourceFileBytes = TryGetFileSize(_mediaFilePath);
+            _videoBitRate = 0;
             TimeSlider.Maximum = _videoDurationSeconds;
             _startTimeSeconds = 0;
             _endTimeSeconds = _videoDurationSeconds;
@@ -993,6 +1008,8 @@ namespace CyberSnap.UI
         {
             SyncMediaAudio();
             ScheduleAudioPersist();
+            if (!_restoringSession)
+                RefreshTimeDisplay();
         }
 
         private void VolumeControl_ExportMuteChanged(object sender, RoutedEventArgs e)
@@ -1003,6 +1020,7 @@ namespace CyberSnap.UI
             if (!this.IsLoaded || _restoringSession)
                 return;
 
+            RefreshTimeDisplay();
             string lang = _settingsService.Settings.InterfaceLanguage;
             string msg = VolumeControl.IsExportMuted
                 ? LocalizationService.Translate(lang, "Muted")
@@ -1327,20 +1345,31 @@ namespace CyberSnap.UI
             if (_videoDurationSeconds > 0.05)
                 summary += $" · {segmentSeconds / _videoDurationSeconds * 100:0}%";
 
-            // Precise cut re-encodes the video, so a size prorated from the source
-            // file can be far off; only show the estimate for stream-copy trims.
-            long estimate = _preciseCut ? 0 : EstimateOutputBytes(segmentSeconds);
+            long estimate = EstimateOutputBytes(segmentSeconds);
             if (estimate > 0)
                 summary += $" · ~{FormatBytes(estimate)}";
 
             return summary;
         }
 
-        /// <summary>Rough output size: source size prorated to the kept segment.</summary>
+        /// <summary>
+        /// Rough output size. Fast trims stream-copy, so the source size prorates
+        /// to the kept segment. Precise trims re-encode: the video keeps roughly
+        /// its stream bitrate and the audio becomes AAC at 192 kbps, so both are
+        /// priced per second. A GIF takes the palette path in both modes.
+        /// </summary>
         private long EstimateOutputBytes(double segmentSeconds)
         {
             if (_sourceFileBytes <= 0 || _videoDurationSeconds <= 0.05 || segmentSeconds <= 0)
                 return 0;
+
+            if (_preciseCut && !_isGif && _videoBitRate > 0)
+            {
+                long audioBitRate = _hasAudioTrack && !VolumeControl.IsExportMuted && VolumeControl.Volume > 0.001
+                    ? PreciseAudioBitRate
+                    : 0;
+                return (long)((_videoBitRate + audioBitRate) * segmentSeconds / 8);
+            }
 
             return (long)(_sourceFileBytes * (segmentSeconds / _videoDurationSeconds));
         }
