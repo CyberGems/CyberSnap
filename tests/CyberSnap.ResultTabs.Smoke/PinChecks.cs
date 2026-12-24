@@ -99,7 +99,9 @@ internal static partial class Program
             {
                 var sources = new List<string>();
                 chooser.SourceRequested += sources.Add;
-                chooser.Show(); Pump();
+                chooser.Show();
+                AwaitCondition(() => chooser.IsLoaded && chooser.IsVisible && chooser.Opacity == 1,
+                    $"Pin chooser did not finish opening ({language})", 4000);
                 var titleBar = VisualDescendants(chooser).OfType<CyberSnap.UI.Controls.CyberSnapTitleBar>().Single();
                 Assert(((FrameworkElement)titleBar.FindName("MinimizeBtn")).Visibility == Visibility.Collapsed
                     && ((FrameworkElement)titleBar.FindName("MaximizeBtn")).Visibility == Visibility.Collapsed,
@@ -151,7 +153,9 @@ internal static partial class Program
             settings.Settings.InterfaceLanguage = language;
             LocalizationService.ApplyCurrentCulture(language);
             using var preview = new PreviewLifetime(new CapturePreviewDialog((Bitmap)original.Clone(), settings));
-            preview.Window.Show(); Pump();
+            preview.Window.Show();
+            AwaitCondition(() => preview.Window.IsLoaded && preview.Window.IsVisible && preview.Window.Opacity == 1,
+                $"Pin preview did not finish opening ({language})", 4000);
             var pinTexts = VisualDescendants(Element<Button>(preview.Window, "PinImageBtn")).OfType<TextBlock>().Select(text => text.Text).ToArray();
             Assert(pinTexts.Contains(LocalizationService.Translate("Pin to screen")),
                 $"Preview exposes the Pin action in the selected interface language: {language}, actual={string.Join('|', pinTexts)}, expected={LocalizationService.Translate("Pin to screen")}, setting={settings.Settings.InterfaceLanguage}");

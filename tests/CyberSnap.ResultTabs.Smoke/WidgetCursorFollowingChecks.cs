@@ -31,7 +31,9 @@ internal static partial class Program
         {
             Assert(((Forms.Screen)Call(widget, "ResolvePlacementScreen", (object)screens)!).DeviceName == Forms.Screen.FromPoint(Forms.Control.MousePosition).DeviceName,
                 "cursor-follow mode initially selects the cursor's monitor");
-            widget.Show(); Pump(); Pump();
+            widget.Show();
+            AwaitCondition(() => widget.IsLoaded && widget.IsVisible,
+                "Widget did not finish opening for cursor following", 3000);
             GetField<DispatcherTimer>(widget, "_activeMonitorTimer").Stop();
             widget.CollapseImmediately();
             CheckPausedCursorCrossings(widget, screens);
@@ -83,7 +85,9 @@ internal static partial class Program
             Call(widget, "FollowCursorOnMonitor", new System.Drawing.Point(screens[^1].Bounds.X + 20, screens[^1].Bounds.Y + 20));
             Assert(Here() == screens[0].DeviceName, "a hidden widget does not move to follow the cursor");
 
-            widget.Show(); Pump();
+            widget.Show();
+            AwaitCondition(() => widget.IsLoaded && widget.IsVisible,
+                "Widget did not finish reopening for hit testing", 3000);
             GetField<DispatcherTimer>(widget, "_activeMonitorTimer").Stop();
             widget.IsHitTestVisible = true;
             settings.Settings.WidgetShowCaptureModes = false;
@@ -95,6 +99,11 @@ internal static partial class Program
             button.ApplyTemplate();
             var tile = (Border)button.Template.FindName("CaptureTile", button);
             var ring = (FrameworkElement)button.Template.FindName("OuterRing", button);
+            widget.UpdateLayout();
+            button.UpdateLayout();
+            AwaitCondition(() => button.IsLoaded && button.ActualWidth >= 160 && button.ActualHeight > 0
+                && ring.ActualWidth > 0 && ring.ActualHeight > 0,
+                "the widget capture tile did not finish laying out", 3000);
             var ringBounds = ring.TransformToAncestor(button).TransformBounds(new Rect(ring.RenderSize));
             Assert(button.ActualWidth >= 160 && ringBounds.Top >= 24 && button.ActualHeight - ringBounds.Bottom >= 24,
                 "the capture tile leaves generous clickable space above and below the capture mark");

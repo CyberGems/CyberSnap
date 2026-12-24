@@ -55,10 +55,14 @@ internal static partial class Program
                 string context = language;
                 try
                 {
-                    window.Show(); Pump();
+                    window.Show();
+                    AwaitCondition(() => window.IsLoaded && window.IsVisible,
+                        $"Settings tools window did not finish opening ({language})", 3000);
                     window.Width = narrow ? window.MinWidth : 960;
                     window.Height = 780;
-                    Pump();
+                    window.UpdateLayout();
+                    AwaitCondition(() => window.ActualWidth > 0 && window.ActualWidth >= window.MinWidth - 6,
+                        $"Settings tools window did not finish sizing ({language})", 3000);
                     context = $"{language}, actual width={window.ActualWidth:F1}, scale={initial.UiScale}";
                     Assert(window.Width >= window.MinWidth && window.ActualWidth >= window.MinWidth - 6,
                         "the tool layout fixture respects the application's actual minimum width: " + context, false);
@@ -73,6 +77,8 @@ internal static partial class Program
                             Assert(Element<StackPanel>(window, tool + "ToolPanel").Visibility == (tool.Equals(key, StringComparison.OrdinalIgnoreCase)
                                 ? Visibility.Visible : Visibility.Collapsed), "only the selected tool is visible: " + key + ", " + context, false);
                         var strip = Element<WrapPanel>(window, "ToolsTabStrip");
+                        AwaitCondition(() => strip.IsLoaded && strip.ActualWidth > 0 && strip.ActualHeight > 0,
+                            $"Tools tab strip did not finish laying out ({key}, {context})", 3000);
                         var bounds = strip.Children.OfType<RadioButton>().Select(button => button.TransformToAncestor(window)
                             .TransformBounds(new Rect(button.RenderSize))).ToArray();
                         Assert(bounds.All(rect => rect.Right <= window.ActualWidth - 12)
@@ -153,6 +159,8 @@ internal static partial class Program
         SetField(color, "_copiedText", favorite);
         Call(color, "ApplyCopyActionState"); Pump();
         color.UpdateLayout();
+        AwaitCondition(() => badge.IsLoaded && badge.ActualWidth > 0 && badge.ActualHeight > 0,
+            $"Copied badge did not finish laying out ({language})", 3000);
         Assert(previewValue.Text == favorite && badge.Visibility == Visibility.Visible,
             "the Picker shows the Copied badge for the copied favorite value: " + language);
         var headline = badge.Parent as WrapPanel;
@@ -186,7 +194,9 @@ internal static partial class Program
         SettingsService.AutoCopyPreferencesChanged += Published;
         try
         {
-            color.Show(); Pump();
+            color.Show();
+            AwaitCondition(() => color.IsLoaded && color.IsVisible,
+                $"Color detail window did not finish opening ({language})", 3000);
             Call(config, "SelectSettingsTab", "picker"); Pump();
             var format = Element<ComboBox>(config, "ColorCopyFormatCombo");
             var hash = Element<CheckBox>(config, "ColorIncludeHashCheck");

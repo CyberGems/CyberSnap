@@ -34,7 +34,9 @@ internal static partial class Program
             var preview = new CapturePreviewDialog((Bitmap)source.Clone(), settings, savedFilePath: early, clipboardAlreadyCopied: true);
             try
             {
-                preview.Show(); Pump();
+                preview.Show();
+                AwaitCondition(() => preview.IsLoaded && preview.IsVisible && preview.Opacity == 1,
+                    $"Preview outline output fixture did not finish opening (scaled={scaled})", 4000);
                 // Cover margin-only automatic PNG output as well as a combined,
                 // scaled JPEG. A 32px JPEG margin gives the sampled corner its
                 // own compression blocks, away from the contrasting outline.

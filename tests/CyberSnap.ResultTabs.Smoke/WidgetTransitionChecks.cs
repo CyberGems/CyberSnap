@@ -23,7 +23,9 @@ internal static partial class Program
         SetZoomAppField(app, "_widgetWindow", widget);
         try
         {
-            widget.Show(); Pump();
+            widget.Show();
+            AwaitCondition(() => widget.IsLoaded && widget.IsVisible,
+                "Widget did not finish opening for session restore checks", 3000);
             GetField<DispatcherTimer>(widget, "_activeMonitorTimer").Stop();
 
             SetZoomAppField(app, "_isCapturing", 1);

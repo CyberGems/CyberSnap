@@ -42,7 +42,9 @@ internal static partial class Program
                 var preview = new CapturePreviewDialog((System.Drawing.Bitmap)pixels.Clone(), settings);
                 try
                 {
-                    preview.Show(); Pump();
+                    preview.Show();
+                    AwaitCondition(() => preview.IsLoaded && preview.IsVisible && preview.Opacity == 1,
+                        $"Preview background fixture did not finish opening ({language})", 4000);
                     var toggle = Element<ToggleButton>(preview, "PreviewBackgroundBtn");
                     var background = Element<Border>(preview, "CheckerboardHost");
                     var image = Element<Image>(preview, "PreviewImage");

@@ -95,7 +95,9 @@ internal static partial class Program
                 var preview = new CapturePreviewDialog((Bitmap)original.Clone(), settings, savedFilePath: early, clipboardAlreadyCopied: true);
                 try
                 {
-                    preview.Show(); Pump();
+                    preview.Show();
+                    AwaitCondition(() => preview.IsLoaded && preview.IsVisible && preview.Opacity == 1,
+                        $"Preview outline fixture did not finish opening ({language})", 4000);
                     var session = Field(preview, "_active");
                     Assert((bool)Property(session, "ClipboardAlreadyCopied") && (string)Property(session, "CurrentSavedFilePath") == early,
                         "an unedited preview reuses its eager copy and saved file");
@@ -105,8 +107,8 @@ internal static partial class Program
                         && AutomationProperties.GetName(button) == LocalizationService.Translate(language, "Outline options"),
                         $"the outline control is localized and accessible in {language}");
                     // A real click activates the owner before opening its popup.
-                    // Let native centering/DPI messages settle after showing it.
-                    Thread.Sleep(80); Pump();
+                    // The ready wait above already let native centering and layout settle.
+                    preview.UpdateLayout();
                     Assert(preview.Activate() || preview.IsActive, "the outline picker owner accepts activation before the click");
                     Pump();
                     var ownerEvents = new List<string>();
