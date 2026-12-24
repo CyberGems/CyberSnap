@@ -508,10 +508,72 @@ internal static class MediaProbe
 
             string output = process.StandardOutput.ReadToEnd();
             process.WaitForExit(8000);
-            if (string.IsNullOrWhiteSpace(output))
+            return ParseMediaInfo(output);
+        }
+        catch
+        {
+            return null;
+        }
+    }
+
+    /// <summary>Async variant used by the Trimmer so stream bitrates never block the UI thread.</summary>
+    public static async Task<MediaInfo?> TryGetMediaInfoAsync(string mediaPath, CancellationToken ct = default)
+    {
+        string? ffprobe = FindFfprobe();
+        if (ffprobe == null || !File.Exists(mediaPath))
+            return null;
+
+        Process? process = null;
+        try
+        {
+            using var timeout = CancellationTokenSource.CreateLinkedTokenSource(ct);
+            timeout.CancelAfter(8000);
+            var psi = new ProcessStartInfo
+            {
+                FileName = ffprobe,
+                UseShellExecute = false,
+                CreateNoWindow = true,
+                RedirectStandardOutput = true
+            };
+            psi.ArgumentList.Add("-v");
+            psi.ArgumentList.Add("error");
+            psi.ArgumentList.Add("-show_format");
+            psi.ArgumentList.Add("-show_streams");
+            psi.ArgumentList.Add("-of");
+            psi.ArgumentList.Add("json");
+            psi.ArgumentList.Add(mediaPath);
+            process = Process.Start(psi);
+            if (process == null)
                 return null;
 
-            using var document = JsonDocument.Parse(output);
+            string output = await process.StandardOutput.ReadToEndAsync(timeout.Token).ConfigureAwait(false);
+            await process.WaitForExitAsync(timeout.Token).ConfigureAwait(false);
+            return ParseMediaInfo(output);
+        }
+        catch (OperationCanceledException) when (ct.IsCancellationRequested)
+        {
+            TryKillProcess(process);
+            throw;
+        }
+        catch
+        {
+            TryKillProcess(process);
+            return null;
+        }
+        finally
+        {
+            process?.Dispose();
+        }
+    }
+
+    private static MediaInfo? ParseMediaInfo(string json)
+    {
+        if (string.IsNullOrWhiteSpace(json))
+            return null;
+
+        try
+        {
+            using var document = JsonDocument.Parse(json);
             var root = document.RootElement;
 
             double duration = 0;
