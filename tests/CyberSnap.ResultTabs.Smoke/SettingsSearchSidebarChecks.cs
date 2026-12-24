@@ -33,11 +33,15 @@ internal static partial class Program
                 var window = new SettingsWindow(settings, history, search);
                 try
                 {
-                    window.Show(); Pump();
+                    window.Show();
+                    AwaitCondition(() => window.IsLoaded && window.IsVisible,
+                        $"Settings window did not finish opening ({theme}, {language})", 3000);
                     Assert(LocalizationService.CurrentLanguageCode == language && Theme.IsGray == (theme == AppThemeMode.Grayscale)
                         && Theme.IsDark == (theme != AppThemeMode.Light), "fixture applies the requested language and theme");
                     CheckEverySearchEntryHasAControl(window, language);
                     var box = Element<TextBox>(window, "SettingsSearchBox");
+                    AwaitCondition(() => box.IsKeyboardFocused,
+                        $"opening settings focuses sidebar search after centering ({theme}, {language})", 3000);
                     Assert(box.IsKeyboardFocused, "opening settings focuses sidebar search after centering");
                     var sidebar = Element<Border>(window, "SettingsSidebar");
                     var bar = Element<Border>(window, "SettingsSearchBar");
@@ -47,7 +51,9 @@ internal static partial class Program
                         UiScale.Set(scale);
                         window.Width = window.MinWidth;
                         Pump();
-                        window.FocusSearchBox(); Pump();
+                        window.FocusSearchBox();
+                        AwaitCondition(() => box.IsKeyboardFocused,
+                            $"Ctrl+F entry point focuses sidebar search ({theme}, {language}, {scale})", 3000);
                         Assert(box.IsKeyboardFocused, "Ctrl+F entry point focuses sidebar search");
                         box.Text = LocalizationService.Translate("Keyboard shortcut");
                         Call(window, "ApplySettingsSearch"); Pump();

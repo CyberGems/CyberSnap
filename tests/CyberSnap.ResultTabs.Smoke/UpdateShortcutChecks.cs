@@ -30,7 +30,9 @@ internal static partial class Program
                 {
                     foreach (var window in new Window[] { widget, tray })
                     {
-                        window.Show(); Pump();
+                        window.Show();
+                        AwaitCondition(() => window.IsLoaded && window.IsVisible,
+                            $"{window.GetType().Name} did not finish opening ({theme}, {language.Code})", 3000);
                         if (window == widget)
                         {
                             GetField<System.Windows.Threading.DispatcherTimer>(widget, "_activeMonitorTimer").Stop();
