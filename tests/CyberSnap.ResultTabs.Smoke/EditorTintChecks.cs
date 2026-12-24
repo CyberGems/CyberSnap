@@ -122,6 +122,7 @@ internal static partial class Program
                 AssertColor("opened editor title uses the dark theme token", titleButton.ForeColor, Theme.TextPrimary);
                 AssertColor("opened editor toolbar uses the theme token", toolbar.BackColor, Theme.BgSecondary);
                 AssertColor("opened editor accent is violet", EditorColors.Accent, Tints.Resolve("violet").Dark);
+                AssertEditorZoomIcon(editor, "dark violet editor");
 
                 Assert(Field(editor, "_burgerMenu") is Forms.ContextMenuStrip,
                     "the editor caches its context menu before a tint change");
@@ -131,6 +132,7 @@ internal static partial class Program
                     "changing the accent tint refreshes an open editor without a manual ApplyTheme call");
                 AssertColor("the refreshed editor accent follows the new tint", EditorColors.Accent,
                     Tints.Resolve("amber").Dark);
+                AssertEditorZoomIcon(editor, "dark amber editor");
 
                 Theme.SetMode(AppThemeMode.Light);
                 Pump();
@@ -142,9 +144,14 @@ internal static partial class Program
                     Theme.BgSecondary);
                 AssertColor("the light editor keeps the active tint's darkened accent", EditorColors.Accent,
                     Tints.Resolve("amber").Light);
+                AssertEditorZoomIcon(editor, "light amber editor");
 
                 Assert(EditorColors.CanvasBg == Color.FromArgb(240, 242, 248),
                     "the neutral canvas surround keeps its own light color while the accent follows the tint");
+
+                Theme.SetMode(AppThemeMode.Grayscale);
+                Pump();
+                AssertEditorZoomIcon(editor, "grayscale amber editor");
             }
             finally
             {

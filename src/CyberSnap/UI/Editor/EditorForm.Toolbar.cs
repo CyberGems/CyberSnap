@@ -30,6 +30,7 @@ public sealed partial class EditorForm
     private bool _applyingEditorScale;
     private DateTime _scaleMenuLastClosed = DateTime.MinValue;
     private EditorZoomSlider _zoomSlider = null!;
+    private DoubleBufferedPanel _zoomIcon = null!;
     private bool _suppressZoomSliderChange;
     private EditorCommandButton _undoButton = null!;
     private EditorCommandButton _redoButton = null!;
@@ -481,17 +482,31 @@ public sealed partial class EditorForm
 
         var zoomHost = new EditorZoomHostPanel
         {
-            Width = 182,
+            Width = 206,
             Height = StatusControlHeight,
             BackColor = EditorColors.TitleBar,
-            ColumnCount = 3,
+            ColumnCount = 4,
             RowCount = 1,
             Margin = new Padding(0),
         };
+        zoomHost.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 24));
         zoomHost.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100));
         zoomHost.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 54));
         zoomHost.ColumnStyles.Add(new ColumnStyle(SizeType.Absolute, 34));
         zoomHost.RowStyles.Add(new RowStyle(SizeType.Percent, 100f));
+
+        _zoomIcon = new DoubleBufferedPanel
+        {
+            Dock = DockStyle.Fill,
+            BackColor = Color.Transparent,
+            Margin = new Padding(0),
+        };
+        _zoomIcon.Paint += (s, e) =>
+        {
+            int size = EditorChromeMetrics.Pixels(16, DeviceDpi);
+            var rect = new RectangleF((_zoomIcon.Width - size) / 2f, (_zoomIcon.Height - size) / 2f, size, size);
+            StreamlineIcons.DrawIcon(e.Graphics, "magnifier", rect, EditorColors.TextSecondary, 0f, false);
+        };
 
         _zoomResetButton = new EditorZoomBarButton
         {
@@ -518,9 +533,10 @@ public sealed partial class EditorForm
             _canvas.ZoomToPercent(_zoomSlider.Value);
         };
 
-        zoomHost.Controls.Add(_zoomSlider, 0, 0);
-        zoomHost.Controls.Add(_zoomResetButton, 1, 0);
-        zoomHost.Controls.Add(_zoomViewBtn, 2, 0);
+        zoomHost.Controls.Add(_zoomIcon, 0, 0);
+        zoomHost.Controls.Add(_zoomSlider, 1, 0);
+        zoomHost.Controls.Add(_zoomResetButton, 2, 0);
+        zoomHost.Controls.Add(_zoomViewBtn, 3, 0);
 
         // Right-side controls grouped in a single FlowLayoutPanel
         var rightControlsFlow = new FlowLayoutPanel
