@@ -185,6 +185,32 @@ public sealed partial class RecordingForm
         }
     }
 
+    internal static bool ShouldBlockStartForMissingFfmpeg(Models.RecordingFormat format, string? ffmpegPath) =>
+        format != Models.RecordingFormat.GIF && string.IsNullOrWhiteSpace(ffmpegPath);
+
+    private void ShowMissingFfmpegAlert()
+    {
+        AppDiagnostics.LogWarning(
+            "recording.ffmpeg-missing",
+            "MP4 recording blocked before start because ffmpeg.exe was not found.");
+
+        // The bar is TOPMOST; suspend it so the modal stays visible above it.
+        _controlBarWpf?.SuspendTopmost();
+        try
+        {
+            ThemedConfirmDialog.Alert(
+                Handle,
+                LocalizationService.Translate("Recording error"),
+                LocalizationService.Translate("FFmpeg is required to record MP4 videos. Install FFmpeg or place ffmpeg.exe next to CyberSnap.exe, then try again."),
+                error: true,
+                okText: LocalizationService.Translate("OK"));
+        }
+        finally
+        {
+            _controlBarWpf?.ResumeTopmost();
+        }
+    }
+
     private void PrepareRecording()
     {
         _state = State.PreRecording;
@@ -388,6 +414,17 @@ public sealed partial class RecordingForm
             CloseControlBar();
             _state = State.Selecting;
             Invalidate();
+            return;
+        }
+
+        // MP4 needs FFmpeg to encode; GIF falls back to the in-process encoder.
+        // Check before moving to the recording state, switching chrome or playing
+        // the start sound so a missing binary never looks like a recording that
+        // started and failed on stop. Keep the selection open so retry works after
+        // installing or placing ffmpeg.exe (FindFfmpeg does not cache misses).
+        if (ShouldBlockStartForMissingFfmpeg(_format, VideoRecorder.FindFfmpeg()))
+        {
+            ShowMissingFfmpegAlert();
             return;
         }
 

@@ -40,34 +40,7 @@ internal static class MediaProbe
                 return ffprobePath;
         }
 
-        return FindOnPath("ffprobe.exe");
-    }
-
-    /// <summary>First hit for <paramref name="executable"/> on PATH, or null.</summary>
-    private static string? FindOnPath(string executable)
-    {
-        try
-        {
-            var psi = new ProcessStartInfo("where")
-            {
-                RedirectStandardOutput = true,
-                UseShellExecute = false,
-                CreateNoWindow = true
-            };
-            psi.ArgumentList.Add(executable);
-            using var proc = Process.Start(psi);
-            var output = proc?.StandardOutput.ReadToEnd().Trim();
-            proc?.WaitForExit(3000);
-            if (string.IsNullOrEmpty(output))
-                return null;
-
-            var first = output.Split('\n')[0].Trim();
-            return File.Exists(first) ? first : null;
-        }
-        catch
-        {
-            return null;
-        }
+        return ExecutablePathFinder.FindOnPath("ffprobe.exe");
     }
 
     /// <summary>Container duration in seconds via ffprobe, with an ffmpeg-metadata fallback

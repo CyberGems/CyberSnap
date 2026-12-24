@@ -1941,6 +1941,7 @@
   "GIF trimmed": "GIF zugeschnitten",
   "Failed to overwrite original file: ": "Die Originaldatei konnte nicht überschrieben werden: ",
   "FFmpeg binary not found.": "FFmpeg-Programmdatei nicht gefunden.",
+  "FFmpeg is required to record MP4 videos. Install FFmpeg or place ffmpeg.exe next to CyberSnap.exe, then try again.": "FFmpeg wird für die Aufnahme von MP4-Videos benötigt. Installiere FFmpeg oder lege ffmpeg.exe neben CyberSnap.exe und versuche es erneut.",
   "Trim failed": "Zuschneiden fehlgeschlagen",
   "Export audio...": "Audio exportieren...",
   "Export audio": "Audio exportieren",

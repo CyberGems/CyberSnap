@@ -19,9 +19,7 @@ public sealed class VideoRecorder : IDisposable
     private const int DefaultInitialCaptureDelayMs = 0;
     private const double DurationValidationToleranceSeconds = 0.35d;
     public enum Format { MP4 }
-    private static readonly object FfmpegPathLock = new();
-    private static string? _cachedFfmpegPath;
-    private static bool _ffmpegPathResolved;
+    private static readonly CachedPathResolver FfmpegPathCache = new(ResolveFfmpegPath);
 
     private readonly Rectangle _region;
     private readonly int _fps;
@@ -97,53 +95,42 @@ public sealed class VideoRecorder : IDisposable
         _desktopDeviceId = desktopDeviceId;
     }
 
-    public static string? FindFfmpeg()
-    {
-        lock (FfmpegPathLock)
-        {
-            if (_ffmpegPathResolved)
-                return _cachedFfmpegPath;
-
-            _cachedFfmpegPath = ResolveFfmpegPath();
-            _ffmpegPathResolved = true;
-            return _cachedFfmpegPath;
-        }
-    }
+    public static string? FindFfmpeg() => FfmpegPathCache.GetPath();
 
     private static string? ResolveFfmpegPath()
     {
-        // Check common locations
-        string[] candidates =
+        foreach (string fixedCandidate in GetFixedFfmpegCandidates())
         {
-            Path.Combine(AppContext.BaseDirectory, "ffmpeg.exe"),
-            Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData), "CyberSnap", "ffmpeg.exe"),
-        };
-        foreach (var p in candidates)
-            if (File.Exists(p)) return p;
-
-        // Check PATH
-        try
-        {
-            var psi = new ProcessStartInfo("where", "ffmpeg.exe")
+            try
             {
-                RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true
-            };
-            using var proc = Process.Start(psi);
-            var output = proc?.StandardOutput.ReadToEnd().Trim();
-            proc?.WaitForExit(3000);
-            if (!string.IsNullOrEmpty(output) && File.Exists(output.Split('\n')[0].Trim()))
-                return output.Split('\n')[0].Trim();
+                if (File.Exists(fixedCandidate))
+                    return fixedCandidate;
+            }
+            catch { }
         }
-        catch { }
 
-        return null;
+        // Scan PATH directories directly (process PATH, then persisted user/machine
+        // PATH and WinGet Links) instead of launching where.exe, which is absent when
+        // System32 is stripped from the process PATH.
+        return ExecutablePathFinder.FindOnPath("ffmpeg.exe");
+    }
+
+    private static IEnumerable<string> GetFixedFfmpegCandidates()
+    {
+        string? baseDirectory = AppContext.BaseDirectory;
+        if (!string.IsNullOrEmpty(baseDirectory))
+            yield return Path.Combine(baseDirectory, "ffmpeg.exe");
+
+        string appData = Environment.GetFolderPath(Environment.SpecialFolder.ApplicationData);
+        if (!string.IsNullOrEmpty(appData))
+            yield return Path.Combine(appData, "CyberSnap", "ffmpeg.exe");
     }
 
     public void Start(string outputPath, int initialCaptureDelayMs = DefaultInitialCaptureDelayMs)
     {
         var ffmpegPath = FindFfmpeg();
         if (ffmpegPath == null)
-            throw new FileNotFoundException("FFmpeg not found. Place ffmpeg.exe in the app folder or install it to PATH.");
+            throw new FfmpegNotFoundException();
 
         _initialCaptureDelayMs = Math.Max(0, initialCaptureDelayMs);
         _startTime = DateTime.UtcNow;
