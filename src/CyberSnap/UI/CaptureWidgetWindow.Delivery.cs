@@ -139,7 +139,7 @@ public partial class CaptureWidgetWindow
                 case AutoCopyKind.Gif: _settings.GifShowCursor = enabled; break;
                 default: _settings.ShowCursor = enabled; break;
             }
-        });
+        }, afterSave: () => ((App)System.Windows.Application.Current).SyncSettingsShowCursorCheck());
         item.Tag = (Func<AppSettings, bool>)Get;
         return item;
     }

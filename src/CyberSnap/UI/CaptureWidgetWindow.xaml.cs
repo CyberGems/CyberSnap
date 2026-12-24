@@ -1397,7 +1397,8 @@ public partial class CaptureWidgetWindow : Window
 
     // A capture-setting toggle row: shows a checkmark when on (matching the editor's burger menu),
     // flips the bound setting on click and persists it.
-    private System.Windows.Forms.ToolStripMenuItem BuildCaptureToggle(string label, bool isChecked, Action toggle, bool publishDelivery = false)
+    private System.Windows.Forms.ToolStripMenuItem BuildCaptureToggle(string label, bool isChecked, Action toggle,
+        bool publishDelivery = false, Action? afterSave = null)
     {
         var item = Helpers.WindowsMenuRenderer.Item(label);
         Helpers.WindowsMenuRenderer.SetMenuCheckmark(item, isChecked);
@@ -1409,6 +1410,7 @@ public partial class CaptureWidgetWindow : Window
             {
                 SettingsService.PublishAutoCopyPreferences(_settings);
             }
+            afterSave?.Invoke();
         };
         return item;
     }

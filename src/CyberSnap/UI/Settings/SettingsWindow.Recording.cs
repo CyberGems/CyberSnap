@@ -629,7 +629,8 @@ public partial class SettingsWindow
             previous,
             selected,
             value => _settingsService.Settings.VideoShowCursor = value,
-            value => VideoShowCursorCheck.IsChecked = value);
+            value => VideoShowCursorCheck.IsChecked = value,
+            afterSave: () => ((App)Application.Current).SyncWidgetCaptureCursorPreferences());
     }
 
     private void GifShowCursorCheck_Changed(object sender, RoutedEventArgs e)
@@ -644,7 +645,8 @@ public partial class SettingsWindow
             previous,
             selected,
             value => _settingsService.Settings.GifShowCursor = value,
-            value => GifShowCursorCheck.IsChecked = value);
+            value => GifShowCursorCheck.IsChecked = value,
+            afterSave: () => ((App)Application.Current).SyncWidgetCaptureCursorPreferences());
     }
 
     private void PopulateAudioDevices()
@@ -765,7 +767,8 @@ public partial class SettingsWindow
         T current,
         Action<T> setValue,
         Action<T> restoreUi,
-        Action<T>? applySuccessUi = null)
+        Action<T>? applySuccessUi = null,
+        Action? afterSave = null)
     {
         try
         {
@@ -784,6 +787,7 @@ public partial class SettingsWindow
                     _suppressRecordingPreferenceChange = false;
                 }
             }
+            afterSave?.Invoke();
         }
         catch (Exception ex)
         {

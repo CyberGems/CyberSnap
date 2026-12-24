@@ -298,7 +298,22 @@ public partial class SettingsWindow
                 if (WidgetCaptureCursorCheck != null)
                     WidgetCaptureCursorCheck.IsChecked = value;
             },
-            () => ((App)Application.Current).SyncWidgetCaptureCursorPreferences());
+            afterSave: () =>
+            {
+                if (WidgetCaptureCursorCheck != null && WidgetCaptureCursorCheck.IsChecked != selected)
+                {
+                    _suppressGeneralPreferenceChange = true;
+                    try
+                    {
+                        WidgetCaptureCursorCheck.IsChecked = selected;
+                    }
+                    finally
+                    {
+                        _suppressGeneralPreferenceChange = false;
+                    }
+                }
+                ((App)Application.Current).SyncWidgetCaptureCursorPreferences();
+            });
     }
 
     private void AnnotationStrokeShadowCheck_Changed(object sender, RoutedEventArgs e)
