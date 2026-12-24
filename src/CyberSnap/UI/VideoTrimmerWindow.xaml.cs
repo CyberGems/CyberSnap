@@ -2283,14 +2283,13 @@ namespace CyberSnap.UI
             if (TryHandleZoomHotkey(e))
                 return;
 
-            bool ctrl = (Keyboard.Modifiers & ModifierKeys.Control) != 0;
-            if (ctrl && e.Key == Key.S)
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && e.Key == Key.S)
             {
                 SaveAsNewBtn_Click(SaveAsNewBtn, new RoutedEventArgs());
                 e.Handled = true;
                 return;
             }
-            if (ctrl && (e.Key == Key.T || e.Key is Key.Enter or Key.Return))
+            if ((Keyboard.Modifiers & ModifierKeys.Control) != 0 && (e.Key == Key.T || e.Key is Key.Enter or Key.Return))
             {
                 if (TrimBtn.IsEnabled)
                     TrimBtn_Click(TrimBtn, new RoutedEventArgs());

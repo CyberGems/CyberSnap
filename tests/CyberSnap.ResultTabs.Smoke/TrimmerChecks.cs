@@ -136,6 +136,9 @@ internal static partial class Program
                 && MoreRow("Copy file").IsEnabled && MoreRow("Show in folder").IsEnabled && MoreRow("Open in Gallery").IsEnabled
                 && !MoreRow("Trim").IsEnabled,
                 "More menu enables file actions for a loaded video and keeps Trim off until cropped");
+            Assert(MoreRow("Save as...").InputGestureText == "Ctrl+S" && MoreRow("Trim").InputGestureText == "Ctrl+T"
+                && MoreRow("Precise cut").InputGestureText == "P" && MoreRow("Loop playback").InputGestureText == "L",
+                "More menu shows the Trimmer shortcuts next to their rows");
             bool preciseBefore = GetField<bool>(window, "_preciseCut");
             Assert(MoreRow("Precise cut").IsChecked == preciseBefore
                 && MoreRow("Loop playback").IsChecked == GetField<bool>(window, "_loopEnabled"),

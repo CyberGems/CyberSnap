@@ -7,4 +7,4 @@ on:
 
 jobs:
   shortcut-check:
-    uses: CyberGems/.github/.github/workflows/shortcut-check.yml@b6f78a62968657b359a1d7a6552b19ee91c735ea
+    uses: CyberGems/.github/.github/workflows/shortcut-check.yml@d3787e1e508cd025a0e66f8f122be16f958c7083
