@@ -3516,8 +3516,8 @@
                                     <TextBlock Text="&#xE8F1;" Style="{StaticResource SettingIconGlyph}"/>
                                 </Border>
                                 <StackPanel Grid.Column="1" VerticalAlignment="Center" Margin="0,0,12,0">
-                                    <TextBlock Text="Welcome guide"
-                                               Services:LocalizationService.SourceText="Welcome guide"
+                                    <TextBlock Text="Quick setup"
+                                               Services:LocalizationService.SourceText="Quick setup"
                                                Style="{StaticResource SettingTitle}"/>
                                     <TextBlock Text="Review language, theme, capture options, and hotkeys from the first-launch walkthrough."
                                                Services:LocalizationService.SourceText="Review language, theme, capture options, and hotkeys from the first-launch walkthrough."
@@ -3526,13 +3526,13 @@
                                 </StackPanel>
                                 <Button x:Name="OpenSetupWizardBtn"
                                         Grid.Column="2"
-                                        Content="Show welcome guide"
-                                        Services:LocalizationService.SourceContent="Show welcome guide"
+                                        Content="Show quick setup"
+                                        Services:LocalizationService.SourceContent="Show quick setup"
                                         MinWidth="90"
                                         VerticalAlignment="Center"
                                         Cursor="Hand"
-                                        AutomationProperties.Name="Show welcome guide"
-                                        Services:LocalizationService.SourceAutomationName="Show welcome guide"
+                                        AutomationProperties.Name="Show quick setup"
+                                        Services:LocalizationService.SourceAutomationName="Show quick setup"
                                         Click="OpenSetupWizardBtn_Click"/>
                             </Grid>
                         </StackPanel>
