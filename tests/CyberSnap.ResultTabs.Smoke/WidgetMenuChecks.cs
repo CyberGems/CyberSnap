@@ -20,11 +20,12 @@ internal static partial class Program
         using (var menu = (Forms.ContextMenuStrip)Call(widget, "BuildMoreMenu")!)
         {
             Assert(menu.Items.OfType<Forms.ToolStripMenuItem>().Select(item => item.Text).SequenceEqual(
-                new[] { "Widget", "Image capture", "Scrolling capture", "Video (MP4)", "GIF", "OCR", "Color picker", "QR and Barcodes", "Achievements...", "Configuration...", "Help" }.Select(Tr)),
-                "widget More groups widget options first and image capture second in " + language, false);
-            Assert(menu.Items[1] is Forms.ToolStripSeparator && menu.Items[9] is Forms.ToolStripSeparator,
-                "Widget, capture modes and application commands are separated", false);
-            var widgetOptions = (Forms.ToolStripMenuItem)menu.Items[0];
+                new[] { "Donate", "Widget", "Image capture", "Scrolling capture", "Video (MP4)", "GIF", "OCR", "Color picker", "QR and Barcodes", "Achievements...", "Configuration...", "Help" }.Select(Tr)),
+                "widget More keeps Donate first, groups widget options first and image capture second in " + language, false);
+            Assert(menu.Items[1] is Forms.ToolStripSeparator && menu.Items[3] is Forms.ToolStripSeparator
+                && menu.Items[11] is Forms.ToolStripSeparator,
+                "Donate, Widget, capture modes and application commands are separated", false);
+            var widgetOptions = (Forms.ToolStripMenuItem)menu.Items[2];
             PrepareWidgetSubmenu(widgetOptions);
             Assert(menu.ShowImageMargin && menu.Items.OfType<Forms.ToolStripMenuItem>()
                 .Concat(widgetOptions.DropDownItems.OfType<Forms.ToolStripMenuItem>().Where(item => item.HasDropDownItems))
@@ -38,7 +39,7 @@ internal static partial class Program
                         : new[] { item })
                     .All(item => string.IsNullOrEmpty(item.ToolTipText)),
                 "widget More rows and Help actions rely on their labels instead of tooltips", false);
-            var capture = (Forms.ToolStripMenuItem)menu.Items[2];
+            var capture = (Forms.ToolStripMenuItem)menu.Items[4];
             PrepareWidgetSubmenu(capture);
             Assert(capture.DropDownItems.OfType<Forms.ToolStripMenuItem>().Select(item => item.Text).SequenceEqual(
                 new[] { "Auto-copy", "Show preview after capture", "Capture cursor", "Show magnifier", "Show selection size", "Show crosshair guides", "Detect windows" }.Select(Tr)),
@@ -79,7 +80,8 @@ internal static partial class Program
             using var bitmap = new System.Drawing.Bitmap(openMenu.Width, openMenu.Height);
             openMenu.DrawToBitmap(bitmap, new System.Drawing.Rectangle(0, 0, bitmap.Width, bitmap.Height));
             bitmap.Save(Path.Combine(renderDirectory, $"widget-more-menu-{language}-{settings.Settings.WidgetDockEdge}.png"));
-            var widgetOptions = (Forms.ToolStripMenuItem)openMenu.Items[0];
+            var widgetOptions = openMenu.Items.OfType<Forms.ToolStripMenuItem>()
+                .Single(item => item.Text == Tr("Widget"));
             widgetOptions.ShowDropDown();
             Pump();
             using var submenuBitmap = new System.Drawing.Bitmap(widgetOptions.DropDown.Width, widgetOptions.DropDown.Height);

@@ -553,7 +553,7 @@ public partial class TrayContextMenuWindow : Window
                 Child = helpShell,
             };
 
-            System.Windows.Controls.Button HelpAction(string label, string iconId, Action action)
+            System.Windows.Controls.Button HelpAction(string labelKey, string iconId, Action action)
             {
                 // The icon renders at twice its display size: the popup is scaled
                 // on high-DPI monitors, and a 16px raster upscaled there looked
@@ -567,28 +567,33 @@ public partial class TrayContextMenuWindow : Window
                 RenderOptions.SetBitmapScalingMode(icon, BitmapScalingMode.HighQuality);
                 var content = new StackPanel { Orientation = System.Windows.Controls.Orientation.Horizontal };
                 content.Children.Add(icon);
-                content.Children.Add(new TextBlock { Text = T(label), VerticalAlignment = VerticalAlignment.Center });
+                content.Children.Add(new TextBlock { Text = T(labelKey), VerticalAlignment = VerticalAlignment.Center });
                 var row = new System.Windows.Controls.Button { Content = content, Focusable = true };
                 row.SetResourceReference(FrameworkElement.StyleProperty, "PanelMenuActionRow");
-                row.Click += (_, _) =>
+                row.Click += (_, _) => action();
+                System.Windows.Automation.AutomationProperties.SetName(row, T(labelKey));
+                return row;
+            }
+
+            var helpContext = new HelpMenuContext
+            {
+                OwnerWindow = this,
+                CloseMenu = () =>
                 {
                     helpPopup.IsOpen = false;
                     ClosePanelMenu();
                     CloseMenu();
-                    action();
-                };
-                System.Windows.Automation.AutomationProperties.SetName(row, T(label));
-                return row;
+                },
+                ShowShortcuts = () => (System.Windows.Application.Current as App)?.ShowShortcuts()
+            };
+            foreach (var entry in HelpMenuCatalog.Tray)
+            {
+                if (entry.SeparatorBefore)
+                    helpItems.Children.Add(Divider());
+                var action = entry.Action;
+                helpItems.Children.Add(HelpAction(entry.LabelKey, entry.IconId,
+                    () => HelpMenuActions.Execute(action, helpContext)));
             }
-
-            helpItems.Children.Add(HelpAction("Star on GitHub", "star", () => _ = GitHubStarService.StarAsync()));
-            helpItems.Children.Add(Divider());
-            helpItems.Children.Add(HelpAction("Keyboard shortcuts", "menu", () => (System.Windows.Application.Current as App)?.ShowShortcuts()));
-            helpItems.Children.Add(HelpAction("Documentation & Wiki", "question", () => WikiLinks.Open(WikiLinks.HomePage)));
-            helpItems.Children.Add(HelpAction("CyberGems Website...", "home", () => WikiLinks.OpenUrl(WikiLinks.HomepageUrl)));
-            helpItems.Children.Add(HelpAction("Check for Updates...", "redo", () => (System.Windows.Application.Current as App)?.ShowAboutAndCheckForUpdates()));
-            helpItems.Children.Add(HelpAction("Pin icon to taskbar...", "pin", () => (System.Windows.Application.Current as App)?.ShowTrayPinTip()));
-            helpItems.Children.Add(HelpAction("About", "info", () => (System.Windows.Application.Current as App)?.ShowAbout()));
 
             var helpLabel = new TextBlock { Text = T("Help"), VerticalAlignment = VerticalAlignment.Center };
             var helpContent = new DockPanel();

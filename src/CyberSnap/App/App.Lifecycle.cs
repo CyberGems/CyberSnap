@@ -146,7 +146,7 @@ public partial class App
     }
 
     /// <summary>Opens the About window and runs a manual update check once it is visible.
-    /// Used by the "Check for Updates..." items in the burger Help submenus.</summary>
+    /// Used by the "Check for updates..." items in the burger Help submenus.</summary>
     public void ShowAboutAndCheckForUpdates()
     {
         if (HasPendingUpdate)

@@ -3507,5 +3507,13 @@
   "Toggle preview": "Attiva o disattiva l'anteprima",
   "Toggle zoom view": "Attiva o disattiva la vista zoom",
   "Trimmer and results": "Taglierina e risultati",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Le scorciatoie della finestra usano un modificatore più un tasto. Le combinazioni con due modificatori sono riservate alle scorciatoie globali."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Le scorciatoie della finestra usano un modificatore più un tasto. Le combinazioni con due modificatori sono riservate alle scorciatoie globali.",
+  "Online documentation": "Documentazione online",
+  "FAQ": "FAQ",
+  "Changelog": "Registro modifiche",
+  "Report an issue": "Segnala un problema",
+  "Copy diagnostic info": "Copia informazioni diagnostiche",
+  "Official website": "Sito ufficiale",
+  "Keep visible in tray...": "Mantieni visibile nell'area di notifica...",
+  "Check for updates...": "Controlla aggiornamenti..."
 }

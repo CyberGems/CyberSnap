@@ -365,6 +365,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} tool settings checks.");
                 return 0;
             }
+            if (args.Contains("--help-standard-only"))
+            {
+                CheckHelpStandard(settings, temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} Help standard checks.");
+                return 0;
+            }
             if (args.Contains("--github-star-only"))
             {
                 CheckGitHubStarSurfaces(settings, args.FirstOrDefault(a => !a.StartsWith("--")));
@@ -497,6 +503,7 @@ internal static partial class Program
             CheckToolsSettings(temp, args.FirstOrDefault());
             CheckAutomaticBackups(temp, args.FirstOrDefault());
             CheckAboutUpdates(settings, args.FirstOrDefault());
+            CheckHelpStandard(settings, temp, args.FirstOrDefault());
             CheckToastPlacement(settings);
             CheckTrayMenuMonitors();
             CheckTrayTooltip();

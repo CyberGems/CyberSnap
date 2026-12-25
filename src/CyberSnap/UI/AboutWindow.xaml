@@ -532,9 +532,9 @@
                     </Button>
                     <Button x:Name="AboutFooterDiagBtn"
                             Style="{StaticResource AboutFooterIconButtonControl}"
-                            ToolTip="Copy diagnostic information"
-                            AutomationProperties.Name="Copy diagnostic information"
-                            Services:LocalizationService.SourceToolTip="Copy diagnostic information"
+                            ToolTip="Copy diagnostic info"
+                            AutomationProperties.Name="Copy diagnostic info"
+                            Services:LocalizationService.SourceToolTip="Copy diagnostic info"
                             Click="AboutFooterDiag_Click"
                             MouseEnter="AboutFooterIcon_MouseEnter"
                             MouseLeave="AboutFooterIcon_MouseLeave"

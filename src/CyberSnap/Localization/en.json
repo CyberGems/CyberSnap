@@ -3507,5 +3507,13 @@
   "Toggle preview": "Toggle preview",
   "Toggle zoom view": "Toggle zoom view",
   "Trimmer and results": "Trimmer and results",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.",
+  "Online documentation": "Online documentation",
+  "FAQ": "FAQ",
+  "Changelog": "Changelog",
+  "Report an issue": "Report an issue",
+  "Copy diagnostic info": "Copy diagnostic info",
+  "Official website": "Official website",
+  "Keep visible in tray...": "Keep visible in tray...",
+  "Check for updates...": "Check for updates..."
 }

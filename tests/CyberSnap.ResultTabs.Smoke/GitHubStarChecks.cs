@@ -28,6 +28,7 @@ internal static partial class Program
                 LocalizationService.ApplyCurrentCulture(language);
                 string expectedStar = language == "es" ? "Dar una estrella en GitHub" : "Star on GitHub";
                 string expectedHelp = language == "es" ? "Ayuda" : "Help";
+                string expectedShortcuts = language == "es" ? "Atajos de teclado" : "Keyboard shortcuts";
                 string context = $"{theme}-{language}";
                 var about = new AboutWindow(settings) { Width = 600, Height = 680 };
                 try
@@ -45,9 +46,14 @@ internal static partial class Program
 
                     var title = new CyberSnapTitleBar();
                     var buildHelp = typeof(CyberSnapTitleBar).GetMethod("CreateHelpSubmenu", BindingFlags.Instance | BindingFlags.NonPublic)!;
-                    var help = (MenuItem)buildHelp.Invoke(title, new object?[] { new ContextMenu(), WikiLinks.HomePage, "Documentation & Wiki" })!;
-                    Assert(help.Items[0] is MenuItem item && (string)item.Header == expectedStar, "titlebar Help starts with the star: " + context);
-                    Assert(help.Items[1] is Separator, "titlebar star has its own separator: " + context);
+                    var help = (MenuItem)buildHelp.Invoke(title, new object?[] { new ContextMenu() })!;
+                    var helpItems = help.Items.OfType<MenuItem>().ToList();
+                    Assert(helpItems.Count > 0 && (string)helpItems[0].Header == expectedShortcuts,
+                        "titlebar Help follows the standard order: " + context);
+                    var starItem = helpItems.SingleOrDefault(item => (string)item.Header == expectedStar);
+                    var starIndex = starItem is null ? -1 : help.Items.IndexOf(starItem);
+                    Assert(starItem is not null && starIndex > 0 && help.Items[starIndex - 1] is Separator,
+                        "titlebar star keeps its own separator inside Help: " + context);
                 }
                 finally { about.Close(); Pump(); }
 
@@ -71,8 +77,15 @@ internal static partial class Program
                     var helpShell = (Border)helpPopup.Child;
                     var helpItems = (StackPanel)helpShell.Child;
                     Assert(helpPopup.IsOpen && helpShell.IsVisible, "tray Help opens as a flyout beside More: " + context);
-                    Assert(AutomationProperties.GetName((Button)helpItems.Children[0]) == expectedStar, "tray Help starts with the star: " + context);
-                    Assert(helpItems.Children[1] is Border divider && divider.Height == 1, "tray star has its own separator: " + context);
+                    var starButton = helpItems.Children.OfType<Button>()
+                        .SingleOrDefault(button => AutomationProperties.GetName(button) == expectedStar);
+                    var starChildIndex = starButton is null ? -1 : helpItems.Children.IndexOf(starButton);
+                    Assert(helpItems.Children[0] is Button firstButton
+                        && AutomationProperties.GetName(firstButton) == expectedShortcuts,
+                        "tray Help follows the standard order: " + context);
+                    Assert(starButton is not null && starChildIndex > 0
+                        && helpItems.Children[starChildIndex - 1] is Border divider && divider.Height == 1,
+                        "tray star keeps its own separator inside Help: " + context);
                     Render(helpShell, renders, "github-tray-help-" + context + ".png");
                 }
                 finally { tray.Close(); Pump(); }

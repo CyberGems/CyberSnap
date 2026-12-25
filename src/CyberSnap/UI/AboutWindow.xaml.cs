@@ -120,7 +120,7 @@ public partial class AboutWindow : Window
             System.Windows.Automation.AutomationProperties.SetName(AboutFooterStarBtn,
                 LocalizationService.Translate(LocalizationService.GetSourceToolTip(AboutFooterStarBtn)));
             AboutFooterIssuesBtn.ToolTip = LocalizationService.Translate("Report a bug or open an issue");
-            AboutFooterDiagBtn.ToolTip = LocalizationService.Translate("Copy diagnostic information");
+            AboutFooterDiagBtn.ToolTip = LocalizationService.Translate("Copy diagnostic info");
             AboutFooterReleasesBtn.ToolTip = LocalizationService.Translate("View releases and changelogs");
             AboutFooterDonateBtn.ToolTip = LocalizationService.Translate("Donate to project");
             SuiteSectionLabel.Text = LocalizationService.Translate("More apps from CyberGems");
@@ -305,15 +305,8 @@ public partial class AboutWindow : Window
     private void AboutFooterDiag_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
-        try
-        {
-            ClipboardService.CopyTextToClipboard(BuildDiagnosticReport());
-        }
-        catch (Exception ex)
-        {
-            AppDiagnostics.LogError("about.copy-diagnostics", ex);
+        if (!DiagnosticReportService.Copy(_settingsService.Settings, this))
             return;
-        }
 
         var copied = LocalizationService.Translate("Diagnostic info copied to clipboard!");
         AboutFooterDiagBtn.ToolTip = copied;
@@ -322,7 +315,7 @@ public partial class AboutWindow : Window
         _diagTipTimer.Tick += (_, _) =>
         {
             _diagTipTimer?.Stop();
-            AboutFooterDiagBtn.ToolTip = LocalizationService.Translate("Copy diagnostic information");
+            AboutFooterDiagBtn.ToolTip = LocalizationService.Translate("Copy diagnostic info");
         };
         _diagTipTimer.Start();
     }
@@ -420,34 +413,6 @@ public partial class AboutWindow : Window
             EasingFunction = new QuadraticEase { EasingMode = EasingMode.EaseOut }
         });
     }
-
-    private string BuildDiagnosticReport()
-    {
-        var hwnd = new System.Windows.Interop.WindowInteropHelper(this).Handle;
-        var screen = System.Windows.Forms.Screen.FromHandle(hwnd);
-        var dpi = VisualTreeHelper.GetDpi(this);
-        var ffmpeg = VideoRecorder.FindFfmpeg();
-        var themeSetting = _settingsService.Settings.ThemeMode.ToString();
-        var themeEffective = Theme.IsGray ? "grayscale" : Theme.IsDark ? "dark" : "light";
-        var install = InstallService.IsInstalled() ? "installed" : "portable or development";
-
-        return string.Join(Environment.NewLine,
-            "CyberSnap diagnostic report",
-            "",
-            $"- Version: {UpdateService.GetCurrentVersionLabel()}",
-            $"- Install: {install}",
-            $"- OS: {RuntimeInformation.OSDescription}",
-            $"- Display: {screen.Bounds.Width}x{screen.Bounds.Height} at ({screen.Bounds.X}, {screen.Bounds.Y}), DPI {dpi.PixelsPerInchX:0} ({dpi.DpiScaleX * 100:0}%)",
-            $"- Language: {_settingsService.Settings.InterfaceLanguage} (resolved {LocalizationService.CurrentLanguageCode})",
-            $"- Theme: {themeSetting} (effective {themeEffective})",
-            $"- Check for updates on startup: {OnOff(_settingsService.Settings.AutoCheckForUpdates)}",
-            $"- Suite suggestions: {OnOff(_settingsService.Settings.ShowSuiteRecommendations)}",
-            $"- FFmpeg: {(string.IsNullOrWhiteSpace(ffmpeg) ? "not found" : ffmpeg)}",
-            $"- Runtime: {RuntimeInformation.FrameworkDescription}",
-            $"- Local time: {DateTimeOffset.Now:yyyy-MM-dd HH:mm:ss zzz} ({TimeZoneInfo.Local.DisplayName})");
-    }
-
-    private static string OnOff(bool value) => value ? "on" : "off";
 
     private void AboutFooterReleases_Click(object sender, RoutedEventArgs e)
     {

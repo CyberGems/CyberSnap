@@ -3507,5 +3507,13 @@
   "Toggle preview": "Afficher ou masquer l'aperçu",
   "Toggle zoom view": "Afficher ou masquer la vue zoom",
   "Trimmer and results": "Découpeuse et résultats",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Les raccourcis de fenêtre utilisent un modificateur plus une touche. Les combinaisons à deux modificateurs sont réservées aux raccourcis globaux."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Les raccourcis de fenêtre utilisent un modificateur plus une touche. Les combinaisons à deux modificateurs sont réservées aux raccourcis globaux.",
+  "Online documentation": "Documentation en ligne",
+  "FAQ": "FAQ",
+  "Changelog": "Journal des modifications",
+  "Report an issue": "Signaler un problème",
+  "Copy diagnostic info": "Copier les informations de diagnostic",
+  "Official website": "Site officiel",
+  "Keep visible in tray...": "Rester visible dans la zone de notification...",
+  "Check for updates...": "Rechercher des mises à jour..."
 }

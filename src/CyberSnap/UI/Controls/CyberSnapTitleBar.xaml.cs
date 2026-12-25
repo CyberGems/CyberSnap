@@ -380,89 +380,16 @@ public partial class CyberSnapTitleBar : UserControl
         ApplyTooltipPlacement(PinBtn);
     }
 
-    /// <summary>Builds the "Help" submenu: shortcuts, contextual wiki page, homepage, update check and About.</summary>
-    private MenuItem CreateHelpSubmenu(ContextMenu rootMenu, string wikiPage, string wikiHeaderKey)
+    /// <summary>Builds the standard suite "Help" submenu for this window's More menu.</summary>
+    private MenuItem CreateHelpSubmenu(ContextMenu rootMenu)
     {
-        var helpItem = new MenuItem
+        var context = new HelpMenuContext
         {
-            Header = LocalizationService.Translate("Help"),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("question")
+            OwnerWindow = OwnerWindow,
+            Settings = (Application.Current as App)?.GetSettings(),
+            CloseMenu = () => rootMenu.IsOpen = false
         };
-        helpItem.SetResourceReference(FrameworkElement.StyleProperty, "HistoryActionsMenuItem");
-        helpItem.SetResourceReference(MenuItem.ItemContainerStyleProperty, "HistoryActionsMenuItem");
-
-        var shortcutsItem = new MenuItem
-        {
-            Header = LocalizationService.Translate("Keyboard shortcuts"),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("menu"),
-            InputGestureText = "Ctrl+/"
-        };
-        shortcutsItem.Click += (_, _) =>
-        {
-            rootMenu.IsOpen = false;
-            ((App)Application.Current).ShowShortcuts(OwnerWindow);
-        };
-
-        var wikiItem = new MenuItem
-        {
-            Header = LocalizationService.Translate(wikiHeaderKey),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("question")
-        };
-        wikiItem.Click += (_, _) =>
-        {
-            rootMenu.IsOpen = false;
-            WikiLinks.Open(wikiPage);
-        };
-
-        var homepageItem = new MenuItem
-        {
-            Header = LocalizationService.Translate("CyberGems Website..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("home")
-        };
-        homepageItem.Click += (_, _) =>
-        {
-            rootMenu.IsOpen = false;
-            WikiLinks.OpenUrl(WikiLinks.HomepageUrl);
-        };
-
-        var updatesItem = new MenuItem
-        {
-            Header = LocalizationService.Translate("Check for Updates..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("redo")
-        };
-        updatesItem.Click += (_, _) =>
-        {
-            rootMenu.IsOpen = false;
-            ((App)Application.Current).ShowAboutAndCheckForUpdates();
-        };
-
-        var aboutItem = new MenuItem
-        {
-            Header = LocalizationService.Translate("About CyberSnap..."),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("info")
-        };
-        aboutItem.Click += (_, _) =>
-        {
-            rootMenu.IsOpen = false;
-            _ = ((App)Application.Current).Dispatcher.BeginInvoke(
-                System.Windows.Threading.DispatcherPriority.Background,
-                () => ((App)Application.Current).ShowAbout());
-        };
-
-        var starItem = new MenuItem
-        {
-            Header = LocalizationService.Translate("Star on GitHub"),
-            Icon = Helpers.FluentIcons.CreateWpfMenuIcon("star")
-        };
-        starItem.Click += async (_, _) => { rootMenu.IsOpen = false; await GitHubStarService.StarAsync(); };
-        helpItem.Items.Add(starItem);
-        helpItem.Items.Add(new Separator());
-        helpItem.Items.Add(shortcutsItem);
-        helpItem.Items.Add(wikiItem);
-        helpItem.Items.Add(homepageItem);
-        helpItem.Items.Add(updatesItem);
-        helpItem.Items.Add(aboutItem);
-        return helpItem;
+        return HelpMenuRendererWpf.CreateHelpMenu(context);
     }
 
     private void InitializeActionBtn(System.Drawing.Color titleIcon)
@@ -545,8 +472,7 @@ public partial class CyberSnapTitleBar : UserControl
             };
             menu.Items.Add(wizardItem);
 
-            // Help (wiki / homepage / updates / about)
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.SettingsPage, "Wiki: Settings..."));
+            menu.Items.Add(CreateHelpSubmenu(menu));
 
             ApplyMenuItemStyles(menu);
 
@@ -629,7 +555,7 @@ public partial class CyberSnapTitleBar : UserControl
             };
             menu.Items.Add(achievementsItem);
 
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.GalleryPage, "Wiki: Gallery..."));
+            menu.Items.Add(CreateHelpSubmenu(menu));
 
             ApplyMenuItemStyles(menu);
 
@@ -715,7 +641,7 @@ public partial class CyberSnapTitleBar : UserControl
             };
             menu.Items.Add(achievementsItem);
 
-            menu.Items.Add(CreateHelpSubmenu(menu, WikiLinks.StandaloneToolsPage, "Wiki: Standalone Tools..."));
+            menu.Items.Add(CreateHelpSubmenu(menu));
 
             ApplyMenuItemStyles(menu);
 
@@ -915,28 +841,7 @@ public partial class CyberSnapTitleBar : UserControl
                 menu.Items.Add(achievementsItem);
             }
 
-            // Contextual wiki page per chrome window (defaults to the wiki home).
-            string wikiPage = OwnerWindow switch
-            {
-                OcrResultWindow => WikiLinks.OcrAndTranslationPage,
-                QrResultWindow => WikiLinks.StandaloneToolsPage,
-                VideoTrimmerWindow => WikiLinks.ScreenRecordingPage,
-                CapturePreviewDialog => WikiLinks.CapturePreviewPage,
-                AchievementsWindow => LocalizationService.CurrentLanguageCode == "es"
-                    ? WikiLinks.AchievementsPage + "-es"
-                    : WikiLinks.AchievementsPage,
-                _ => WikiLinks.HomePage
-            };
-            string wikiHeaderKey = OwnerWindow switch
-            {
-                OcrResultWindow => "Wiki: OCR & Translation...",
-                QrResultWindow => "Wiki: Standalone Tools...",
-                VideoTrimmerWindow => "Wiki: Screen Recording...",
-                CapturePreviewDialog => "Wiki: Capture Preview...",
-                AchievementsWindow => "Wiki: Achievements...",
-                _ => "Wiki: CyberSnap Help..."
-            };
-            menu.Items.Add(CreateHelpSubmenu(menu, wikiPage, wikiHeaderKey));
+            menu.Items.Add(CreateHelpSubmenu(menu));
 
             ApplyMenuItemStyles(menu);
 
