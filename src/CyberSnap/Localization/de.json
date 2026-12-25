@@ -3507,5 +3507,13 @@
   "Toggle preview": "Vorschau umschalten",
   "Toggle zoom view": "Zoomansicht umschalten",
   "Trimmer and results": "Trimmer und Ergebnisse",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Fensterkürzel nutzen einen Modifikator plus eine Taste. Kombinationen mit zwei Modifikatoren sind für globale Tastenkürzel reserviert."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Fensterkürzel nutzen einen Modifikator plus eine Taste. Kombinationen mit zwei Modifikatoren sind für globale Tastenkürzel reserviert.",
+  "Online documentation": "Online-Dokumentation",
+  "FAQ": "FAQ",
+  "Changelog": "Änderungsprotokoll",
+  "Report an issue": "Ein Problem melden",
+  "Copy diagnostic info": "Diagnoseinformationen kopieren",
+  "Official website": "Offizielle Website",
+  "Keep visible in tray...": "Im Infobereich sichtbar halten...",
+  "Check for updates...": "Nach Updates suchen..."
 }

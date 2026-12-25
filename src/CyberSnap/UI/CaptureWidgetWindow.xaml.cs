@@ -1274,10 +1274,20 @@ public partial class CaptureWidgetWindow : Window
         items.Add(BuildDisableItem());
     }
 
-    // More menu: widget options, delivery by mode, editor, configuration and help.
+    // More menu: donate, widget options, delivery by mode, editor, configuration and help.
     private System.Windows.Forms.ContextMenuStrip BuildMoreMenu()
     {
         var menu = Helpers.WindowsMenuRenderer.Create(showImages: true, minWidth: 240);
+
+        var donateItem = Helpers.WindowsMenuRenderer.Item(
+            "Donate", iconId: "heart", customColor: ToDrawingColor(Theme.HeartAccent));
+        donateItem.Click += (_, _) =>
+        {
+            CollapseWidget();
+            DonationLinks.Open();
+        };
+        menu.Items.Add(donateItem);
+        menu.Items.Add(new System.Windows.Forms.ToolStripSeparator());
 
         var widgetMenu = BuildLazyWidgetSubmenu("Widget", "activeWindow", widgetMenu =>
             AddWidgetOptions(widgetMenu.DropDownItems));
@@ -1310,60 +1320,22 @@ public partial class CaptureWidgetWindow : Window
         };
         menu.Items.Add(settingsItem);
 
-        // ── Help submenu: wiki / homepage / updates / about ──
-        var helpSubmenu = BuildLazyWidgetSubmenu("Help", "question", helpSubmenu =>
+        // ── Help submenu: app extra first, then the suite Help standard ──
+        var helpContext = new HelpMenuContext
         {
-            var starItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Star on GitHub"), iconId: "star");
-            starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
-            helpSubmenu.DropDownItems.Add(starItem);
-            helpSubmenu.DropDownItems.Add(new System.Windows.Forms.ToolStripSeparator());
-            var shortcutsItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Keyboard shortcuts"), iconId: "menu");
-            shortcutsItem.Click += (s, ev) =>
+            OwnerWindow = this,
+            Settings = _settings,
+            BeforeAction = CollapseWidget
+        };
+        var helpExtras = new List<HelpMenuExtra>
+        {
+            new("widget-guide", "Widget guide", "question", () =>
             {
-                CollapseWidget();
-                ((App)System.Windows.Application.Current).ShowShortcuts(this);
-            };
-            helpSubmenu.DropDownItems.Add(shortcutsItem);
-
-            var wikiItem = Helpers.WindowsMenuRenderer.Item("Widget guide", iconId: "question");
-            wikiItem.Click += (s, ev) =>
-            {
-                CollapseWidget();
                 var language = LocalizationService.ResolveLanguageCode(_settings.InterfaceLanguage);
                 WikiLinks.Open(language == "es" ? WikiLinks.CaptureWidgetPage + "-es" : WikiLinks.CaptureWidgetPage);
-            };
-
-            var homepageItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("CyberGems Website..."), iconId: "home");
-            homepageItem.Click += (s, ev) => WikiLinks.OpenUrl(WikiLinks.HomepageUrl);
-
-            var updatesItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Check for Updates..."), iconId: "redo");
-            updatesItem.Click += (s, ev) =>
-            {
-                CollapseWidget();
-                ((App)System.Windows.Application.Current).ShowAboutAndCheckForUpdates();
-            };
-
-            var pinTipItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("Pin icon to taskbar..."), iconId: "pin");
-            pinTipItem.Click += (s, ev) =>
-            {
-                CollapseWidget();
-                ((App)System.Windows.Application.Current).ShowTrayPinTip();
-            };
-
-            var aboutItem = Helpers.WindowsMenuRenderer.Item(LocalizationService.Translate("About CyberSnap"), iconId: "info");
-            aboutItem.Click += (s, ev) =>
-            {
-                CollapseWidget();
-                ((App)System.Windows.Application.Current).ShowAbout();
-            };
-
-            helpSubmenu.DropDownItems.Add(wikiItem);
-            helpSubmenu.DropDownItems.Add(homepageItem);
-            helpSubmenu.DropDownItems.Add(updatesItem);
-            helpSubmenu.DropDownItems.Add(pinTipItem);
-            helpSubmenu.DropDownItems.Add(aboutItem);
-        });
-        menu.Items.Add(helpSubmenu);
+            })
+        };
+        menu.Items.Add(Helpers.HelpMenuRendererWinForms.CreateHelpMenu(helpContext, helpExtras, lazy: true));
 
         return menu;
     }

@@ -259,6 +259,9 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // Match the suite's compact update shortcut in both entry points and every theme.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-shortcuts-only'], { stdio: 'inherit' });
 
+// The tray and in-app Help submenus follow the suite standard in six languages and three themes.
+execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--help-standard-only'], { stdio: 'inherit' });
+
 // The toast, tray menu and update notice exist in every theme; their inks must
 // clear WCAG contrast there.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--theme-contrast-only'], { stdio: 'inherit' });

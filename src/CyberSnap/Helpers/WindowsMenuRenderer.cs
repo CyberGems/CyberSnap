@@ -12,7 +12,9 @@ public static class WindowsMenuRenderer
     public const int RowHeight = 38;
     private const int DefaultIconSize = 20;
     private sealed record MenuIcon(string Id, int Size, bool Active, Color? ColorOverride);
+    private sealed class NoEllipsisMarker { }
     private static readonly ConditionalWeakTable<ToolStripItem, MenuIcon> MenuIcons = new();
+    private static readonly ConditionalWeakTable<ToolStripItem, NoEllipsisMarker> NoEllipsisItems = new();
 
     // Opt-in for popups with an explicit physical monitor target. Other menus
     // retain their current sizing until their own presenters opt in.
@@ -128,7 +130,8 @@ public static class WindowsMenuRenderer
         bool danger = false,
         Color? customColor = null,
         int iconSize = DefaultIconSize,
-        bool dangerIconOnly = false)
+        bool dangerIconOnly = false,
+        bool noEllipsis = false)
     {
         text = CyberSnap.Services.LocalizationService.Translate(text);
 
@@ -158,6 +161,8 @@ public static class WindowsMenuRenderer
         };
         if (iconId is not null && item.Image is not null)
             MenuIcons.Add(item, new MenuIcon(iconId, iconSize, active, colorOverride));
+        if (noEllipsis)
+            NoEllipsisItems.Add(item, new NoEllipsisMarker());
         return item;
     }
 
@@ -205,7 +210,10 @@ public static class WindowsMenuRenderer
             if (item is not ToolStripMenuItem menuItem)
                 continue;
             int text = TextRenderer.MeasureText(g, menuItem.Text, menuItem.Font).Width;
-            width = Math.Max(width, text + 76);
+            int shortcut = string.IsNullOrWhiteSpace(menuItem.ShortcutKeyDisplayString)
+                ? 0
+                : TextRenderer.MeasureText(g, menuItem.ShortcutKeyDisplayString, menuItem.Font).Width + 18;
+            width = Math.Max(width, text + shortcut + 76);
         }
 
         width = Math.Max(120, width);
@@ -420,13 +428,17 @@ public static class WindowsMenuRenderer
                 ? (item.ForeColor.IsEmpty ? _fg : item.ForeColor)
                 : _muted;
 
+            var textFlags = TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.NoPadding
+                | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine;
+            if (!NoEllipsisItems.TryGetValue(item, out _))
+                textFlags |= TextFormatFlags.EndEllipsis;
             TextRenderer.DrawText(
                 e.Graphics,
                 item.Text,
                 item.Font,
                 labelRect,
                 textColor,
-                TextFormatFlags.Left | TextFormatFlags.VerticalCenter | TextFormatFlags.EndEllipsis | TextFormatFlags.NoPadding | TextFormatFlags.NoPrefix | TextFormatFlags.SingleLine);
+                textFlags);
 
             if (shortcut.Length == 0)
                 return;

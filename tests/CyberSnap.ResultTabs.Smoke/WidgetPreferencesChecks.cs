@@ -47,7 +47,8 @@ internal static partial class Program
                 widget.Show();
                 Pump();
                 using var more = (Forms.ContextMenuStrip)Call(widget, "BuildMoreMenu")!;
-                var options = (Forms.ToolStripMenuItem)more.Items[0];
+                var options = (Forms.ToolStripMenuItem)more.Items.OfType<Forms.ToolStripMenuItem>()
+                    .Single(item => item.Text == LocalizationService.Translate(language, "Widget"));
                 PrepareWidgetSubmenu(options);
                 Forms.ToolStripMenuItem Find(string key) => options.DropDownItems.OfType<Forms.ToolStripMenuItem>()
                     .Single(item => item.Text == LocalizationService.Translate(language, key));

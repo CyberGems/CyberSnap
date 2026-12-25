@@ -35,8 +35,10 @@ internal static partial class Program
                     "the widget More menu shows " + achievementsLabel);
                 KeepVisibleForMeasurement(root);
                 Call(widget, "ShowThemedMenu", root, true);
-                var options = (Forms.ToolStripMenuItem)root.Items[0];
-                var capture = (Forms.ToolStripMenuItem)root.Items[2];
+                var options = (Forms.ToolStripMenuItem)root.Items.OfType<Forms.ToolStripMenuItem>()
+                    .Single(item => item.Text == LocalizationService.Translate(language, "Widget"));
+                var capture = (Forms.ToolStripMenuItem)root.Items.OfType<Forms.ToolStripMenuItem>()
+                    .Single(item => item.Text == LocalizationService.Translate(language, "Image capture"));
                 Assert(root.Items.OfType<Forms.ToolStripMenuItem>().Where(item => item.HasDropDownItems)
                     .All(item => !item.DropDownItems.OfType<Forms.ToolStripMenuItem>().Any()),
                     "opening More does not construct any submenu contents: " + language);

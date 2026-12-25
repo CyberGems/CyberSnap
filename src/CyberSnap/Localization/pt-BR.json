@@ -3507,5 +3507,13 @@
   "Toggle preview": "Alternar visualização",
   "Toggle zoom view": "Alternar visualização de zoom",
   "Trimmer and results": "Cortador e resultados",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Os atalhos de janela usam um modificador mais uma tecla. Combinações com dois modificadores são reservadas para os atalhos globais."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Os atalhos de janela usam um modificador mais uma tecla. Combinações com dois modificadores são reservadas para os atalhos globais.",
+  "Online documentation": "Documentação online",
+  "FAQ": "Perguntas frequentes",
+  "Changelog": "Registro de alterações",
+  "Report an issue": "Relatar um problema",
+  "Copy diagnostic info": "Copiar informações de diagnóstico",
+  "Official website": "Site oficial",
+  "Keep visible in tray...": "Manter visível na bandeja do sistema...",
+  "Check for updates...": "Verificar atualizações..."
 }

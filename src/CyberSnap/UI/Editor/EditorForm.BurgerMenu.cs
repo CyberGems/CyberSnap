@@ -171,45 +171,17 @@ public sealed partial class EditorForm
         var settingsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Configuration..."), iconId: "gear");
         var achievementsItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Achievements..."), iconId: "trophy");
 
-        // ── Help submenu: wiki / homepage / updates / about ──
-        var helpSubmenu = WindowsMenuRenderer.Submenu(LocalizationService.Translate("Help"), showImages: true, iconId: "question");
-        var starItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Star on GitHub"), iconId: "star");
-        starItem.Click += async (_, _) => await GitHubStarService.StarAsync();
-        helpSubmenu.DropDownItems.Add(starItem);
-        helpSubmenu.DropDownItems.Add(new ToolStripSeparator());
-
-        var shortcutsItem = WindowsMenuRenderer.Item(
-            LocalizationService.Translate("Keyboard shortcuts"), shortcut: "Ctrl+/", iconId: "menu");
-        shortcutsItem.Click += (_, _) => ShowShortcutsSheet();
-        helpSubmenu.DropDownItems.Add(shortcutsItem);
-
-        var quickStartItem = WindowsMenuRenderer.Item(
-            LocalizationService.Translate("Editor Quick Start..."), iconId: "question");
-        quickStartItem.Click += (_, _) => ShowEditorQuickStartGuide();
-
-        var wikiItem = WindowsMenuRenderer.Item(
-            LocalizationService.Translate("Wiki: Annotation Editor..."), iconId: "question");
-        wikiItem.Click += (_, _) => WikiLinks.Open(WikiLinks.AnnotationEditorPage);
-
-        var homepageItem = WindowsMenuRenderer.Item(LocalizationService.Translate("CyberGems Website..."), iconId: "home");
-        homepageItem.Click += (_, _) => WikiLinks.OpenUrl(WikiLinks.HomepageUrl);
-
-        var updatesItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Check for Updates..."), iconId: "redo");
-        updatesItem.Click += (_, _) =>
+        // ── Help submenu: app extra first, then the suite Help standard ──
+        var helpContext = new HelpMenuContext
         {
-            if (System.Windows.Application.Current is CyberSnap.App app)
-                app.ShowAboutAndCheckForUpdates();
+            HandleProvider = () => Handle,
+            ShowShortcuts = ShowShortcutsSheet
         };
-
-        var aboutItem = WindowsMenuRenderer.Item(LocalizationService.Translate("About CyberSnap..."), iconId: "info");
-        aboutItem.Click += OpenEditorAbout;
-
-        helpSubmenu.DropDownItems.Add(quickStartItem);
-        helpSubmenu.DropDownItems.Add(wikiItem);
-        helpSubmenu.DropDownItems.Add(homepageItem);
-        helpSubmenu.DropDownItems.Add(updatesItem);
-        helpSubmenu.DropDownItems.Add(aboutItem);
-        WindowsMenuRenderer.NormalizeDropDownWidths(helpSubmenu);
+        var helpExtras = new List<HelpMenuExtra>
+        {
+            new("editor-quick-start", "Editor Quick Start...", "question", ShowEditorQuickStartGuide)
+        };
+        var helpSubmenu = HelpMenuRendererWinForms.CreateHelpMenu(helpContext, helpExtras);
 
         var exitItem = WindowsMenuRenderer.Item(LocalizationService.Translate("Close window"), iconId: "close", danger: true, dangerIconOnly: true);
         settingsItem.Click += (_, _) =>

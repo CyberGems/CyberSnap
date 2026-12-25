@@ -57,6 +57,7 @@ $project = 'tests/CyberSnap.ResultTabs.Smoke'
 $allSteps = @(
     @{ Name = 'onboarding';               Flag = '--onboarding-only' },
     @{ Name = 'shortcuts';                Flag = '--shortcuts-only' },
+    @{ Name = 'help-standard';            Flag = '--help-standard-only' },
     @{ Name = 'capture-tool-regressions'; Flag = '--capture-tool-regressions-only' },
     @{ Name = 'preview-outline';          Flag = '--preview-outline-only' },
     @{ Name = 'preview-margin';           Flag = '--preview-margin-only' },

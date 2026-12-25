@@ -44,6 +44,13 @@ on:
       - 'src/CyberSnap/Localization/es.json'
       - 'src/CyberSnap/Helpers/HotkeyToolTipContent.cs'
       - 'src/CyberSnap/Helpers/CursorFactory.cs'
+      - 'src/CyberSnap/Helpers/HelpMenu*'
+      - 'src/CyberSnap/Helpers/WindowsMenuRenderer.cs'
+      - 'src/CyberSnap/Helpers/WikiLinks.cs'
+      - 'src/CyberSnap/Services/DiagnosticReportService.cs'
+      - 'src/CyberSnap/UI/TrayContextMenuWindow*'
+      - 'src/CyberSnap/UI/AboutWindow*'
+      - 'src/CyberSnap/UI/Editor/EditorForm.BurgerMenu.cs'
       - 'src/CyberSnap/UI/Controls/CyberSnapTitleBar*'
       - 'src/CyberSnap/UI/Editor/EditorForm.Toolbar.cs'
       - 'src/CyberSnap/UI/Editor/EditorForm.Tooltips.cs'
@@ -95,6 +102,8 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --onboarding-only
       - name: Check keyboard shortcuts sheet, search and shared Quick Start definitions
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --shortcuts-only
+      - name: Check the suite Help standard across tray and in-app menus
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --help-standard-only
       - name: Check preview backgrounds, hotkey scopes, confirmation, Pin formats and Zoom help
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --capture-tool-regressions-only
       - name: Check outline output through real preview completion

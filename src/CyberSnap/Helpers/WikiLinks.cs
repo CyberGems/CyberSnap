@@ -32,8 +32,12 @@ public static class WikiLinks
 
     // Project homepage (same as the About window's website link).
     public const string HomepageUrl = "https://cybergems.org";
+    public const string HomeUrl = "https://github.com/CyberGems/CyberSnap/wiki";
+    public const string ChangelogUrl = "https://github.com/CyberGems/CyberSnap/blob/main/CHANGELOG.md";
+    public const string IssuesUrl = "https://github.com/CyberGems/CyberSnap/issues";
 
     public static void Open(string page) => OpenUrl(BaseUrl + page);
+    public static void OpenHome() => OpenUrl(HomeUrl);
 
     public static void OpenUrl(string url)
     {

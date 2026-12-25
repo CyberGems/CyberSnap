@@ -3634,5 +3634,13 @@
   "Toggle preview": "Alternar vista previa",
   "Toggle zoom view": "Alternar la vista de zoom",
   "Trimmer and results": "Recortador y resultados",
-  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Los atajos de ventana usan un modificador más una tecla. Las combinaciones de dos modificadores quedan reservadas para los atajos globales."
+  "Window shortcuts use one modifier plus a key. Two-modifier combinations are reserved for global hotkeys.": "Los atajos de ventana usan un modificador más una tecla. Las combinaciones de dos modificadores quedan reservadas para los atajos globales.",
+  "Online documentation": "Documentación online",
+  "FAQ": "Preguntas frecuentes",
+  "Changelog": "Registro de cambios",
+  "Report an issue": "Reportar un problema",
+  "Copy diagnostic info": "Copiar info de diagnóstico",
+  "Official website": "Sitio web oficial",
+  "Keep visible in tray...": "Mantener visible en la bandeja...",
+  "Check for updates...": "Buscar actualizaciones..."
 }
