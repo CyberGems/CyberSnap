@@ -45,6 +45,7 @@ on:
       - 'src/CyberSnap/Helpers/HotkeyToolTipContent.cs'
       - 'src/CyberSnap/Helpers/CursorFactory.cs'
       - 'src/CyberSnap/Helpers/HelpMenu*'
+      - 'src/CyberSnap/UI/Controls/HelpMenu*'
       - 'src/CyberSnap/Helpers/WindowsMenuRenderer.cs'
       - 'src/CyberSnap/Helpers/WikiLinks.cs'
       - 'src/CyberSnap/Services/DiagnosticReportService.cs'
