@@ -449,7 +449,11 @@ internal static partial class Program
             help.ShowDropDown();
             Pump();
             Assert(help.DropDown.Visible, "the Editor Help submenu opens on the 150% display");
-            var guide = help.DropDownItems.OfType<Forms.ToolStripMenuItem>().First();
+            var star = help.DropDownItems.OfType<Forms.ToolStripMenuItem>()
+                .Single(item => item.Text == LocalizationService.Translate("Star on GitHub"));
+            CheckNativeMenuIcon(star, "star", color, Math.Min(30, star.Height - 9));
+            var guide = help.DropDownItems.OfType<Forms.ToolStripMenuItem>()
+                .Single(item => item.Text == LocalizationService.Translate("Editor Quick Start..."));
             CheckNativeMenuIcon(guide, "question", color, Math.Min(30, guide.Height - 9));
             var recent = menu.Items.OfType<Forms.ToolStripMenuItem>().Single(item => item.Text == LocalizationService.Translate("Open recent"));
             bool recentEnabled = recent.Enabled;
@@ -601,9 +605,38 @@ internal static partial class Program
             "there is no native vertical scrollbar: " + context, false);
         foreach (var swatch in swatches)
             Assert(ContainsControl(palette, swatch), $"all colors and stroke widths fit without scrolling ({palette.RectangleToClient(swatch.RectangleToScreen(swatch.ClientRectangle))} in {palette.ClientRectangle}): {context}", false);
+        Assert(viewport is EditorToolViewport && viewport.Controls.Count == 1,
+            "the tool grid lives in its custom scroll viewport: " + context, false);
+        var scroller = (EditorToolViewport)viewport;
+        var content = viewport.Controls[0];
         foreach (var tool in tools)
-            Assert(ContainsControl(viewport, tool) && tool.Height > tool.Font.Height,
-                $"the {tool.Text} tool fits in the viewport ({tool.Bounds}, viewport={viewport.Bounds}): {context}", false);
+        {
+            var mapped = viewport.RectangleToClient(tool.RectangleToScreen(tool.ClientRectangle));
+            var inContent = content.RectangleToClient(tool.RectangleToScreen(tool.ClientRectangle));
+            Assert(tool.Visible && tool.Height > tool.Font.Height
+                && mapped.Left >= 0 && mapped.Right <= viewport.ClientSize.Width - scroller.ScrollGutter
+                && inContent.Top >= 0 && inContent.Bottom <= content.ClientSize.Height,
+                $"the {tool.Text} tool has room in the scrollable grid ({mapped} in {viewport.ClientSize}, content {inContent} in {content.ClientSize}): {context}", false);
+        }
+        var hidden = tools.Where(tool => !ContainsControl(viewport, tool)).ToArray();
+        if (hidden.Length > 0)
+        {
+            int initialTop = content.Top;
+            try
+            {
+                foreach (var tool in hidden)
+                {
+                    scroller.Reveal(tool);
+                    Assert(ContainsControl(viewport, tool),
+                        $"the {tool.Text} tool is reachable by scrolling ({tool.Bounds}, viewport={viewport.Bounds}): {context}", false);
+                }
+            }
+            finally
+            {
+                content.Top = initialTop;
+                viewport.Invalidate();
+            }
+        }
     }
 
     private static void SaveEditorRender(EditorForm editor, string? renders, string language, double uiScale, string state)
