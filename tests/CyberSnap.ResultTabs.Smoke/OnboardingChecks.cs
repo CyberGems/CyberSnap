@@ -518,16 +518,16 @@ internal static partial class Program
             window.Show();
             Pump();
             var row = Element<Grid>(window, "SetupWizardRow");
-            Assert(AllVisualDescendants(row).OfType<TextBlock>().Any(tb => tb.Text == LocalizationService.Translate("Welcome guide")),
-                "Settings > General shows the Welcome guide row");
+            Assert(AllVisualDescendants(row).OfType<TextBlock>().Any(tb => tb.Text == LocalizationService.Translate("Quick setup")),
+                "Settings > General shows the Quick setup row");
             var button = Element<Button>(window, "OpenSetupWizardBtn");
-            Assert(button.Content?.ToString() == LocalizationService.Translate("Show welcome guide") &&
-                   AutomationProperties.GetName(button) == LocalizationService.Translate("Show welcome guide"),
-                "Welcome guide row has a localized Show welcome guide action");
+            Assert(button.Content?.ToString() == LocalizationService.Translate("Show quick setup") &&
+                   AutomationProperties.GetName(button) == LocalizationService.Translate("Show quick setup"),
+                "Quick setup row has a localized Show quick setup action");
             Assert(ReferenceEquals(Call(window, "FindSettingControl", "welcomeGuide"), row) &&
                    ReferenceEquals(Call(window, "FindSettingControl", "general.welcomeGuide"), row) &&
                    ReferenceEquals(Call(window, "FindSettingControl", "setupwizard"), row),
-                "Settings search resolves welcomeGuide and the legacy setupwizard id to the Welcome guide row");
+                "Settings search resolves welcomeGuide and the legacy setupwizard id to the Quick setup row");
         }
         finally
         {
