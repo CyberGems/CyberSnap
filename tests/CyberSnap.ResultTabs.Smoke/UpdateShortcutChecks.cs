@@ -1,3 +1,4 @@
+using System.Reflection;
 using System.Windows;
 using System.Windows.Automation;
 using System.Windows.Controls;
@@ -26,6 +27,10 @@ internal static partial class Program
                 LocalizationService.ApplyCurrentCulture(language.Code);
                 var widget = new CaptureWidgetWindow(settings);
                 var tray = new TrayContextMenuWindow(null!, new System.Drawing.Point(400, 400));
+                // Keep the layout measurements independent of foreground activity on the shared desktop:
+                // the real tray panel closes itself when another window takes focus.
+                tray.Deactivated -= (EventHandler)Delegate.CreateDelegate(typeof(EventHandler), tray,
+                    typeof(TrayContextMenuWindow).GetMethod("Window_Deactivated", BindingFlags.Instance | BindingFlags.NonPublic)!);
                 try
                 {
                     foreach (var window in new Window[] { widget, tray })
@@ -47,6 +52,8 @@ internal static partial class Program
                         Pump();
                         button.UpdateLayout();
                         PumpUntilLaidOut(window, button);
+                        Assert(button.IsVisible && button.ActualWidth > 0 && button.ActualHeight > 0,
+                            $"{window.GetType().Name} laid out the update shortcut before measuring it (theme={theme}, language={language.Code}, size={button.ActualWidth}x{button.ActualHeight}, windowVisible={window.IsVisible})");
                         Assert(ReferenceEquals(button.Style, Application.Current.FindResource("UpdateNoticeButtonStyle")),
                             "widget and tray reuse the same update button style");
                         // The suite standard sizes this control from the header buttons beside it,
