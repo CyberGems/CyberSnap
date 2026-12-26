@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Accent tints now reach every surface, Keyboard shortcuts (Ctrl+/) is searchable, Quick setup guides the first run, and the editor adds layer order actions, text wrap and dependable canvas fixes. The Trimmer exports audio, Gallery stays sharp at any DPI, and security and FFmpeg fixes harden updates and recording.
+Accent tints reach every surface. Ctrl+/ opens searchable shortcuts. Quick setup guides first use. The editor adds layer ordering, text wrapping and canvas fixes. Trimmer exports audio, Gallery stays sharp at any DPI, and security and FFmpeg fixes protect updates and recording.
 <!-- changelog-summary:end -->
 
 > **New to CyberSnap?** An all-in-one Windows capture suite with area, window and scrolling captures, MP4 and GIF recording, an editor, OCR and QR reading, and a searchable gallery.
@@ -45,7 +45,7 @@ Accent tints now reach every surface, Keyboard shortcuts (Ctrl+/) is searchable,
 
 ### 🚀 Novedades de esta versión
 
-Los tintes de acento llegan ahora a todas las superficies, Atajos de teclado (Ctrl+/) tiene búsqueda, Configuración rápida guía el primer uso y el editor añade orden de capas, ajuste de texto y arreglos fiables del lienzo. El recortador exporta audio, Galería se ve nítida en cualquier DPI y los arreglos de seguridad y FFmpeg refuerzan las actualizaciones y la grabación.
+Hay tintes en toda la interfaz, atajos con búsqueda (Ctrl+/) y configuración rápida inicial. El editor permite ordenar capas, ajusta el texto y corrige el lienzo. El recortador exporta audio. Galería conserva la nitidez a cualquier escala. Mejoran la seguridad de las actualizaciones y la grabación con FFmpeg.
 
 > **¿Nuevo en CyberSnap?** Una suite de captura todo en uno para Windows: capturas de área, ventana y página desplazable, grabación en MP4 y GIF, editor, OCR y lectura de códigos QR, y una galería con búsqueda por contenido.
 
