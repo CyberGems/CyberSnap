@@ -18,16 +18,27 @@ Accent tints now reach every surface, Keyboard shortcuts (Ctrl+/) is searchable,
 
 ### ✨ Key Features & Highlights
 
+**New features**
+
 - ⌨️ **Searchable keyboard shortcuts.** Ctrl+/ opens a standalone shortcuts window with search, grouped sections and theme support from Help and More.
 - ✨ **Quick setup.** The first-run assistant is now a three-step Quick setup for language, appearance, main shortcut and after-capture behavior.
-- 🎨 **Accent tints everywhere.** Theme and tint pickers are unified with live previews, and the accent reaches the editor, toasts, widget, preview, result windows, banners, Gallery, recording bar and title bars. Adaptive branding follows the theme and tint too.
 - ✏️ **A stronger editor.** Undoable layer order actions with configurable shortcuts, text wrap width for long words and CJK, inline text fixes, undoable guides, atomic project saves, and canvas fixes that keep the view and bounds.
 - 🎬 **Trimmer audio export.** Save the selected range as WAV or MP3, use new More menu actions and toggles, and see a precise-cut size estimate from stream bitrates.
+
+**Improvements**
+
+- 🎨 **Accent tints everywhere.** Theme and tint pickers are unified with live previews, and the accent reaches the editor, toasts, widget, preview, result windows, banners, Gallery, recording bar and title bars. Adaptive branding follows the theme and tint too.
 - 🖼️ **Gallery polish.** Vector icons at any DPI, click-to-copy with a Copied badge, non-destructive Gallery-only deletes, keyboard access and faster search across tabs.
 - 🧭 **A consistent Help menu.** Tray and in-app Help share the same entries and icons, including diagnostic info, shortcuts, updates and About.
-- 🔒 **Safer updates and media calls.** Updates require a valid SHA-256 digest, DPAPI no longer falls back to plain text, FFmpeg arguments are passed safely, and missing FFmpeg is detected before MP4 recording starts.
 - 🪟 **Cleaner windows.** Custom modal dialogs dim the app behind them, native-owned dialogs no longer flash white, and Windows startup follows the real OS registration.
+
+**Fixes**
+
 - 🧹 **Smaller fixes.** Keyboard access for the toast position picker, shortcuts list, tray close button and Gallery controls, normal-case Settings labels, the editor magnifier icon and scrollable tool grid, the color picker Copied badge, and the tray pin tip behavior.
+
+**Security**
+
+- 🔒 **Safer updates and media calls.** Updates require a valid SHA-256 digest, DPAPI no longer falls back to plain text, FFmpeg arguments are passed safely, and missing FFmpeg is detected before MP4 recording starts.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
@@ -42,16 +53,27 @@ Los tintes de acento llegan ahora a todas las superficies, Atajos de teclado (Ct
 
 ### ✨ Novedades destacadas
 
+**Funciones nuevas**
+
 - ⌨️ **Atajos de teclado con búsqueda.** Ctrl+/ abre una ventana independiente de atajos con búsqueda, secciones agrupadas y temas desde Ayuda y Más.
 - ✨ **Configuración rápida.** El asistente inicial es ahora una Configuración rápida de tres pasos para idioma, apariencia, atajo principal y comportamiento tras capturar.
-- 🎨 **Tintes de acento en todas partes.** Los selectores de tema y tinte se unifican con vistas previas en vivo, y el acento llega al editor, avisos, widget, vista previa, ventanas de resultado, banners, Galería, barra de grabación y barras de título. La marca adaptativa sigue también el tema y el tinte.
 - ✏️ **Un editor más sólido.** Acciones de orden de capas deshacibles con atajos configurables, ancho de ajuste para palabras largas y CJK, arreglos de texto en línea, guías deshacibles, guardado atómico de proyectos y arreglos de lienzo que conservan la vista y los límites.
 - 🎬 **Exportar audio del recortador.** Guarda el rango seleccionado como WAV o MP3, usa las nuevas acciones e interruptores del menú Más y ve una estimación de tamaño del corte preciso según las tasas de bits.
+
+**Mejoras**
+
+- 🎨 **Tintes de acento en todas partes.** Los selectores de tema y tinte se unifican con vistas previas en vivo, y el acento llega al editor, avisos, widget, vista previa, ventanas de resultado, banners, Galería, barra de grabación y barras de título. La marca adaptativa sigue también el tema y el tinte.
 - 🖼️ **Galería pulida.** Iconos vectoriales en cualquier DPI, clic para copiar con insignia Copiado, borrados de Galería no destructivos, acceso por teclado y búsqueda más rápida entre pestañas.
 - 🧭 **Un menú Ayuda coherente.** Ayuda en la bandeja y en la app comparten las mismas entradas e iconos, con info de diagnóstico, atajos, actualizaciones y Acerca de.
-- 🔒 **Actualizaciones y llamadas multimedia más seguras.** Las actualizaciones exigen un resumen SHA-256 válido, DPAPI ya no vuelve a texto plano, los argumentos de FFmpeg se pasan de forma segura y la falta de FFmpeg se detecta antes de iniciar la grabación MP4.
 - 🪟 **Ventanas más limpias.** Los diálogos modales propios oscurecen la app detrás, los diálogos nativos ya no destellan en blanco y el inicio con Windows sigue el registro real del sistema.
+
+**Correcciones**
+
 - 🧹 **Arreglos pequeños.** Acceso por teclado para el selector de posición de avisos, la lista de atajos, el botón de cerrar de la bandeja y los controles de Galería, etiquetas de Configuración sin mayúsculas forzadas, el icono de lupa y la cuadrícula desplazable del editor, la insignia Copiado del selector de color y el comportamiento del tip de anclar a la bandeja.
+
+**Seguridad**
+
+- 🔒 **Actualizaciones y llamadas multimedia más seguras.** Las actualizaciones exigen un resumen SHA-256 válido, DPAPI ya no vuelve a texto plano, los argumentos de FFmpeg se pasan de forma segura y la falta de FFmpeg se detecta antes de iniciar la grabación MP4.
 
 ### ℹ️ Antes de instalar
 
