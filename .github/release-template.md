@@ -9,7 +9,7 @@
 <!-- IMPORTANT FOR AGENTS & MAINTAINERS: Always rewrite this entire section and highlights with the ACTUAL release notes for this specific new version before tagging. NEVER leave or copy previous version notes! Use 25-45 words for the summary, lead with user-facing changes, and do not repeat the app name or version. Keep the Spanish mirror inside the details block in sync: translate the summary and rewrite the highlights. -->
 <!-- COVERAGE: list every commit since the previous tag before drafting. Give every user-facing change at least one highlight and group related commits into one. Skip internal refactors, CI, tests and dependency bumps with no visible effect; keep small visible fixes such as copy, tooltips, shortcuts, themes, icons, spacing, stability and perceptible performance. Review the draft if 15+ user-facing commits produce fewer than 6 highlights, or 40+ total commits fewer than 8. Patch releases may have 1-3 highlights or a plain maintenance-only note. -->
 <!-- changelog-summary:start -->
-Settings is easier to scan, the tray Help menu opens on hover with the pin-to-tray tip, and the About, OCR and QR windows are more compact. New app and window icons, keyboard and theme fixes, and language changes now apply everywhere.
+Accent tints now reach every surface, Keyboard shortcuts (Ctrl+/) is searchable, Quick setup guides the first run, and the editor adds layer order actions, text wrap and dependable canvas fixes. The Trimmer exports audio, Gallery stays sharp at any DPI, and security and FFmpeg fixes harden updates and recording.
 <!-- changelog-summary:end -->
 
 > **New to CyberSnap?** An all-in-one Windows capture suite with area, window and scrolling captures, MP4 and GIF recording, an editor, OCR and QR reading, and a searchable gallery.
@@ -18,23 +18,23 @@ Settings is easier to scan, the tray Help menu opens on hover with the pin-to-tr
 
 ### ✨ Key Features & Highlights
 
-- ⚙️ **Settings that guide you.** Every settings page has a title with a short description, each section explains what it controls, and the header no longer overlaps the panels.
-- 🖱️ **A tray Help menu that feels native.** Help is a flyout with crisp, supersampled icons that opens on hover, and it now includes the pin-to-tray tip with corrected inline text and no icon highlight.
-- 🪟 **Compact windows.** The About window is smaller with a prominent update status, and the OCR and QR result windows are more compact too.
-- 🖼️ **Fresh icons.** The app icon and every window icon were redrawn at multiple sizes, so they stay sharp at every display scale and look right on light backgrounds.
-- 🎨 **Readable in every theme.** Toast glyphs stay legible in the light theme, the tray menu uses the theme danger ink, and the trimmer, settings and remaining windows follow the theme tokens with polished focus indicators and hover borders.
-- ⌨️ **Workable from the keyboard.** The color picker, title bar menus, theme cards, palette swatches, and result and footer controls are now buttons with accessible names and focus.
-- 🪙 **More accents.** Accent tints now work on the Gray theme and include a Silver tint, and the near-duplicate teal was replaced by coral.
-- 🌍 **Language changes apply everywhere.** Open windows, the setup wizard, and the capture overlay and toast menus refresh when you change the language.
-- 🔍 **Sharper annotations at high DPI.** Overlay annotation bitmaps no longer zoom when the display scaling is not 100%.
-- 🧹 **Small fixes.** Settings search always leads to a control, only the settings instance that saved shows the notification, the update shortcut is sized from its neighbours, the setup wizard window title is localized, and the uninstall entry has an explicit name.
+- ⌨️ **Searchable keyboard shortcuts.** Ctrl+/ opens a standalone shortcuts window with search, grouped sections and theme support from Help and More.
+- ✨ **Quick setup.** The first-run assistant is now a three-step Quick setup for language, appearance, main shortcut and after-capture behavior.
+- 🎨 **Accent tints everywhere.** Theme and tint pickers are unified with live previews, and the accent reaches the editor, toasts, widget, preview, result windows, banners, Gallery, recording bar and title bars. Adaptive branding follows the theme and tint too.
+- ✏️ **A stronger editor.** Undoable layer order actions with configurable shortcuts, text wrap width for long words and CJK, inline text fixes, undoable guides, atomic project saves, and canvas fixes that keep the view and bounds.
+- 🎬 **Trimmer audio export.** Save the selected range as WAV or MP3, use new More menu actions and toggles, and see a precise-cut size estimate from stream bitrates.
+- 🖼️ **Gallery polish.** Vector icons at any DPI, click-to-copy with a Copied badge, non-destructive Gallery-only deletes, keyboard access and faster search across tabs.
+- 🧭 **A consistent Help menu.** Tray and in-app Help share the same entries and icons, including diagnostic info, shortcuts, updates and About.
+- 🔒 **Safer updates and media calls.** Updates require a valid SHA-256 digest, DPAPI no longer falls back to plain text, FFmpeg arguments are passed safely, and missing FFmpeg is detected before MP4 recording starts.
+- 🪟 **Cleaner windows.** Custom modal dialogs dim the app behind them, native-owned dialogs no longer flash white, and Windows startup follows the real OS registration.
+- 🧹 **Smaller fixes.** Keyboard access for the toast position picker, shortcuts list, tray close button and Gallery controls, normal-case Settings labels, the editor magnifier icon and scrollable tool grid, the color picker Copied badge, and the tray pin tip behavior.
 
 <details>
 <summary><b>🇪🇸 Ver notas de la versión en Español</b></summary>
 
 ### 🚀 Novedades de esta versión
 
-Configuración es más fácil de recorrer, el menú Ayuda de la bandeja se abre al pasar el cursor e incluye el tip de anclar a la barra, y las ventanas Acerca de, OCR y QR son más compactas. Nuevos iconos de app y ventanas, arreglos de teclado y temas, y los cambios de idioma se aplican en todas partes.
+Los tintes de acento llegan ahora a todas las superficies, Atajos de teclado (Ctrl+/) tiene búsqueda, Configuración rápida guía el primer uso y el editor añade orden de capas, ajuste de texto y arreglos fiables del lienzo. El recortador exporta audio, Galería se ve nítida en cualquier DPI y los arreglos de seguridad y FFmpeg refuerzan las actualizaciones y la grabación.
 
 > **¿Nuevo en CyberSnap?** Una suite de captura todo en uno para Windows: capturas de área, ventana y página desplazable, grabación en MP4 y GIF, editor, OCR y lectura de códigos QR, y una galería con búsqueda por contenido.
 
@@ -42,16 +42,16 @@ Configuración es más fácil de recorrer, el menú Ayuda de la bandeja se abre 
 
 ### ✨ Novedades destacadas
 
-- ⚙️ **Configuración que te guía.** Cada página tiene un título con una descripción breve, cada sección explica qué controla y la cabecera ya no se superpone a los paneles.
-- 🖱️ **Un menú Ayuda de bandeja que se siente nativo.** Ayuda es un flyout con iconos nítidos y supersampleados que se abre al pasar el cursor, e incluye el tip de anclar a la barra con el texto en línea corregido y sin resaltado del icono.
-- 🪟 **Ventanas compactas.** Acerca de es más pequeña y su estado de actualización destaca, y las ventanas de resultado de OCR y QR también son más compactas.
-- 🖼️ **Iconos renovados.** El icono de la app y el de cada ventana se redibujaron en varios tamaños, para verse nítidos en cualquier escala y bien sobre fondos claros.
-- 🎨 **Legible en todos los temas.** Los glifos de los avisos se leen en el tema claro, el menú de la bandeja usa la tinta de peligro del tema, y el recortador, Configuración y las demás ventanas siguen los tokens del tema con foco y bordes al pasar el cursor cuidados.
-- ⌨️ **Manejable con el teclado.** El selector de color, los menús de la barra de título, las tarjetas de tema, las muestras de paleta y los controles de resultado y pie son ahora botones con nombre accesible y foco.
-- 🪙 **Más acentos.** Los tintes de acento funcionan en el tema Gris e incluyen Plateado, y el verde azulado casi duplicado se reemplazó por coral.
-- 🌍 **Los cambios de idioma se aplican en todas partes.** Las ventanas abiertas, el asistente de configuración y los menús de la capa de captura y de los avisos se refrescan al cambiar el idioma.
-- 🔍 **Anotaciones más nítidas en alta densidad.** Los mapas de bits de anotación de la capa ya no se amplían cuando la escala no es del 100%.
-- 🧹 **Arreglos pequeños.** La búsqueda de Configuración siempre lleva a un control, solo la instancia que guardó muestra la notificación, el atajo de actualización se ajusta a sus vecinos, el título del asistente está traducido y la desinstalación tiene un nombre explícito.
+- ⌨️ **Atajos de teclado con búsqueda.** Ctrl+/ abre una ventana independiente de atajos con búsqueda, secciones agrupadas y temas desde Ayuda y Más.
+- ✨ **Configuración rápida.** El asistente inicial es ahora una Configuración rápida de tres pasos para idioma, apariencia, atajo principal y comportamiento tras capturar.
+- 🎨 **Tintes de acento en todas partes.** Los selectores de tema y tinte se unifican con vistas previas en vivo, y el acento llega al editor, avisos, widget, vista previa, ventanas de resultado, banners, Galería, barra de grabación y barras de título. La marca adaptativa sigue también el tema y el tinte.
+- ✏️ **Un editor más sólido.** Acciones de orden de capas deshacibles con atajos configurables, ancho de ajuste para palabras largas y CJK, arreglos de texto en línea, guías deshacibles, guardado atómico de proyectos y arreglos de lienzo que conservan la vista y los límites.
+- 🎬 **Exportar audio del recortador.** Guarda el rango seleccionado como WAV o MP3, usa las nuevas acciones e interruptores del menú Más y ve una estimación de tamaño del corte preciso según las tasas de bits.
+- 🖼️ **Galería pulida.** Iconos vectoriales en cualquier DPI, clic para copiar con insignia Copiado, borrados de Galería no destructivos, acceso por teclado y búsqueda más rápida entre pestañas.
+- 🧭 **Un menú Ayuda coherente.** Ayuda en la bandeja y en la app comparten las mismas entradas e iconos, con info de diagnóstico, atajos, actualizaciones y Acerca de.
+- 🔒 **Actualizaciones y llamadas multimedia más seguras.** Las actualizaciones exigen un resumen SHA-256 válido, DPAPI ya no vuelve a texto plano, los argumentos de FFmpeg se pasan de forma segura y la falta de FFmpeg se detecta antes de iniciar la grabación MP4.
+- 🪟 **Ventanas más limpias.** Los diálogos modales propios oscurecen la app detrás, los diálogos nativos ya no destellan en blanco y el inicio con Windows sigue el registro real del sistema.
+- 🧹 **Arreglos pequeños.** Acceso por teclado para el selector de posición de avisos, la lista de atajos, el botón de cerrar de la bandeja y los controles de Galería, etiquetas de Configuración sin mayúsculas forzadas, el icono de lupa y la cuadrícula desplazable del editor, la insignia Copiado del selector de color y el comportamiento del tip de anclar a la bandeja.
 
 ### ℹ️ Antes de instalar
 

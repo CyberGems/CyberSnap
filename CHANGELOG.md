@@ -2,6 +2,62 @@
 
 All notable changes to CyberSnap are documented here.
 
+## [1.30.0] - 2026-12-26
+
+### 🇺🇸 English
+
+- A searchable Keyboard shortcuts window (Ctrl+/) now lists every shortcut by section, opens from the Help and More menus, follows the theme, and works from the keyboard.
+- The tray and in-app Help menus now share one order and set of icons, with keyboard shortcuts, documentation, FAQ, changelog, issue reporting, copy diagnostic info, GitHub star, website, updates and About.
+- The first-run assistant is now a three-step Quick setup for language, appearance, main shortcut and after-capture behavior, and the Settings entry that reopens it uses the same name.
+- Theme and accent tint pickers are unified with live previews, and the chosen accent now reaches the editor, toasts, widget edges, preview and result windows, capture banners, Gallery, recording bar, settings save indicator and title bar.
+- Suite adaptive branding now reaches the app icon, wordmarks, splash, title bar and About window, and follows the active theme and tint.
+- App windows now dim behind every custom modal dialog, and native-owned dialogs no longer flash white when they open.
+- The annotation editor keeps a fitted view after a canvas resize, keeps manual zoom and pan through undo and redo, and keeps zero-width or zero-height bounds when cropping or resizing.
+- Erasing annotations now cleans up its state, a single click with the Text tool re-edits existing text, and the canvas enforces annotation limits with a clear message.
+- Inline text now commits pending text, handles undo, redo and context menu shortcuts, and uses the app's styled edit menu in text fields.
+- The Text tool now has a wrap width control, wraps long words and CJK text, and the editor verifies IME composition positioning.
+- The editor adds undoable layer order actions (bring to front, bring forward, send backward, send to back) with configurable shortcuts.
+- Untitled editor tabs get stable numbered titles, guides are undoable and mark the document dirty, editor projects save atomically, and exporting keeps the editable document intact.
+- The editor zoom row shows its magnifier icon again, and the tool grid scrolls instead of clipping at high DPI or small window sizes.
+- The Trimmer can export the selected range as audio only (WAV or MP3), and its More menu now offers Export audio, Save as, Trim, Copy file, Show in folder, Open in Gallery, and Precise cut and Loop playback toggles.
+- The Trimmer estimate for a precise cut now uses stream bitrates and refreshes when volume or mute changes, the volume thumb stays at the start while audio is muted or missing, and save actions read "Save as...".
+- The Gallery card menu and copy behavior are clearer: clicking a card copies by default, every copy shows a Copied badge on the card, and copy toasts are gone.
+- Gallery "Delete from Gallery" no longer deletes the source file, "Delete all" clears videos too, and bulk-delete dialogs name the category and preview the first names.
+- Gallery icons are vectors that stay sharp at any DPI, Gallery text composed at runtime is localized, navigation, search and card actions work from the keyboard, and search crosses tabs with faster refreshes.
+- Settings labels are no longer forced to uppercase, the shortcuts list and tray close button are reachable by keyboard, and the toast position picker and Gallery controls are accessible buttons or radio buttons.
+- Starting with Windows is off by default on fresh installs and portable profiles, and the saved toggle reconciles with the real Windows registration.
+- Update downloads now require a valid SHA-256 digest, saved secrets abort the save instead of falling back to plain text when DPAPI fails, and FFmpeg calls pass arguments safely against injection.
+- CyberSnap finds FFmpeg on a stripped PATH and checks for it before MP4 recording starts, so a missing FFmpeg shows a localized alert before the capture begins.
+- Color picker Copied badges now sit beside the copied value, the tray pin tip shows after an automatic open and uses readable ink on accent fills, and the Settings saved indicator follows the active tint.
+- The READMEs document the shortcuts window, accent tints, Gallery actions and system requirements.
+
+### 🇪🇸 Español
+
+- Una ventana de Atajos de teclado con búsqueda (Ctrl+/) muestra ahora todos los atajos por sección, se abre desde los menús Ayuda y Más, sigue el tema y funciona con el teclado.
+- Los menús Ayuda de la bandeja y de la app comparten ahora un mismo orden e iconos, con atajos de teclado, documentación online, preguntas frecuentes, registro de cambios, reportar un problema, copiar info de diagnóstico, dar una estrella en GitHub, sitio web oficial, actualizaciones y Acerca de.
+- El asistente inicial es ahora una Configuración rápida de tres pasos para idioma, apariencia, atajo principal y comportamiento tras capturar, y la entrada de Configuración que lo reabre usa el mismo nombre.
+- Los selectores de tema y tinte de acento se unifican con vistas previas en vivo, y el acento elegido llega ahora al editor, avisos, bordes del widget, vista previa y ventanas de resultado, banners de captura, Galería, barra de grabación, indicador de guardado de Configuración y barra de título.
+- La marca adaptativa de la suite llega ahora al icono de la app, logotipos, pantalla de inicio, barra de título y ventana Acerca de, y sigue el tema y el tinte activos.
+- Las ventanas de la app se oscurecen ahora tras cada diálogo modal propio, y los diálogos nativos ya no destellan en blanco al abrirse.
+- El editor de anotaciones mantiene la vista ajustada tras cambiar el tamaño del lienzo, conserva el zoom y desplazamiento manuales al deshacer y rehacer, y mantiene límites de ancho o alto cero al recortar o redimensionar.
+- Borrar anotaciones limpia ahora su estado, un clic con la herramienta Texto vuelve a editar texto existente y el lienzo aplica los límites de anotaciones con un mensaje claro.
+- El texto en línea confirma ahora el texto pendiente, maneja los atajos de deshacer, rehacer y menú contextual, y usa el menú de edición con estilo de la app en los campos de texto.
+- La herramienta Texto tiene ahora un control de ancho de ajuste, ajusta palabras largas y texto CJK, y el editor verifica la posición de la ventana de composición IME.
+- El editor añade acciones de orden de capas deshacibles (traer al frente, avanzar una capa, retroceder una capa, enviar al fondo) con atajos configurables.
+- Las pestañas sin título del editor reciben títulos numerados estables, las guías se deshacen y marcan el documento como modificado, los proyectos del editor se guardan de forma atómica y exportar conserva el documento editable.
+- La fila de zoom del editor muestra de nuevo el icono de lupa, y la cuadrícula de herramientas se desplaza en vez de recortarse con DPI altos o ventanas pequeñas.
+- El recortador puede exportar el rango seleccionado solo como audio (WAV o MP3), y su menú Más ofrece ahora Exportar audio, Guardar como, Cortar, Copiar archivo, Mostrar en carpeta, Abrir en Galería y los interruptores de Corte preciso y Reproducir en bucle.
+- La estimación del recortador para un corte preciso usa ahora las tasas de bits de los flujos y se refresca al cambiar el volumen o el silencio, el tirador de volumen queda al inicio mientras el audio está silenciado o ausente y las acciones de guardado dicen «Guardar como...».
+- El menú de tarjeta y la copia de Galería son más claros: hacer clic en una tarjeta copia por defecto, cada copia muestra una insignia Copiado en la tarjeta y se eliminan los avisos de copia.
+- «Eliminar de Galería» ya no borra el archivo original, «Eliminar todo» borra también los vídeos y los diálogos de borrado masivo nombran la categoría y muestran los primeros nombres.
+- Los iconos de Galería son vectores que se ven nítidos en cualquier DPI, el texto compuesto en tiempo de ejecución está traducido, la navegación, búsqueda y acciones de tarjeta funcionan con el teclado y la búsqueda cruza pestañas con refrescos más rápidos.
+- Las etiquetas de Configuración ya no se fuerzan a mayúsculas, la lista de atajos y el botón de cerrar de la bandeja se alcanzan con el teclado, y el selector de posición de avisos y los controles de Galería son botones o botones de opción accesibles.
+- Iniciar con Windows está desactivado por defecto en instalaciones nuevas y perfiles portátiles, y el interruptor guardado se concilia con el registro real de Windows.
+- Las descargas de actualización exigen ahora un resumen SHA-256 válido, los secretos guardados cancelan el guardado en vez de volver a texto plano si falla DPAPI, y las llamadas a FFmpeg pasan los argumentos de forma segura contra inyección.
+- CyberSnap encuentra FFmpeg con un PATH reducido y lo comprueba antes de iniciar la grabación MP4, así que la falta de FFmpeg muestra un aviso traducido antes de empezar la captura.
+- Las insignias Copiado del selector de color quedan ahora junto al valor copiado, el tip de anclar a la bandeja aparece tras una apertura automática y usa tinta legible sobre rellenos de acento, y el indicador de guardado de Configuración sigue el tinte activo.
+- Los README documentan la ventana de atajos, los tintes de acento, las acciones de Galería y los requisitos del sistema.
+
 ## [1.29.0] - 2026-12-17
 
 ### 🇺🇸 English
