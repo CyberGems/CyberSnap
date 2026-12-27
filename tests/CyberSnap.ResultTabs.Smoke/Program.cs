@@ -79,6 +79,12 @@ internal static partial class Program
                 Console.WriteLine($"PASS: {_checks} settings sidebar search checks.");
                 return 0;
             }
+            if (args.Contains("--settings-layout-only"))
+            {
+                CheckSettingsLayout(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
+                Console.WriteLine($"PASS: {_checks} settings layout checks.");
+                return 0;
+            }
             if (args.Contains("--shortcuts-only"))
             {
                 CheckShortcuts(temp, args.FirstOrDefault(a => !a.StartsWith("--")));
@@ -504,6 +510,7 @@ internal static partial class Program
             CheckPreviewBackground(temp, args.FirstOrDefault());
             CheckZoom(temp, args.FirstOrDefault());
             CheckToolsSettings(temp, args.FirstOrDefault());
+            CheckSettingsLayout(temp, args.FirstOrDefault());
             CheckAutomaticBackups(temp, args.FirstOrDefault());
             CheckAboutUpdates(settings, args.FirstOrDefault());
             CheckAboutTraySplash((CyberSnap.App)app);
