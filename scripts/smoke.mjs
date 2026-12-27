@@ -259,7 +259,7 @@ execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', 
 // Match the suite's compact update shortcut in both entry points and every theme.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--update-shortcuts-only'], { stdio: 'inherit' });
 
-// About shows the shared startup splash when opened from the tray and releases it once visible.
+// About, Gallery and Configuration show the shared startup splash and release it once visible.
 execFileSync('dotnet', ['run', '--project', 'tests/CyberSnap.ResultTabs.Smoke', '--no-restore', '--', '--about-only'], { stdio: 'inherit' });
 
 // The tray and in-app Help submenus follow the suite standard in six languages and three themes.

@@ -135,6 +135,7 @@ internal static partial class Program
 
         CheckToastBadgePixelContrast(renderDirectory);
         CheckDialogThemeContrast(settings, temp, renderDirectory);
+        CheckSplashReferenceRenders(renderDirectory);
     }
 
     /// <summary>
