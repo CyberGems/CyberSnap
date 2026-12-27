@@ -27,11 +27,19 @@ public sealed class WindowStartupSplash : IDisposable
     private readonly Bitmap? _icon;
     private readonly Bitmap? _brandLogo;
 
+    private static int s_shownCount;
+    private static int s_activeCount;
+    private static int s_disposedCount;
+
     private Thread? _thread;
     private SplashForm? _form;
     private readonly ManualResetEventSlim _ready = new(false);
     private readonly ManualResetEventSlim _closed = new(false);
     private int _disposed;
+
+    internal static int ShownCount => Volatile.Read(ref s_shownCount);
+    internal static int ActiveCount => Volatile.Read(ref s_activeCount);
+    internal static int DisposedCount => Volatile.Read(ref s_disposedCount);
 
     private WindowStartupSplash(
         string title,
@@ -95,6 +103,8 @@ public sealed class WindowStartupSplash : IDisposable
         var splash = new WindowStartupSplash(
             title, resolvedBody, versionLabel, bg, fg, muted, border, accent, drawingBrand.WordmarkSuffix, icon, brandLogo);
         splash.Start();
+        Interlocked.Increment(ref s_shownCount);
+        Interlocked.Increment(ref s_activeCount);
         // Wait until the form is actually visible (or give up quickly).
         splash._ready.Wait(millisecondsTimeout: 1500);
         return splash;
@@ -154,6 +164,9 @@ public sealed class WindowStartupSplash : IDisposable
     {
         if (Interlocked.Exchange(ref _disposed, 1) != 0)
             return;
+
+        Interlocked.Decrement(ref s_activeCount);
+        Interlocked.Increment(ref s_disposedCount);
 
         try
         {
