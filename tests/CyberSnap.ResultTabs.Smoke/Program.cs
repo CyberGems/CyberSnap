@@ -381,6 +381,7 @@ internal static partial class Program
             {
                 Theme.SetMode(settings.Settings.ThemeMode);
                 CheckAboutUpdates(settings, args.FirstOrDefault(a => !a.StartsWith("--")));
+                CheckAboutTraySplash((CyberSnap.App)app);
                 Console.WriteLine($"PASS: {_checks} About update layout checks.");
                 return 0;
             }
@@ -503,6 +504,7 @@ internal static partial class Program
             CheckToolsSettings(temp, args.FirstOrDefault());
             CheckAutomaticBackups(temp, args.FirstOrDefault());
             CheckAboutUpdates(settings, args.FirstOrDefault());
+            CheckAboutTraySplash((CyberSnap.App)app);
             CheckHelpStandard(settings, temp, args.FirstOrDefault());
             CheckToastPlacement(settings);
             CheckTrayMenuMonitors();

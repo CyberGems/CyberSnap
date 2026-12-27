@@ -119,6 +119,40 @@ internal static partial class Program
         }
     }
 
+    private static void CheckAboutTraySplash(CyberSnap.App app)
+    {
+        // The tray's About item calls App.ShowAbout(); start from a closed window.
+        (ZoomAppField(app, "_aboutWindow") as AboutWindow)?.Close();
+        AwaitCondition(() => ZoomAppField(app, "_aboutWindow") is null,
+            "About is closed before the splash check", 5000);
+        Pump();
+
+        int shown = WindowStartupSplash.ShownCount;
+        int disposed = WindowStartupSplash.DisposedCount;
+
+        app.ShowAbout();
+        AwaitCondition(() => ZoomAppField(app, "_aboutWindow") is AboutWindow { IsVisible: true },
+            "the tray About entry opens the About window", 10000);
+        Assert(WindowStartupSplash.ShownCount == shown + 1,
+            "opening About from the tray shows the shared startup splash");
+        AwaitCondition(() => WindowStartupSplash.DisposedCount == disposed + 1,
+            "the About startup splash is released after the window opens", 5000);
+        Assert(WindowStartupSplash.ActiveCount == 0,
+            "no About startup splash remains active once the window is visible");
+
+        var about = (AboutWindow)ZoomAppField(app, "_aboutWindow")!;
+        app.ShowAbout();
+        Pump();
+        Assert(WindowStartupSplash.ShownCount == shown + 1
+            && ReferenceEquals(ZoomAppField(app, "_aboutWindow"), about),
+            "asking for About while it is open reuses the window without another splash");
+
+        about.Close();
+        AwaitCondition(() => ZoomAppField(app, "_aboutWindow") is null,
+            "closing About releases the window", 5000);
+        Pump();
+    }
+
     private static void CheckUpdateNoticeLayout(UpdateCheckResult update, string language, string? renderDirectory)
     {
         var phase = typeof(UpdateNoticeWindow).Assembly.GetType("CyberSnap.UpdateNoticePhase", throwOnError: true)!;
