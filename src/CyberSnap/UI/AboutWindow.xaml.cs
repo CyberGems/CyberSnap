@@ -30,6 +30,7 @@ public partial class AboutWindow : Window
     private DropShadowEffect? _aboutLogoGlow;
     private UpdateCheckResult? _lastUpdateResult;
     private bool _checkingForUpdates;
+    private bool _updateShimmerActive;
     private DispatcherTimer? _diagTipTimer;
 
     public AboutWindow(SettingsService settingsService)
@@ -78,6 +79,8 @@ public partial class AboutWindow : Window
         Foreground = Theme.Brush(Theme.TextPrimary);
         UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: false);
         ApplyThemeToVisualTree(OuterBorder);
+        if (_updateShimmerActive)
+            LoadingTextShimmer.Start(AboutUpdateDesc, Theme.TextPrimary);
         ResetFooterVisuals();
     }
 
@@ -256,9 +259,26 @@ public partial class AboutWindow : Window
                 ? string.Format(LocalizationService.Translate("You're up to date on {0}"),
                     UpdateService.GetCurrentVersionLabel())
                 : _lastUpdateResult?.GetStatusMessage() ?? LocalizationService.Translate("Check for the latest version");
+        SetUpdateCheckingShimmer(_checkingForUpdates);
         UpdateBtn.Content = LocalizationService.Translate(_checkingForUpdates ? "Checking..." : "Check Now");
         UpdateBtn.IsEnabled = !_checkingForUpdates;
         System.Windows.Automation.AutomationProperties.SetName(UpdateBtn, UpdateBtn.Content.ToString());
+    }
+
+    private void SetUpdateCheckingShimmer(bool active)
+    {
+        if (active == _updateShimmerActive)
+            return;
+
+        _updateShimmerActive = active;
+        if (active)
+        {
+            LoadingTextShimmer.Start(AboutUpdateDesc, Theme.TextPrimary);
+            return;
+        }
+
+        LoadingTextShimmer.Stop(AboutUpdateDesc, Theme.Brush(Theme.TextPrimary));
+        AboutUpdateDesc.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
     }
 
     private void AboutFooterWebsite_Click(object sender, RoutedEventArgs e)

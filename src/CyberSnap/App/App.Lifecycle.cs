@@ -123,12 +123,26 @@ public partial class App
 
         void OpenWindow()
         {
+            WindowStartupSplash? splash = null;
             try
             {
                 if (_aboutWindow is { IsVisible: true })
                 {
                     _aboutWindow.Activate();
                     return;
+                }
+
+                // STA-thread splash (own message loop) — stays smooth while About builds on the UI thread.
+                try
+                {
+                    splash = WindowStartupSplash.Show(
+                        LocalizationService.Translate("About CyberSnap"),
+                        Helpers.WindowIconKind.About,
+                        LocalizationService.Translate("Preparing the workspace…"));
+                }
+                catch (Exception ex)
+                {
+                    AppDiagnostics.LogWarning("lifecycle.about-splash", ex.Message, ex);
                 }
 
                 ShowAboutWindow();
@@ -140,6 +154,7 @@ public partial class App
             }
             finally
             {
+                try { splash?.Dispose(); } catch { }
                 Interlocked.Exchange(ref _aboutWindowOpening, 0);
             }
         }
