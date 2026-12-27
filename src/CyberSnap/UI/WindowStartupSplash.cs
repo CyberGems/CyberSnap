@@ -110,6 +110,30 @@ public sealed class WindowStartupSplash : IDisposable
         return splash;
     }
 
+    /// <summary>
+    /// Renders the real splash card with the current theme into a transparent bitmap.
+    /// Used by the theme reference captures in the smoke suite; the caller owns the bitmap.
+    /// </summary>
+    internal static Bitmap RenderPreview(string windowName, WindowIconKind iconKind, string? body = null)
+    {
+        using var splash = Show(windowName, iconKind, body);
+        var form = splash._form ?? throw new InvalidOperationException("The startup splash form was not created.");
+        Bitmap? rendered = null;
+        form.Invoke(new Action(() =>
+        {
+            var size = form.ClientSize;
+            using var full = new Bitmap(size.Width, size.Height);
+            form.DrawToBitmap(full, new Rectangle(0, 0, size.Width, size.Height));
+            rendered = new Bitmap(size.Width, size.Height, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+            using var graphics = Graphics.FromImage(rendered);
+            graphics.Clear(Color.Transparent);
+            if (form.Region is { } region)
+                graphics.SetClip(region, CombineMode.Replace);
+            graphics.DrawImageUnscaled(full, 0, 0);
+        }));
+        return rendered!;
+    }
+
     private void Start()
     {
         _thread = new Thread(ThreadMain)
