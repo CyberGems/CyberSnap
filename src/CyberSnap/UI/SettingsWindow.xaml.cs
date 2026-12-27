@@ -58,6 +58,7 @@ public partial class SettingsWindow : Window
     private readonly System.Drawing.Point _openMonitorPoint;
     private bool _didCenterOnOpen;
     private bool _openMaximized;
+    private double _lastAppliedUiScale = UiScale.Current;
 
     public event Action? HotkeyChanged;
     public event Action? LocalizationChanged;
@@ -82,6 +83,7 @@ public partial class SettingsWindow : Window
         _ownsBackupService = Application.Current is not App;
         _settingsService.RefreshQuickPanelPreferences();
         InitializeComponent();
+        HotkeysColumnsGrid.SizeChanged += (_, _) => UpdateHotkeysColumnsLayout();
         // The assign button owns its content in code (icon + explicit target): set it here
         // so it never keeps the English XAML default, even if a later sync path is skipped.
         RefreshAssignPrtScContent();
@@ -234,28 +236,25 @@ public partial class SettingsWindow : Window
         double maxW = Math.Max(MinWidth, wa.Width * 0.80);
         double maxH = Math.Max(MinHeight, wa.Height - screenMargin);
 
+        // Saved bounds are stored in scale-independent layout units (the same units
+        // the UI uses before the UiScale LayoutTransform) so the window keeps the
+        // same usable layout area when UiScale changes between sessions.
+        double scale = Math.Max(1.0, UiScale.Current);
+        const double defaultW = 960;
         const double defaultH = 840;
-        double restoredH = settings.SettingsWindowLeft != -1
-            ? settings.SettingsWindowHeight
-            : Height;
+        bool hasSaved = settings.SettingsWindowLeft != -1;
+        double restoredW = hasSaved ? settings.SettingsWindowWidth : defaultW;
+        double restoredH = hasSaved ? settings.SettingsWindowHeight : defaultH;
+        if (double.IsNaN(restoredW) || double.IsInfinity(restoredW) || restoredW <= 0)
+            restoredW = defaultW;
+        if (double.IsNaN(restoredH) || double.IsInfinity(restoredH) || restoredH <= 0)
+            restoredH = defaultH;
+        // Legacy saved heights from the old fixed-size era map to the current default.
         if (Math.Abs(restoredH - 780) < 0.5)
             restoredH = defaultH;
-        // Prior mixed-DPI opens could persist an over-shrunk height; prefer the default floor.
-        if (restoredH + 0.5 < defaultH)
-            restoredH = defaultH;
 
-        // Content uses LayoutTransform without scaling the HWND — ask for a taller frame
-        // when UiScale > 1 and the monitor allows it (label 110% → factor 1.2).
-        double scale = Math.Max(1.0, UiScale.Current);
-        double comfortableH = defaultH * scale;
-        double desiredH = Math.Max(restoredH, comfortableH);
-
-        double restoredW = settings.SettingsWindowLeft != -1
-            ? settings.SettingsWindowWidth
-            : Width;
-
-        Width = Math.Min(restoredW, maxW);
-        Height = Math.Min(desiredH, maxH);
+        Width = Math.Min(Math.Max(restoredW * scale, MinWidth), maxW);
+        Height = Math.Min(Math.Max(restoredH * scale, MinHeight), maxH);
 
         // Defer Maximize until after physical centering so WM_GETMINMAXINFO uses the
         // correct monitor after the DPI-aware move.
@@ -270,6 +269,7 @@ public partial class SettingsWindow : Window
         }
 
         var settings = _settingsService.Settings;
+        double scale = Math.Max(1.0, UiScale.Current);
         if (WindowState == WindowState.Maximized)
         {
             var bounds = RestoreBounds;
@@ -283,8 +283,8 @@ public partial class SettingsWindow : Window
             settings.SettingsWindowState = (int)WindowState.Maximized;
             settings.SettingsWindowLeft = bounds.Left;
             settings.SettingsWindowTop = bounds.Top;
-            settings.SettingsWindowWidth = bounds.Width;
-            settings.SettingsWindowHeight = bounds.Height;
+            settings.SettingsWindowWidth = bounds.Width / scale;
+            settings.SettingsWindowHeight = bounds.Height / scale;
         }
         else
         {
@@ -298,8 +298,8 @@ public partial class SettingsWindow : Window
             settings.SettingsWindowState = (int)WindowState.Normal;
             settings.SettingsWindowLeft = Left;
             settings.SettingsWindowTop = Top;
-            settings.SettingsWindowWidth = Width;
-            settings.SettingsWindowHeight = Height;
+            settings.SettingsWindowWidth = Width / scale;
+            settings.SettingsWindowHeight = Height / scale;
         }
 
         try
@@ -375,6 +375,40 @@ public partial class SettingsWindow : Window
         mmi.ptMinTrackSize.Y = (int)Math.Ceiling(MinHeight * dpi.DpiScaleY);
 
         Marshal.StructureToPtr(mmi, lParam, true);
+    }
+
+    /// <summary>Rescales a restored window when the UI scale changes at runtime.</summary>
+    private void ApplyUiScaleWindowBounds()
+    {
+        var scale = Math.Max(1.0, UiScale.Current);
+        if (Math.Abs(scale - _lastAppliedUiScale) < 0.001)
+            return;
+        var previousScale = Math.Max(0.01, _lastAppliedUiScale);
+        _lastAppliedUiScale = scale;
+
+        if (!IsLoaded || WindowState != WindowState.Normal)
+            return;
+
+        var handle = new WindowInteropHelper(this).Handle;
+        var screen = handle != IntPtr.Zero
+            ? System.Windows.Forms.Screen.FromHandle(handle)
+            : System.Windows.Forms.Screen.FromPoint(_openMonitorPoint);
+        var wa = PopupWindowHelper.ScreenWorkingAreaToDips(screen);
+        const double screenMargin = 24d;
+        var maxW = Math.Max(MinWidth, wa.Width - screenMargin);
+        var maxH = Math.Max(MinHeight, wa.Height - screenMargin);
+        var ratio = scale / previousScale;
+
+        if (!double.IsNaN(Width) && !double.IsInfinity(Width) && Width > 0)
+            Width = Math.Clamp(Width * ratio, MinWidth, maxW);
+        if (!double.IsNaN(Height) && !double.IsInfinity(Height) && Height > 0)
+            Height = Math.Clamp(Height * ratio, MinHeight, maxH);
+        if (!double.IsNaN(Left) && !double.IsInfinity(Left) &&
+            !double.IsNaN(Top) && !double.IsInfinity(Top))
+        {
+            Left = Math.Clamp(Left, wa.Left, Math.Max(wa.Left, wa.Right - Width));
+            Top = Math.Clamp(Top, wa.Top, Math.Max(wa.Top, wa.Bottom - Height));
+        }
     }
 
     /// <summary>
@@ -730,11 +764,19 @@ public partial class SettingsWindow : Window
     {
         var value = string.IsNullOrWhiteSpace(path) ? "" : path;
         SaveDirBox.Text = value;
+        UpdateSaveDirectoryHelpText(value);
+    }
+
+    private void UpdateSaveDirectoryHelpText(string? path)
+    {
+        if (SaveDirBox is null)
+            return;
+        var value = string.IsNullOrWhiteSpace(path) ? "" : path;
         AutomationProperties.SetHelpText(
             SaveDirBox,
             string.IsNullOrWhiteSpace(value)
-                ? "No save folder selected."
-                : $"Current save folder: {value}");
+                ? LocalizationService.Translate("No save folder selected.")
+                : string.Format(LocalizationService.Translate("Current save folder: {0}"), value));
     }
 
     private void FileNameTemplateBox_TextChanged(object sender, TextChangedEventArgs e)
@@ -1227,7 +1269,7 @@ public partial class SettingsWindow : Window
             },
             () => CaptureSizeCombo.SelectedIndex = selectedIndex);
     }
-    private void SettingsAboutFooter_Click(object sender, System.Windows.Input.MouseButtonEventArgs e)
+    private void SettingsAboutFooter_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         ((App)Application.Current).ShowAbout();
@@ -1246,7 +1288,7 @@ public partial class SettingsWindow : Window
         }
         if (SettingsFooterCopyrightText != null)
         {
-            SettingsFooterCopyrightText.Opacity = 0.85;
+            SettingsFooterCopyrightText.Opacity = 1;
             SettingsFooterCopyrightText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextPrimaryBrush");
         }
     }
@@ -1259,13 +1301,13 @@ public partial class SettingsWindow : Window
             SettingsFooterWordmark.Opacity = 0.85;
         if (SettingsFooterVersionText != null)
         {
-            SettingsFooterVersionText.Opacity = 0.75;
+            SettingsFooterVersionText.Opacity = 1;
             SettingsFooterVersionText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextSecondaryBrush");
         }
         if (SettingsFooterCopyrightText != null)
         {
-            SettingsFooterCopyrightText.Opacity = 0.55;
-            SettingsFooterCopyrightText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeTextSecondaryBrush");
+            SettingsFooterCopyrightText.Opacity = 1;
+            SettingsFooterCopyrightText.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "ThemeMutedBrush");
         }
     }
 
@@ -1390,7 +1432,10 @@ public partial class SettingsWindow : Window
     private DispatcherTimer? _savedPulseTimer;
 
     private void SettingsWindow_LocalizationChanged()
-        => RefreshSavedFooterLocalization();
+    {
+        RefreshSavedFooterLocalization();
+        UpdateSaveDirectoryHelpText(SaveDirBox?.Text);
+    }
 
     private void RefreshSavedFooterLocalization()
     {
@@ -1406,10 +1451,15 @@ public partial class SettingsWindow : Window
     {
         if (e.Key != Key.Escape || e.Handled)
             return;
-        // Esc inside the settings search clears the query first; with an empty
-        // box (or anywhere else) Esc closes the window like in the other suite apps.
-        if (SettingsSearchBox.IsKeyboardFocusWithin && !string.IsNullOrEmpty(SettingsSearchBox.Text))
+        // Esc clears an active search from anywhere in the window first; with no
+        // query it closes the window like in the other suite apps.
+        if (_isSearching || !string.IsNullOrWhiteSpace(SettingsSearchBox.Text))
+        {
+            e.Handled = true;
+            ClearSearch();
+            FocusSearchBox();
             return;
+        }
         e.Handled = true;
         Close();
     }

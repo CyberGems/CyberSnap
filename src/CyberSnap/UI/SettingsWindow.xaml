@@ -28,55 +28,18 @@
             <Setter Property="Focusable" Value="False"/>
         </Style>
 
-        <Style x:Key="TabPill" TargetType="RadioButton">
+        <!-- Page content keeps a stable width: the vertical scrollbar column is
+             always reserved, and its track hides when the page fits without scrolling. -->
+        <Style x:Key="SettingsPageScrollViewer" TargetType="ScrollViewer">
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Padding="12,5" CornerRadius="6" Cursor="Hand" Background="Transparent">
-                            <TextBlock x:Name="Tb" Text="{TemplateBinding Content}" FontSize="11.5"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}" Opacity="0.55"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabActiveBrush}"/>
-                                <Setter TargetName="Tb" Property="Opacity" Value="1"/>
-                                <Setter TargetName="Tb" Property="FontWeight" Value="SemiBold"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
-                                <Setter TargetName="Tb" Property="Opacity" Value="0.75"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+            <Setter Property="Focusable" Value="False"/>
+            <Setter Property="HorizontalScrollBarVisibility" Value="Disabled"/>
+            <Setter Property="VerticalScrollBarVisibility" Value="Visible"/>
+            <Setter Property="Padding" Value="18,18,18,18"/>
         </Style>
 
-        <Style x:Key="SubTab" TargetType="RadioButton">
-            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
-            <Setter Property="Template">
-                <Setter.Value>
-                    <ControlTemplate TargetType="RadioButton">
-                        <Border x:Name="Bd" Padding="10,4" CornerRadius="5" Cursor="Hand" Background="Transparent">
-                            <TextBlock x:Name="Tb" Text="{TemplateBinding Content}" FontSize="11"
-                                       FontFamily="Segoe UI Variable Text"
-                                       Foreground="{DynamicResource ThemeTextPrimaryBrush}" Opacity="0.5"/>
-                        </Border>
-                        <ControlTemplate.Triggers>
-                            <Trigger Property="IsChecked" Value="True">
-                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
-                                <Setter TargetName="Tb" Property="Opacity" Value="0.92"/>
-                                <Setter TargetName="Tb" Property="FontWeight" Value="Medium"/>
-                            </Trigger>
-                            <Trigger Property="IsMouseOver" Value="True">
-                                <Setter TargetName="Tb" Property="Opacity" Value="0.75"/>
-                            </Trigger>
-                        </ControlTemplate.Triggers>
-                    </ControlTemplate>
-                </Setter.Value>
-            </Setter>
+        <Style x:Key="SettingsPageContent" TargetType="StackPanel">
+            <Setter Property="MaxWidth" Value="980"/>
         </Style>
 
         <Style x:Key="SectionLabel" TargetType="TextBlock">
@@ -245,7 +208,80 @@
             <Setter Property="Margin" Value="0,2,0,0"/>
         </Style>
 
+        <Style x:Key="SettingsFooterAboutButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="HorizontalAlignment" Value="Center"/>
+            <Setter Property="Margin" Value="0,5,0,6"/>
+            <Setter Property="Padding" Value="6,2"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="6" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentSubtleBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
+        <Style x:Key="SettingsSearchClearButton" TargetType="Button">
+            <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
+            <Setter Property="Width" Value="22"/>
+            <Setter Property="Height" Value="22"/>
+            <Setter Property="MinWidth" Value="0"/>
+            <Setter Property="MinHeight" Value="0"/>
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="4,0,0,0"/>
+            <Setter Property="Background" Value="Transparent"/>
+            <Setter Property="BorderBrush" Value="Transparent"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Foreground" Value="{DynamicResource ThemeTextSecondaryBrush}"/>
+            <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
+            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="Bd" Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="4">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"
+                                              TextElement.Foreground="{TemplateBinding Foreground}"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeTabHoverBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="Bd" Property="Background" Value="{DynamicResource ThemeAccentSubtleBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeAccentBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsKeyboardFocused" Value="True">
+                                <Setter TargetName="Bd" Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                <Setter Property="Foreground" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
 
         <Style TargetType="Button" BasedOn="{StaticResource ChromeButtonBase}">
             <Setter Property="Template" Value="{StaticResource CyberSnapActionButtonTemplate}"/>
@@ -266,10 +302,10 @@
             <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
             <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
             <Setter Property="BorderThickness" Value="1"/>
-            <Setter Property="Padding" Value="12,8"/>
-            <Setter Property="Margin" Value="0,0,6,6"/>
-            <Setter Property="MinHeight" Value="34"/>
-            <Setter Property="FontSize" Value="12"/>
+            <Setter Property="Padding" Value="4,5"/>
+            <Setter Property="Margin" Value="0,0,2,5"/>
+            <Setter Property="MinHeight" Value="28"/>
+            <Setter Property="FontSize" Value="11.5"/>
             <Setter Property="FontFamily" Value="Segoe UI Variable Text"/>
             <Setter Property="Cursor" Value="Hand"/>
             <Setter Property="Template">
@@ -542,19 +578,16 @@
 
         <Style x:Key="SettingsHelperText" TargetType="TextBlock" BasedOn="{StaticResource InfoText}">
             <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="Opacity" Value="0.56"/>
             <Setter Property="Margin" Value="0,0,0,4"/>
         </Style>
 
         <Style x:Key="SettingsStatusText" TargetType="TextBlock" BasedOn="{StaticResource InfoText}">
             <Setter Property="FontSize" Value="11"/>
-            <Setter Property="Opacity" Value="0.58"/>
             <Setter Property="Margin" Value="0"/>
         </Style>
 
         <Style x:Key="SettingsProgressText" TargetType="TextBlock" BasedOn="{StaticResource InfoText}">
             <Setter Property="FontSize" Value="10.5"/>
-            <Setter Property="Opacity" Value="0.5"/>
             <Setter Property="Margin" Value="0,4,0,0"/>
         </Style>
 
@@ -998,7 +1031,6 @@
             <Setter Property="Foreground" Value="{DynamicResource ThemeMutedBrush}"/>
             <Setter Property="VerticalAlignment" Value="Center"/>
             <Setter Property="HorizontalAlignment" Value="Left"/>
-            <Setter Property="Opacity" Value="0.9"/>
             <Setter Property="TextTrimming" Value="CharacterEllipsis"/>
             <Setter Property="MaxWidth" Value="108"/>
         </Style>
@@ -1102,6 +1134,9 @@
                                 <Setter TargetName="IncreaseButton" Property="Command" Value="{x:Static ScrollBar.PageRightCommand}"/>
                                 <Setter TargetName="ScrollThumb" Property="Margin" Value="2,0,2,8"/>
                             </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="PART_Track" Property="Visibility" Value="Collapsed"/>
+                            </Trigger>
                         </ControlTemplate.Triggers>
                     </ControlTemplate>
                 </Setter.Value>
@@ -1159,9 +1194,19 @@
                         <Border x:Name="SettingsSearchBar" Grid.Row="0"
                                 Margin="0,0,0,10"
                                 VerticalAlignment="Top"
-                                Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                                BorderThickness="1" CornerRadius="7" Padding="8,5">
+                                CornerRadius="7" Padding="8,5">
+                            <Border.Style>
+                                <Style TargetType="Border">
+                                    <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
+                                    <Setter Property="BorderThickness" Value="1"/>
+                                    <Style.Triggers>
+                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
+                                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
+                                        </Trigger>
+                                    </Style.Triggers>
+                                </Style>
+                            </Border.Style>
                             <Grid>
                                 <Grid.RowDefinitions>
                                     <RowDefinition Height="Auto"/>
@@ -1176,7 +1221,7 @@
                                 <TextBlock Grid.Column="0" Text="&#xE721;"
                                            FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
                                            FontSize="14" VerticalAlignment="Center" Margin="2,0,6,0"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.6"/>
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
                                 <!-- Input -->
                                 <TextBox x:Name="SettingsSearchBox" Grid.Column="1"
                                          BorderThickness="0" Background="Transparent"
@@ -1188,9 +1233,7 @@
                                          ToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
                                          Services:LocalizationService.SourceToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
                                          AutomationProperties.Name="Search settings"
-                                         TextChanged="SettingsSearchBox_TextChanged"
-                                         PreviewKeyDown="SettingsSearchBox_PreviewKeyDown"
-                                         LostFocus="SettingsSearchBox_LostFocus">
+                                         TextChanged="SettingsSearchBox_TextChanged">
                                     <TextBox.Template>
                                         <ControlTemplate TargetType="TextBox">
                                             <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
@@ -1203,23 +1246,24 @@
                                            TextTrimming="CharacterEllipsis"
                                            Text="Search settings..."
                                            Services:LocalizationService.SourceText="Search settings..."
-                                           FontSize="12" Opacity="0.7"
+                                           FontSize="12"
                                            VerticalAlignment="Center"
                                            IsHitTestVisible="False"/>
                                 <!-- Clear button -->
-                                <TextBlock x:Name="SettingsSearchClearBtn" Grid.Column="2"
-                                           Text="✕" FontSize="13"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}" Opacity="0.45"
-                                           VerticalAlignment="Center" Margin="4,0,0,0"
-                                           Cursor="Hand" Visibility="Collapsed"
-                                           ToolTip="Clear search"
-                                           Services:LocalizationService.SourceToolTip="Clear search"
-                                           MouseLeftButtonDown="SettingsSearchClear_Click"/>
+                                <Button x:Name="SettingsSearchClearBtn" Grid.Column="2"
+                                        Content="✕"
+                                        Style="{StaticResource SettingsSearchClearButton}"
+                                        VerticalAlignment="Center" Visibility="Collapsed"
+                                        ToolTip="Clear search"
+                                        Services:LocalizationService.SourceToolTip="Clear search"
+                                        AutomationProperties.Name="Clear search"
+                                        Click="SettingsSearchClear_Click"/>
                                 <!-- Result count -->
                                 <TextBlock x:Name="SettingsSearchCount" Grid.Row="1" Grid.ColumnSpan="3"
-                                           FontSize="10" Opacity="0.7" Margin="0,3,0,0"
+                                           FontSize="10" Margin="0,3,0,0"
                                            TextWrapping="Wrap"
                                            VerticalAlignment="Center"
+                                           AutomationProperties.LiveSetting="Polite"
                                            Foreground="{DynamicResource ThemeTextSecondaryBrush}">
                                     <TextBlock.Style>
                                         <Style TargetType="TextBlock">
@@ -1329,9 +1373,9 @@
                         Grid.Row="0"
                         VerticalAlignment="Top"
                         Background="{DynamicResource ThemePanelBackgroundBrush}"
-                        Padding="18,8,34,12"
+                        Padding="18,8,30,12"
                         Panel.ZIndex="100">
-                    <StackPanel>
+                    <StackPanel Style="{StaticResource SettingsPageContent}">
                         <TextBlock x:Name="PageTitleText"
                                    Text="General"
                                    VerticalAlignment="Center"
@@ -1354,12 +1398,8 @@
 
 
             <!-- Hotkeys (unified hotkeys + reset toolbar) -->
-            <ScrollViewer x:Name="HotkeysPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
-                    <CheckBox x:Name="ShowToolNumberBadgesCheck" Visibility="Collapsed"
-                              Checked="ShowToolNumberBadgesCheck_Changed" Unchecked="ShowToolNumberBadgesCheck_Changed"/>
-                    <TextBlock Text="Hotkeys" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Hotkeys"/>
-                    <TextBlock Text="Global and in-app keyboard shortcuts." Services:LocalizationService.SourceText="Global and in-app keyboard shortcuts." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
+            <ScrollViewer x:Name="HotkeysPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <Border Style="{StaticResource Card}">
                         <Grid Style="{StaticResource SettingRow}">
                             <Grid.ColumnDefinitions>
@@ -1447,8 +1487,9 @@
                         </StackPanel>
                     </Border>
 
-                    <Grid Margin="0,6,0,0">
+                    <Grid x:Name="HotkeysColumnsGrid" Margin="0,6,0,0">
                         <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                             <RowDefinition Height="Auto"/>
                         </Grid.RowDefinitions>
@@ -1457,7 +1498,7 @@
                             <ColumnDefinition Width="24" />
                             <ColumnDefinition Width="*" />
                         </Grid.ColumnDefinitions>
-                        <StackPanel Grid.Row="0" Grid.Column="0">
+                        <StackPanel x:Name="GlobalShortcutsSection" Grid.Row="0" Grid.Column="0">
                             <TextBlock Text="Global shortcuts" Style="{StaticResource SectionLabel}" Margin="4,0,0,10"
                                        Services:LocalizationService.SourceText="Global shortcuts"/>
                             <TextBlock Text="Launch captures and tools from any app. Assign only the shortcuts you need."
@@ -1465,7 +1506,7 @@
                                        Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                             <StackPanel x:Name="CaptureToolsPanel"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="0" Grid.Column="2">
+                        <StackPanel x:Name="AnnotationShortcutsSection" Grid.Row="0" Grid.Column="2">
                             <TextBlock Text="Capture annotations" Style="{StaticResource SectionLabel}" Margin="4,0,0,10"
                                        Services:LocalizationService.SourceText="Capture annotations"/>
                             <TextBlock Text="These shortcuts apply only while annotating a capture. Enter confirms, Esc cancels, R retries, and P toggles Preview."
@@ -1473,7 +1514,7 @@
                                        Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                             <StackPanel x:Name="AnnotationToolsPanel"/>
                         </StackPanel>
-                        <StackPanel Grid.Row="1" Grid.Column="0" Margin="0,16,0,0">
+                        <StackPanel x:Name="EditorShortcutsSection" Grid.Row="1" Grid.Column="0" Margin="0,16,0,0">
                             <TextBlock Text="Annotations Editor" Style="{StaticResource SectionLabel}" Margin="4,0,0,10"
                                         Services:LocalizationService.SourceText="Annotations Editor"/>
                             <TextBlock Text="These shortcuts apply only in the Annotations Editor."
@@ -1485,18 +1526,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="CapturePanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
-                    <!-- Hidden legacy controls kept for code references / persistence / search -->
-                    <ComboBox x:Name="ToastPreviewClickActionCombo" Visibility="Collapsed">
-                        <ComboBoxItem Content="Open in editor"/>
-                        <ComboBoxItem Content="Open in default viewer"/>
-                        <ComboBoxItem Content="Copy to clipboard"/>
-                        <ComboBoxItem Content="Save"/>
-                        <ComboBoxItem Content="Open in Gallery"/>
-                        <ComboBoxItem Content="Close immediately"/>
-                    </ComboBox>
-
+            <ScrollViewer x:Name="CapturePanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Services:LocalizationService.SourceText="After capture"
                                Text="After capture" Style="{StaticResource SectionLabel}"/>
                                <TextBlock Text="What happens right after a capture is taken." Services:LocalizationService.SourceText="What happens right after a capture is taken." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
@@ -2132,8 +2163,8 @@
             </ScrollViewer>
 
             <!-- Recording: Video & GIF -->
-            <ScrollViewer x:Name="RecordingPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="RecordingPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Video recording (MP4)" Style="{StaticResource SectionLabel}"
                                Services:LocalizationService.SourceText="Video recording (MP4)"/>
                     <TextBlock Text="Format, quality, and audio for video captures." Services:LocalizationService.SourceText="Format, quality, and audio for video captures." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
@@ -2401,13 +2432,13 @@
             </ScrollViewer>
 
             <!-- Standalone tools: focused subpages sharing shortcut and result preferences. -->
-            <ScrollViewer x:Name="ToolsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="ToolsPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <WrapPanel x:Name="ToolsTabStrip" Margin="0,0,0,8">
                         <RadioButton x:Name="ToolOcrTab" Tag="ocr" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
                                      AutomationProperties.Name="OCR" Checked="ToolTab_Checked" IsChecked="True">
                             <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ToolsOcrIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"
+                                <Path x:Name="ToolsOcrIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Text="OCR" Services:LocalizationService.SourceText="OCR"/>
                             </StackPanel>
@@ -2415,7 +2446,7 @@
                         <RadioButton x:Name="ToolPickerTab" Tag="picker" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
                                      AutomationProperties.Name="Color Picker" Checked="ToolTab_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ToolsPickerIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"
+                                <Path x:Name="ToolsPickerIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Text="Color Picker" Services:LocalizationService.SourceText="Color Picker"/>
                             </StackPanel>
@@ -2423,7 +2454,7 @@
                         <RadioButton x:Name="ToolQrTab" Tag="qr" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
                                      AutomationProperties.Name="QR &amp; Barcodes" Checked="ToolTab_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ToolsQrIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"
+                                <Path x:Name="ToolsQrIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Text="QR &amp; Barcodes" Services:LocalizationService.SourceText="QR &amp; Barcodes"/>
                             </StackPanel>
@@ -2431,7 +2462,7 @@
                         <RadioButton x:Name="ToolRulerTab" Tag="ruler" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
                                      AutomationProperties.Name="Ruler" Checked="ToolTab_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ToolsRulerIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"
+                                <Path x:Name="ToolsRulerIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Text="Ruler" Services:LocalizationService.SourceText="Ruler"/>
                             </StackPanel>
@@ -2439,13 +2470,13 @@
                         <RadioButton x:Name="ToolZoomTab" Tag="zoom" GroupName="Tools" Style="{StaticResource SettingsSubTab}"
                                      AutomationProperties.Name="Zoom" Checked="ToolTab_Checked">
                             <StackPanel Orientation="Horizontal">
-                                <Path x:Name="ToolsZoomIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0"
+                                <Path x:Name="ToolsZoomIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0"
                                       Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/>
                                 <TextBlock Text="Zoom" Services:LocalizationService.SourceText="Zoom"/>
                             </StackPanel>
                         </RadioButton>
                         <RadioButton x:Name="ToolPinTab" Tag="pin" GroupName="Tools" Style="{StaticResource SettingsSubTab}" AutomationProperties.Name="Pin to screen" Checked="ToolTab_Checked">
-                            <StackPanel Orientation="Horizontal"><Path x:Name="ToolsPinIcon" Width="16" Height="16" Stretch="Uniform" Margin="0,0,7,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock Text="Pin tool" Services:LocalizationService.SourceText="Pin tool"/></StackPanel>
+                            <StackPanel Orientation="Horizontal"><Path x:Name="ToolsPinIcon" Width="14" Height="14" Stretch="Uniform" Margin="0,0,3,0" Fill="{Binding Foreground, RelativeSource={RelativeSource AncestorType=RadioButton}}"/><TextBlock Text="Pin tool" Services:LocalizationService.SourceText="Pin tool"/></StackPanel>
                         </RadioButton>
                     </WrapPanel>
                     <Border Style="{StaticResource Card}">
@@ -3043,8 +3074,8 @@
             <!-- About panel placeholder - content is below -->
 
             <!-- Search Results Panel -->
-            <ScrollViewer x:Name="SearchResultsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel x:Name="SearchResultsStack">
+            <ScrollViewer x:Name="SearchResultsPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel x:Name="SearchResultsStack" Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Edit matched settings directly. Changes are saved automatically." 
                                Style="{StaticResource SettingDescription}" 
                                Services:LocalizationService.SourceText="Edit matched settings directly. Changes are saved automatically."
@@ -3058,8 +3089,8 @@
             <!-- We need to close and reopen for the General section -->
             <!-- H-scroll Disabled so rows measure against a finite width (Auto would measure
                  infinitely and let fixed ThemeCards overflow under high UiScale LayoutTransform). -->
-            <ScrollViewer x:Name="SettingsPanel" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="SettingsPanel" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Interface" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Text="Language, theme, and accent color." Services:LocalizationService.SourceText="Language, theme, and accent color." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
@@ -3547,10 +3578,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="SoundsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
-                    <TextBlock Text="Sounds" Style="{StaticResource SectionLabel}"/>
-                    <TextBlock Text="Sound effects and their volume." Services:LocalizationService.SourceText="Sound effects and their volume." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
+            <ScrollViewer x:Name="SoundsPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <Border Style="{StaticResource Card}">
                         <Grid Style="{StaticResource SettingRow}">
                             <Grid.ColumnDefinitions>
@@ -3591,8 +3620,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="WidgetPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="WidgetPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Floating Widget" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Text="Edge widget visibility, position, and behavior." Services:LocalizationService.SourceText="Edge widget visibility, position, and behavior." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
@@ -3785,8 +3814,8 @@
                 </StackPanel>
             </ScrollViewer>
 
-            <ScrollViewer x:Name="ToastPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="ToastPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <!-- 1) Visibility: master + which notification families can appear -->
                     <TextBlock Services:LocalizationService.SourceText="Visibility" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Text="Which notifications are shown." Services:LocalizationService.SourceText="Which notifications are shown." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
@@ -4056,66 +4085,6 @@
                     <TextBlock Text="How long notifications stay visible." Services:LocalizationService.SourceText="How long notifications stay visible." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
                         <StackPanel>
-                            <!-- Legacy capture-preview toast duration (ToastDurationSeconds / PreviewBitmap).
-                                 Hidden: current toasts use System notification duration. Setting kept in model. -->
-                            <Grid Style="{StaticResource SettingRow}" Visibility="Collapsed">
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <Border Style="{StaticResource SettingIconFrame}">
-                                    <TextBlock Text="&#xE916;" Style="{StaticResource SettingIconGlyph}"/>
-                                </Border>
-                                <StackPanel Grid.Column="1" VerticalAlignment="Center">
-                                    <TextBlock Services:LocalizationService.SourceText="Capture notification duration" Style="{StaticResource SettingTitle}"/>
-                                    <TextBlock Services:LocalizationService.SourceText="Set how long screenshot previews stay visible." Style="{StaticResource SettingDescription}"/>
-                                </StackPanel>
-                                <ComboBox x:Name="ToastDurationCombo" Grid.Column="2" MinWidth="150"
-                                           VerticalAlignment="Center"
-                                           SelectionChanged="ToastDurationCombo_SelectionChanged">
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="1.5 seconds" Tag="1.5"
-                                                  ToolTip="Hide previews after 1.5 seconds."
-                                                  AutomationProperties.Name="1.5 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 1.5 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="2 seconds" Tag="2"
-                                                  ToolTip="Hide previews after 2 seconds."
-                                                  AutomationProperties.Name="2 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 2 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="2.5 seconds" Tag="2.5"
-                                                  ToolTip="Hide previews after 2.5 seconds."
-                                                  AutomationProperties.Name="2.5 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 2.5 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="3 seconds" Tag="3"
-                                                  ToolTip="Hide previews after 3 seconds."
-                                                  AutomationProperties.Name="3 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 3 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="4 seconds" Tag="4"
-                                                  ToolTip="Hide previews after 4 seconds."
-                                                  AutomationProperties.Name="4 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 4 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="5 seconds" Tag="5"
-                                                  ToolTip="Hide previews after 5 seconds."
-                                                  AutomationProperties.Name="5 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 5 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="10 seconds" Tag="10"
-                                                  ToolTip="Hide previews after 10 seconds."
-                                                  AutomationProperties.Name="10 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 10 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="20 seconds" Tag="20"
-                                                  ToolTip="Hide previews after 20 seconds."
-                                                  AutomationProperties.Name="20 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 20 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="40 seconds" Tag="40"
-                                                  ToolTip="Hide previews after 40 seconds."
-                                                  AutomationProperties.Name="40 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 40 seconds."/>
-                                    <ComboBoxItem Services:LocalizationService.SourceContent="60 seconds" Tag="60"
-                                                  ToolTip="Hide previews after 60 seconds."
-                                                  AutomationProperties.Name="60 second notification duration"
-                                                  AutomationProperties.HelpText="Keep screenshot previews visible for 60 seconds."/>
-                                </ComboBox>
-                            </Grid>
                             <Grid Style="{StaticResource SettingRow}">
                                 <Grid.ColumnDefinitions>
                                     <ColumnDefinition Width="Auto"/>
@@ -4227,8 +4196,8 @@
             </ScrollViewer>
 
             <!-- Editor -->
-            <ScrollViewer x:Name="EditorPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="EditorPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Appearance" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Text="How the editor displays the image." Services:LocalizationService.SourceText="How the editor displays the image." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
@@ -4569,8 +4538,8 @@
             </ScrollViewer>
 
             <!-- Gallery -->
-            <ScrollViewer x:Name="HistoryPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="HistoryPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Storage &amp; Retention" Style="{StaticResource SectionLabel}"/>
                     <TextBlock Text="Where captures are stored and for how long." Services:LocalizationService.SourceText="Where captures are stored and for how long." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border Style="{StaticResource Card}">
@@ -4810,8 +4779,8 @@
             </ScrollViewer>
 
             <!-- Uploads / Share -->
-            <ScrollViewer x:Name="UploadsPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="UploadsPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <WrapPanel x:Name="UploadSubTabStrip" Margin="0,0,0,8">
                             <RadioButton x:Name="UploadSubTabGeneral" Content="General" Tag="general"
                                          GroupName="UploadSubTabs" IsChecked="True"
@@ -5797,8 +5766,8 @@
             </ScrollViewer>
 
             <!-- Backup & Data -->
-            <ScrollViewer x:Name="BackupDataPanel" Visibility="Collapsed" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" Grid.Row="1" Padding="18,18,18,18">
-                <StackPanel>
+            <ScrollViewer x:Name="BackupDataPanel" Visibility="Collapsed" Style="{StaticResource SettingsPageScrollViewer}" Grid.Row="1">
+                <StackPanel Style="{StaticResource SettingsPageContent}">
                     <TextBlock Text="Automatic backups" Style="{StaticResource SectionLabel}" Services:LocalizationService.SourceText="Automatic backups"/>
                     <TextBlock Text="Schedule and retention of automatic backups." Services:LocalizationService.SourceText="Schedule and retention of automatic backups." Style="{StaticResource SettingDescription}" TextWrapping="Wrap" Margin="4,0,0,10"/>
                     <Border x:Name="AutomaticBackupsCard" Style="{StaticResource Card}" Grid.IsSharedSizeScope="True">
@@ -6037,47 +6006,45 @@
                     Height="1"
                     Background="{DynamicResource ThemeSeparatorBrush}"
                     IsHitTestVisible="False"/>
-            <StackPanel x:Name="SettingsAboutFooter"
-                        Grid.Row="1"
-                        HorizontalAlignment="Center"
-                        Margin="0,5,0,6"
-                        Cursor="Hand"
-                        Background="Transparent"
-                        ToolTip="Open About CyberSnap"
-                        Services:LocalizationService.SourceToolTip="Open About CyberSnap"
-                        MouseLeftButtonUp="SettingsAboutFooter_Click"
-                        MouseEnter="SettingsAboutFooter_MouseEnter"
-                        MouseLeave="SettingsAboutFooter_MouseLeave">
-                <!-- Brand mark inline before the name; sits on the same line as the version text. -->
-                <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
-                    <controls:BrandIcon x:Name="SettingsFooterLogo"
-                                        Kind="Main"
-                                        Width="12"
-                                        Height="12"
-                                        VerticalAlignment="Center"
-                                        Margin="0,0,5,0"
-                                        Opacity="0.85"/>
-                    <controls:BrandWordmark x:Name="SettingsFooterWordmark"
-                                            WordmarkFontSize="11"
+            <Button x:Name="SettingsAboutFooter"
+                    Grid.Row="1"
+                    Style="{StaticResource SettingsFooterAboutButton}"
+                    ToolTip="Open About CyberSnap"
+                    Services:LocalizationService.SourceToolTip="Open About CyberSnap"
+                    AutomationProperties.Name="Open About CyberSnap"
+                    Click="SettingsAboutFooter_Click"
+                    MouseEnter="SettingsAboutFooter_MouseEnter"
+                    MouseLeave="SettingsAboutFooter_MouseLeave">
+                <StackPanel>
+                    <!-- Brand mark inline before the name; sits on the same line as the version text. -->
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                        <controls:BrandIcon x:Name="SettingsFooterLogo"
+                                            Kind="Main"
+                                            Width="12"
+                                            Height="12"
                                             VerticalAlignment="Center"
+                                            Margin="0,0,5,0"
                                             Opacity="0.85"/>
-                    <TextBlock x:Name="SettingsFooterVersionText"
+                        <controls:BrandWordmark x:Name="SettingsFooterWordmark"
+                                                WordmarkFontSize="11"
+                                                VerticalAlignment="Center"
+                                                Opacity="0.85"/>
+                        <TextBlock x:Name="SettingsFooterVersionText"
+                                   FontSize="11"
+                                   FontFamily="Segoe UI Variable Text"
+                                   Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                   VerticalAlignment="Center"
+                                   Margin="4,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock x:Name="SettingsFooterCopyrightText"
+                               Text="© 2026 CyberGems"
                                FontSize="11"
                                FontFamily="Segoe UI Variable Text"
-                               Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                               VerticalAlignment="Center"
-                               Margin="4,0,0,0"
-                               Opacity="0.75"/>
+                               Foreground="{DynamicResource ThemeMutedBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,1,0,0"/>
                 </StackPanel>
-                <TextBlock x:Name="SettingsFooterCopyrightText"
-                           Text="© 2026 CyberGems"
-                           FontSize="11"
-                           FontFamily="Segoe UI Variable Text"
-                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                           HorizontalAlignment="Center"
-                           Opacity="0.55"
-                           Margin="0,1,0,0"/>
-            </StackPanel>
+            </Button>
         </Grid>
     </Grid>
     </Border>

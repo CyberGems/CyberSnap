@@ -68,7 +68,9 @@ public partial class SettingsWindow
             if (!SettingsService.TryDeserialize(json, out var imported))
             {
                 SetSettingsImportExportStatus(LocalizationService.Translate("Import failed: invalid settings file."));
-                ToastWindow.ShowError(LocalizationService.Translate("Import failed"), "Invalid settings file.");
+                ToastWindow.ShowError(
+                    LocalizationService.Translate("Import failed"),
+                    LocalizationService.Translate("Invalid settings file."));
                 return;
             }
 
@@ -106,12 +108,12 @@ public partial class SettingsWindow
 
     private void ShowSettingsImportFailed(bool restoredPrevious, Exception ex)
     {
-        SetSettingsImportExportStatus(restoredPrevious
+        SetSettingsImportExportStatus(LocalizationService.Translate(restoredPrevious
             ? "Import failed. Previous settings restored."
-            : "Import failed. Check the file and try again.");
-        var message = restoredPrevious
-            ? $"The imported settings were not saved. Previous settings were restored. Check the file and try again.\n{ex.Message}"
-            : $"CyberSnap could not import settings. Check the file and try again.\n{ex.Message}";
+            : "Import failed. Check the file and try again."));
+        var message = LocalizationService.Translate(restoredPrevious
+            ? "The imported settings were not saved. Previous settings were restored. Check the file and try again."
+            : "CyberSnap could not import settings. Check the file and try again.") + $"\n{ex.Message}";
         ToastWindow.ShowError(LocalizationService.Translate("Import failed"), message);
     }
 
@@ -128,27 +130,7 @@ public partial class SettingsWindow
         if (!ThemedConfirmDialog.Confirm(
                 this,
                 "Reset Settings",
-                "Reset all settings to defaults?\n\nThis cannot be undone.",
-                "Reset",
-                "Cancel"))
-        {
-            SetSettingsImportExportStatus(LocalizationService.Translate("Reset canceled. Existing settings kept."));
-            return;
-        }
-        if (!ThemedConfirmDialog.Confirm(
-                this,
-                "Confirm Reset",
-                "Are you sure? All hotkeys, upload configs, and preferences will be lost.",
-                "Reset",
-                "Cancel"))
-        {
-            SetSettingsImportExportStatus(LocalizationService.Translate("Reset canceled. Existing settings kept."));
-            return;
-        }
-        if (!ThemedConfirmDialog.Confirm(
-                this,
-                "Final Confirmation",
-                "Last chance - reset everything?",
+                "Reset all settings to defaults?\n\nAll hotkeys, upload configs, and preferences will be lost. This cannot be undone.",
                 "Reset",
                 "Cancel"))
         {
@@ -497,26 +479,6 @@ public partial class SettingsWindow
         CapturePreviewTimeoutSection.Visibility = previewActive ? Visibility.Visible : Visibility.Collapsed;
     }
 
-    private void ToastDurationCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!IsLoaded || _suppressToastPreferenceChange) return;
-        if (ToastDurationCombo.SelectedItem is not ComboBoxItem item || item.Tag is not string tag)
-            return;
-
-        if (!double.TryParse(tag, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out double seconds))
-            return;
-
-        var previous = _settingsService.Settings.ToastDurationSeconds;
-        UpdateToastPreference(
-            "settings.toast-duration",
-            "Capture notification duration",
-            previous,
-            seconds,
-            value => _settingsService.Settings.ToastDurationSeconds = value,
-            SelectToastDuration,
-            ToastWindow.SetDuration);
-    }
-
     private void SystemToastDurationCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
     {
         if (!IsLoaded || _suppressToastPreferenceChange) return;
@@ -589,22 +551,6 @@ public partial class SettingsWindow
             value => _settingsService.Settings.ToastFadeOutSeconds = value,
             SelectToastFadeDuration,
             value => ToastWindow.SetFadeOutSeconds(value));
-    }
-
-    private void ToastPreviewClickActionCombo_SelectionChanged(object sender, SelectionChangedEventArgs e)
-    {
-        if (!IsLoaded || _suppressToastPreferenceChange) return;
-
-        var previous = _settingsService.Settings.ToastPreviewClickAction;
-        var selected = (ToastPreviewClickAction)Math.Clamp(
-            ToastPreviewClickActionCombo.SelectedIndex, 0, (int)ToastPreviewClickAction.Close);
-        UpdateToastPreference(
-            "settings.toast-preview-click-action",
-            "Notification preview click action",
-            previous,
-            selected,
-            value => _settingsService.Settings.ToastPreviewClickAction = value,
-            value => ToastPreviewClickActionCombo.SelectedIndex = (int)value);
     }
 
     private void NotificationsEnabledCheck_Changed(object sender, RoutedEventArgs e)
@@ -874,24 +820,6 @@ public partial class SettingsWindow
         ToastPreferenceStatusText.Visibility = string.IsNullOrWhiteSpace(message)
             ? Visibility.Collapsed
             : Visibility.Visible;
-    }
-
-    private void SelectToastDuration(double seconds)
-    {
-        ToastDurationCombo.SelectedIndex = seconds switch
-        {
-            1.5 => 0,
-            2.0 => 1,
-            2.5 => 2,
-            3.0 => 3,
-            4.0 => 4,
-            5.0 => 5,
-            10.0 => 6,
-            20.0 => 7,
-            40.0 => 8,
-            60.0 => 9,
-            _ => 2
-        };
     }
 
     private void SelectSystemToastDuration(double seconds)

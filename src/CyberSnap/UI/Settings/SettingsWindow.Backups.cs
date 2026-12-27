@@ -92,7 +92,13 @@ public partial class SettingsWindow
 
     private void AutomaticBackups_Changed()
     {
-        if (Dispatcher.HasShutdownStarted || !IsLoaded) return;
+        if (Dispatcher.HasShutdownStarted) return;
+        if (!Dispatcher.CheckAccess())
+        {
+            Dispatcher.BeginInvoke(new Action(AutomaticBackups_Changed), DispatcherPriority.Background);
+            return;
+        }
+        if (!IsLoaded) return;
         _ = Dispatcher.BeginInvoke(async () => await RefreshAutomaticBackupsAsync(), DispatcherPriority.Background);
     }
 
