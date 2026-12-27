@@ -162,6 +162,105 @@ internal static partial class Program
                         false);
                     Render(window, renderDirectory, $"settings-layout-tools-{language}.png");
                 }
+
+                // Editor keeps a constrained width with no horizontal scrolling,
+                // even at the minimum frame and maximum UI scale.
+                SelectTag(Element<ComboBox>(window, "InterfaceLanguageCombo"), "en");
+                Pump();
+                foreach (double scale in new[] { 1.0, 1.1, 1.4 })
+                {
+                    UiScale.Set(scale);
+                    Call(window, "ApplyThemeColors");
+                    Pump();
+                    window.Width = window.MinWidth;
+                    window.Height = window.MinHeight;
+                    Pump();
+                    Call(window, "SelectSettingsTab", "editor");
+                    window.UpdateLayout();
+                    Pump();
+                    var editorPanel = Element<ScrollViewer>(window, "EditorPanel");
+                    AwaitCondition(() => editorPanel.IsVisible && editorPanel.ActualWidth > 0
+                        && Descendants<CheckBox>(editorPanel).Any(box => box.IsVisible && box.ActualWidth > 0),
+                        $"editor page lays out at minimum width and scale {scale:0.0}", 3000);
+                    Assert(editorPanel.HorizontalScrollBarVisibility == ScrollBarVisibility.Disabled
+                        && editorPanel.ScrollableWidth <= 0.5,
+                        $"editor page has no horizontal scroll at minimum width and scale {scale:0.0} (visibility={editorPanel.HorizontalScrollBarVisibility}, scrollable={editorPanel.ScrollableWidth:0.#})");
+                    var viewport = editorPanel.TransformToAncestor(window).TransformBounds(new Rect(editorPanel.RenderSize));
+                    var switches = Descendants<CheckBox>(editorPanel)
+                        .Where(box => box.IsVisible && box.ActualWidth > 0 && box.ActualHeight > 0).ToArray();
+                    Assert(switches.Length > 0 && switches.All(box =>
+                    {
+                        var bounds = box.TransformToAncestor(window).TransformBounds(new Rect(box.RenderSize));
+                        return bounds.Left >= viewport.Left - 0.5 && bounds.Right <= viewport.Right - 8;
+                    }), $"editor controls stay inside the viewport at minimum width and scale {scale:0.0} (viewport={viewport.Left:0.#}..{viewport.Right:0.#})");
+                }
+
+                // Hotkeys stacks the three shortcut sections vertically when the
+                // content grid is narrow and pairs them in two columns when wide.
+                UiScale.Set(1.1);
+                Call(window, "ApplyThemeColors");
+                Pump();
+                window.Width = window.MinWidth;
+                window.Height = window.MinHeight;
+                Pump();
+                Call(window, "SelectSettingsTab", "hotkeys");
+                window.UpdateLayout();
+                Pump();
+                var hotkeysGrid = Element<Grid>(window, "HotkeysColumnsGrid");
+                var globalSection = Element<StackPanel>(window, "GlobalShortcutsSection");
+                var annotationSection = Element<StackPanel>(window, "AnnotationShortcutsSection");
+                var editorSection = Element<StackPanel>(window, "EditorShortcutsSection");
+                AwaitCondition(() => hotkeysGrid.IsVisible && hotkeysGrid.ActualWidth > 0
+                    && Grid.GetColumn(globalSection) == 0 && Grid.GetRow(globalSection) == 0
+                    && Grid.GetColumn(annotationSection) == 0 && Grid.GetRow(annotationSection) == 1
+                    && Grid.GetColumn(editorSection) == 0 && Grid.GetRow(editorSection) == 2,
+                    "hotkeys layout settles into one column at minimum width", 3000);
+                var globalPoint = globalSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                var annotationPoint = annotationSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                var editorPoint = editorSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                Assert(Math.Abs(annotationPoint.X - globalPoint.X) <= 0.5
+                    && Math.Abs(editorPoint.X - globalPoint.X) <= 0.5
+                    && annotationPoint.Y >= globalPoint.Y + globalSection.ActualHeight - 0.5
+                    && editorPoint.Y >= annotationPoint.Y + annotationSection.ActualHeight - 0.5
+                    && globalSection.ActualWidth > hotkeysGrid.ActualWidth * 0.9
+                    && annotationSection.ActualWidth > hotkeysGrid.ActualWidth * 0.9
+                    && editorSection.ActualWidth > hotkeysGrid.ActualWidth * 0.9,
+                    $"hotkeys sections stack full width in one column at minimum width (grid={hotkeysGrid.ActualWidth:0.#}, global={globalSection.ActualWidth:0.#}, annotation={annotationSection.ActualWidth:0.#}, editor={editorSection.ActualWidth:0.#})");
+
+                UiScale.Set(1.0);
+                Call(window, "ApplyThemeColors");
+                Pump();
+                window.Width = 1200;
+                window.Height = 680;
+                Pump();
+                window.UpdateLayout();
+                Pump();
+                AwaitCondition(() => hotkeysGrid.ActualWidth >= 800
+                    && Grid.GetColumn(annotationSection) == 2 && Grid.GetRow(annotationSection) == 0
+                    && Grid.GetColumn(editorSection) == 0 && Grid.GetRow(editorSection) == 1,
+                    "hotkeys layout settles into two columns on a wide window", 3000);
+                globalPoint = globalSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                annotationPoint = annotationSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                editorPoint = editorSection.TranslatePoint(new Point(0, 0), hotkeysGrid);
+                Assert(Grid.GetColumn(globalSection) == 0 && Grid.GetRow(globalSection) == 0
+                    && Grid.GetColumn(annotationSection) == 2 && Grid.GetRow(annotationSection) == 0
+                    && Grid.GetColumn(editorSection) == 0 && Grid.GetRow(editorSection) == 1
+                    && Math.Abs(annotationPoint.Y - globalPoint.Y) <= 0.5
+                    && annotationPoint.X >= globalPoint.X + globalSection.ActualWidth - 0.5
+                    && globalSection.ActualWidth > hotkeysGrid.ActualWidth * 0.4
+                    && annotationSection.ActualWidth > hotkeysGrid.ActualWidth * 0.4
+                    && annotationSection.ActualWidth < hotkeysGrid.ActualWidth * 0.6
+                    && editorPoint.Y >= globalPoint.Y + Math.Min(globalSection.ActualHeight, annotationSection.ActualHeight) - 0.5,
+                    $"hotkeys sections pair side by side on a wide window (grid={hotkeysGrid.ActualWidth:0.#}, global={globalSection.ActualWidth:0.#}, annotation={annotationSection.ActualWidth:0.#}, editor={editorSection.ActualWidth:0.#})");
+
+                window.Width = window.MinWidth;
+                Pump();
+                AwaitCondition(() => Grid.GetColumn(annotationSection) == 0 && Grid.GetRow(annotationSection) == 1
+                    && Grid.GetColumn(editorSection) == 0 && Grid.GetRow(editorSection) == 2,
+                    "hotkeys layout returns to one column when narrowed again", 3000);
+                Assert(Math.Abs(annotationSection.TranslatePoint(new Point(0, 0), hotkeysGrid).X
+                    - globalSection.TranslatePoint(new Point(0, 0), hotkeysGrid).X) <= 0.5,
+                    "narrowing the window restores the single-column hotkeys layout");
             }
             finally
             {
