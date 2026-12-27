@@ -3514,5 +3514,12 @@
   "Copy diagnostic info": "Copy diagnostic info",
   "Official website": "Official website",
   "Keep visible in tray...": "Keep visible in tray...",
-  "Check for updates...": "Check for updates..."
+  "Check for updates...": "Check for updates...",
+  "Import failed. Previous settings restored.": "Import failed. Previous settings restored.",
+  "Import failed. Check the file and try again.": "Import failed. Check the file and try again.",
+  "The imported settings were not saved. Previous settings were restored. Check the file and try again.": "The imported settings were not saved. Previous settings were restored. Check the file and try again.",
+  "CyberSnap could not import settings. Check the file and try again.": "CyberSnap could not import settings. Check the file and try again.",
+  "No save folder selected.": "No save folder selected.",
+  "Current save folder: {0}": "Current save folder: {0}",
+  "Reset all settings to defaults?\n\nAll hotkeys, upload configs, and preferences will be lost. This cannot be undone.": "Reset all settings to defaults?\n\nAll hotkeys, upload configs, and preferences will be lost. This cannot be undone."
 }

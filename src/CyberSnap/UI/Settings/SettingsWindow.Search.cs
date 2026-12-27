@@ -55,8 +55,8 @@ public partial class SettingsWindow
             ApplySettingsSearch();
         };
 
-        // Ctrl+F focuses search;
-        // Esc clears an active search
+        // Ctrl+F focuses search (Esc is handled by SettingsWindow_PreviewKeyDown
+        // so an active search clears before the window can close).
         PreviewKeyDown += (_, e) =>
         {
             if (e.Key == Key.F && Keyboard.Modifiers == ModifierKeys.Control)
@@ -66,11 +66,6 @@ public partial class SettingsWindow
                     FocusSearchBox();
                     e.Handled = true;
                 }
-            }
-            else if (e.Key == Key.Escape && (_isSearching || !string.IsNullOrWhiteSpace(SettingsSearchBox.Text)))
-            {
-                ClearSearch();
-                e.Handled = true;
             }
         };
 
@@ -691,17 +686,6 @@ public partial class SettingsWindow
         return 1.0 - (double)span / maxSpan;
     }
 
-    private void SettingsSearchBox_PreviewKeyDown(object sender, System.Windows.Input.KeyEventArgs e)
-    {
-        switch (e.Key)
-        {
-            case Key.Escape:
-                ClearSearch();
-                e.Handled = true;
-                break;
-        }
-    }
-
     /// <summary>Open the dedicated Widget tab. Used by the capture widget's Config menu
     /// to jump straight to all of its settings.</summary>
     public void NavigateToWidgetSettings()
@@ -1086,7 +1070,6 @@ public partial class SettingsWindow
             "showimagesearchbar"        => ShowImageSearchBarCheck,
             "showimagesearch"           => ShowImageSearchBarCheck,
             "historyclickaction"        => HistoryClickActionCombo,
-            "toastpreviewclickaction"   => ToastPreviewClickActionCombo,
             // Interface language
             "interfacelanguage"         => InterfaceLanguageCombo,
             // General / Widgets
@@ -1126,6 +1109,7 @@ public partial class SettingsWindow
             LocalizationService.Translate("Search settings — type a setting name, section, or keyword (Ctrl+F)"),
             "Ctrl+F");
         SettingsSearchClearBtn.ToolTip = LocalizationService.Translate("Clear search");
+        AutomationProperties.SetName(SettingsSearchClearBtn, LocalizationService.Translate("Clear search"));
         SettingsSearchPlaceholder.Text = LocalizationService.Translate("Search settings...");
     }
 
@@ -1145,18 +1129,12 @@ public partial class SettingsWindow
         RestoreMovedElements();
         _isSearching = false;
         ApplyMainTabSelection();
-
-        Focus();
     }
 
-    private void SettingsSearchClear_Click(object sender, MouseButtonEventArgs e)
+    private void SettingsSearchClear_Click(object sender, RoutedEventArgs e)
     {
         e.Handled = true;
         ClearSearch();
-        SettingsSearchBox.Focus();
-    }
-
-    private void SettingsSearchBox_LostFocus(object sender, RoutedEventArgs e)
-    {
+        FocusSearchBox();
     }
 }

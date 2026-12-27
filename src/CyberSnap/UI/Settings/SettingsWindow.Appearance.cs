@@ -37,9 +37,10 @@ public partial class SettingsWindow
         OuterBorder.BorderBrush = Theme.Brush(Theme.WindowBorder);
         Icon = WindowIcons.Wpf(WindowIconKind.Settings);
         Foreground = Theme.Brush(Theme.TextPrimary);
-        // SettingsWindow manages its own size via LoadWindowBounds/SaveWindowBounds,
-        // so don't let UiScale rescale window bounds — only apply the LayoutTransform.
+        // LoadWindowBounds, SaveWindowBounds and ApplyUiScaleWindowBounds own the
+        // frame size; UiScale.ApplyToWindow only adds the content LayoutTransform.
         UiScale.ApplyToWindow(this, OuterBorder, scaleWindowBounds: false);
+        ApplyUiScaleWindowBounds();
 
         ApplyThemeToVisualTree(OuterBorder);
         UpdateSectionIcons();
@@ -77,8 +78,8 @@ public partial class SettingsWindow
         else
         {
             var winW = ActualWidth > 1 ? ActualWidth : (!double.IsNaN(Width) && Width > 0 ? Width : 960);
-            // sidebar 150 + chrome/borders ~24
-            contentLayoutW = Math.Max(300, winW / scale - 150 - 24);
+            // sidebar 210 + chrome/borders ~24
+            contentLayoutW = Math.Max(300, winW / scale - 210 - 24);
         }
 
         // Inside the appearance card: panel padding + card padding (~14*2).
@@ -121,6 +122,62 @@ public partial class SettingsWindow
         SizeChanged += (_, _) => UpdateThemeCardLayoutForScale();
         if (SettingsPanel is not null)
             SettingsPanel.SizeChanged += (_, _) => UpdateThemeCardLayoutForScale();
+    }
+
+    // Hotkeys page: keep full shortcut labels readable. Two columns only when the
+    // content grid is wide enough; otherwise stack the three sections vertically.
+    private const double HotkeysTwoColumnMinWidth = 800;
+    private bool? _hotkeysSingleColumn;
+
+    private void UpdateHotkeysColumnsLayout()
+    {
+        if (HotkeysColumnsGrid is null || GlobalShortcutsSection is null ||
+            AnnotationShortcutsSection is null || EditorShortcutsSection is null)
+            return;
+
+        var width = HotkeysColumnsGrid.ActualWidth;
+        if (width <= 1)
+            return;
+
+        var singleColumn = width < HotkeysTwoColumnMinWidth;
+        if (_hotkeysSingleColumn == singleColumn)
+            return;
+        _hotkeysSingleColumn = singleColumn;
+
+        if (singleColumn)
+        {
+            HotkeysColumnsGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            HotkeysColumnsGrid.ColumnDefinitions[1].Width = new GridLength(0);
+            HotkeysColumnsGrid.ColumnDefinitions[2].Width = new GridLength(0);
+
+            Grid.SetRow(GlobalShortcutsSection, 0);
+            Grid.SetColumn(GlobalShortcutsSection, 0);
+
+            Grid.SetRow(AnnotationShortcutsSection, 1);
+            Grid.SetColumn(AnnotationShortcutsSection, 0);
+            AnnotationShortcutsSection.Margin = new Thickness(0, 16, 0, 0);
+
+            Grid.SetRow(EditorShortcutsSection, 2);
+            Grid.SetColumn(EditorShortcutsSection, 0);
+            EditorShortcutsSection.Margin = new Thickness(0, 16, 0, 0);
+        }
+        else
+        {
+            HotkeysColumnsGrid.ColumnDefinitions[0].Width = new GridLength(1, GridUnitType.Star);
+            HotkeysColumnsGrid.ColumnDefinitions[1].Width = new GridLength(24);
+            HotkeysColumnsGrid.ColumnDefinitions[2].Width = new GridLength(1, GridUnitType.Star);
+
+            Grid.SetRow(GlobalShortcutsSection, 0);
+            Grid.SetColumn(GlobalShortcutsSection, 0);
+
+            Grid.SetRow(AnnotationShortcutsSection, 0);
+            Grid.SetColumn(AnnotationShortcutsSection, 2);
+            AnnotationShortcutsSection.Margin = new Thickness(0);
+
+            Grid.SetRow(EditorShortcutsSection, 1);
+            Grid.SetColumn(EditorShortcutsSection, 0);
+            EditorShortcutsSection.Margin = new Thickness(0, 16, 0, 0);
+        }
     }
 
     private void UpdateSectionIcons()
@@ -288,7 +345,6 @@ public partial class SettingsWindow
             ShowSelectionSizeCheck.IsChecked = s.ShowSelectionSize;
             ConfirmRegionCheck.IsChecked = s.ConfirmRegionBeforeCapture;
             OverlayAllMonitorsCheck.IsChecked = s.OverlayCaptureAllMonitors;
-            ShowToolNumberBadgesCheck.IsChecked = s.ShowToolNumberBadges;
             MonthlyFoldersCheck.IsChecked = s.SaveInMonthlyFolders;
             LoadFileNameTemplate(s.FileNameTemplate);
             SelectToastPositionUi(s.ToastPosition);
@@ -307,7 +363,6 @@ public partial class SettingsWindow
             ShowCursorCheck.IsChecked = s.ShowCursor;
             AnnotationStrokeShadowCheck.IsChecked = s.AnnotationStrokeShadow;
             CaptureDelayCombo.SelectedIndex = s.CaptureDelaySeconds switch { 3 => 1, 5 => 2, 10 => 3, _ => 0 };
-            ToastPreviewClickActionCombo.SelectedIndex = (int)s.ToastPreviewClickAction;
             NotificationsEnabledCheck.IsChecked = s.NotificationsEnabled;
             SystemNotificationsCheck.IsChecked = s.SystemNotificationsEnabled;
             CelebrationsCheck.IsChecked = s.CelebrationsEnabled;
@@ -356,8 +411,6 @@ public partial class SettingsWindow
 
             SelectCapturePreviewTimeout(s.CapturePreviewTimeoutSeconds);
             RefreshCapturePreviewTimeoutVisibility();
-            double dur = s.ToastDurationSeconds;
-            SelectToastDuration(dur);
             double sysDur = s.SystemToastDurationSeconds;
             SelectSystemToastDuration(sysDur);
             double fadeDur = s.ToastFadeOutSeconds;
@@ -631,21 +684,6 @@ public partial class SettingsWindow
                 _suppressGeneralPreferenceChange = wasSuppressed;
             }
         }
-    }
-
-    private void ShowToolNumberBadgesCheck_Changed(object sender, RoutedEventArgs e)
-    {
-        if (!IsLoaded || _suppressGeneralPreferenceChange) return;
-
-        var previous = _settingsService.Settings.ShowToolNumberBadges;
-        var selected = ShowToolNumberBadgesCheck.IsChecked == true;
-        UpdateGeneralPreference(
-            "settings.tool-number-badges",
-            "Tool number badges",
-            previous,
-            selected,
-            value => _settingsService.Settings.ShowToolNumberBadges = value,
-            value => ShowToolNumberBadgesCheck.IsChecked = value);
     }
 
     private void SelectInterfaceLanguage(string languageCode)
@@ -1009,8 +1047,7 @@ public partial class SettingsWindow
                 Theme.ApplyTo(Application.Current.Resources);
 
                 ApplyThemeColors();
-                // Gray hides the accent row's effect, so dim it as soon as the
-                // theme switches instead of waiting for the next open.
+                // Accent swatches stay available in every theme; refresh their state.
                 UpdateTintAvailability();
 
                 // Live-refresh all open windows.

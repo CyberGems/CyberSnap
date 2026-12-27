@@ -40,7 +40,8 @@ public static class Theme
     // Text
     public static Color TextPrimary => P(C(232, 234, 236), C(230, 240, 255), C(26, 26, 26));
     public static Color TextSecondary => P(C(166, 171, 178), C(160, 180, 210), C(96, 96, 96));
-    public static Color TextMuted => P(C(110, 116, 124), C(110, 130, 160), C(128, 128, 128));
+    // Muted captions must stay at 4.5:1 or better on primary, card and input surfaces.
+    public static Color TextMuted => P(C(140, 146, 154), C(120, 138, 166), C(90, 92, 100));
 
     // Borders
     // The dark face's hairline is the accent at low alpha, so it follows the tint
