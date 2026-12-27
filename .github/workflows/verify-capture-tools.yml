@@ -97,6 +97,8 @@ jobs:
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --tray-tooltip-only
       - name: Check every Settings search entry leads to a control
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --settings-search-only
+      - name: Check Settings window scale, scrollbar gutter and tool sub-tabs layout
+        run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --settings-layout-only
       - name: Check the setup wizard propagates language changes
         run: dotnet run --project tests/CyberSnap.ResultTabs.Smoke --configuration Release --no-build -- --setup-language-only
       - name: Check onboarding layout, keyboard, persistence, replay and accessibility
