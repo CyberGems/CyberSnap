@@ -14,7 +14,7 @@
 .PARAMETER Lang
   Capture language (en|es).
 .PARAMETER OutDir
-  Folder for main-<lang>.png (default: test-results\main).
+  Folder for main-<lang>.png (default: artifacts\main).
 .PARAMETER WebsiteRoot
   The _Website checkout used to export the screen backplate. Defaults to
   the sibling _Website folder next to this repo (suite layout), falling
@@ -31,7 +31,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $OutDir) { $OutDir = Join-Path $root 'test-results\main' }
+if (-not $OutDir) { $OutDir = Join-Path $root 'artifacts\main' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 if (-not $WebsiteRoot) {
