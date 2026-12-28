@@ -242,7 +242,7 @@ internal sealed class ThemeCard : RadioButton
     }
 
     // Three-pane miniature: sidebar with accent pip, main pane with lines, and a
-    // pane carrying an accent top bar. Painted from the theme's own palette.
+    // side pane with lines. Painted from the theme's own palette.
     private FrameworkElement BuildWindowContent(Theme.ThemePalette pal)
     {
         var root = new Grid { Background = new SolidColorBrush(pal.Background) };
@@ -296,8 +296,6 @@ internal sealed class ThemeCard : RadioButton
         var pane = new Border
         {
             Background = new SolidColorBrush(pal.Surface),
-            BorderBrush = new SolidColorBrush(pal.Accent),
-            BorderThickness = new Thickness(0, Math.Max(2, PreviewH * 0.035), 0, 0),
             Padding = new Thickness(insetX * 0.7, insetY * 0.75, insetX * 0.5, insetY * 0.75)
         };
         var paneStack = new StackPanel();
