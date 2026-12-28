@@ -13,7 +13,7 @@
 .PARAMETER Lang
   Capture language (en|es).
 .PARAMETER OutDir
-  Folder for capture-widget-<lang>.png (default: test-results\widget).
+  Folder for capture-widget-<lang>.png (default: artifacts\widget).
 .PARAMETER SkipBuild
   Skip the dotnet build step for the capture host.
 #>
@@ -25,7 +25,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $OutDir) { $OutDir = Join-Path $root 'test-results\widget' }
+if (-not $OutDir) { $OutDir = Join-Path $root 'artifacts\widget' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $proj = Join-Path $root 'scripts\widget-capture\WidgetCapture.csproj'

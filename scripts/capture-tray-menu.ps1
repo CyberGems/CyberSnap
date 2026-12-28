@@ -14,7 +14,7 @@
 .PARAMETER Lang
   Capture language (en|es).
 .PARAMETER OutDir
-  Folder for tray-menu-<lang>.png (default: test-results\tray-menu).
+  Folder for tray-menu-<lang>.png (default: artifacts\tray-menu).
 .PARAMETER SkipBuild
   Skip the dotnet build step for the capture host.
 #>
@@ -26,7 +26,7 @@ param(
 
 $ErrorActionPreference = 'Stop'
 $root = Split-Path -Parent $PSScriptRoot
-if (-not $OutDir) { $OutDir = Join-Path $root 'test-results\tray-menu' }
+if (-not $OutDir) { $OutDir = Join-Path $root 'artifacts\tray-menu' }
 New-Item -ItemType Directory -Force -Path $OutDir | Out-Null
 
 $proj = Join-Path $root 'scripts\tray-capture\TrayCapture.csproj'
