@@ -227,11 +227,11 @@ internal static partial class Program
                     && editorSection.ActualWidth > hotkeysGrid.ActualWidth * 0.9,
                     $"hotkeys sections stack full width in one column at minimum width (grid={hotkeysGrid.ActualWidth:0.#}, global={globalSection.ActualWidth:0.#}, annotation={annotationSection.ActualWidth:0.#}, editor={editorSection.ActualWidth:0.#})");
 
-                UiScale.Set(1.0);
-                Call(window, "ApplyThemeColors");
-                Pump();
-                window.Width = 1200;
-                window.Height = 680;
+                // Drive the content grid width directly: smaller CI desktops cannot
+                // make the window wide enough for the two-column breakpoint, and the
+                // explicit width still goes through the same SizeChanged layout path.
+                hotkeysGrid.Width = 900;
+                hotkeysGrid.HorizontalAlignment = HorizontalAlignment.Left;
                 Pump();
                 window.UpdateLayout();
                 Pump();
@@ -250,17 +250,20 @@ internal static partial class Program
                     && globalSection.ActualWidth > hotkeysGrid.ActualWidth * 0.4
                     && annotationSection.ActualWidth > hotkeysGrid.ActualWidth * 0.4
                     && annotationSection.ActualWidth < hotkeysGrid.ActualWidth * 0.6
-                    && editorPoint.Y >= globalPoint.Y + Math.Min(globalSection.ActualHeight, annotationSection.ActualHeight) - 0.5,
-                    $"hotkeys sections pair side by side on a wide window (grid={hotkeysGrid.ActualWidth:0.#}, global={globalSection.ActualWidth:0.#}, annotation={annotationSection.ActualWidth:0.#}, editor={editorSection.ActualWidth:0.#})");
+                    && editorPoint.Y >= globalPoint.Y + globalSection.ActualHeight - 0.5
+                    && editorPoint.Y >= annotationPoint.Y + annotationSection.ActualHeight - 0.5,
+                    $"hotkeys sections pair side by side on a wide grid (grid={hotkeysGrid.ActualWidth:0.#}, global={globalSection.ActualWidth:0.#}, annotation={annotationSection.ActualWidth:0.#}, editor={editorSection.ActualWidth:0.#})");
 
-                window.Width = window.MinWidth;
+                hotkeysGrid.ClearValue(FrameworkElement.WidthProperty);
+                hotkeysGrid.HorizontalAlignment = HorizontalAlignment.Stretch;
+                window.UpdateLayout();
                 Pump();
                 AwaitCondition(() => Grid.GetColumn(annotationSection) == 0 && Grid.GetRow(annotationSection) == 1
                     && Grid.GetColumn(editorSection) == 0 && Grid.GetRow(editorSection) == 2,
                     "hotkeys layout returns to one column when narrowed again", 3000);
                 Assert(Math.Abs(annotationSection.TranslatePoint(new Point(0, 0), hotkeysGrid).X
                     - globalSection.TranslatePoint(new Point(0, 0), hotkeysGrid).X) <= 0.5,
-                    "narrowing the window restores the single-column hotkeys layout");
+                    "removing the wide grid width restores the single-column hotkeys layout");
             }
             finally
             {
