@@ -19,6 +19,10 @@ namespace CyberSnap.UI;
 
 public partial class TrayContextMenuWindow : Window
 {
+#if DEBUG
+    // Fixed technical token for dev builds, identical in every language.
+    private const string DevBadgeLabel = "Dev";
+#endif
     private readonly TrayIcon _trayIcon;
     private readonly System.Drawing.Point _clickPoint;
     /// <summary>XAML design width of the panel; DPI correction rescales from this base.</summary>
@@ -224,7 +228,7 @@ public partial class TrayContextMenuWindow : Window
         DevBadge.BorderBrush = new SolidColorBrush(Theme.DevBadgeBorder);
         if (DevBadge.Child is TextBlock devText)
         {
-            devText.Text = "Dev";
+            devText.Text = DevBadgeLabel;
             devText.Foreground = new SolidColorBrush(Theme.DevBadgeText);
         }
         DevBadge.Visibility = Visibility.Visible;
