@@ -220,6 +220,20 @@ public partial class TrayContextMenuWindow : Window
     private void LoadLocalizedLabels(CaptureMode captureMode)
     {
         TitleTextBlock.Text = UpdateService.GetCurrentVersionLabel();
+#if DEBUG
+        var isLight = Application.Current?.TryFindResource("BgBrush") is SolidColorBrush bg
+            && bg.Color.R > 180 && bg.Color.G > 180 && bg.Color.B > 180;
+        DevBadge.BorderBrush = new SolidColorBrush(isLight
+            ? System.Windows.Media.Color.FromArgb(90, 180, 83, 9)
+            : System.Windows.Media.Color.FromArgb(102, 255, 183, 77));
+        if (DevBadge.Child is TextBlock devText)
+        {
+            devText.Foreground = new SolidColorBrush(isLight
+                ? System.Windows.Media.Color.FromRgb(180, 83, 9)
+                : System.Windows.Media.Color.FromRgb(255, 183, 77));
+        }
+        DevBadge.Visibility = Visibility.Visible;
+#endif
 
         RefreshUpdateBadge();
         SetTooltip(AboutHeaderBtn, T("About tooltip"));

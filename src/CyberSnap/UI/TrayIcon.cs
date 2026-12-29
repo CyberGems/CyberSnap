@@ -456,11 +456,23 @@ public sealed class TrayIcon : IDisposable
                 baseIcon = CreateOwnedIcon(source);
             }
 
-            return recording ? OverlayRecordingDot(baseIcon) : baseIcon;
+            var finalIcon = recording ? OverlayRecordingDot(baseIcon) : baseIcon;
+#if DEBUG
+            var devIcon = DevTrayBadge.Apply(finalIcon);
+            finalIcon.Dispose();
+            finalIcon = devIcon;
+#endif
+            return finalIcon;
         }
         catch
         {
-            return CreateFallbackIcon(recording);
+            var fallback = CreateFallbackIcon(recording);
+#if DEBUG
+            var devFallback = DevTrayBadge.Apply(fallback);
+            fallback.Dispose();
+            fallback = devFallback;
+#endif
+            return fallback;
         }
     }
 
