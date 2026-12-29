@@ -221,16 +221,11 @@ public partial class TrayContextMenuWindow : Window
     {
         TitleTextBlock.Text = UpdateService.GetCurrentVersionLabel();
 #if DEBUG
-        var isLight = Application.Current?.TryFindResource("BgBrush") is SolidColorBrush bg
-            && bg.Color.R > 180 && bg.Color.G > 180 && bg.Color.B > 180;
-        DevBadge.BorderBrush = new SolidColorBrush(isLight
-            ? System.Windows.Media.Color.FromArgb(90, 180, 83, 9)
-            : System.Windows.Media.Color.FromArgb(102, 255, 183, 77));
+        DevBadge.BorderBrush = new SolidColorBrush(Theme.DevBadgeBorder);
         if (DevBadge.Child is TextBlock devText)
         {
-            devText.Foreground = new SolidColorBrush(isLight
-                ? System.Windows.Media.Color.FromRgb(180, 83, 9)
-                : System.Windows.Media.Color.FromRgb(255, 183, 77));
+            devText.Text = "Dev";
+            devText.Foreground = new SolidColorBrush(Theme.DevBadgeText);
         }
         DevBadge.Visibility = Visibility.Visible;
 #endif

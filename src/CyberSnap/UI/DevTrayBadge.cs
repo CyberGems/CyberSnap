@@ -12,8 +12,11 @@ namespace CyberSnap.UI;
 /// </summary>
 internal static class DevTrayBadge
 {
-    private static readonly Color Amber = Color.FromArgb(255, 183, 77);
-    private static readonly Color Halo = Color.FromArgb(11, 18, 32);
+    private static Color Amber => FromMedia(Theme.DevBadgeDot);
+    private static Color Halo => FromMedia(Theme.DevBadgeHalo);
+
+    private static Color FromMedia(System.Windows.Media.Color color) =>
+        Color.FromArgb(color.A, color.R, color.G, color.B);
 
     public static Icon Apply(Icon icon)
     {

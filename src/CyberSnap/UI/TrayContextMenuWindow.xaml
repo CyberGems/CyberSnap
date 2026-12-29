@@ -270,14 +270,14 @@
                                     Padding="5,1"
                                     CornerRadius="4"
                                     BorderThickness="1"
-                                    BorderBrush="#66FFB74D"
+                                    BorderBrush="{DynamicResource ThemeTextSecondaryBrush}"
                                     VerticalAlignment="Center"
                                     Visibility="Collapsed"
                                     IsHitTestVisible="False">
-                                <TextBlock Text="Dev"
+                                <TextBlock
                                            FontSize="11"
                                            FontWeight="SemiBold"
-                                           Foreground="#FFB74D"/>
+                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
                             </Border>
                         </StackPanel>
                     </Border>
