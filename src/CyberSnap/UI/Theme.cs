@@ -43,6 +43,12 @@ public static class Theme
     // Muted captions must stay at 4.5:1 or better on primary, card and input surfaces.
     public static Color TextMuted => P(C(140, 146, 154), C(120, 138, 166), C(90, 92, 100));
 
+    // Dev build tray badge: fixed technical marker with theme-aware header contrast.
+    public static Color DevBadgeDot => C(255, 183, 77);
+    public static Color DevBadgeHalo => C(11, 18, 32);
+    public static Color DevBadgeText => IsDark ? C(255, 183, 77) : C(180, 83, 9);
+    public static Color DevBadgeBorder => IsDark ? CA(255, 183, 77, 102) : CA(180, 83, 9, 90);
+
     // Borders
     // The dark face's hairline is the accent at low alpha, so it follows the tint
     // too; the gray and light faces keep their neutral edges.
