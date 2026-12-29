@@ -1,0 +1,674 @@
+{
+  "schemaVersion": 1,
+  "app": "CyberSnap",
+  "slug": "cybersnap",
+  "harness": {
+    "stack": "C# · WPF · .NET 10",
+    "publishMode": "publish-helper",
+    "profileIsolation": "In-process capture hosts patch an in-memory SettingsService over a temp settings copy; never edit %APPDATA% or %LOCALAPPDATA% directly.",
+    "backdrop": {
+      "default": "#0b0f17",
+      "gray": "#141619",
+      "light": "#e8ecf2"
+    },
+    "technicalNotes": [
+      "CaptureWidgetWindow and TrayContextMenuWindow render in-process via WPF RenderTargetBitmap and trim transparent outer margins (alpha > 4).",
+      "Always force UiScale = 1.0 and Theme.SetTint(Tints.DefaultId) after window construction so local profile tint or DPI scale never leaks into published pairs.",
+      "RegionOverlayForm (main view) composites 1:1 over its exact input backplate PNG to guarantee seamless pixel continuity across the selection boundary."
+    ]
+  },
+  "learned": [
+    {
+      "id": "CYBERSNAP_NO_POSTER_TEXT",
+      "date": "2026-12-28",
+      "scope": "capture-widget",
+      "rule": "Never bake titles, subtitles, gridlines, or radial glow backdrops onto capture-widget or tray-menu screenshots.",
+      "reason": "The website gallery and wiki already display localized titles/captions; baked GDI+ poster text looked low quality and wasted canvas area.",
+      "enforcedBy": "scripts/widget-capture/Program.cs and scripts/tray-capture/Program.cs cleanup + visual-review"
+    },
+    {
+      "id": "CYBERSNAP_WIDGET_TRIM_CENTER",
+      "date": "2026-12-28",
+      "scope": "capture-widget",
+      "rule": "Trim invisible outer window margins tightly to MainPanelBorder visible bounds and display with compact: true on _Website.",
+      "reason": "Previously the floating widget sat visibly off-center inside a 1060x680 grid poster.",
+      "enforcedBy": "widget-capture Trim() + bounds assertion + _Website compact flag"
+    },
+    {
+      "id": "CYBERSNAP_GALLERY_REPLACE_ORION",
+      "date": "2026-12-28",
+      "scope": "history",
+      "rule": "Replace all Orion-* placeholder items, version strings (Deployment v2.4), and stale indexing badges (Index 7 remaining) with realistic CyberGems captures.",
+      "reason": "Maintainer review flagged history gallery cards as repetitive, low realism, and containing retired Orion names and version numbers.",
+      "enforcedBy": "manifest mustNotSee + needs-recapture status"
+    },
+    {
+      "id": "CYBERSNAP_TRIMMER_PARITY",
+      "date": "2026-12-28",
+      "scope": "video-trimmer",
+      "rule": "Recapture video-trimmer EN and ES at identical window dimensions and scale.",
+      "reason": "Published EN is 1078x905 while ES is 1678x1138, breaking EN/ES parity.",
+      "enforcedBy": "captures.mjs audit parity check + needs-recapture status"
+    },
+    {
+      "id": "CYBERSNAP_OCR_REPLACE_ORION",
+      "date": "2026-12-28",
+      "scope": "ocr",
+      "rule": "Replace PROYECTO ORIÓN / PROJECT ORION sample text in ocr-en and ocr-es with CyberGems-branded text matching each capture language.",
+      "reason": "Inspection revealed the published OCR pair still contains Orion sample branding and mixed Spanish source text in EN.",
+      "enforcedBy": "manifest mustNotSee + needs-recapture status"
+    },
+    {
+      "id": "CYBERSNAP_TRAY_THREE_HEIGHTS",
+      "date": "2026-12-29",
+      "scope": "tray-menu",
+      "rule": "Show three visibly distinct vertical panel heights (expanded -> mid without Tools -> minimal) bottom-aligned above the taskbar.",
+      "reason": "Previous medium panel kept the same height as expanded.",
+      "enforcedBy": "tray-capture staircase height assertion + alignBottom framing"
+    },
+    {
+      "id": "CYBERSNAP_ACHIEVEMENTS_ACTIVE_PROFILE",
+      "date": "2026-12-29",
+      "scope": "achievements",
+      "rule": "Capture Achievements at its natural 780x700 width with active seeded milestones/streaks and Opacity=1.0 so it looks vibrant and active.",
+      "reason": "Previous 1400px capture looked overly wide and dimmed/disabled.",
+      "enforcedBy": "GalleryCapture CaptureAchievements + visual-review"
+    },
+    {
+      "id": "CYBERSNAP_WIDGET_EDGE_DOCK",
+      "date": "2026-12-29",
+      "scope": "capture-widget",
+      "rule": "Place CaptureWidgetWindow docked to the right screen edge (desktop-edge-right) at realistic readable scale, never centered.",
+      "reason": "The widget is an edge-docked panel and never appears in the center of the screen.",
+      "enforcedBy": "desktop-stage.html desktop-edge-right + captures.json framing"
+    },
+    {
+      "id": "CYBERSNAP_SETTINGS_NATURAL_WIDTH",
+      "date": "2026-12-29",
+      "scope": "settings",
+      "rule": "Capture Settings at its designed 960x740 width so left labels and right controls remain close together.",
+      "reason": "A 1700px-wide Settings window pushed labels and controls too far apart.",
+      "enforcedBy": "GalleryCapture CaptureSettings + visual-review"
+    },
+    {
+      "id": "CYBERSNAP_RECORD_CLEAN_SUBJECT",
+      "date": "2026-12-29",
+      "scope": "video-record",
+      "rule": "Frame a clean, bright desktop wallpaper (wave-bloom.png) inside CyberSnap's authentic RecordingForm.DrawRecordingFrame border with no dim veil, no busy window/webpage inside, no synthetic resolution pill, and RecordingControlBarWindow (with non-zero output size meter) tucked cleanly below the bottom-right corner.",
+      "reason": "Maintainer prefers an ultra-clean recording overlay scene matching a minimal desktop region frame rather than framing a window or webpage.",
+      "enforcedBy": "GalleryCapture CaptureVideoRecord + visual-review"
+    },
+    {
+      "id": "CYBERSNAP_OCR_COLLAPSED_TRANSLATION",
+      "date": "2026-12-29",
+      "scope": "ocr",
+      "rule": "Capture OcrResultWindow with the Translation panel collapsed (OcrTranslationPanelExpanded = false) at compact 880x480 dimensions.",
+      "reason": "Maintainer requested a cleaner, more compact OCR window with the Translation drawer collapsed.",
+      "enforcedBy": "GalleryCapture CaptureOcr + visual-review"
+    },
+    {
+      "id": "CYBERSNAP_TRIMMER_ACTIVE_TRIM_BUTTON",
+      "date": "2026-12-29",
+      "scope": "video-trimmer",
+      "rule": "Invoke UpdateMarkerLabels, UpdateTimeStatus, and EvaluateCropState after moving trim handles in VideoTrimmerWindow so Trim/Reset buttons are enabled and marker timestamps match the handles.",
+      "reason": "Maintainer caught that the Trim button appeared disabled even though the trim handles were adjusted.",
+      "enforcedBy": "GalleryCapture CaptureVideoTrimmer assertions + visual-review"
+    }
+  ],
+  "views": {
+    "main": {
+      "label": {
+        "en": "Main (Capture Overlay)",
+        "es": "Principal (Overlay)"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "readme"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1520,
+      "height": 920,
+      "framing": {
+        "mode": "fullscreen"
+      },
+      "featured": {
+        "preset": "fullscreen",
+        "split": false
+      },
+      "seed": "Exported 1520x920 CyberGems dashboard backplate fed directly into RegionOverlayForm",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-main.ps1 -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "main-{lang}.png",
+      "recipe": [
+        "Run scripts/capture-main.ps1 -Lang <en|es> with the 1520x920 backplate.",
+        "Confirm exact pixel continuity across the selection boundary.",
+        "Visually inspect arrows, rectangle, ruler readout, and confirmation bar before publishing."
+      ],
+      "scene": [
+        "Full-screen region selection overlay in confirm mode over a 980x560 selection.",
+        "Expanded vertical annotation toolbar with centered vector annotations and confirmation pill."
+      ],
+      "mustSee": [
+        "All overlay labels and tooltips in the target language.",
+        "Seamless pixel match inside and outside the selection rectangle.",
+        "Signature cyan accent tint."
+      ],
+      "mustNotSee": [
+        "Project Orion branding or private desktop paths.",
+        "Version strings in visible UI.",
+        "Clipped toolbar buttons or overlapping annotations."
+      ],
+      "assertions": [
+        "backplate is 1520x920",
+        "pixel continuity across selection boundary"
+      ]
+    },
+    "video-record": {
+      "label": {
+        "en": "Video Recording",
+        "es": "Grabación de vídeo"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "fullscreen"
+      },
+      "seed": "Real RecordingControlBarWindow (with active output size meter) tucked below bottom-right of RecordingForm.DrawRecordingFrame over clean wave-bloom.png desktop",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View video-record -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "video-record-{lang}.png",
+      "recipe": [
+        "Run scripts/capture-gallery.ps1 -View video-record -Lang <en|es>.",
+        "Composite RecordingForm.DrawRecordingFrame directly over the bright wave-bloom.png wallpaper with zero outside dim veil and zero synthetic resolution pill.",
+        "Position the real WPF RecordingControlBarWindow below the bottom-right corner of the recording region with a seeded 2.4 MB output file."
+      ],
+      "scene": [
+        "Clean 1100x615 MP4 recording frame drawn by RecordingForm.DrawRecordingFrame over wave-bloom.png.",
+        "Floating recording control bar tucked below bottom-right with elapsed timer, pause/stop, FPS selector, disk meter, and trimmer shortcut."
+      ],
+      "mustSee": [
+        "Localized controls in the target language and non-zero output size meter.",
+        "Clean, unobstructed bright wave-bloom.png background with authentic CyberSnap red recording frame."
+      ],
+      "mustNotSee": [
+        "Busy app windows, webpages, or Annotations Editor inside the recording region.",
+        "Outside dim veil or synthetic resolution pill.",
+        "Private filenames, real emails, version numbers, or clipped recording bar controls."
+      ]
+    },
+    "editor": {
+      "label": {
+        "en": "Annotations Editor (Dark)",
+        "es": "Editor (Oscuro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true
+      },
+      "seed": "CyberGems Studio dashboard sample image annotated with vector shapes, arrows, steps, and text",
+      "recipe": [
+        "Launch Debug build in Dark theme with cyan tint and target language.",
+        "Open the CyberGems Studio sample image in the Annotations Editor at 1520x920.",
+        "Add realistic annotations (numbered steps, highlight, arrow, callout text) without crowding the subject."
+      ],
+      "scene": [
+        "Left tool palette, color swatches, rulers, and canvas filled with balanced annotations."
+      ],
+      "mustSee": [
+        "Zero Orion Telemetry text; CyberGems Studio branding only.",
+        "Matching canvas composition with editor-light."
+      ],
+      "mustNotSee": [
+        "Orion placeholders.",
+        "Empty canvas or overlapping annotation labels."
+      ]
+    },
+    "editor-light": {
+      "label": {
+        "en": "Annotations Editor (Light)",
+        "es": "Editor (Claro)"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "light",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true,
+        "taskbarTheme": "light"
+      },
+      "seed": "Identical CyberGems Studio sample and annotations as editor, rendered in Light theme",
+      "recipe": [
+        "Switch the exact editor session to Light theme at 1520x920.",
+        "Verify readable contrast on all toolbar icons, rulers, and text callouts."
+      ],
+      "scene": [
+        "Same annotated dashboard as editor rendered on the Light surface."
+      ],
+      "mustSee": [
+        "Exact 1520x920 parity with editor.",
+        "High contrast on light toolbar and panels."
+      ],
+      "mustNotSee": [
+        "Washed-out text or leftover dark chrome."
+      ]
+    },
+    "ocr": {
+      "label": {
+        "en": "OCR / Translation",
+        "es": "OCR / Traducción"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true
+      },
+      "seed": "Neutral editorial CyberGems text snippet extracted via Windows OCR with Translation drawer collapsed",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View ocr -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "ocr-{lang}.png",
+      "recipe": [
+        "Run scripts/capture-gallery.ps1 -View ocr -Lang <en|es> in Dark theme with cyan tint.",
+        "Keep OcrTranslationPanelExpanded = false so the Translation drawer stays collapsed.",
+        "Capture OcrResultWindow at compact 880x480 dimensions."
+      ],
+      "scene": [
+        "Compact OCR window with image preview, editable recognized text, search field, and collapsed Translation toggle."
+      ],
+      "mustSee": [
+        "Source text matches the capture language cleanly with zero OCR garbage.",
+        "Translation panel collapsed for a clean, compact layout."
+      ],
+      "mustNotSee": [
+        "Expanded Translation drawer.",
+        "Version strings, garbled OCR characters, or Project Orion text."
+      ]
+    },
+    "history": {
+      "label": {
+        "en": "Capture Gallery / History",
+        "es": "Galería / Historial"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true
+      },
+      "seed": "12+ varied real CyberGems captures: colorful screenshots, vibrant video thumbnail, clean OCR quote, picked brand colors, and working QR code",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View history -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "history-{lang}.png",
+      "recipe": [
+        "Wait until OCR indexing completes so the 'Index N remaining' badge disappears.",
+        "Seed realistic, varied CyberGems images, MP4 thumbnail, clean OCR text (no version numbers), vibrant color swatches, and a real QR code.",
+        "Capture the full Capture Gallery window at 1128x853 in both EN and ES with fully localized filenames and OCR text."
+      ],
+      "scene": [
+        "Balanced multi-row gallery grid with All/Images/Videos/OCR/Colors/Codes tabs and category counts.",
+        "Rich, distinct thumbnails showing real UI and photography rather than repetitive wireframes."
+      ],
+      "mustSee": [
+        "Varied, colorful CyberGems thumbnails and realistic filenames in the capture language.",
+        "Zero pending indexing pill (indexing finished before capture)."
+      ],
+      "mustNotSee": [
+        "Orion-Dashboard.png, Orion-Release-Notes.png, Orion-Network-Graph.png, Orion-Showcase.mp4, or any Orion text.",
+        "Deployment v2.4 or any version string.",
+        "Index 7 remaining badge.",
+        "Repetitive wireframe placeholder cards."
+      ]
+    },
+    "video-trimmer": {
+      "label": {
+        "en": "Video / GIF Trimmer",
+        "es": "Recortador de vídeo"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true
+      },
+      "seed": "Vibrant CyberGems sample screen recording clip with audio waveform and clear trim range",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View video-trimmer -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "video-trimmer-{lang}.png",
+      "recipe": [
+        "Open the same sample MP4 clip in the Trimmer in both EN and ES.",
+        "Set identical window size (e.g. 1280x820) and trim markers before capturing.",
+        "Verify filmstrip thumbnails and audio waveform are fully rendered."
+      ],
+      "scene": [
+        "Video preview, thumbnail filmstrip, audio waveform, in/out markers, and export controls."
+      ],
+      "mustSee": [
+        "Identical pixel dimensions for EN and ES.",
+        "Rendered thumbnails and waveform (no empty strip).",
+        "Enabled Trim and Reset buttons matching the adjusted in/out timestamps."
+      ],
+      "mustNotSee": [
+        "Mismatched EN/ES dimensions.",
+        "Private file paths or Orion clips."
+      ]
+    },
+    "qr": {
+      "label": {
+        "en": "QR / Barcode Scanner",
+        "es": "Escáner QR"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-coast",
+        "taskbar": true
+      },
+      "seed": "Clean QR code pointing to https://cybergems.org",
+      "recipe": [
+        "Scan a crisp QR code encoding https://cybergems.org in the target language.",
+        "Capture the QR result window at 950x675."
+      ],
+      "scene": [
+        "QR preview graphic, detected format pill, decoded URL payload, and quick copy controls."
+      ],
+      "mustSee": [
+        "Neutral CyberGems URL and localized labels."
+      ],
+      "mustNotSee": [
+        "Personal URLs, emails, or clipped payload text."
+      ]
+    },
+    "settings": {
+      "label": {
+        "en": "Configuration",
+        "es": "Configuración"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-cobalt",
+        "taskbar": true
+      },
+      "seed": "Default General tab at natural 960x740 width with 12-tab sidebar, search box, language selector, theme cards, and accent swatches",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View settings -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "settings-{lang}.png",
+      "recipe": [
+        "Open Configuration on the General tab in Dark theme with cyan tint and target language.",
+        "Capture the full window at 1700x1013."
+      ],
+      "scene": [
+        "12-tab sidebar with search field, language selector, theme cards, accent swatches, UI scale, and capture preferences."
+      ],
+      "mustSee": [
+        "All visible settings labels in the target language.",
+        "Visible Settings search field at the top of the sidebar."
+      ],
+      "mustNotSee": [
+        "Private backup paths or API keys.",
+        "Clipped cards or scrollbars cutting off controls."
+      ]
+    },
+    "capture-widget": {
+      "label": {
+        "en": "Floating Capture Widget",
+        "es": "Widget flotante"
+      },
+      "status": "ready",
+      "targets": [
+        "website",
+        "wiki"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-edge-right",
+        "wallpaper": "wave-ribbon",
+        "taskbar": true,
+        "showTrayIcon": true
+      },
+      "seed": "Real CaptureWidgetWindow expanded with all sections visible, forced UiScale 1.15 and cyan tint, docked on right edge",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-widget.ps1 -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "capture-widget-{lang}.png",
+      "recipe": [
+        "Run node scripts/captures.mjs run --app CyberSnap --view capture-widget --lang en,es --allow-new-dims.",
+        "Inspect both PNGs via read_file to verify zero baked titles, tight trimming, crisp corners, and identical EN/ES dimensions.",
+        "Publish via node scripts/captures.mjs publish --app CyberSnap --view capture-widget --lang <lang> --png <file> --update-dims."
+      ],
+      "scene": [
+        "Real expanded CaptureWidgetWindow showing Area, Fullscreen, Window, Repeat, Recording, Tools, Gallery, and Editor."
+      ],
+      "mustSee": [
+        "All widget sections expanded and visible.",
+        "Signature cyan accent tint.",
+        "Tightly trimmed bounds with zero dead poster canvas.",
+        "Identical pixel dimensions for EN and ES."
+      ],
+      "mustNotSee": [
+        "Baked title or subtitle text.",
+        "Synthetic dark grid or off-center radial glow backdrop.",
+        "Off-center widget placement or black corner artifacts.",
+        "Amber or non-cyan profile tint leakage."
+      ],
+      "assertions": [
+        "_isExpanded == true",
+        "MainPanelBorder.ActualWidth >= 150",
+        "PeekGrip.Visibility == Collapsed",
+        "CaptureModeButtons, VideoToolButton, GifToolButton, ToolsBlock, GalleryEditorBlock visible",
+        "trimmed bounds within 180..500 x 300..700",
+        "non-blank sampled color check"
+      ]
+    },
+    "tray-menu": {
+      "label": {
+        "en": "System Tray Quick Panel",
+        "es": "Menú del tray"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop-floating",
+        "wallpaper": "landscape-dusk",
+        "taskbar": true,
+        "showTrayIcon": true,
+        "alignBottom": true
+      },
+      "seed": "Three real TrayContextMenuWindow height tiers (expanded, mid without Tools, minimal) bottom-aligned above taskbar",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-tray-menu.ps1 -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "tray-menu-{lang}.png",
+      "recipe": [
+        "Run node scripts/captures.mjs run --app CyberSnap --view tray-menu --lang en,es --allow-new-dims.",
+        "Inspect both PNGs via read_file to verify all three states are cleanly aligned, symmetrically padded, with zero baked titles.",
+        "Publish via node scripts/captures.mjs publish --app CyberSnap --view tray-menu --lang <lang> --png <file> --update-dims."
+      ],
+      "scene": [
+        "Three real TrayContextMenuWindow states side by side: expanded, compact (capture modes collapsed), and minimal (all optional sections collapsed)."
+      ],
+      "mustSee": [
+        "Clear progression from expanded to compact to minimal.",
+        "Symmetric margins around the three panels on a clean matte.",
+        "Identical pixel dimensions for EN and ES."
+      ],
+      "mustNotSee": [
+        "Baked title or subtitle text.",
+        "Synthetic dark grid or off-center radial glow backdrop.",
+        "Clipped panels or asymmetric margins."
+      ],
+      "assertions": [
+        "CaptureModesPanel visibility matches each state",
+        "RecordingBlock, ToolsBlock, GalleryBlock visibility matches each state",
+        "all panels strictly within canvas bounds"
+      ]
+    },
+    "achievements": {
+      "label": {
+        "en": "Achievements",
+        "es": "Logros"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "landscape-aurora",
+        "taskbar": true
+      },
+      "seed": "Active seeded achievement progress at natural 780x700 width with glowing milestone rail, 18-day streak, and full opacity",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View achievements -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "achievements-{lang}.png",
+      "recipe": [
+        "Open Achievements dashboard in Dark theme with cyan tint and target language.",
+        "Capture at 1400x950 showing milestone rail, streak, total captures, and breakdown."
+      ],
+      "scene": [
+        "Milestone rail, streak card, total captures, and breakdown by capture type."
+      ],
+      "mustSee": [
+        "Localized milestone labels and readable progress bars."
+      ],
+      "mustNotSee": [
+        "All-zero empty state or clipped medals."
+      ]
+    },
+    "about": {
+      "label": {
+        "en": "About",
+        "es": "Acerca de"
+      },
+      "status": "ready",
+      "targets": [
+        "website"
+      ],
+      "langs": [
+        "en",
+        "es"
+      ],
+      "theme": "dark",
+      "width": 1600,
+      "height": 900,
+      "framing": {
+        "mode": "desktop",
+        "wallpaper": "wave-bloom",
+        "taskbar": true
+      },
+      "seed": "Real About dialog in Dark theme with localized update status and suite row",
+      "command": "powershell -ExecutionPolicy Bypass -File scripts/capture-gallery.ps1 -View about -Lang {lang} -OutDir \"{outDir}\"",
+      "outPattern": "about-{lang}.png",
+      "recipe": [
+        "Open the About window in Dark theme with cyan tint and target language.",
+        "Capture at 740x449 showing the compact hero card, update status, and CyberGems apps row."
+      ],
+      "scene": [
+        "Compact hero card, update status, and More CyberGems apps row."
+      ],
+      "mustSee": [
+        "Official suite app icons in the apps row.",
+        "Localized copy in target language."
+      ],
+      "mustNotSee": [
+        "Clipped icons or overlapping badges."
+      ]
+    }
+  }
+}
