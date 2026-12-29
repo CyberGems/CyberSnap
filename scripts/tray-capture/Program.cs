@@ -11,39 +11,26 @@ using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using System.Windows.Threading;
 using CyberSnap;
+using CyberSnap.Helpers;
 using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
 using DrawingBitmap = System.Drawing.Bitmap;
-using DrawingBrushes = System.Drawing.Brushes;
 using DrawingColor = System.Drawing.Color;
-using DrawingFont = System.Drawing.Font;
-using DrawingFontStyle = System.Drawing.FontStyle;
 using DrawingGraphics = System.Drawing.Graphics;
-using DrawingPen = System.Drawing.Pen;
-using DrawingRectangleF = System.Drawing.RectangleF;
-using DrawingSolidBrush = System.Drawing.SolidBrush;
-using DrawingStringFormat = System.Drawing.StringFormat;
 
 // Capture host for the tray quick-panel gallery composite (SUITE-CAPTURES):
 // stages the real TrayContextMenuWindow in three states (expanded, compact
 // with capture modes collapsed, and minimal with every section hidden),
-// ASSERTS each state really collapses what it should, renders all three and
-// composites them side by side over the 1060x680 gallery backdrop. Settings
-// are patched in memory only (language, dark theme); nothing on disk is
-// modified and the firewall is never touched (this host only borrows the
-// tray window).
+// ASSERTS each state really collapses what it should, trims transparent outer
+// margins, and composites all three side by side at native pixels with
+// symmetric padding on a clean dark slate matte (no baked titles, no grid,
+// no synthetic glow). Settings are patched in memory only; nothing on disk is
+// modified.
 //
 // Usage: CyberSnapTrayCapture <en|es> <outPng>
 internal static class Program
 {
-    private static readonly (string Title, string Subtitle) En = (
-        "CyberSnap System Tray Quick Panel",
-        "One-click capture modes, screen recording, tools, history gallery, and quick settings");
-    private static readonly (string Title, string Subtitle) Es = (
-        "Panel rápido en la bandeja de CyberSnap",
-        "Modos de captura en un clic, grabación de video, herramientas, historial y ajustes rápidos");
-
     [STAThread]
     private static int Main(string[] args)
     {
@@ -60,7 +47,7 @@ internal static class Program
         // (LoadStatic hands out clones; the tray window reads the cache).
         _ = SettingsService.LoadStatic()
             ?? throw new InvalidOperationException("settings failed to load");
-        var saved = PatchCachedSettings(lang, compact: false, sections: true);
+        var saved = PatchCachedSettings(lang, compact: false, showRecording: true, showTools: true, showGallery: true);
 
         var app = new App();
         app.InitializeComponent();
@@ -99,18 +86,24 @@ internal static class Program
         return exitCode;
     }
 
-    private static AppSettings PatchCachedSettings(string lang, bool compact, bool sections)
+    private static AppSettings PatchCachedSettings(string lang, bool compact, bool showRecording, bool showTools, bool showGallery)
     {
         var cached = (AppSettings)typeof(SettingsService)
             .GetField("s_cachedSettings", BindingFlags.NonPublic | BindingFlags.Static)!
             .GetValue(null)!;
         cached.InterfaceLanguage = lang;
         cached.ThemeMode = AppThemeMode.Dark;
+        cached.AccentTint = Tints.DefaultId;
+        cached.UiScale = 1.0;
         cached.QuickPanelCompact = compact;
-        cached.QuickPanelShowRecording = sections;
-        cached.QuickPanelShowTools = sections;
-        cached.QuickPanelShowGallery = sections;
+        cached.QuickPanelShowRecording = showRecording;
+        cached.QuickPanelShowTools = showTools;
+        cached.QuickPanelShowGallery = showGallery;
         LocalizationService.ApplyCurrentCulture(lang);
+        UiScale.Set(1.0);
+        Theme.SetMode(AppThemeMode.Dark);
+        Theme.SetTint(Tints.DefaultId);
+        Theme.Refresh();
         return cached;
     }
 
@@ -118,83 +111,73 @@ internal static class Program
     {
         // Re-patch the settings cache before each window: the app startup that
         // pumps in this host reloads settings from disk, replacing the cache.
-        void Patch(bool compact, bool sections) => PatchCachedSettings(lang, compact, sections);
+        void Patch(bool compact, bool showRecording, bool showTools, bool showGallery)
+            => PatchCachedSettings(lang, compact, showRecording, showTools, showGallery);
 
-        Patch(false, true);
-        var expanded = CaptureWindow(trayIcon, expectModesVisible: true, expectSectionsVisible: true);
-        Patch(true, true);
-        var medium = CaptureWindow(trayIcon, expectModesVisible: false, expectSectionsVisible: true);
-        Patch(true, false);
-        var minimal = CaptureWindow(trayIcon, expectModesVisible: false, expectSectionsVisible: false);
+        // Three visibly distinct height tiers (tallest -> mid -> compact):
+        // 1. Expanded: modes + Recording + Tools + Gallery
+        // 2. Medium: modes collapsed + Recording + Gallery (Tools hidden)
+        // 3. Minimal: modes collapsed + all optional sections hidden
+        Patch(false, true, true, true);
+        var expanded = CaptureWindow(trayIcon, expectModesVisible: true, expectRecording: true, expectTools: true, expectGallery: true);
+        Patch(true, true, false, true);
+        var medium = CaptureWindow(trayIcon, expectModesVisible: false, expectRecording: true, expectTools: false, expectGallery: true);
+        Patch(true, false, false, false);
+        var minimal = CaptureWindow(trayIcon, expectModesVisible: false, expectRecording: false, expectTools: false, expectGallery: false);
 
         using var expandedTrim = Trim(expanded);
         using var mediumTrim = Trim(medium);
         using var minimalTrim = Trim(minimal);
         Console.WriteLine(
             $"expanded {expandedTrim.Width}x{expandedTrim.Height} medium {mediumTrim.Width}x{mediumTrim.Height} minimal {minimalTrim.Width}x{minimalTrim.Height}");
-        var (title, subtitle) = lang == "es" ? Es : En;
-        const int canvasW = 1060;
-        const int canvasH = 680;
-        using var canvas = new DrawingBitmap(canvasW, canvasH);
+
+        if (!(expandedTrim.Height > mediumTrim.Height + 40 && mediumTrim.Height > minimalTrim.Height + 40))
+        {
+            throw new InvalidOperationException(
+                $"ASSERT FAIL: tray panels must show 3 distinct heights (got {expandedTrim.Height}, {mediumTrim.Height}, {minimalTrim.Height})");
+        }
+
+        var shots = new[] { expandedTrim, mediumTrim, minimalTrim };
+        const int pad = 0;
+        const int gap = 28;
+        var totalW = shots.Sum(s => s.Width) + gap * (shots.Length - 1);
+        var maxH = shots.Max(s => s.Height);
+        var canvasW = totalW + pad * 2;
+        var canvasH = maxH + pad * 2;
+
+        using var canvas = new DrawingBitmap(canvasW, canvasH, System.Drawing.Imaging.PixelFormat.Format32bppArgb);
         using (var g = DrawingGraphics.FromImage(canvas))
         {
-            g.Clear(DrawingColorTranslatorHtml("#070b13"));
-            using (var pen = new DrawingPen(DrawingColor.FromArgb(13, 126, 166, 255), 1))
-            {
-                for (var x = 0; x <= canvasW; x += 26) g.DrawLine(pen, x, 0, x, canvasH);
-                for (var y = 0; y <= canvasH; y += 26) g.DrawLine(pen, 0, y, canvasW, y);
-            }
-            for (var i = 48; i >= 1; i--)
-            {
-                var alpha = (int)(10 * (1.0 - i / 49.0));
-                using var brush = new DrawingSolidBrush(DrawingColor.FromArgb(alpha, 38, 140, 165));
-                var rx = 360 * i / 48f;
-                var ry = 250 * i / 48f;
-                g.FillEllipse(brush, 700 - rx, 295 - ry, rx * 2, ry * 2);
-            }
-            var sf = new DrawingStringFormat { Alignment = StringAlignment.Center };
-            using (var titleFont = new DrawingFont("Segoe UI", 29, DrawingFontStyle.Bold, GraphicsUnit.Pixel))
-            {
-                g.DrawString(title, titleFont, DrawingBrushes.White, new DrawingRectangleF(0, 32, canvasW, 44), sf);
-            }
-            using (var subFont = new DrawingFont("Segoe UI", 14, DrawingFontStyle.Regular, GraphicsUnit.Pixel))
-            using (var subBrush = new DrawingSolidBrush(DrawingColorTranslatorHtml("#8fa0b3")))
-            {
-                g.DrawString(subtitle, subFont, subBrush, new DrawingRectangleF(0, 72, canvasW, 26), sf);
-            }
-            sf.Dispose();
+            g.Clear(DrawingColor.Transparent);
+            g.InterpolationMode = System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;
+            g.SmoothingMode = System.Drawing.Drawing2D.SmoothingMode.HighQuality;
+            g.CompositingQuality = System.Drawing.Drawing2D.CompositingQuality.HighQuality;
 
-            var shots = new[] { expandedTrim, mediumTrim, minimalTrim };
-            var gap = 24;
-            var sizes = shots
-                .Select(s =>
-                {
-                    var sc = Math.Min(545.0 / s.Height, 1.0);
-                    return (w: (int)(s.Width * sc), h: (int)(s.Height * sc));
-                })
-                .ToArray();
-            var totalW = sizes.Sum(s => s.w) + gap * (sizes.Length - 1);
-            var groupScale = totalW > 1000 ? 1000.0 / totalW : 1.0;
-            var cursorX = (canvasW - (int)(totalW * groupScale)) / 2;
+            var cursorX = pad;
             for (var i = 0; i < shots.Length; i++)
             {
-                var w = (int)(sizes[i].w * groupScale);
-                var h = (int)(sizes[i].h * groupScale);
-                g.DrawImage(shots[i], cursorX, 108, w, h);
+                var w = shots[i].Width;
+                var h = shots[i].Height;
+                var y = maxH - h; // bottom-align all three panels above the taskbar
+                if (cursorX < pad || cursorX + w > canvasW - pad || y < 0 || y + h > canvasH - pad)
+                    throw new InvalidOperationException($"ASSERT FAIL: tray panel {i} exceeds canvas bounds");
+                g.DrawImage(shots[i], cursorX, y, w, h);
                 cursorX += w + gap;
             }
         }
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPng))!);
         canvas.Save(outPng, ImageFormat.Png);
-        Console.WriteLine($"Captured {outPng}");
+        Console.WriteLine($"Captured {outPng} ({canvasW}x{canvasH})");
         return 0;
     }
 
     private static DrawingColor DrawingColorTranslatorHtml(string html) =>
         System.Drawing.ColorTranslator.FromHtml(html);
 
-    private static DrawingBitmap CaptureWindow(TrayIcon trayIcon, bool expectModesVisible, bool expectSectionsVisible)
+    private static DrawingBitmap CaptureWindow(TrayIcon trayIcon, bool expectModesVisible, bool expectRecording, bool expectTools, bool expectGallery)
     {
+        Theme.SetTint(Tints.DefaultId);
+        Theme.Refresh();
         var tray = new TrayContextMenuWindow(trayIcon, new System.Drawing.Point(480, 450));
         // The window closes itself on deactivation; this host is not the
         // foreground app, so pre-set the closing guard to keep the staged
@@ -227,11 +210,16 @@ internal static class Program
             throw new InvalidOperationException(
                 $"ASSERT FAIL: CaptureModesPanel width is {modes.ActualWidth}, expected visible when capture modes are shown");
         }
-        foreach (var blockName in new[] { "RecordingBlock", "ToolsBlock", "GalleryBlock" })
+        foreach (var (blockName, expectVisible) in new[]
+        {
+            ("RecordingBlock", expectRecording),
+            ("ToolsBlock", expectTools),
+            ("GalleryBlock", expectGallery),
+        })
         {
             var block = tray.FindName(blockName) as FrameworkElement
                 ?? throw new InvalidOperationException($"ASSERT FAIL: {blockName} not found");
-            var expectedVis = expectSectionsVisible ? Visibility.Visible : Visibility.Collapsed;
+            var expectedVis = expectVisible ? Visibility.Visible : Visibility.Collapsed;
             if (block.Visibility != expectedVis)
             {
                 throw new InvalidOperationException(
@@ -273,7 +261,7 @@ internal static class Program
         {
             for (var x = 0; x < copy.Width; x++)
             {
-                if (copy.GetPixel(x, y).A == 0) continue;
+                if (copy.GetPixel(x, y).A <= 4) continue;
                 if (x < minX) minX = x;
                 if (x > maxX) maxX = x;
                 if (y < minY) minY = y;

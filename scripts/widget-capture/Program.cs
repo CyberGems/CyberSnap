@@ -16,33 +16,20 @@ using CyberSnap.Models;
 using CyberSnap.Services;
 using CyberSnap.UI;
 using DrawingBitmap = System.Drawing.Bitmap;
-using DrawingBrushes = System.Drawing.Brushes;
 using DrawingColor = System.Drawing.Color;
-using DrawingFont = System.Drawing.Font;
-using DrawingFontStyle = System.Drawing.FontStyle;
 using DrawingGraphics = System.Drawing.Graphics;
-using DrawingPen = System.Drawing.Pen;
-using DrawingRectangleF = System.Drawing.RectangleF;
-using DrawingSolidBrush = System.Drawing.SolidBrush;
-using DrawingStringFormat = System.Drawing.StringFormat;
 
 // Capture host for the floating capture widget gallery shot (SUITE-CAPTURES):
 // stages the real CaptureWidgetWindow expanded with every section visible,
-// ASSERTS the expanded layout really shows every section, then composites
-// the panel over the 1060x680 gallery backdrop. Settings are patched on an
-// in-memory service over a temp copy of the settings file, so nothing on
+// ASSERTS the expanded layout really shows every section, trims transparent
+// outer padding to the visible panel bounds, and saves the clean real widget
+// without baked titles or synthetic poster backdrops. Settings are patched on
+// an in-memory service over a temp copy of the settings file, so nothing on
 // disk is modified.
 //
 // Usage: CyberSnapWidgetCapture <en|es> <outPng>
 internal static class Program
 {
-    private static readonly (string Title, string Subtitle) En = (
-        "CyberSnap Floating Capture Widget",
-        "Floating edge widget keeping every capture mode, screen recording, tools, Gallery, and Editor one click away");
-    private static readonly (string Title, string Subtitle) Es = (
-        "Panel flotante de CyberSnap",
-        "Panel anclado al borde de pantalla con captura, grabación, herramientas y acceso a galería");
-
     [STAThread]
     private static int Main(string[] args)
     {
@@ -92,8 +79,9 @@ internal static class Program
         // The host never runs App.Startup, which is where mode and tint are
         // applied from settings. Apply them here so the pair renders in the
         // signature cyan instead of whatever tint the previous process left.
-        // UiScale.Set first, or LoadIcons bakes the previous session's scale
-        // into the icon raster sizes.
+        // Force deterministic scale and tint so captures never inherit local profile settings.
+        // 1.15 renders crisp native WPF vectors sized clearly along the right edge of 1600x900.
+        settings.UiScale = 1.15;
         UiScale.Set(settings.UiScale);
         Theme.SetMode(settings.ThemeMode);
         Theme.SetTint(Tints.DefaultId);
@@ -198,7 +186,7 @@ internal static class Program
         var h = (int)Math.Ceiling(widget.ActualHeight * dpi.DpiScaleY);
         if (w < 150 || h < 200)
             throw new InvalidOperationException($"ASSERT FAIL: widget too small ({w}x{h})");
-        var rtb = new RenderTargetBitmap(w, h, 96, 96, PixelFormats.Pbgra32);
+        var rtb = new RenderTargetBitmap(w, h, 96 * dpi.DpiScaleX, 96 * dpi.DpiScaleY, PixelFormats.Pbgra32);
         rtb.Render(widget);
         widget.Close();
 
@@ -207,55 +195,67 @@ internal static class Program
         encoder.Frames.Add(BitmapFrame.Create(rtb));
         encoder.Save(stream);
         stream.Position = 0;
-        using var shot = new DrawingBitmap(stream);
-        Console.WriteLine($"widget {shot.Width}x{shot.Height}");
+        using var rawShot = new DrawingBitmap(stream);
+        using var trimmed = Trim(rawShot);
+        Console.WriteLine($"widget raw={rawShot.Width}x{rawShot.Height} trimmed={trimmed.Width}x{trimmed.Height}");
 
-        var (title, subtitle) = lang == "es" ? Es : En;
-        const int canvasW = 1060;
-        const int canvasH = 680;
-        using var canvas = new DrawingBitmap(canvasW, canvasH);
-        using (var g = DrawingGraphics.FromImage(canvas))
+        if (trimmed.Width < 200 || trimmed.Width > 550 || trimmed.Height < 350 || trimmed.Height > 720)
         {
-            g.Clear(DrawingColorTranslatorHtml("#070b13"));
-            using (var pen = new DrawingPen(DrawingColor.FromArgb(13, 126, 166, 255), 1))
-            {
-                for (var x = 0; x <= canvasW; x += 26) g.DrawLine(pen, x, 0, x, canvasH);
-                for (var y = 0; y <= canvasH; y += 26) g.DrawLine(pen, 0, y, canvasW, y);
-            }
-            for (var i = 48; i >= 1; i--)
-            {
-                var alpha = (int)(10 * (1.0 - i / 49.0));
-                using var brush = new DrawingSolidBrush(DrawingColor.FromArgb(alpha, 38, 140, 165));
-                var rx = 360 * i / 48f;
-                var ry = 250 * i / 48f;
-                g.FillEllipse(brush, 700 - rx, 295 - ry, rx * 2, ry * 2);
-            }
-            var sf = new DrawingStringFormat { Alignment = StringAlignment.Center };
-            using (var titleFont = new DrawingFont("Segoe UI", 29, DrawingFontStyle.Bold, GraphicsUnit.Pixel))
-            {
-                g.DrawString(title, titleFont, DrawingBrushes.White, new DrawingRectangleF(0, 32, canvasW, 44), sf);
-            }
-            using (var subFont = new DrawingFont("Segoe UI", 14, DrawingFontStyle.Regular, GraphicsUnit.Pixel))
-            using (var subBrush = new DrawingSolidBrush(DrawingColorTranslatorHtml("#8fa0b3")))
-            {
-                g.DrawString(subtitle, subFont, subBrush, new DrawingRectangleF(0, 72, canvasW, 26), sf);
-            }
-            sf.Dispose();
-
-            var scale = Math.Min(545.0 / shot.Height, 1.0);
-            var drawW = (int)(shot.Width * scale);
-            var drawH = (int)(shot.Height * scale);
-            var cx = (canvasW - drawW) / 2;
-            g.DrawImage(shot, cx, 108, drawW, drawH);
+            throw new InvalidOperationException(
+                $"ASSERT FAIL: trimmed widget bounds {trimmed.Width}x{trimmed.Height} outside expected 200..550 x 350..720");
         }
+        AssertNotBlank(trimmed);
+
         Directory.CreateDirectory(Path.GetDirectoryName(Path.GetFullPath(outPng))!);
-        canvas.Save(outPng, ImageFormat.Png);
+        trimmed.Save(outPng, ImageFormat.Png);
         Console.WriteLine($"Captured {outPng}");
         return 0;
     }
 
-    private static DrawingColor DrawingColorTranslatorHtml(string html) =>
-        System.Drawing.ColorTranslator.FromHtml(html);
+    private static DrawingBitmap Trim(DrawingBitmap source)
+    {
+        using var stream = new MemoryStream();
+        source.Save(stream, ImageFormat.Png);
+        stream.Position = 0;
+        using var copy = new DrawingBitmap(stream);
+        var minX = copy.Width;
+        var minY = copy.Height;
+        var maxX = -1;
+        var maxY = -1;
+        for (var y = 0; y < copy.Height; y++)
+        {
+            for (var x = 0; x < copy.Width; x++)
+            {
+                if (copy.GetPixel(x, y).A <= 4) continue;
+                if (x < minX) minX = x;
+                if (x > maxX) maxX = x;
+                if (y < minY) minY = y;
+                if (y > maxY) maxY = y;
+            }
+        }
+        if (maxX < 0)
+            throw new InvalidOperationException("ASSERT FAIL: captured widget window is fully transparent");
+        return copy.Clone(
+            new System.Drawing.Rectangle(minX, minY, maxX - minX + 1, maxY - minY + 1),
+            System.Drawing.Imaging.PixelFormat.Format32bppArgb);
+    }
+
+    private static void AssertNotBlank(DrawingBitmap bmp)
+    {
+        var colors = new System.Collections.Generic.HashSet<int>();
+        var stepX = Math.Max(1, bmp.Width / 40);
+        var stepY = Math.Max(1, bmp.Height / 40);
+        for (var y = 0; y < bmp.Height; y += stepY)
+        {
+            for (var x = 0; x < bmp.Width; x += stepX)
+            {
+                var c = bmp.GetPixel(x, y);
+                colors.Add(((c.R >> 3) << 14) | ((c.G >> 3) << 9) | ((c.B >> 3) << 4) | (c.A >> 4));
+                if (colors.Count >= 8) return;
+            }
+        }
+        throw new InvalidOperationException($"ASSERT FAIL: widget capture appears blank ({colors.Count} sampled colors)");
+    }
 
     private static void PumpFor(int milliseconds)
     {
