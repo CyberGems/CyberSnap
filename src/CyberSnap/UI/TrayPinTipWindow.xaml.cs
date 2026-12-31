@@ -17,6 +17,9 @@ public partial class TrayPinTipWindow : Window
     private readonly TrayIcon _trayIcon;
     private readonly bool _automatic;
     private bool _closing;
+    private HwndSource? _hwndSource;
+    private const int WM_NCHITTEST = 0x0084;
+    private static readonly IntPtr HTTRANSPARENT = new(-1);
 
     public TrayPinTipWindow(SettingsService settingsService, TrayIcon trayIcon, bool automatic)
     {
@@ -43,7 +46,15 @@ public partial class TrayPinTipWindow : Window
             PopupWindowHelper.ApplyNoActivateChrome(this);
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd != IntPtr.Zero)
+            {
                 CaptureWindowExclusion.Apply(hwnd);
+                var source = HwndSource.FromHwnd(hwnd);
+                if (source != null)
+                {
+                    _hwndSource = source;
+                    source.AddHook(ClickThroughWndProc);
+                }
+            }
         };
         Closed += (_, _) =>
         {
@@ -51,7 +62,36 @@ public partial class TrayPinTipWindow : Window
             var hwnd = new WindowInteropHelper(this).Handle;
             if (hwnd != IntPtr.Zero)
                 CaptureWindowExclusion.Unregister(hwnd);
+            _hwndSource?.RemoveHook(ClickThroughWndProc);
+            _hwndSource = null;
         };
+    }
+
+    // The transparent buffer only carries the shadow: let clicks on it reach the
+    // windows below (including tray icons) while the card itself stays interactive.
+    private IntPtr ClickThroughWndProc(IntPtr hwnd, int msg, IntPtr wParam, IntPtr lParam, ref bool handled)
+    {
+        if (msg != WM_NCHITTEST) return IntPtr.Zero;
+        try
+        {
+            long packed = lParam.ToInt64();
+            int screenX = unchecked((short)(packed & 0xFFFF));
+            int screenY = unchecked((short)((packed >> 16) & 0xFFFF));
+            var point = PointFromScreen(new System.Windows.Point(screenX, screenY));
+            bool onCard =
+                point.X >= CardBuffer && point.Y >= CardBuffer &&
+                point.X <= ActualWidth - CardBuffer && point.Y <= ActualHeight - CardBuffer;
+            if (!onCard)
+            {
+                handled = true;
+                return HTTRANSPARENT;
+            }
+        }
+        catch
+        {
+            // Fail open: the card stays clickable if hit testing cannot be resolved.
+        }
+        return IntPtr.Zero;
     }
 
     private void OnThemeModeChanged()
