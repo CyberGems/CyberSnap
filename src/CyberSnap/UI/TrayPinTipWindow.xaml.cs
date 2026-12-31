@@ -10,7 +10,9 @@ namespace CyberSnap.UI;
 
 public partial class TrayPinTipWindow : Window
 {
-    private const int TailSize = 10;
+    // Transparent buffer around the card in TrayPinTipWindow.xaml so the drop
+    // shadow renders inside the window bounds instead of being clipped.
+    private const double CardBuffer = 20;
     private readonly SettingsService _settingsService;
     private readonly TrayIcon _trayIcon;
     private readonly bool _automatic;
@@ -120,7 +122,6 @@ public partial class TrayPinTipWindow : Window
             anchor = new System.Drawing.Rectangle(System.Windows.Forms.Cursor.Position, new System.Drawing.Size(16, 16));
 
         var edge = WindowsNotificationArea.GetTaskbarEdge(anchor);
-        ApplyTail(edge);
 
         var screen = System.Windows.Forms.Screen.FromPoint(
             new System.Drawing.Point(anchor.X + anchor.Width / 2, anchor.Y + anchor.Height / 2));
@@ -167,7 +168,9 @@ public partial class TrayPinTipWindow : Window
         var anchorDip = PhysicalToWindowDips(anchor);
         double ax = anchorDip.X + anchorDip.Width / 2;
         double ay = anchorDip.Y + anchorDip.Height / 2;
-        const double gap = 6;
+        // The window edge includes the transparent shadow buffer; keep the card
+        // itself 6 DIP away from the tray icon.
+        const double gap = 6 - CardBuffer;
 
         double left;
         double top;
@@ -191,10 +194,10 @@ public partial class TrayPinTipWindow : Window
                 break;
         }
 
-        double minLeft = workArea.Left + 8;
-        double maxLeft = workArea.Right - windowWidth - 8;
-        double minTop = workArea.Top + 8;
-        double maxTop = workArea.Bottom - windowHeight - 8;
+        double minLeft = workArea.Left + 8 - CardBuffer;
+        double maxLeft = workArea.Right - windowWidth - 8 + CardBuffer;
+        double minTop = workArea.Top + 8 - CardBuffer;
+        double maxTop = workArea.Bottom - windowHeight - 8 + CardBuffer;
 
         if (maxLeft < minLeft) left = workArea.Left + (workArea.Width - windowWidth) / 2;
         else left = Math.Clamp(left, minLeft, maxLeft);
@@ -204,38 +207,6 @@ public partial class TrayPinTipWindow : Window
 
         Left = left;
         Top = top;
-    }
-
-    private void ApplyTail(WindowsNotificationArea.TaskbarEdge edge)
-    {
-        TopTail.Visibility = Visibility.Collapsed;
-        BottomTail.Visibility = Visibility.Collapsed;
-        LeftTail.Visibility = Visibility.Collapsed;
-        RightTail.Visibility = Visibility.Collapsed;
-        TopTailRow.Height = new GridLength(0);
-        BottomTailRow.Height = new GridLength(0);
-        LeftTailCol.Width = new GridLength(0);
-        RightTailCol.Width = new GridLength(0);
-
-        switch (edge)
-        {
-            case WindowsNotificationArea.TaskbarEdge.Top:
-                TopTail.Visibility = Visibility.Visible;
-                TopTailRow.Height = new GridLength(TailSize);
-                break;
-            case WindowsNotificationArea.TaskbarEdge.Left:
-                LeftTail.Visibility = Visibility.Visible;
-                LeftTailCol.Width = new GridLength(TailSize);
-                break;
-            case WindowsNotificationArea.TaskbarEdge.Right:
-                RightTail.Visibility = Visibility.Visible;
-                RightTailCol.Width = new GridLength(TailSize);
-                break;
-            default:
-                BottomTail.Visibility = Visibility.Visible;
-                BottomTailRow.Height = new GridLength(TailSize);
-                break;
-        }
     }
 
     private void Window_PreviewKeyDown(object sender, KeyEventArgs e)
