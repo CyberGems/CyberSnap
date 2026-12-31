@@ -125,57 +125,18 @@
         </Style>
     </Window.Resources>
 
+    <!-- The window carries a 20 DIP transparent buffer around the 340 DIP card so the
+         drop shadow renders inside the window bounds instead of being clipped. -->
     <Grid x:Name="RootGrid">
-        <Grid.RowDefinitions>
-            <RowDefinition x:Name="TopTailRow" Height="0"/>
-            <RowDefinition Height="Auto"/>
-            <RowDefinition x:Name="BottomTailRow" Height="0"/>
-        </Grid.RowDefinitions>
-        <Grid.ColumnDefinitions>
-            <ColumnDefinition x:Name="LeftTailCol" Width="0"/>
-            <ColumnDefinition Width="Auto"/>
-            <ColumnDefinition x:Name="RightTailCol" Width="0"/>
-        </Grid.ColumnDefinitions>
-
-        <Path x:Name="TopTail"
-              Grid.Row="0" Grid.Column="1"
-              HorizontalAlignment="Center" VerticalAlignment="Bottom"
-              Width="18" Height="10" Stretch="Fill"
-              Data="M0,10 L9,0 18,10"
-              Fill="{DynamicResource ThemeInputBackgroundBrush}"
-              Visibility="Collapsed"/>
-        <Path x:Name="BottomTail"
-              Grid.Row="2" Grid.Column="1"
-              HorizontalAlignment="Center" VerticalAlignment="Top"
-              Width="18" Height="10" Stretch="Fill"
-              Data="M0,0 L9,10 18,0"
-              Fill="{DynamicResource ThemeInputBackgroundBrush}"
-              Visibility="Collapsed"/>
-        <Path x:Name="LeftTail"
-              Grid.Row="1" Grid.Column="0"
-              HorizontalAlignment="Right" VerticalAlignment="Center"
-              Width="10" Height="18" Stretch="Fill"
-              Data="M10,0 L0,9 10,18"
-              Fill="{DynamicResource ThemeInputBackgroundBrush}"
-              Visibility="Collapsed"/>
-        <Path x:Name="RightTail"
-              Grid.Row="1" Grid.Column="2"
-              HorizontalAlignment="Left" VerticalAlignment="Center"
-              Width="10" Height="18" Stretch="Fill"
-              Data="M0,0 L10,9 0,18"
-              Fill="{DynamicResource ThemeInputBackgroundBrush}"
-              Visibility="Collapsed"/>
-
         <Border x:Name="Card"
-                Grid.Row="1" Grid.Column="1"
                 Width="340"
                 BorderBrush="{DynamicResource ThemeWindowBorderBrush}"
                 BorderThickness="1"
                 CornerRadius="12"
                 Background="{DynamicResource ThemeInputBackgroundBrush}"
-                Margin="4">
+                Margin="20">
             <Border.Effect>
-                <DropShadowEffect BlurRadius="16" Direction="-90" RenderingBias="Quality" ShadowDepth="3" Opacity="0.4" Color="{DynamicResource ThemeOverlayBlackColor}"/>
+                <DropShadowEffect BlurRadius="16" Direction="-90" RenderingBias="Quality" ShadowDepth="3" Opacity="0.45" Color="{DynamicResource ThemeOverlayBlackColor}"/>
             </Border.Effect>
             <Grid Margin="16,14,12,14">
                 <Grid.RowDefinitions>
