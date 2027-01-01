@@ -44,7 +44,7 @@ internal static partial class Program
                         $"opening settings focuses sidebar search after centering ({theme}, {language})", 3000);
                     Assert(box.IsKeyboardFocused, "opening settings focuses sidebar search after centering");
                     var sidebar = Element<Border>(window, "SettingsSidebar");
-                    var bar = Element<Border>(window, "SettingsSearchBar");
+                    var bar = Element<CyberSnap.UI.Controls.SearchField>(window, "SettingsSearchBar");
                     Assert(sidebar.IsAncestorOf(box), "search belongs to sidebar");
                     foreach (double scale in new[] { 1.0, 1.4 })
                     {

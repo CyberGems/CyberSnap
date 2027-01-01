@@ -187,17 +187,6 @@ public partial class HistoryWindow
         }
     }
 
-    /// <summary>Neutral idle border for the search box (no cyan tint).</summary>
-    private void ApplyIdleSearchBorder()
-    {
-        if (ImageSearchBorder == null)
-            return;
-
-        var c = Theme.TextSecondary;
-        ImageSearchBorder.BorderBrush = new System.Windows.Media.SolidColorBrush(
-            System.Windows.Media.Color.FromArgb(36, c.R, c.G, c.B));
-    }
-
     private void LoadImageSearchSources()
     {
         var sources = _settingsService.Settings.ImageSearchSources;
@@ -407,20 +396,12 @@ public partial class HistoryWindow
         }
     }
 
+    /// <summary>
+    /// The search field chrome owns the hover and focus highlight (see SearchField),
+    /// so this handler only keeps the placeholder in step with focus.
+    /// </summary>
     private void ImageSearchBox_FocusChanged(object sender, RoutedEventArgs e)
     {
-        if (ImageSearchBox.IsKeyboardFocused)
-        {
-            // Sober focus cue (no cyan glow): slightly lifted neutral border.
-            var c = Theme.TextSecondary;
-            ImageSearchBorder.BorderBrush = new System.Windows.Media.SolidColorBrush(
-                System.Windows.Media.Color.FromArgb(90, c.R, c.G, c.B));
-        }
-        else
-        {
-            ApplyIdleSearchBorder();
-        }
-
         ImageSearchPlaceholder.Visibility = string.IsNullOrWhiteSpace(ImageSearchBox.Text) && !ImageSearchBox.IsKeyboardFocused
             ? Visibility.Visible
             : Visibility.Collapsed;

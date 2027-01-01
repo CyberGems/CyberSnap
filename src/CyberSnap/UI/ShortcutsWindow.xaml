@@ -92,7 +92,7 @@
             <Setter Property="FontSize" Value="12.5"/>
             <Setter Property="Padding" Value="0"/>
             <Setter Property="VerticalContentAlignment" Value="Center"/>
-            <Setter Property="CaretBrush" Value="{DynamicResource ThemeTextPrimaryBrush}"/>
+            <Setter Property="CaretBrush" Value="{DynamicResource ThemeAccentBrush}"/>
             <Setter Property="SelectionBrush" Value="{DynamicResource ThemeAccentBrush}"/>
             <Setter Property="FocusVisualStyle" Value="{x:Null}"/>
         </Style>
@@ -215,19 +215,18 @@
                     </Grid>
                 </Border>
 
-                <Border Grid.Row="1" Height="36" Margin="18,12,18,6" CornerRadius="9"
-                        Background="{DynamicResource ThemeInputBackgroundBrush}"
-                        BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                        BorderThickness="1">
+                <controls:SearchField Grid.Row="1" Height="36" Margin="18,12,18,6" CornerRadius="9">
                     <Grid Margin="10,0,4,0">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="Auto"/>
                             <ColumnDefinition Width="*"/>
                             <ColumnDefinition Width="Auto"/>
                         </Grid.ColumnDefinitions>
-                        <Path Grid.Column="0" Data="M 11 11 A 7 7 0 1 0 11 11 L 16 16"
+                        <!-- Two arcs draw the full circle: an arc whose start and end
+                             point are identical is discarded by WPF, leaving only the handle. -->
+                        <Path Grid.Column="0" Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21"
                               Width="14" Height="14" Stretch="Uniform"
-                              Stroke="{DynamicResource ThemeTextSecondaryBrush}" StrokeThickness="1.5"
+                              Style="{StaticResource SearchFieldIconStyle}" StrokeThickness="1.5"
                               StrokeStartLineCap="Round" StrokeEndLineCap="Round"
                               VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <Grid Grid.Column="1" VerticalAlignment="Center">
@@ -251,7 +250,7 @@
                                   StrokeThickness="1.6" StrokeStartLineCap="Round"/>
                         </Button>
                     </Grid>
-                </Border>
+                </controls:SearchField>
 
                 <Grid Grid.Row="2" Margin="0,2,0,4">
                     <ScrollViewer x:Name="GroupsScroll" VerticalScrollBarVisibility="Auto"

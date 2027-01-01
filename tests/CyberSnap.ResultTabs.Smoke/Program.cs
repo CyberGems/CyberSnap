@@ -47,6 +47,7 @@ internal static partial class Program
             new XAttribute("xmlns", presentation),
             new XAttribute(XNamespace.Xmlns + "x", "http://schemas.microsoft.com/winfx/2006/xaml"),
             new XAttribute(XNamespace.Xmlns + "ui", "clr-namespace:CyberSnap.UI;assembly=CyberSnap"),
+            new XAttribute(XNamespace.Xmlns + "controls", "clr-namespace:CyberSnap.UI.Controls;assembly=CyberSnap"),
             resources.Elements());
         app.Resources = (ResourceDictionary)XamlReader.Parse(dictionary.ToString());
         if (args.Length == 3 && args[0] == "--widget-restart-check")

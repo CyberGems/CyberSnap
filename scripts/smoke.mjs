@@ -219,6 +219,30 @@ if (problems.length) {
 }
 console.log(`SMOKE PASS ${APP} (${cfg.files.length} paths, ${cfg.keywords.length} keywords)`);
 
+if (APP === 'CyberSnap') {
+  // Suite search highlight: App.xaml owns the shared SearchField template and every
+  // WPF search surface hosts its TextBox inside it. The WinForms capture/editor
+  // pickers stay out of this pattern by decision.
+  const appXaml = fs.readFileSync('src/CyberSnap/App.xaml', 'utf8');
+  const historyXaml = fs.readFileSync('src/CyberSnap/UI/HistoryWindow.xaml', 'utf8');
+  const settingsXaml = fs.readFileSync('src/CyberSnap/UI/SettingsWindow.xaml', 'utf8');
+  const shortcutsXaml = fs.readFileSync('src/CyberSnap/UI/ShortcutsWindow.xaml', 'utf8');
+  const ocrXaml = fs.readFileSync('src/CyberSnap/UI/OcrResultWindow.xaml', 'utf8');
+  if (!appXaml.includes('<Style TargetType="{x:Type controls:SearchField}">') ||
+      !appXaml.includes('x:Name="UnderlineTrack"') ||
+      !appXaml.includes('x:Key="SearchFieldIconStyle"') ||
+      !appXaml.includes('x:Key="SearchFieldGlyphStyle"') ||
+      !historyXaml.includes('<controls:SearchField x:Name="ImageSearchField"') ||
+      historyXaml.includes('x:Name="ImageSearchBorder"') ||
+      !settingsXaml.includes('<controls:SearchField x:Name="SettingsSearchBar"') ||
+      !shortcutsXaml.includes('<controls:SearchField Grid.Row="1"') ||
+      !ocrXaml.includes('<controls:SearchField x:Name="SearchBoxShell"')) {
+    console.error('SMOKE FAIL CyberSnap - search fields must share the App.xaml SearchField template');
+    process.exit(1);
+  }
+  console.log('SMOKE PASS CyberSnap search field pattern (4 surfaces)');
+}
+
 execFileSync(process.execPath, ['scripts/check-github-star.mjs'], { stdio: 'inherit' });
 
 // Exercises the actual producer without changing the system clipboard.

@@ -1191,92 +1191,76 @@
                         <RowDefinition Height="Auto"/>
                     </Grid.RowDefinitions>
                         <!-- ── Settings search bar (Ctrl+F focuses) ── -->
-                        <Border x:Name="SettingsSearchBar" Grid.Row="0"
-                                Margin="0,0,0,10"
-                                VerticalAlignment="Top"
-                                CornerRadius="7" Padding="8,5">
-                            <Border.Style>
-                                <Style TargetType="Border">
-                                    <Setter Property="Background" Value="{DynamicResource ThemeInputBackgroundBrush}"/>
-                                    <Setter Property="BorderBrush" Value="{DynamicResource ThemeInputBorderBrush}"/>
-                                    <Setter Property="BorderThickness" Value="1"/>
-                                    <Style.Triggers>
-                                        <Trigger Property="IsKeyboardFocusWithin" Value="True">
-                                            <Setter Property="BorderBrush" Value="{DynamicResource ThemeAccentBrush}"/>
-                                        </Trigger>
-                                    </Style.Triggers>
-                                </Style>
-                            </Border.Style>
-                            <Grid>
-                                <Grid.RowDefinitions>
-                                    <RowDefinition Height="Auto"/>
-                                    <RowDefinition Height="Auto"/>
-                                </Grid.RowDefinitions>
-                                <Grid.ColumnDefinitions>
-                                    <ColumnDefinition Width="Auto"/>
-                                    <ColumnDefinition Width="*"/>
-                                    <ColumnDefinition Width="Auto"/>
-                                </Grid.ColumnDefinitions>
-                                <!-- Magnifier icon -->
-                                <TextBlock Grid.Column="0" Text="&#xE721;"
-                                           FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
-                                           FontSize="14" VerticalAlignment="Center" Margin="2,0,6,0"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"/>
-                                <!-- Input -->
-                                <TextBox x:Name="SettingsSearchBox" Grid.Column="1"
-                                         BorderThickness="0" Background="Transparent"
-                                         Padding="0" MinHeight="0" Height="22"
-                                         VerticalContentAlignment="Center"
-                                         FontSize="12"
-                                         Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                         CaretBrush="{DynamicResource ThemeTextPrimaryBrush}"
-                                         ToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
-                                         Services:LocalizationService.SourceToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
-                                         AutomationProperties.Name="Search settings"
-                                         TextChanged="SettingsSearchBox_TextChanged">
-                                    <TextBox.Template>
-                                        <ControlTemplate TargetType="TextBox">
-                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
-                                        </ControlTemplate>
-                                    </TextBox.Template>
-                                </TextBox>
-                                <!-- Placeholder -->
-                                <TextBlock x:Name="SettingsSearchPlaceholder" Grid.Column="1"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                                           TextTrimming="CharacterEllipsis"
-                                           Text="Search settings..."
-                                           Services:LocalizationService.SourceText="Search settings..."
-                                           FontSize="12"
-                                           VerticalAlignment="Center"
-                                           IsHitTestVisible="False"/>
-                                <!-- Clear button -->
-                                <Button x:Name="SettingsSearchClearBtn" Grid.Column="2"
-                                        Content="✕"
-                                        Style="{StaticResource SettingsSearchClearButton}"
-                                        VerticalAlignment="Center" Visibility="Collapsed"
-                                        ToolTip="Clear search"
-                                        Services:LocalizationService.SourceToolTip="Clear search"
-                                        AutomationProperties.Name="Clear search"
-                                        Click="SettingsSearchClear_Click"/>
-                                <!-- Result count -->
-                                <TextBlock x:Name="SettingsSearchCount" Grid.Row="1" Grid.ColumnSpan="3"
-                                           FontSize="10" Margin="0,3,0,0"
-                                           TextWrapping="Wrap"
-                                           VerticalAlignment="Center"
-                                           AutomationProperties.LiveSetting="Polite"
-                                           Foreground="{DynamicResource ThemeTextSecondaryBrush}">
-                                    <TextBlock.Style>
-                                        <Style TargetType="TextBlock">
-                                            <Style.Triggers>
-                                                <Trigger Property="Text" Value="">
-                                                    <Setter Property="Visibility" Value="Collapsed"/>
-                                                </Trigger>
-                                            </Style.Triggers>
-                                        </Style>
-                                    </TextBlock.Style>
-                                </TextBlock>
-                            </Grid>
-                        </Border>
+                        <StackPanel Grid.Row="0" Margin="0,0,0,10" VerticalAlignment="Top">
+                            <controls:SearchField x:Name="SettingsSearchBar" CornerRadius="7">
+                                <Grid Margin="8,5">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <!-- Magnifier icon -->
+                                    <TextBlock Grid.Column="0" Text="&#xE721;"
+                                               FontFamily="Segoe Fluent Icons, Segoe MDL2 Assets"
+                                               FontSize="14" VerticalAlignment="Center" Margin="2,0,6,0"
+                                               Style="{StaticResource SearchFieldGlyphStyle}"/>
+                                    <!-- Input -->
+                                    <TextBox x:Name="SettingsSearchBox" Grid.Column="1"
+                                             BorderThickness="0" Background="Transparent"
+                                             Padding="0" MinHeight="0" Height="22"
+                                             VerticalContentAlignment="Center"
+                                             FontSize="12"
+                                             FocusVisualStyle="{x:Null}"
+                                             Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                             CaretBrush="{DynamicResource ThemeAccentBrush}"
+                                             ToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
+                                             Services:LocalizationService.SourceToolTip="Search settings — type a setting name, section, or keyword (Ctrl+F)"
+                                             AutomationProperties.Name="Search settings"
+                                             TextChanged="SettingsSearchBox_TextChanged">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="TextBox">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <!-- Placeholder -->
+                                    <TextBlock x:Name="SettingsSearchPlaceholder" Grid.Column="1"
+                                               Foreground="{DynamicResource ThemeTextSecondaryBrush}"
+                                               TextTrimming="CharacterEllipsis"
+                                               Text="Search settings..."
+                                               Services:LocalizationService.SourceText="Search settings..."
+                                               FontSize="12"
+                                               VerticalAlignment="Center"
+                                               IsHitTestVisible="False"/>
+                                    <!-- Clear button -->
+                                    <Button x:Name="SettingsSearchClearBtn" Grid.Column="2"
+                                            Content="✕"
+                                            Style="{StaticResource SettingsSearchClearButton}"
+                                            VerticalAlignment="Center" Visibility="Collapsed"
+                                            ToolTip="Clear search"
+                                            Services:LocalizationService.SourceToolTip="Clear search"
+                                            AutomationProperties.Name="Clear search"
+                                            Click="SettingsSearchClear_Click"/>
+                                </Grid>
+                            </controls:SearchField>
+                            <!-- Result count -->
+                            <TextBlock x:Name="SettingsSearchCount"
+                                       FontSize="10" Margin="0,3,0,0"
+                                       TextWrapping="Wrap"
+                                       VerticalAlignment="Center"
+                                       AutomationProperties.LiveSetting="Polite"
+                                       Foreground="{DynamicResource ThemeTextSecondaryBrush}">
+                                <TextBlock.Style>
+                                    <Style TargetType="TextBlock">
+                                        <Style.Triggers>
+                                            <Trigger Property="Text" Value="">
+                                                <Setter Property="Visibility" Value="Collapsed"/>
+                                            </Trigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </TextBlock.Style>
+                            </TextBlock>
+                        </StackPanel>
                 <ScrollViewer Grid.Row="1" VerticalScrollBarVisibility="Auto"
                               HorizontalScrollBarVisibility="Disabled"
                               CanContentScroll="False"

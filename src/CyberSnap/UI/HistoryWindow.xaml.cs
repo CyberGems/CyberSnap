@@ -85,7 +85,6 @@ public partial class HistoryWindow : Window
         ContentRendered += HistoryWindow_ContentRendered;
         BuildGalleryTabs();
         AttachGalleryKeyboardEntry();
-        ApplyIdleSearchBorder();
         // Clicking outside the search row releases the caret: most gallery surfaces
         // (scroll backgrounds, stacks) are not focusable, so keyboard focus would
         // otherwise stay trapped in the search box forever.
@@ -439,10 +438,6 @@ public partial class HistoryWindow : Window
 
     private void LoadStaticFluentIcons()
     {
-        var c = Theme.TextSecondary;
-        var secondary = System.Drawing.Color.FromArgb(c.A, c.R, c.G, c.B);
-        ImageSearchIcon.Source = Helpers.FluentIcons.CreateWpfImageSource("search", secondary);
-        ImageSearchIcon.Opacity = 0.55;
         SelectBtnIcon.Data = Helpers.FluentIcons.GetGeometry("select");
         SelectAllBtnIcon.Data = Helpers.FluentIcons.GetGeometry("check");
         UnselectBtnIcon.Data = Helpers.FluentIcons.GetGeometry("close");
