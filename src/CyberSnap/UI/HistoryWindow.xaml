@@ -413,22 +413,24 @@
 
                                 <!-- Inline search bar -->
                                 <Grid x:Name="ImageSearchRow" Grid.Column="2" VerticalAlignment="Center" Margin="8,0,0,0" MinWidth="160">
-                                    <Border x:Name="ImageSearchBorder" Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                            BorderBrush="{DynamicResource ThemeInputBorderBrush}"
-                                            BorderThickness="1" CornerRadius="7" Padding="8,5"
-                                            Cursor="IBeam">
-                                        <Grid>
+                                    <controls:SearchField x:Name="ImageSearchField" CornerRadius="7" Cursor="IBeam">
+                                        <Grid Margin="8,5">
                                             <Grid.ColumnDefinitions>
                                                 <ColumnDefinition Width="Auto"/>
                                                 <ColumnDefinition Width="*"/>
                                                 <ColumnDefinition Width="Auto"/>
                                             </Grid.ColumnDefinitions>
-                                            <Image x:Name="ImageSearchIcon" Width="18" Height="18" Stretch="Uniform"
-                                                   VerticalAlignment="Center" Cursor="Hand"
-                                                   MouseLeftButtonDown="ImageSearchIcon_Click"/>
+                                            <!-- Two arcs draw the full circle: an arc whose start and end
+                                                 point are identical is discarded by WPF, leaving only the handle. -->
+                                            <Path x:Name="ImageSearchIcon" Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21"
+                                                  Width="15" Height="15" Stretch="Uniform"
+                                                  Style="{StaticResource SearchFieldIconStyle}" StrokeThickness="1.5"
+                                                  StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                                  VerticalAlignment="Center" Margin="0,0,8,0" Cursor="Hand"
+                                                  MouseLeftButtonDown="ImageSearchIcon_Click"/>
                                             <TextBox x:Name="ImageSearchBox" Grid.Column="1" BorderThickness="0" Background="Transparent"
                                                      Padding="0" MinHeight="0" Height="20" VerticalContentAlignment="Center"
-                                                     Margin="8,0,0,0"
+                                                     FocusVisualStyle="{x:Null}"
                                                      ToolTip="Search the current Gallery category"
                                                      AutomationProperties.Name="Gallery search"
                                                      TextChanged="ImageSearchBox_TextChanged"
@@ -436,7 +438,7 @@
                                                      GotKeyboardFocus="ImageSearchBox_FocusChanged"
                                                      LostKeyboardFocus="ImageSearchBox_FocusChanged"
                                                      Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                                     CaretBrush="{DynamicResource ThemeTextPrimaryBrush}">
+                                                     CaretBrush="{DynamicResource ThemeAccentBrush}">
                                                 <TextBox.Template>
                                                     <ControlTemplate TargetType="TextBox">
                                                         <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
@@ -457,7 +459,7 @@
                                             </Button>
                                             <TextBlock x:Name="ImageSearchPlaceholder" Grid.Column="1" Text="Search..."
                                                        FontSize="12" Opacity="0.28" VerticalAlignment="Center"
-                                                       IsHitTestVisible="False" Margin="8,0,0,0"/>
+                                                       IsHitTestVisible="False" Margin="0,0,0,0"/>
                                             <!-- Filter button: always visible, opens the search scope menu -->
                                             <Button x:Name="ImageSearchFilterBtn" Grid.Column="2"
                                                     Style="{StaticResource GalleryInlineIconButton}"
@@ -488,7 +490,7 @@
                                                 </Button.ContextMenu>
                                             </Button>
                                         </Grid>
-                                    </Border>
+                                    </controls:SearchField>
                                 </Grid>
                             </Grid>
 

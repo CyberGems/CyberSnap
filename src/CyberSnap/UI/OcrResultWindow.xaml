@@ -520,9 +520,7 @@
                     </Grid.ColumnDefinitions>
                     <TextBlock Grid.Column="0" Text="Recognized text" Style="{StaticResource OcrSectionHeaderText}" Margin="0,0,8,0"/>
                     <StackPanel Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
-                        <Border x:Name="SearchBoxShell" Width="130" Height="24" CornerRadius="4"
-                                Background="{DynamicResource ThemeInputBackgroundBrush}"
-                                BorderBrush="{DynamicResource ThemeInputBorderBrush}" BorderThickness="1"
+                        <controls:SearchField x:Name="SearchBoxShell" Width="130" Height="24" CornerRadius="5"
                                 Margin="0,0,6,0" Cursor="IBeam"
                                 ToolTip="Search OCR text. Press Enter to cycle through matches; Shift+Enter goes back."
                                 MouseLeftButtonDown="SearchBoxShell_MouseLeftButtonDown">
@@ -530,8 +528,9 @@
                                 <TextBox x:Name="SearchTextBox" BorderThickness="0" Background="Transparent"
                                          Padding="6,0,22,0" Height="24"
                                          VerticalContentAlignment="Center" FontSize="11"
+                                         FocusVisualStyle="{x:Null}"
                                          Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                         CaretBrush="{DynamicResource ThemeTextPrimaryBrush}"
+                                         CaretBrush="{DynamicResource ThemeAccentBrush}"
                                          TextChanged="SearchTextBox_TextChanged"
                                          GotKeyboardFocus="SearchTextBox_GotKeyboardFocus"
                                          LostKeyboardFocus="SearchTextBox_LostKeyboardFocus"
@@ -559,7 +558,7 @@
                                         AutomationProperties.Name="Clear search"
                                         Click="SearchClearBtn_Click"/>
                             </Grid>
-                        </Border>
+                        </controls:SearchField>
                         <Button x:Name="PrevMatchBtn" Content="&#x25B2;"
                                 Style="{StaticResource OcrSearchNavButton}" Visibility="Hidden"
                                 ToolTip="Previous match" AutomationProperties.Name="Previous match"
