@@ -549,6 +549,28 @@ public static class Theme
         resources["ThemeCloseButtonBorderBrush"] = Brush(CloseButtonBorder);
         resources["ThemeCloseButtonBgHoverBrush"] = Brush(CloseButtonBgHover);
         resources["ThemeCloseButtonBorderHoverBrush"] = Brush(CloseButtonBorderHover);
+        resources["SearchFieldUnderlineMaskBrush"] = SearchFieldUnderlineMask();
+    }
+
+    /// <summary>
+    /// Opacity mask for the suite search field underline: transparent at both ends,
+    /// opaque through the middle, so the accent line fades out instead of stopping.
+    /// The mask is a pure alpha shape, not a palette colour, which is why it lives
+    /// with the theme instead of as a literal in App.xaml.
+    /// </summary>
+    public static LinearGradientBrush SearchFieldUnderlineMask()
+    {
+        var b = new LinearGradientBrush
+        {
+            StartPoint = new System.Windows.Point(0, 0.5),
+            EndPoint = new System.Windows.Point(1, 0.5),
+        };
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 0.0));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(255, 0, 0, 0), 0.14));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(255, 0, 0, 0), 0.86));
+        b.GradientStops.Add(new GradientStop(Color.FromArgb(0, 0, 0, 0), 1.0));
+        b.Freeze();
+        return b;
     }
 
     /// <summary>Horizontal accent-tinted flash painted over the settings sidebar separator.</summary>

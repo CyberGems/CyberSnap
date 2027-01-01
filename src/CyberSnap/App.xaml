@@ -586,29 +586,15 @@
                             <Border x:Name="HoverBorder" BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
                             <Border x:Name="FocusBorder" BorderBrush="{DynamicResource ThemeAccentBrush}" BorderThickness="{TemplateBinding BorderThickness}" CornerRadius="{TemplateBinding CornerRadius}" Opacity="0" IsHitTestVisible="False"/>
                             <Grid x:Name="UnderlineTrack" Height="4" VerticalAlignment="Bottom" Margin="8,0,8,-2" Opacity="0" IsHitTestVisible="False" RenderTransformOrigin="0.5,0.5">
-                                <Border Background="{DynamicResource ThemeAccentBrush}" CornerRadius="2" Opacity="0.45">
-                                    <Border.OpacityMask>
-                                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                            <GradientStop Color="#00000000" Offset="0"/>
-                                            <GradientStop Color="#FF000000" Offset="0.14"/>
-                                            <GradientStop Color="#FF000000" Offset="0.86"/>
-                                            <GradientStop Color="#00000000" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.OpacityMask>
+                                <Border Background="{DynamicResource ThemeAccentBrush}" CornerRadius="2" Opacity="0.45"
+                                        OpacityMask="{DynamicResource SearchFieldUnderlineMaskBrush}">
                                     <Border.Effect>
                                         <BlurEffect Radius="5" KernelType="Gaussian"/>
                                     </Border.Effect>
                                 </Border>
-                                <Border Height="2" VerticalAlignment="Center" CornerRadius="1" Background="{DynamicResource ThemeAccentBrush}">
-                                    <Border.OpacityMask>
-                                        <LinearGradientBrush StartPoint="0,0.5" EndPoint="1,0.5">
-                                            <GradientStop Color="#00000000" Offset="0"/>
-                                            <GradientStop Color="#FF000000" Offset="0.14"/>
-                                            <GradientStop Color="#FF000000" Offset="0.86"/>
-                                            <GradientStop Color="#00000000" Offset="1"/>
-                                        </LinearGradientBrush>
-                                    </Border.OpacityMask>
-                                </Border>
+                                <Border Height="2" VerticalAlignment="Center" CornerRadius="1"
+                                        Background="{DynamicResource ThemeAccentBrush}"
+                                        OpacityMask="{DynamicResource SearchFieldUnderlineMaskBrush}"/>
                             </Grid>
                         </Grid>
                     </ControlTemplate>

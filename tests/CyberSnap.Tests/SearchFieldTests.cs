@@ -31,6 +31,7 @@ public sealed class SearchFieldTests
         Assert.Contains("x:Name=\"FocusSurface\"", app);
         Assert.Contains("x:Name=\"TopHighlight\"", app);
         Assert.Contains("x:Name=\"UnderlineTrack\"", app);
+        Assert.Contains("SearchFieldUnderlineMaskBrush", app);
         Assert.Contains("x:Key=\"SearchFieldIconStyle\"", app);
         Assert.Contains("x:Key=\"SearchFieldGlyphStyle\"", app);
         Assert.Contains("xmlns:controls=\"clr-namespace:CyberSnap.UI.Controls\"", app);
