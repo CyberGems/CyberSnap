@@ -526,8 +526,8 @@
                                 MouseLeftButtonDown="SearchBoxShell_MouseLeftButtonDown">
                             <Grid>
                                 <TextBox x:Name="SearchTextBox" BorderThickness="0" Background="Transparent"
-                                         Padding="6,0,22,0" Height="24"
-                                         VerticalContentAlignment="Center" FontSize="11"
+                                         Padding="0" Margin="6,0,22,0" Height="22"
+                                         VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="11"
                                          FocusVisualStyle="{x:Null}"
                                          Foreground="{DynamicResource ThemeTextPrimaryBrush}"
                                          CaretBrush="{DynamicResource ThemeAccentBrush}"
@@ -537,11 +537,7 @@
                                          PreviewKeyDown="SearchTextBox_PreviewKeyDown">
                                     <TextBox.Template>
                                         <ControlTemplate TargetType="{x:Type TextBox}">
-                                            <ScrollViewer x:Name="PART_ContentHost"
-                                                          Margin="{TemplateBinding Padding}"
-                                                          VerticalContentAlignment="{TemplateBinding VerticalContentAlignment}"
-                                                          VerticalAlignment="Stretch"
-                                                          Focusable="False"/>
+                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
                                         </ControlTemplate>
                                     </TextBox.Template>
                                 </TextBox>
