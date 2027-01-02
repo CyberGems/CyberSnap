@@ -409,7 +409,8 @@ internal static partial class Program
             if (args.Contains("--icons-only"))
             {
                 CheckWindowIconSizes();
-                Console.WriteLine($"PASS: {_checks} window icon size checks.");
+                CheckDevTrayBadge();
+                Console.WriteLine($"PASS: {_checks} window icon and dev badge checks.");
                 return 0;
             }
             if (args.Contains("--backups-only"))

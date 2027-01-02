@@ -424,7 +424,14 @@ public sealed class TrayIcon : IDisposable
 
         try
         {
-            return WindowIcons.WinForms(WindowIconKind.Main, size);
+            var icon = WindowIcons.WinForms(WindowIconKind.Main, size);
+#if DEBUG
+            var devIcon = DevTrayBadge.Apply(icon);
+            icon.Dispose();
+            return devIcon;
+#else
+            return icon;
+#endif
         }
         catch
         {
