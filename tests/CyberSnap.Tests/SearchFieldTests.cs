@@ -71,6 +71,30 @@ public sealed class SearchFieldTests
     }
 
     [Fact]
+    public void OcrSearchTextBoxCentersItsCaretInsideTheField()
+    {
+        // The OCR field is only 24 DIP high. When the TextBox filled the whole field
+        // and its content host bound Margin/VerticalContentAlignment, the caret line
+        // landed 1-2.5 px below centre at 125% DPI (1 px gap to the underline at
+        // UiScale 1.25). Keeping the TextBox shorter than the field and centred, with
+        // the same plain content host the Gallery and Settings fields use, measured
+        // a 0 px offset at UiScale 1.0, 1.1, 1.25 and 1.5.
+        var xaml = Read("src", "CyberSnap", "UI", "OcrResultWindow.xaml");
+        var start = xaml.IndexOf("<TextBox x:Name=\"SearchTextBox\"", StringComparison.Ordinal);
+        Assert.True(start >= 0, "SearchTextBox not found in OcrResultWindow.xaml");
+        var end = xaml.IndexOf("</TextBox>", start, StringComparison.Ordinal);
+        Assert.True(end > start, "SearchTextBox block is not closed");
+        var block = xaml[start..end];
+        Assert.Contains("Height=\"22\"", block);
+        Assert.Contains("VerticalAlignment=\"Center\"", block);
+        Assert.Contains("VerticalContentAlignment=\"Center\"", block);
+        Assert.Contains("Margin=\"6,0,22,0\"", block);
+        Assert.Contains("<ScrollViewer x:Name=\"PART_ContentHost\" Background=\"Transparent\"/>", block);
+        Assert.DoesNotContain("Margin=\"{TemplateBinding Padding}\"", block);
+        Assert.DoesNotContain("VerticalContentAlignment=\"{TemplateBinding VerticalContentAlignment}\"", block);
+    }
+
+    [Fact]
     public void EveryHostedTextBoxOptsOutOfTheDefaultFocusVisual()
     {
         foreach (var path in new[]
