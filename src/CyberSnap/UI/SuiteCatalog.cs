@@ -13,6 +13,7 @@ internal static class SuiteCatalog
         new("cybermanager", "CyberManager", "Task manager", "Administrador de tareas", "https://cybergems.org/apps/cybermanager/"),
         new("cybernotes", "CyberNotes", "Notes", "Notas", "https://cybergems.org/apps/cybernotes/"),
         new("cyberpaste", "CyberPaste", "Clipboard", "Portapapeles", "https://cybergems.org/apps/cyberpaste/"),
+        new("cyberpdf", "CyberPDF", "PDF reader", "Lector de PDF", "https://cybergems.org/apps/cyberpdf/"),
         new("cybertray", "CyberTray", "Shortcut manager", "Accesos directos", "https://cybergems.org/apps/cybertray/"),
         new("cyberviewer", "CyberViewer", "Image viewer", "Visor de imágenes", "https://cybergems.org/apps/cyberviewer/"),
         new("cyberwall", "CyberWall", "Firewall", "Firewall", "https://cybergems.org/apps/cyberwall/"),
