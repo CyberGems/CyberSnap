@@ -524,31 +524,46 @@
                                 Margin="0,0,6,0" Cursor="IBeam"
                                 ToolTip="Search OCR text. Press Enter to cycle through matches; Shift+Enter goes back."
                                 MouseLeftButtonDown="SearchBoxShell_MouseLeftButtonDown">
-                            <Grid>
-                                <TextBox x:Name="SearchTextBox" BorderThickness="0" Background="Transparent"
-                                         Padding="0" Margin="6,0,22,0" Height="22"
-                                         VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="11"
-                                         FocusVisualStyle="{x:Null}"
-                                         Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                         CaretBrush="{DynamicResource ThemeAccentBrush}"
-                                         TextChanged="SearchTextBox_TextChanged"
-                                         GotKeyboardFocus="SearchTextBox_GotKeyboardFocus"
-                                         LostKeyboardFocus="SearchTextBox_LostKeyboardFocus"
-                                         PreviewKeyDown="SearchTextBox_PreviewKeyDown">
-                                    <TextBox.Template>
-                                        <ControlTemplate TargetType="{x:Type TextBox}">
-                                            <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
-                                        </ControlTemplate>
-                                    </TextBox.Template>
-                                </TextBox>
-                                <TextBlock x:Name="SearchPlaceholder" Text="Search..."
-                                           Foreground="{DynamicResource ThemeTextPrimaryBrush}"
-                                           VerticalAlignment="Center" Margin="6,0,0,0" IsHitTestVisible="False"
-                                           Opacity="0.8"/>
-                                <Button x:Name="SearchClearBtn" Content="&#x2715;" FontSize="10"
+                            <Grid Margin="7,0,4,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <!-- Two arcs draw the full circle: an arc whose start and end
+                                     point are identical is discarded by WPF, leaving only the handle. -->
+                                <Path x:Name="SearchIcon" Grid.Column="0"
+                                      Data="M 9 2 A 7 7 0 1 1 9 16 A 7 7 0 1 1 9 2 Z M 14 14 L 21 21"
+                                      Width="11" Height="11" Stretch="Uniform"
+                                      Style="{StaticResource SearchFieldIconStyle}" StrokeThickness="1.5"
+                                      StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                                      VerticalAlignment="Center" Margin="0,0,5,0"/>
+                                <Grid Grid.Column="1" VerticalAlignment="Center">
+                                    <TextBox x:Name="SearchTextBox" BorderThickness="0" Background="Transparent"
+                                             Padding="0" Margin="0" Height="22"
+                                             VerticalAlignment="Center" VerticalContentAlignment="Center" FontSize="11"
+                                             FocusVisualStyle="{x:Null}"
+                                             Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                             CaretBrush="{DynamicResource ThemeAccentBrush}"
+                                             TextChanged="SearchTextBox_TextChanged"
+                                             GotKeyboardFocus="SearchTextBox_GotKeyboardFocus"
+                                             LostKeyboardFocus="SearchTextBox_LostKeyboardFocus"
+                                             PreviewKeyDown="SearchTextBox_PreviewKeyDown">
+                                        <TextBox.Template>
+                                            <ControlTemplate TargetType="{x:Type TextBox}">
+                                                <ScrollViewer x:Name="PART_ContentHost" Background="Transparent"/>
+                                            </ControlTemplate>
+                                        </TextBox.Template>
+                                    </TextBox>
+                                    <TextBlock x:Name="SearchPlaceholder" Text="Search..."
+                                               Foreground="{DynamicResource ThemeTextPrimaryBrush}"
+                                               VerticalAlignment="Center" IsHitTestVisible="False"
+                                               Opacity="0.8"/>
+                                </Grid>
+                                <Button x:Name="SearchClearBtn" Grid.Column="2" Content="&#x2715;" FontSize="10"
                                         Style="{StaticResource OcrSearchNavButton}"
                                         Foreground="{DynamicResource ThemeTextSecondaryBrush}"
-                                        HorizontalAlignment="Right" VerticalAlignment="Center"
+                                        VerticalAlignment="Center"
                                         Width="20" MinWidth="20" Height="20" MinHeight="20" Padding="0"
                                         Visibility="Collapsed" ToolTip="Clear search"
                                         AutomationProperties.Name="Clear search"

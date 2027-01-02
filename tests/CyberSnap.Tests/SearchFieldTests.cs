@@ -60,6 +60,29 @@ public sealed class SearchFieldTests
         Assert.Contains("</controls:SearchField>", xaml);
     }
 
+    [Theory]
+    [InlineData("src/CyberSnap/UI/HistoryWindow.xaml")]
+    [InlineData("src/CyberSnap/UI/SettingsWindow.xaml")]
+    [InlineData("src/CyberSnap/UI/ShortcutsWindow.xaml")]
+    [InlineData("src/CyberSnap/UI/OcrResultWindow.xaml")]
+    public void EachWpfSearchSurfaceShowsAMagnifier(string relativePath)
+    {
+        // Every search box in the app carries a magnifier that is muted at rest and
+        // takes the accent while the field has focus. SearchFieldIconStyle covers the
+        // Path glyph and SearchFieldGlyphStyle the font glyph, both keyed on the
+        // SearchField ancestor.
+        var xaml = Read(relativePath.Split('/'));
+        var start = xaml.IndexOf("<controls:SearchField", StringComparison.Ordinal);
+        Assert.True(start >= 0, $"SearchField not found in {relativePath}");
+        var end = xaml.IndexOf("</controls:SearchField>", start, StringComparison.Ordinal);
+        Assert.True(end > start, $"SearchField block is not closed in {relativePath}");
+        var block = xaml[start..end];
+        Assert.True(
+            block.Contains("SearchFieldIconStyle", StringComparison.Ordinal) ||
+            block.Contains("SearchFieldGlyphStyle", StringComparison.Ordinal),
+            $"{relativePath} search field has no magnifier icon");
+    }
+
     [Fact]
     public void HistorySearchFieldNoLongerPaintsItsOwnBorder()
     {
@@ -88,7 +111,7 @@ public sealed class SearchFieldTests
         Assert.Contains("Height=\"22\"", block);
         Assert.Contains("VerticalAlignment=\"Center\"", block);
         Assert.Contains("VerticalContentAlignment=\"Center\"", block);
-        Assert.Contains("Margin=\"6,0,22,0\"", block);
+        Assert.Contains("Margin=\"0\"", block);
         Assert.Contains("<ScrollViewer x:Name=\"PART_ContentHost\" Background=\"Transparent\"/>", block);
         Assert.DoesNotContain("Margin=\"{TemplateBinding Padding}\"", block);
         Assert.DoesNotContain("VerticalContentAlignment=\"{TemplateBinding VerticalContentAlignment}\"", block);
